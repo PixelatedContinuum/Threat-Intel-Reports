@@ -380,6 +380,14 @@ a.hl-rv-feat__item:hover .hl-rv-feat__cta, a.hl-rv-featcard__item:hover .hl-rv-f
 .hl-report-page .hl-post-content figure.hl-vfig img.hl-vfig__print { display: none !important; cursor: auto; }
 .hl-report-page .hl-post-content .hl-vfig__video { display: block; width: 100%; max-width: 100%; height: auto; margin: 0; padding: 0; /* the theme pads every video 0 9% (main.css), which shrinks the picture inside its own box */ background: #000; border: 1px solid var(--rv-line); border-radius: var(--rv-radius); }
 .hl-report-page .hl-post-content .hl-vfig__video:focus-visible { outline: 2px solid var(--acc, #58a6ff); outline-offset: 2px; }
+/* T-0721 P4f: the inline clip (the default form). The frame holds the video and its Pause/Play button; the button is text, sits on the corner and, for a reader who asked for
+   reduced motion (hl-clips.js sets data-clip-reduced), moves to the middle of the poster as the one visible way to start the clip. hl-clips.js un-hides it; print hides it. */
+.hl-report-page .hl-post-content .hl-vfig__frame { position: relative; line-height: 0; }
+.hl-report-page .hl-post-content .hl-vfig__toggle { position: absolute; right: 10px; bottom: 10px; min-width: 64px; min-height: 44px; padding: 4px 16px; font: 600 var(--hl-fs-meta, 15px)/1.2 var(--rv-mono, monospace); letter-spacing: 0.04em; color: #e6edf3; background: rgba(13, 17, 23, 0.82); border: 1px solid rgba(230, 237, 243, 0.55); border-radius: 999px; cursor: pointer; }
+.hl-report-page .hl-post-content .hl-vfig__toggle[hidden] { display: none !important; }
+.hl-report-page .hl-post-content .hl-vfig__toggle:hover { background: rgba(13, 17, 23, 0.95); border-color: #e6edf3; }
+.hl-report-page .hl-post-content .hl-vfig__toggle:focus-visible { outline: 2px solid var(--acc, #58a6ff); outline-offset: 2px; }
+.hl-report-page .hl-post-content .hl-vfig--clip[data-clip-reduced] .hl-vfig__toggle { right: 50%; bottom: 50%; transform: translate(50%, 50%); min-width: 96px; min-height: 48px; padding: 8px 24px; font-size: 16px; }
 .hl-report-page .hl-post-content .hl-vfig__text { margin: 8px 0 0; font-size: var(--rv-fs); line-height: 1.55; color: var(--rv-muted); max-width: none; }
 .hl-report-page .hl-post-content .hl-vf-error { margin: 0 0 24px; padding: 10px 14px; border: 2px solid var(--rv-bad, #f85149); color: var(--rv-bad, #f85149); }
 .hl-report-page .hl-post-content .hl-fpair__cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
@@ -389,7 +397,7 @@ a.hl-rv-feat__item:hover .hl-rv-feat__cta, a.hl-rv-featcard__item:hover .hl-rv-f
 .hl-report-page .hl-post-content .hl-fpair__item--after { border-left: 3px solid var(--rv-ok, #3fb950); padding-left: 10px; }
 @media (max-width: 699px) { .hl-report-page .hl-post-content .hl-fpair__cols { grid-template-columns: minmax(0, 1fr); } }
 @media print {
-  .hl-report-page .hl-post-content .hl-vfig__video { display: none !important; }
+  .hl-report-page .hl-post-content .hl-vfig__video, .hl-report-page .hl-post-content .hl-vfig__toggle { display: none !important; }
   .hl-report-page .hl-post-content figure.hl-vfig img.hl-vfig__print { display: block !important; width: 100%; height: auto; border: 1px solid #bbbbbb; }
   .hl-report-page .hl-post-content .hl-fpair__item { border-left-color: #000000; }
   .hl-report-page .hl-post-content .hl-fpair__cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }

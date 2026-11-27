@@ -5093,7 +5093,10 @@ function mediaMeasure() {
     if (!v) { out.videos.push({ id: f.id, noVideo: true }); return; }
     var d = v.getAttribute('aria-describedby'), de = d ? document.getElementById(d) : null, b = box(v), fb = box(f), p = f.closest('.hl-rv-panel');
     var pr = f.querySelector('img.hl-vfig__print'), pc = pr ? getComputedStyle(pr) : null, vc = getComputedStyle(v);
-    out.videos.push({ id: f.id, tab: p ? p.id.replace(/^tab-/, '') : null, shown: b.w > 0 && b.h > 0, controls: v.hasAttribute('controls'), muted: v.hasAttribute('muted'), playsinline: v.hasAttribute('playsinline'),
+    var tg = f.querySelector('.hl-vfig__toggle'), tr = tg ? tg.getBoundingClientRect() : null, tcs = tg ? getComputedStyle(tg) : null;
+    out.videos.push({ id: f.id, clip: f.classList.contains('hl-vfig--clip'), player: f.classList.contains('hl-vfig--player'), armed: v.hasAttribute('data-clip-armed'),
+      toggle: tg ? { text: t(tg), label: tg.getAttribute('aria-label') || '', hidden: tg.hidden, shown: tr.width > 0 && tr.height > 0 && tcs.visibility !== 'hidden' && tcs.display !== 'none', w: tr.width, h: tr.height, tag: tg.tagName.toLowerCase(), tabindex: tg.getAttribute('tabindex') } : null,
+      tab: p ? p.id.replace(/^tab-/, '') : null, shown: b.w > 0 && b.h > 0, controls: v.hasAttribute('controls'), muted: v.hasAttribute('muted'), playsinline: v.hasAttribute('playsinline'),
       autoplay: v.hasAttribute('autoplay'), loop: v.hasAttribute('loop'), preload: v.getAttribute('preload'), poster: v.getAttribute('poster'), wattr: +v.getAttribute('width'), hattr: +v.getAttribute('height'),
       types: [].slice.call(v.querySelectorAll('source')).map(function (s) { return s.getAttribute('type'); }), caption: t(cap), described: t(de), box: b, fig: fb,
       pad: (parseFloat(vc.paddingLeft) || 0) + (parseFloat(vc.paddingRight) || 0) + (parseFloat(vc.paddingTop) || 0) + (parseFloat(vc.paddingBottom) || 0), readyState: v.readyState, networkState: v.networkState, paused: v.paused, display: vc.display, printImg: pr ? { display: pc.display, w: pr.getBoundingClientRect().width } : null,
@@ -5118,9 +5121,23 @@ function mediaVideoFaults(m, opts) {
     if (opts.onlyShown && !v.shown) return;
     seen++;
     var bad = [];
-    if (!v.controls) bad.push('no controls'); if (!v.muted) bad.push('not muted'); if (!v.playsinline) bad.push('no playsinline');
-    if (v.autoplay) bad.push('autoplay'); if (v.loop) bad.push('loop');
-    if (v.preload !== 'none' && v.preload !== 'metadata') bad.push('preload is ' + JSON.stringify(v.preload) + ', not none or metadata');
+    if (v.clip) {
+      /* the inline clip (the default form): no player controls, muted and looping, started by hl-clips.js and never by an attribute; its Pause/Play button is text and is shown once the script has run */
+      if (v.controls) bad.push('player controls on an inline clip'); if (!v.loop) bad.push('no loop');
+      if (v.preload !== 'none' && !(v.armed && v.preload === 'auto')) bad.push('preload is ' + JSON.stringify(v.preload) + ', not none (a clip is armed by the script when it comes into view; until then it is none)');
+      if (!v.toggle) bad.push('no Pause/Play button');
+      else {
+        if (v.toggle.tag !== 'button') bad.push('the Pause/Play control is a <' + v.toggle.tag + '>, not a button');
+        if (v.toggle.hidden || !v.toggle.shown) bad.push('the Pause/Play button is not shown (hl-clips.js did not run)');
+        else if (!/^(Play|Pause)$/.test(v.toggle.text) || !/^(Play|Pause) clip/.test(v.toggle.label)) bad.push('the Pause/Play button is not labelled by its text (' + JSON.stringify(v.toggle.text) + ', ' + JSON.stringify(v.toggle.label) + ')');
+        if (v.toggle.tabindex === '-1') bad.push('the Pause/Play button is out of the tab order');
+      }
+    } else {
+      if (!v.controls) bad.push('no controls'); if (v.loop) bad.push('loop');
+      if (v.preload !== 'none' && v.preload !== 'metadata') bad.push('preload is ' + JSON.stringify(v.preload) + ', not none or metadata');
+    }
+    if (!v.muted) bad.push('not muted'); if (!v.playsinline) bad.push('no playsinline');
+    if (v.autoplay) bad.push('autoplay');
     if (!v.poster) bad.push('no poster');
     if (!(v.wattr > 0 && v.hattr > 0)) bad.push('no width and height');
     if (v.types.indexOf('video/mp4') < 0) bad.push('no MP4 source');
@@ -5159,17 +5176,19 @@ function mediaPairFaults(m) {
   return { bad: bad, seen: seen };
 }
 function mediaTabsExpr() {
-  return '[].slice.call(document.querySelectorAll("figure.hl-vfig, figure.hl-fpair")).map(function(f){var p=f.closest(".hl-rv-panel");return {id:f.id,kind:f.classList.contains("hl-vfig")?"video":"pair",tab:p?p.id.replace(/^tab-/,""):null};})';
+  return '[].slice.call(document.querySelectorAll("figure.hl-vfig, figure.hl-fpair")).map(function(f){var p=f.closest(".hl-rv-panel");return {id:f.id,kind:f.classList.contains("hl-vfig")?"video":"pair",form:f.classList.contains("hl-vfig--clip")?"clip":f.classList.contains("hl-vfig--player")?"player":null,tab:p?p.id.replace(/^tab-/,""):null};})';
 }
 async function mediaRows(page, url, html) {
   var figs = await page.json(mediaTabsExpr());
   if (!figs.length) return;   // no proof media on this page: this family prints nothing
   var nv = figs.filter(function (f) { return f.kind === 'video'; }).length, np = figs.length - nv;
+  var nclip = figs.filter(function (f) { return f.form === 'clip'; }).length, nplayer = figs.filter(function (f) { return f.form === 'player'; }).length;
+  var firstPlayerTab = (figs.filter(function (f) { return f.form === 'player' && f.tab; })[0] || {}).tab, firstClipTab = (figs.filter(function (f) { return f.form === 'clip' && f.tab; })[0] || {}).tab;
   var tabs = [];
   figs.forEach(function (f) { if (f.tab && tabs.indexOf(f.tab) < 0) tabs.push(f.tab); });
-  var den = nv + ' video figure(s), ' + np + ' pair(s) in tab(s) ' + (tabs.join(', ') || 'none');
+  var den = nv + ' video figure(s) (' + nclip + ' inline clip, ' + nplayer + ' full player), ' + np + ' pair(s) in tab(s) ' + (tabs.join(', ') || 'none');
   var vps = [[1280, 900], [390, 844]];
-  var attrRow = 'every video figure carries controls, muted, playsinline, no autoplay, no loop, preload none or metadata, a poster, its size, an MP4 source, a "Figure N:" caption and a text alternative';
+  var attrRow = 'every video figure carries its form\'s attributes (an inline clip: muted, loop, playsinline, no controls, no autoplay, preload none, a shown Pause/Play button labelled by its text; a full player: controls, muted, playsinline, no autoplay, no loop, preload none or metadata), a poster, its size, an MP4 source, a "Figure N:" caption and a text alternative';
   var fitRow = 'every video box stays inside its figure at its own aspect ratio, and the page does not scroll sideways';
   var pairRow = 'every before/after pair has two decoded images with alt text, two different visible labels, side by side from 700px and stacked (before above after) under it';
   var firstVideoTab = null;
@@ -5180,6 +5199,8 @@ async function mediaRows(page, url, html) {
     var attrs = [], fits = [], pairs = [], seenV = 0, seenP = 0, errs = 0;
     for (var t = 0; t < tabs.length; t++) {
       await page.evaluate('location.hash="#tab-' + tabs[t] + '"'); await CDP.sleep(300);
+      /* a pair's images are loading="lazy": bring each pair into view so its images can decode before they are judged (they would otherwise be read before the browser fetched them) */
+      if (np) { await page.evaluate('(async function(){var fs=[].slice.call(document.querySelectorAll("figure.hl-fpair"));for(var i=0;i<fs.length;i++){if(fs[i].getBoundingClientRect().width>0){fs[i].scrollIntoView({block:"center"});await new Promise(function(r){setTimeout(r,350);});}}window.scrollTo(0,0);})()'); await CDP.sleep(150); }
       var m = await page.json(MEDIA_EXPR);
       var vf = mediaVideoFaults(m, { onlyShown: true }), pf = mediaPairFaults(m);
       attrs = attrs.concat(vf.attr); fits = fits.concat(vf.fit); pairs = pairs.concat(pf.bad); seenV += vf.seen; seenP += pf.seen; errs += m.errors;
@@ -5221,43 +5242,45 @@ async function mediaRows(page, url, html) {
   }
   if (!nv) { await restoreReportPage(page, url); return; }
 
-  /* the clip is reachable from the keyboard: a real Tab key from the focusable element before it lands on the video (its own controls then take the keys) */
+  /* the full-player rows: the exception form (player="true"), measured as P4e measured the only form there was */
+  if (nplayer) {
+  /* the full player is reachable from the keyboard: a real Tab key from the focusable element before it lands on the video (its own controls then take the keys) */
   var tabName = 'every video is reached by the Tab key from the element before it, and shows a focus ring';
   async function tabReach(pg, pageUrl, tokenTab) {
     if (!(await gotoAndWait(pg, pageUrl))) return { notChecked: 'the tab controller never built' };
     await pg.evaluate('location.hash="#tab-' + tokenTab + '"'); await CDP.sleep(300);
-    var prep = await pg.json('(function(){var v=document.querySelector("figure.hl-vfig video");if(!v)return {none:true};v.scrollIntoView({block:"center"});' +
+    var prep = await pg.json('(function(){var v=document.querySelector("figure.hl-vfig--player video");if(!v)return {none:true};v.scrollIntoView({block:"center"});' +
       'var sel="a[href],button:not([disabled]),input:not([disabled]),select,textarea,summary,[tabindex]:not([tabindex=\\"-1\\"]),video[controls]";' +
       'var all=[].slice.call(document.querySelectorAll(sel)).filter(function(e){var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=="hidden";});' +
       'var i=all.indexOf(v);if(i<1)return {prev:false,index:i};all[i-1].focus();return {prev:true,index:i,from:all[i-1].tagName.toLowerCase()};})()');
     if (prep.none) return { notChecked: 'no video in that tab' };
     if (!prep.prev) return { notChecked: 'no focusable element sits before the video to Tab from (index ' + prep.index + ')' };
     await pressKey(pg, 'Tab', 'Tab', 9);
-    return await pg.json('(function(){var v=document.querySelector("figure.hl-vfig video"),a=document.activeElement;var c=getComputedStyle(v);return {onVideo:a===v,outline:c.outlineStyle,outlineW:c.outlineWidth,from:' + JSON.stringify(prep.from) + '};})()');
+    return await pg.json('(function(){var v=document.querySelector("figure.hl-vfig--player video"),a=document.activeElement;var c=getComputedStyle(v);return {onVideo:a===v,outline:c.outlineStyle,outlineW:c.outlineWidth,from:' + JSON.stringify(prep.from) + '};})()');
   }
-  var tr = await tabReach(page, url, firstVideoTab);
+  var tr = await tabReach(page, url, firstPlayerTab);
   if (tr.notChecked) check('NOT CHECKED: ' + tabName, false, tr.notChecked);
   else {
     check(tabName, tr.onVideo === true && tr.outline !== 'none', 'Tab from a <' + tr.from + '> focused the video: ' + tr.onVideo + '; outline ' + tr.outline + ' ' + tr.outlineW);
-    await page.evaluate('document.querySelector("figure.hl-vfig video").setAttribute("tabindex","-1")');
+    await page.evaluate('document.querySelector("figure.hl-vfig--player video").setAttribute("tabindex","-1")');
     await page.evaluate('document.activeElement && document.activeElement.blur()');
-    var sent = await page.json('(function(){var v=document.querySelector("figure.hl-vfig video");var sel="a[href],button:not([disabled]),input:not([disabled]),select,textarea,summary,[tabindex]:not([tabindex=\\"-1\\"])";var all=[].slice.call(document.querySelectorAll(sel)).filter(function(e){var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&(e.compareDocumentPosition(v)&4);});var p=all[all.length-1];if(!p)return false;p.focus();return true;})()');
+    var sent = await page.json('(function(){var v=document.querySelector("figure.hl-vfig--player video");var sel="a[href],button:not([disabled]),input:not([disabled]),select,textarea,summary,[tabindex]:not([tabindex=\\"-1\\"])";var all=[].slice.call(document.querySelectorAll(sel)).filter(function(e){var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&(e.compareDocumentPosition(v)&4);});var p=all[all.length-1];if(!p)return false;p.focus();return true;})()');
     if (!sent) check('NOT CHECKED: control: a video taken out of the tab order is not reached by the Tab key, so the keyboard row can FAIL', false, 'no focusable element before the video');
     else {
       await pressKey(page, 'Tab', 'Tab', 9);
-      var ctl = await page.evaluate('document.activeElement===document.querySelector("figure.hl-vfig video")');
+      var ctl = await page.evaluate('document.activeElement===document.querySelector("figure.hl-vfig--player video")');
       check('control: a video with tabindex -1 is not reached by the Tab key, so the keyboard row can FAIL', ctl === false, ctl === false ? 'FAILS as designed: the Tab key passed over it' : 'the control did NOT fire: the video still took focus');
     }
   }
 
-  /* a clip in a tab that was never opened fetches nothing and plays nothing */
+  /* a full player in a tab that was never opened fetches nothing and plays nothing */
   var hidName = 'a video in a tab that was never opened has fetched no video bytes, has readyState 0 and is not playing';
-  var other = liveTokens().filter(function (x) { return x !== firstVideoTab; })[0];
+  var other = liveTokens().filter(function (x) { return x !== firstPlayerTab; })[0];
   await gotoAndWait(page, url);
-  if (!other || !firstVideoTab) check('NOT CHECKED: ' + hidName, false, 'the page has a single tab, so no tab is hidden');
+  if (!other || !firstPlayerTab) check('NOT CHECKED: ' + hidName, false, 'the page has a single tab, so no tab is hidden');
   else {
     await page.evaluate('location.hash="#tab-' + other + '"'); await CDP.sleep(500);
-    var hid = await page.json('(function(){var out=[].slice.call(document.querySelectorAll("figure.hl-vfig video")).filter(function(v){return !!v.closest("[hidden]");}).map(function(v){return {ready:v.readyState,net:v.networkState,paused:v.paused};});' +
+    var hid = await page.json('(function(){var out=[].slice.call(document.querySelectorAll("figure.hl-vfig--player video")).filter(function(v){return !!v.closest("[hidden]");}).map(function(v){return {ready:v.readyState,net:v.networkState,paused:v.paused};});' +
       'var res=performance.getEntriesByType("resource").map(function(e){return e.name;}).filter(function(n){return /\\.(mp4|webm)(\\?|$)/i.test(n);});return {videos:out,fetched:res};})()');
     if (!hid.videos.length) check('NOT CHECKED: ' + hidName, false, 'no video figure was in a hidden panel');
     else check(hidName, hid.fetched.length === 0 && hid.videos.every(function (x) { return x.ready === 0 && x.net !== 2 && x.paused; }),
@@ -5268,19 +5291,19 @@ async function mediaRows(page, url, html) {
   var playName = 'a clip that is playing is paused when its tab is left';
   async function playThenLeave(pg, pageUrl) {
     if (!(await gotoAndWait(pg, pageUrl))) return { notChecked: 'the tab controller never built' };
-    await pg.evaluate('location.hash="#tab-' + firstVideoTab + '"'); await CDP.sleep(300);
-    var can = await pg.json('(function(){var v=document.querySelector("figure.hl-vfig video");return {mp4:v.canPlayType("video/mp4; codecs=\\"avc1.42E01E\\""),webm:v.canPlayType("video/webm; codecs=\\"vp9\\"")};})()');
+    await pg.evaluate('location.hash="#tab-' + firstPlayerTab + '"'); await CDP.sleep(300);
+    var can = await pg.json('(function(){var v=document.querySelector("figure.hl-vfig--player video");return {mp4:v.canPlayType("video/mp4; codecs=\\"avc1.42E01E\\""),webm:v.canPlayType("video/webm; codecs=\\"vp9\\"")};})()');
     if (!can.mp4 && !can.webm) return { notChecked: 'this browser can play neither the MP4 (H.264) nor the WebM source' };
-    var started = await pg.evaluate('(async function(){var v=document.querySelector("figure.hl-vfig video");try{await v.play();}catch(e){return "play() refused: "+e.name;}' +
+    var started = await pg.evaluate('(async function(){var v=document.querySelector("figure.hl-vfig--player video");try{await v.play();}catch(e){return "play() refused: "+e.name;}' +
       'for(var i=0;i<30&&v.currentTime<0.3&&!v.error;i++)await new Promise(function(r){setTimeout(r,100);});return v.error?"media error "+v.error.code:(v.currentTime>=0.3&&!v.paused?"playing":"not advancing, currentTime "+v.currentTime);})()');
     if (started !== 'playing') return { notChecked: 'the clip did not start in this browser: ' + started };
-    await pg.evaluate('location.hash="#tab-' + (liveTokens().filter(function (x) { return x !== firstVideoTab; })[0]) + '"'); await CDP.sleep(400);
-    return { paused: await pg.evaluate('document.querySelector("figure.hl-vfig video").paused') };
+    await pg.evaluate('location.hash="#tab-' + (liveTokens().filter(function (x) { return x !== firstPlayerTab; })[0]) + '"'); await CDP.sleep(400);
+    return { paused: await pg.evaluate('document.querySelector("figure.hl-vfig--player video").paused') };
   }
   var pl = await playThenLeave(page, url);
   if (pl.notChecked) check('NOT CHECKED: ' + playName, false, pl.notChecked);
   else {
-    check(playName, pl.paused === true, 'played from tab ' + firstVideoTab + ', left it, paused=' + pl.paused);
+    check(playName, pl.paused === true, 'played from tab ' + firstPlayerTab + ', left it, paused=' + pl.paused);
     var nopause = mutatedTabsScript([MUT_NO_PAUSE]);
     if (!nopause) check('NOT CHECKED: control: ' + playName + ' (the page without the pause hook keeps playing)', false, 'hl-report-tabs.js no longer contains the text the control changes');
     else {
@@ -5294,6 +5317,7 @@ async function mediaRows(page, url, html) {
     }
   }
 
+  }
   /* the poster decodes, and print swaps the clip for it */
   await setViewport(page, 1280, 900);
   await gotoAndWait(page, url);
@@ -5301,18 +5325,332 @@ async function mediaRows(page, url, html) {
   var posters = await page.evaluate('(async function(){var r=[];var vs=[].slice.call(document.querySelectorAll("figure.hl-vfig video"));for(var i=0;i<vs.length;i++){var u=vs[i].getAttribute("poster");var ok=await new Promise(function(res){var im=new Image();im.onload=function(){res(im.naturalWidth>0?im.naturalWidth+"x"+im.naturalHeight:"0");};im.onerror=function(){res("error");};im.src=u;setTimeout(function(){res("timeout");},4000);});r.push(ok);}return JSON.stringify(r);})()');
   var pr = JSON.parse(posters);
   check(posterName, pr.length === nv && pr.every(function (x) { return /^\d+x\d+$/.test(x); }), pr.length + ' poster(s) loaded: ' + pr.join(', '));
-  var printName = 'print shows the poster in place of the video box, with the caption and the text alternative';
+  var printName = 'print shows the poster in place of the video box (and no Pause/Play button), with the caption and the text alternative';
   await page.send('Emulation.setEmulatedMedia', { media: 'print' });
   await page.evaluate('window.dispatchEvent(new Event("beforeprint"))'); await CDP.sleep(350);
   var pm = await page.json('(function(){return [].slice.call(document.querySelectorAll("figure.hl-vfig")).map(function(f){var v=f.querySelector("video"),i=f.querySelector("img.hl-vfig__print"),c=f.querySelector("figcaption"),t=f.querySelector(".hl-vfig__text");function h(e){return e?e.getBoundingClientRect().height:0;}' +
-    'return {id:f.id,video:getComputedStyle(v).display,img:i?getComputedStyle(i).display:null,imgW:i?i.getBoundingClientRect().width:0,cap:h(c),text:h(t)};});})()');
+    'var g=f.querySelector(".hl-vfig__toggle");return {id:f.id,video:getComputedStyle(v).display,img:i?getComputedStyle(i).display:null,imgW:i?i.getBoundingClientRect().width:0,cap:h(c),text:h(t),toggle:g?getComputedStyle(g).display:null};});})()');
   await page.send('Emulation.setEmulatedMedia', { media: 'screen' });
   await page.evaluate('window.dispatchEvent(new Event("afterprint"))'); await CDP.sleep(250);
-  var pbad = pm.filter(function (x) { return x.video !== 'none' || x.img !== 'block' || !(x.imgW > 0) || !(x.cap > 0) || !(x.text > 0); });
+  var pbad = pm.filter(function (x) { return x.video !== 'none' || x.img !== 'block' || !(x.imgW > 0) || !(x.cap > 0) || !(x.text > 0) || (x.toggle !== null && x.toggle !== 'none'); });
   check(printName, pm.length === nv && !pbad.length, pm.length + ' of ' + nv + ' video figure(s) measured in print' + (pbad.length ? '; ' + pbad.map(function (x) { return x.id + ': video ' + x.video + ', poster ' + x.img + ' ' + Math.round(x.imgW) + 'px, caption ' + Math.round(x.cap) + 'px, text ' + Math.round(x.text) + 'px'; }).join(' | ') : ''));
+  if (nclip) await clipRows(page, url, html, figs, firstClipTab, nclip, nplayer, firstPlayerTab);
   await restoreReportPage(page, url);
 }
 var MUT_NO_PAUSE = ['\n    pauseHiddenVideos();\n', '\n'];
+
+/* ---------- T-0721 P4f: the inline clip (the default video form) ----------
+   A clip is started and stopped by assets/js/hl-clips.js, so what it does is only known by watching a real page: it plays while it is scrolled into view and stops when it is not,
+   it is fetched when it first comes near the viewport and not before, a clip in a tab that is not shown is never fetched and never played, a reader who asked for reduced motion gets the
+   poster and a Play button instead of autoplay, a reader who pauses a clip keeps it paused, and a full player (the exception form) is never started by scrolling. Each row has a control: the same
+   page served with hl-clips.js (or the tab script) changed to be wrong in the way the row names, and the row must FAIL. The verdicts are pure functions of what the page reports (tested in
+   test/media-gate.test.js); the runs below drive one headless browser, one page at a time. */
+var CLIPS_SCRIPT_PATH = '/assets/js/hl-clips.js';
+var CLIP_SEL = 'figure.hl-vfig--clip video';
+var MUT_CLIP_NEVER = [["if (half && !document.hidden && c.f.getAttribute('data-clip-user') !== 'paused') start(c.v); else stop(c.v);", 'stop(c.v);']];
+var MUT_CLIP_NO_STOP = [["if (!e.isIntersecting) { stop(c.v); return; }", 'if (!e.isIntersecting) { return; }'], ['start(c.v); else stop(c.v);', 'start(c.v);']];
+var MUT_CLIP_PLAY_ALL = [['    if (io) io.observe(v);\n  });', '    if (io) io.observe(v);\n    start(v);\n  });']];
+var MUT_CLIP_NO_RM = [['function reduced() { return !io || !!(mq && mq.matches); }', 'function reduced() { return !io; }']];
+var MUT_CLIP_FORGETS = [["c.f.getAttribute('data-clip-user') !== 'paused'", 'true']];
+var MUT_CLIP_ALL_VIDEOS = [["document.querySelectorAll('figure.hl-vfig--clip')", "document.querySelectorAll('figure.hl-vfig')"], ['if (!v || !b) return;', "if (!v) return; if (!b) b = document.createElement('button');"]];
+/* in-page helpers, prepended to each expression: the clips shown, scrolling one to a place, what a clip has fetched and what state it is in */
+var CLIP_HELP = 'function shown(){return [].slice.call(document.querySelectorAll("' + CLIP_SEL + '")).filter(function(v){var r=v.getBoundingClientRect();return r.width>0&&r.height>0;});}' +
+  'function place(v,mode){var r=v.getBoundingClientRect(),y=window.scrollY,vh=window.innerHeight;' +
+  'if(mode==="center"){window.scrollTo(0,Math.max(0,y+r.top-(vh-r.height)/2));return true;}' +
+  'if(mode==="edge"){window.scrollTo(0,Math.max(0,y+r.top-(vh-24)));return true;}' +
+  'if(y+r.top>vh+60){window.scrollTo(0,0);return true;}window.scrollTo(0,document.documentElement.scrollHeight);var r2=v.getBoundingClientRect();return r2.bottom<0||r2.top>vh;}' +
+  'function reqs(v){var names=[].slice.call(v.querySelectorAll("source")).map(function(s){return (s.getAttribute("src")||"").split("/").pop();});' +
+  'return performance.getEntriesByType("resource").map(function(e){return e.name;}).filter(function(n){return /\\.(mp4|webm)(\\?|$)/i.test(n)&&names.some(function(b){return b&&n.indexOf(b)>=0;});});}' +
+  'function state(v){return {paused:v.paused,t:v.currentTime,ready:v.readyState,net:v.networkState,err:!!v.error,reqs:reqs(v).length};}';
+function clipExpr(body) { return '(function(){' + CLIP_HELP + body + '})()'; }
+async function clipWait(pg, body, ms) {
+  var t0 = Date.now(), last = null;
+  while (Date.now() - t0 < ms) { last = await pg.json(clipExpr(body)); if (last && last.ok) return last; await CDP.sleep(150); }
+  return last;
+}
+var CLIP_PLAYING = 'var v=%Q%,s=state(v);s.ok=!v.paused&&v.currentTime>0.25;return s;';
+function clipQ(id) { return 'document.querySelector("#' + id + ' video")'; }
+function playingExpr(q) { return CLIP_PLAYING.replace('%Q%', q); }
+
+/* Verdicts: pure. */
+function clipPlayVerdict(r) {
+  var bad = [], seen = 0, skipped = 0;
+  r.clips.forEach(function (c) {
+    if (c.cannotLeave) { skipped++; return; }
+    seen++;
+    var f = [];
+    if (!c.s0.paused) f.push('playing before it was scrolled into view');
+    if (!c.s1 || !c.s1.ok) f.push('did not play when scrolled into view (paused ' + (c.s1 && c.s1.paused) + ', currentTime ' + (c.s1 ? c.s1.t.toFixed(2) : '?') + ', readyState ' + (c.s1 && c.s1.ready) + (c.s1 && c.s1.err ? ', media error' : '') + ')');
+    if (!c.s2.paused) f.push('still playing after it was scrolled out of view');
+    if (f.length) bad.push(c.id + ': ' + f.join('; '));
+  });
+  return { bad: bad, seen: seen, skipped: skipped };
+}
+function clipLazyVerdict(r) {
+  var bad = [], seen = 0;
+  r.clips.forEach(function (c) {
+    seen++;
+    var f = [];
+    if (c.before.ready !== 0 || c.before.net === 2 || c.before.reqs > 0 || !c.before.paused) f.push('before it came near the viewport it had readyState ' + c.before.ready + ', networkState ' + c.before.net + ', ' + c.before.reqs + ' video request(s)');
+    if (!(c.after.ready >= 1 || c.after.net === 2 || c.after.reqs > 0)) f.push('with its first pixel in view it was still not fetched (readyState ' + c.after.ready + ', networkState ' + c.after.net + ')');
+    if (!c.after.paused) f.push('it played with only its first pixel in view (it should wait for half)');
+    if (f.length) bad.push(c.id + ': ' + f.join('; '));
+  });
+  return { bad: bad, seen: seen };
+}
+function clipHiddenVerdict(r) {
+  var bad = r.hidden.filter(function (h) { return h.s.ready !== 0 || h.s.net === 2 || !h.s.paused || h.s.reqs > 0; }).map(function (h) { return h.id + ': readyState ' + h.s.ready + ', networkState ' + h.s.net + ', paused ' + h.s.paused + ', ' + h.s.reqs + ' video request(s)'; });
+  return { bad: bad, seen: r.hidden.length };
+}
+function clipTabVerdict(r) {
+  var f = [];
+  if (!r.opened || !r.opened.ok) f.push('did not play once its tab was opened and the clip was in view (paused ' + (r.opened && r.opened.paused) + ', currentTime ' + (r.opened ? r.opened.t.toFixed(2) : '?') + ')');
+  if (!r.left.paused) f.push('still playing after its tab was left');
+  return f;
+}
+function clipReducedVerdict(r) {
+  var f = [];
+  if (!r.matched) { f.push('the browser did not report prefers-reduced-motion: reduce'); return f; }
+  if (!r.st.paused || r.st.ready !== 0 || r.st.net === 2 || r.st.reqs > 0) f.push('with reduced motion the clip was fetched or played without being asked (paused ' + r.st.paused + ', readyState ' + r.st.ready + ', ' + r.st.reqs + ' video request(s))');
+  if (!r.fig) f.push('the figure is not marked data-clip-reduced');
+  if (!r.btn || !r.btn.shown || !(r.btn.w > 0 && r.btn.h > 0)) f.push('no visible Play button');
+  else if (r.btn.text !== 'Play') f.push('the button reads ' + JSON.stringify(r.btn.text) + ', not Play');
+  if (!r.poster) f.push('no poster to show');
+  if (!r.reach || !r.reach.onBtn || r.reach.outline === 'none') f.push('the Tab key did not reach the Play button with a focus ring (' + JSON.stringify(r.reach) + ')');
+  if (!r.after || !r.after.ok) f.push('pressing Enter on the Play button did not start the clip');
+  else if (r.afterText !== 'Pause') f.push('after Play the button reads ' + JSON.stringify(r.afterText) + ', not Pause');
+  return f;
+}
+function clipToggleVerdict(r) {
+  var f = [];
+  if (!r.playing || !r.playing.ok) f.push('the clip was not playing in view to begin with');
+  if (!r.reach || !r.reach.onBtn || r.reach.outline === 'none') f.push('the Tab key did not reach the button with a focus ring (' + JSON.stringify(r.reach) + ')');
+  if (!r.pausedByKey || !r.pausedByKey.paused) f.push('pressing Enter on the Pause button did not pause the clip');
+  else if (r.pausedText !== 'Play') f.push('after Pause the button reads ' + JSON.stringify(r.pausedText) + ', not Play');
+  if (!r.afterReturn || !r.afterReturn.paused) f.push('a clip the reader paused played again when it was scrolled out of view and back');
+  if (!r.resumed || !r.resumed.ok) f.push('pressing Play did not start the clip again');
+  return f;
+}
+function clipPlayerVerdict(r) { return (r.st.paused && r.st.ready === 0 && r.st.reqs === 0) ? [] : ['a full player in view was started or fetched by scrolling (paused ' + r.st.paused + ', readyState ' + r.st.ready + ', ' + r.st.reqs + ' video request(s))']; }
+
+/* Runs: each drives the page and returns what it saw. */
+async function clipPlayRun(pg, pageUrl, tab, limit) {
+  if (!(await gotoAndWait(pg, pageUrl))) return { notChecked: 'the tab controller never built' };
+  await pg.evaluate('location.hash="#tab-' + tab + '"'); await CDP.sleep(500);
+  var ids = await pg.json(clipExpr('return shown().map(function(v){return v.closest("figure").id;});'));
+  if (!ids.length) return { notChecked: 'no inline clip is shown in tab ' + tab };
+  var can = await pg.json(clipExpr('var v=shown()[0];return {mp4:v.canPlayType("video/mp4; codecs=\\"avc1.42E01E\\""),webm:v.canPlayType("video/webm; codecs=\\"vp9\\"")};'));
+  if (!can.mp4 && !can.webm) return { notChecked: 'this browser can play neither the MP4 (H.264) nor the WebM source' };
+  var out = [];
+  ids = ids.slice(0, limit || ids.length);
+  for (var i = 0; i < ids.length; i++) {
+    var q = clipQ(ids[i]);
+    var o1 = await pg.json(clipExpr('return {ok:place(' + q + ',"out")};'));
+    if (!o1.ok) { out.push({ id: ids[i], cannotLeave: true }); continue; }
+    await CDP.sleep(500);
+    var s0 = await pg.json(clipExpr('return state(' + q + ');'));
+    await pg.json(clipExpr('place(' + q + ',"center");return 1;'));
+    var s1 = await clipWait(pg, playingExpr(q), 4500);
+    await pg.json(clipExpr('place(' + q + ',"out");return 1;')); await CDP.sleep(700);
+    var s2 = await pg.json(clipExpr('return state(' + q + ');'));
+    out.push({ id: ids[i], s0: s0, s1: s1, s2: s2 });
+  }
+  return { clips: out };
+}
+async function clipLazyRun(pg, pageUrl, tab) {
+  if (!(await gotoAndWait(pg, pageUrl))) return { notChecked: 'the tab controller never built' };
+  await pg.evaluate('location.hash="#tab-' + tab + '"'); await CDP.sleep(1200);   // the reader's arrival: no scrolling of our own, so nothing is brought near the viewport that the reader would not see
+  var below = await pg.json(clipExpr('var vh=window.innerHeight;return shown().filter(function(v){return v.getBoundingClientRect().top>vh+100;}).map(function(v){return v.closest("figure").id;});'));
+  if (!below.length) return { notChecked: 'no inline clip sits below the first screen of tab ' + tab + ' on arrival, so none can be shown unfetched' };
+  var before = {};
+  for (var i = 0; i < below.length; i++) before[below[i]] = await pg.json(clipExpr('return state(' + clipQ(below[i]) + ');'));
+  var out = [];
+  for (var j = 0; j < below.length; j++) {
+    await pg.json(clipExpr('place(' + clipQ(below[j]) + ',"edge");return 1;')); await CDP.sleep(1100);
+    var after = await pg.json(clipExpr('return state(' + clipQ(below[j]) + ');'));
+    out.push({ id: below[j], before: before[below[j]], after: after });
+    await pg.evaluate('window.scrollTo(0,0)'); await CDP.sleep(300);
+  }
+  return { clips: out };
+}
+async function clipHiddenRun(pg, pageUrl, clipTab, otherTab) {
+  if (!(await gotoAndWait(pg, pageUrl))) return { notChecked: 'the tab controller never built' };
+  await pg.evaluate('location.hash="#tab-' + otherTab + '"'); await CDP.sleep(1600);
+  var hid = await pg.json('(function(){' + CLIP_HELP + 'return [].slice.call(document.querySelectorAll("' + CLIP_SEL + '")).filter(function(v){return !!v.closest("[hidden]");}).map(function(v){return {id:v.closest("figure").id,s:state(v)};});})()');
+  if (!hid.length) return { notChecked: 'no inline clip was in a hidden panel' };
+  await pg.evaluate('location.hash="#tab-' + clipTab + '"'); await CDP.sleep(500);
+  var id = await pg.json(clipExpr('var v=shown()[0];return v?v.closest("figure").id:null;'));
+  if (!id) return { notChecked: 'no inline clip was shown when its tab was opened' };
+  var q = clipQ(id);
+  await pg.json(clipExpr('place(' + q + ',"center");return 1;'));
+  var opened = await clipWait(pg, playingExpr(q), 4500);
+  await pg.evaluate('location.hash="#tab-' + otherTab + '"'); await CDP.sleep(900);
+  var left = await pg.json(clipExpr('return state(' + q + ');'));
+  return { hidden: hid, opened: opened, left: left };
+}
+async function clipFocusFrom(pg, targetExpr) {   // focus the focusable element before the target, press Tab, report where focus landed
+  var prep = await pg.json('(function(){var t=' + targetExpr + ';if(!t)return {none:true};t.scrollIntoView({block:"center"});' +
+    'var sel="a[href],button:not([disabled]),input:not([disabled]),select,textarea,summary,[tabindex]:not([tabindex=\\"-1\\"]),video[controls]";' +
+    'var all=[].slice.call(document.querySelectorAll(sel)).filter(function(e){var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=="hidden";});' +
+    'var i=all.indexOf(t);if(i<1)return {prev:false,index:i};all[i-1].focus();return {prev:true};})()');
+  if (prep.none || !prep.prev) return { onBtn: false, why: prep.none ? 'no target' : 'no focusable element before it', outline: 'none' };
+  await pressKey(pg, 'Tab', 'Tab', 9);
+  return await pg.json('(function(){var t=' + targetExpr + ',a=document.activeElement;var c=getComputedStyle(t);return {onBtn:a===t,outline:c.outlineStyle};})()');
+}
+async function pressEnter(pg) {
+  for (var type of ['keyDown', 'keyUp']) await pg.send('Input.dispatchKeyEvent', { type: type, key: 'Enter', code: 'Enter', text: type === 'keyDown' ? '\r' : undefined, windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 });
+  await CDP.sleep(150);
+}
+async function clipReducedRun(pg, pageUrl, tab) {
+  await pg.send('Emulation.setEmulatedMedia', { media: '', features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  try {
+    if (!(await gotoAndWait(pg, pageUrl))) return { notChecked: 'the tab controller never built' };
+    await pg.evaluate('location.hash="#tab-' + tab + '"'); await CDP.sleep(500);
+    var matched = await pg.json('matchMedia("(prefers-reduced-motion: reduce)").matches');
+    var id = await pg.json(clipExpr('var v=shown()[0];return v?v.closest("figure").id:null;'));
+    if (!id) return { notChecked: 'no inline clip is shown in tab ' + tab };
+    var q = clipQ(id), btn = 'document.querySelector("#' + id + ' .hl-vfig__toggle")';
+    await pg.json(clipExpr('place(' + q + ',"center");return 1;')); await CDP.sleep(1500);
+    var st = await pg.json(clipExpr('return state(' + q + ');'));
+    var info = await pg.json('(function(){var f=document.querySelector("#' + id + '"),b=' + btn + ',v=' + q + ';if(!b)return {btn:null};var r=b.getBoundingClientRect(),c=getComputedStyle(b);return {fig:f.hasAttribute("data-clip-reduced"),poster:!!v.getAttribute("poster"),btn:{shown:!b.hidden&&c.display!=="none"&&c.visibility!=="hidden",w:r.width,h:r.height,text:b.textContent.trim()}};})()');
+    var reach = await clipFocusFrom(pg, btn);
+    await pressEnter(pg);
+    var after = await clipWait(pg, playingExpr(q), 4500);
+    var afterText = await pg.json('document.querySelector("#' + id + ' .hl-vfig__toggle").textContent.trim()');
+    return { matched: matched, st: st, fig: info.fig, poster: info.poster, btn: info.btn, reach: reach, after: after, afterText: afterText };
+  } finally { await pg.send('Emulation.setEmulatedMedia', { media: '', features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] }); }
+}
+async function clipToggleRun(pg, pageUrl, tab) {
+  if (!(await gotoAndWait(pg, pageUrl))) return { notChecked: 'the tab controller never built' };
+  await pg.evaluate('location.hash="#tab-' + tab + '"'); await CDP.sleep(500);
+  var id = await pg.json(clipExpr('var v=shown()[0];return v?v.closest("figure").id:null;'));
+  if (!id) return { notChecked: 'no inline clip is shown in tab ' + tab };
+  var q = clipQ(id), btn = 'document.querySelector("#' + id + ' .hl-vfig__toggle")';
+  var can = await pg.json(clipExpr('var v=' + q + ';return {mp4:v.canPlayType("video/mp4; codecs=\\"avc1.42E01E\\""),webm:v.canPlayType("video/webm; codecs=\\"vp9\\"")};'));
+  if (!can.mp4 && !can.webm) return { notChecked: 'this browser can play neither the MP4 (H.264) nor the WebM source' };
+  await pg.json(clipExpr('place(' + q + ',"center");return 1;'));
+  var playing = await clipWait(pg, playingExpr(q), 4500);
+  var reach = await clipFocusFrom(pg, btn);
+  await pressEnter(pg); await CDP.sleep(300);
+  var pausedByKey = await pg.json(clipExpr('return state(' + q + ');'));
+  var pausedText = await pg.json(btn + '.textContent.trim()');
+  await pg.json(clipExpr('place(' + q + ',"out");return 1;')); await CDP.sleep(600);
+  await pg.json(clipExpr('place(' + q + ',"center");return 1;')); await CDP.sleep(1500);
+  var afterReturn = await pg.json(clipExpr('return state(' + q + ');'));
+  await pg.evaluate(btn + '.click()');
+  var resumed = await clipWait(pg, playingExpr(q), 4500);
+  return { playing: playing, reach: reach, pausedByKey: pausedByKey, pausedText: pausedText, afterReturn: afterReturn, resumed: resumed };
+}
+async function clipPlayerRun(pg, pageUrl, tab) {
+  if (!(await gotoAndWait(pg, pageUrl))) return { notChecked: 'the tab controller never built' };
+  await pg.evaluate('location.hash="#tab-' + tab + '"'); await CDP.sleep(500);
+  var q = 'document.querySelector("figure.hl-vfig--player video")';
+  if (!(await pg.json('!!' + q))) return { notChecked: 'no full player in tab ' + tab };
+  await pg.json(clipExpr('place(' + q + ',"center");return 1;')); await CDP.sleep(1500);
+  return { st: await pg.json(clipExpr('return state(' + q + ');')) };
+}
+
+async function clipRows(page, url, html, figs, clipTab, nclip, nplayer, playerTab) {
+  var den = nclip + ' inline clip(s), ' + nplayer + ' full player(s)';
+  var tokens = liveTokens(), otherTab = tokens.filter(function (x) { return x !== clipTab; })[0];
+  var ctlN = 0;
+  /* the same page, served with one script changed (the clips script, the tab script, or both) */
+  async function mutated(files, fn) {
+    var spath = new URL(url).pathname + '__clip-control-' + (++ctlN) + '/';
+    var srv = await SERVER.start({ [spath]: html }, { root: ROOT, base: BASE, files: files });
+    try { return await fn(srv.origin + spath); } finally { srv.close(); }
+  }
+  function clipsMut(muts) { return mutatedTabsScript(muts, 'hl-clips.js'); }
+  async function control(name, muts, extraFiles, run, fires, why) {
+    var js = clipsMut(muts);
+    if (!js) { check('NOT CHECKED: control: ' + name, false, 'hl-clips.js no longer contains the text the control changes'); return; }
+    var files = Object.assign({ [CLIPS_SCRIPT_PATH]: js }, extraFiles || {});
+    var r = await mutated(files, run);
+    if (r.notChecked) { check('NOT CHECKED: control: ' + name, false, r.notChecked); return; }
+    var f = fires(r);
+    check('control: ' + name, f.length > 0, f.length ? 'FAILS as designed: ' + f[0] : 'the control did NOT fire (' + why + ')');
+  }
+
+  /* 1 plays in view, pauses out of view, at both widths; the controls once, at the wide one */
+  var playName = 'an inline clip is paused out of view, plays when scrolled into view and is paused again when scrolled out';
+  var vps = [[1280, 900], [390, 844]];
+  for (var v = 0; v < vps.length; v++) {
+    await setViewport(page, vps[v][0], vps[v][1]);
+    var pr = await clipPlayRun(page, url, clipTab, 0);
+    var vp = vps[v][0] + 'x' + vps[v][1] + ': ';
+    if (pr.notChecked) { check('NOT CHECKED: ' + vp + playName, false, pr.notChecked); continue; }
+    var pv = clipPlayVerdict(pr);
+    if (!pv.seen) check('NOT CHECKED: ' + vp + playName, false, 'no clip could be scrolled out of view (' + pv.skipped + ' skipped, the page is too short)');
+    else check(vp + playName, !pv.bad.length, pv.seen + ' of ' + nclip + ' inline clip(s) in tab ' + clipTab + ' watched' + (pv.skipped ? ', ' + pv.skipped + ' could not be scrolled out' : '') + (pv.bad.length ? '; ' + pv.bad.slice(0, 3).join(' | ') : '; paused before, playing in view, paused after'));
+  }
+  await setViewport(page, 1280, 900);
+  await control('a page whose clips script never starts a clip makes the play row FAIL', MUT_CLIP_NEVER, null, function (u) { return clipPlayRun(page, u, clipTab, 1); }, function (r) { return clipPlayVerdict(r).bad; }, 'it played');
+  await control('a page whose clips script never stops a clip makes the pause row FAIL', MUT_CLIP_NO_STOP, null, function (u) { return clipPlayRun(page, u, clipTab, 1); }, function (r) { return clipPlayVerdict(r).bad; }, 'it paused');
+
+  /* 2 lazy: nothing fetched until the clip is near, then fetched but not played at its first pixel */
+  var lazyName = 'an inline clip below the first screen has fetched nothing (readyState 0, no video request) and is fetched, but not played, when its first pixel comes into view';
+  var lz = await clipLazyRun(page, url, clipTab);
+  if (lz.notChecked) check('NOT CHECKED: ' + lazyName, false, lz.notChecked);
+  else {
+    var lv = clipLazyVerdict(lz);
+    check(lazyName, !lv.bad.length, lv.seen + ' of ' + nclip + ' inline clip(s) below the fold' + (lv.bad.length ? '; ' + lv.bad.slice(0, 3).join(' | ') : ''));
+    await control('a page whose clips script starts every clip at load makes the lazy row FAIL', MUT_CLIP_PLAY_ALL, null, function (u) { return clipLazyRun(page, u, clipTab); }, function (r) { return clipLazyVerdict(r).bad; }, 'nothing was fetched early');
+  }
+
+  /* 3 tab-aware: a clip in a tab that is not shown is never fetched or played; opening the tab plays it in view, leaving it pauses it */
+  var hidName = 'an inline clip in a tab that is not shown is never fetched and never played, even after the page has settled', tabName = 'an inline clip plays when its tab is opened and it is in view, and is paused when the tab is left';
+  if (!otherTab || !clipTab) { check('NOT CHECKED: ' + hidName, false, 'the page has a single tab, so no tab is hidden'); }
+  else {
+    var hr = await clipHiddenRun(page, url, clipTab, otherTab);
+    if (hr.notChecked) check('NOT CHECKED: ' + hidName, false, hr.notChecked);
+    else {
+      var hv = clipHiddenVerdict(hr);
+      check(hidName, !hv.bad.length, hv.seen + ' clip(s) in hidden panels' + (hv.bad.length ? '; ' + hv.bad.slice(0, 3).join(' | ') : '; readyState 0, no video request, paused'));
+      var tv = clipTabVerdict(hr);
+      check(tabName, !tv.length, 'tab ' + clipTab + ' opened from ' + otherTab + (tv.length ? '; ' + tv.join('; ') : '; played in view, paused after the tab was left'));
+      await control('a page whose clips script starts every clip at load makes the hidden-tab row FAIL', MUT_CLIP_PLAY_ALL, null, function (u) { return clipHiddenRun(page, u, clipTab, otherTab); }, function (r) { return clipHiddenVerdict(r).bad; }, 'the hidden clip stayed unfetched');
+      var nopause = mutatedTabsScript([MUT_NO_PAUSE]);
+      if (!nopause) check('NOT CHECKED: control: ' + tabName, false, 'hl-report-tabs.js no longer contains the text the control changes');
+      else await control('a page with neither the clips script\'s stop nor the tab script\'s pause keeps playing after its tab is left, so the tab row can FAIL', MUT_CLIP_NO_STOP, { [TABS_SCRIPT_PATH]: nopause }, function (u) { return clipHiddenRun(page, u, clipTab, otherTab); }, function (r) { return clipTabVerdict(r); }, 'it paused');
+    }
+  }
+
+  /* 4 the pause button: reachable, stops a clip and keeps it stopped */
+  var togName = 'an inline clip\'s Pause button is reached by the Tab key with a focus ring, stops the clip, keeps it stopped when it scrolls out and back, and Play restarts it';
+  var tg = await clipToggleRun(page, url, clipTab);
+  if (tg.notChecked) check('NOT CHECKED: ' + togName, false, tg.notChecked);
+  else {
+    var gv = clipToggleVerdict(tg);
+    check(togName, !gv.length, gv.length ? gv.slice(0, 3).join(' | ') : 'paused with Enter, stayed paused after scrolling out and back, restarted with Play');
+    await control('a page that forgets the reader paused the clip restarts it on re-entry, so the Pause row can FAIL', MUT_CLIP_FORGETS, null, function (u) { return clipToggleRun(page, u, clipTab); }, function (r) { return clipToggleVerdict(r); }, 'the clip stayed paused');
+  }
+
+  /* 5 reduced motion at both widths: poster, Play button, no autoplay, no fetch; the control is the same page that ignores the preference */
+  var rmName = 'with prefers-reduced-motion: reduce an inline clip is neither fetched nor played, shows its poster and a visible Play button that the Tab key reaches, and Enter starts it';
+  for (var w = 0; w < vps.length; w++) {
+    await setViewport(page, vps[w][0], vps[w][1]);
+    var rm = await clipReducedRun(page, url, clipTab);
+    var rvp = vps[w][0] + 'x' + vps[w][1] + ': ';
+    if (rm.notChecked) { check('NOT CHECKED: ' + rvp + rmName, false, rm.notChecked); continue; }
+    var rf = clipReducedVerdict(rm);
+    check(rvp + rmName, !rf.length, rf.length ? rf.slice(0, 3).join(' | ') : 'first clip of tab ' + clipTab + ': readyState 0, paused, button "Play" ' + Math.round(rm.btn.w) + 'x' + Math.round(rm.btn.h) + 'px, Tab reached it, Enter played it');
+  }
+  await setViewport(page, 1280, 900);
+  await control('a page whose clips script ignores prefers-reduced-motion autoplays the clip, so the reduced-motion row can FAIL', MUT_CLIP_NO_RM, null, function (u) { return clipReducedRun(page, u, clipTab); }, function (r) { return clipReducedVerdict(r); }, 'the clip stayed still');
+
+  /* 6 the exception form: a full player is never started by scrolling */
+  if (nplayer && playerTab) {
+    var plName = 'a full player (player="true") in view is not started or fetched by scrolling';
+    var pp = await clipPlayerRun(page, url, playerTab);
+    if (pp.notChecked) check('NOT CHECKED: ' + plName, false, pp.notChecked);
+    else {
+      var pf = clipPlayerVerdict(pp);
+      check(plName, !pf.length, pf.length ? pf[0] : 'in view for 1.5 s: paused, readyState 0, no video request');
+      await control('a page whose clips script takes every video figure for a clip starts the full player, so the exception row can FAIL', MUT_CLIP_ALL_VIDEOS, null, function (u) { return clipPlayerRun(page, u, playerTab); }, function (r) { return clipPlayerVerdict(r); }, 'the player stayed still');
+    }
+  }
+}
+
 
 async function tabbedChecks(page, opts) {
   var url = opts.url;
@@ -6799,6 +7137,7 @@ if (require.main === module) {
     MUT_NO_PAUSE: MUT_NO_PAUSE,
     mediaMeasure: mediaMeasure,
     mediaRows: mediaRows,
+    clipPlayVerdict: clipPlayVerdict, clipLazyVerdict: clipLazyVerdict, clipHiddenVerdict: clipHiddenVerdict, clipTabVerdict: clipTabVerdict, clipReducedVerdict: clipReducedVerdict, clipToggleVerdict: clipToggleVerdict, clipPlayerVerdict: clipPlayerVerdict,
     MEDIA_EXPR: MEDIA_EXPR,
     mediaVideoFaults: mediaVideoFaults,
     mediaPairFaults: mediaPairFaults,

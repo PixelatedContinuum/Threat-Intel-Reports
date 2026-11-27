@@ -1,6 +1,6 @@
 'use strict';
 
-/* Source lint for a report's proof media (T-0721 P4e): the video figures and before/after pairs
+/* Source lint for a report's proof media (T-0721 P4e; the inline clip is the default video form from P4f): the video figures and before/after pairs
    that _includes/video-figure.html and _includes/figure-pair.html build, and, for a vulnerability
    research report, its plain screenshot figures. The rules are written once, in
    .claude/skills/report-screenshot-placement/SKILL.md ("Proof media for a vulnerability research
@@ -37,10 +37,17 @@ var LIMITS = {
   videoFailBytes: 3 * 1024 * 1024,   // above the heaviest whole report folder (1.8 MB) and then some
   posterFailBytes: 600 * 1024,
   videoWarnSeconds: 30, videoFailSeconds: 60,
+  /* The inline clip, the default video form (P4f). Joseph's decision (2026-11-27): 5 to 15 s, one clip per step. The byte limits keep the rate of the full-player target (1.5 MB for
+     30 s, 51 KB a second) at the top of the clip range: 15 s at that rate is 768 KB. The fail limit is the full-player target itself (1.5 MB), under the heaviest whole report folder on
+     the site (1.8 MB), so one clip alone never outweighs a report. The length fail limit (20 s) is a third over the 15 s rule: past it the clip is a demo and takes the player form with
+     its reason. The per-report total is a warning only, at 4 MB (about twice that heaviest folder): a clip is fetched when it comes into view, so a reader pays for the clips they scroll
+     past, not for every clip in the report. None of these is a measured real clip; there is none yet (P6b). */
+  clipWarnBytes: 768 * 1024, clipFailBytes: 1536 * 1024, clipMinSeconds: 5, clipWarnSeconds: 15, clipFailSeconds: 20, reportClipWarnBytes: 4 * 1024 * 1024,
+  playerWhyMinWords: 6,
   videoMaxWidth: 1920, imageMinAltWords: 10, captionMinWords: 8, textMinWords: 15
 };
 
-var VIDEO_PARAMS = ['slug', 'src', 'poster', 'width', 'height', 'n', 'caption', 'text'];
+var VIDEO_PARAMS = ['slug', 'src', 'poster', 'width', 'height', 'n', 'caption', 'text'];   // player and player_why are optional; seconds too
 var PAIR_PARAMS = ['slug', 'n', 'before', 'after', 'before_alt', 'after_alt', 'before_label', 'after_label', 'caption'];
 var IMAGE_EXT = /\.(png|webp)$/i;
 
@@ -57,12 +64,12 @@ function slugOf(fm) {
 function lineOf(text, index) { return text.slice(0, index).split('\n').length; }
 
 /* The parameters of one include tag: key="value", key='value' or key=bareword. A bare word is a
-   Liquid variable or a number; only digits are accepted as a value (a variable would be read at
+   Liquid variable or a number; only digits, true and false are accepted as a value (a variable would be read at
    build time and cannot be linted here, so it is a problem of its own). */
 function parseParams(src) {
   var out = {}, bad = [], re = /([a-z_]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'%]+))/g, m;
   while ((m = re.exec(src))) {
-    if (m[4] !== undefined && !/^\d+$/.test(m[4])) bad.push(m[1] + '=' + m[4]);
+    if (m[4] !== undefined && !/^(?:\d+|true|false)$/.test(m[4])) bad.push(m[1] + '=' + m[4]);
     out[m[1]] = m[2] !== undefined ? m[2] : m[3] !== undefined ? m[3] : m[4];
   }
   return { params: out, variables: bad };
@@ -98,7 +105,7 @@ function ffprobe(file) {
 function check(md, opts) {
   opts = opts || {};
   var problems = [], warnings = [], notes = [];
-  var counts = { videos: 0, pairs: 0, screenshots: 0, media: 0, files: 0, bytes: 0, notRead: [] };
+  var counts = { videos: 0, clips: 0, players: 0, pairs: 0, screenshots: 0, media: 0, files: 0, bytes: 0, clipBytes: 0, notRead: [] };
   var parts = frontMatterAndBody(String(md));
   var body = parts.body;
   var slug = opts.slug || slugOf(parts.fm);
@@ -115,21 +122,22 @@ function check(md, opts) {
     for (var i = 0; i < dirs.length; i++) { var f = path.join(dirs[i], 'assets', 'images', slug || '', file); if (slug && fs.existsSync(f) && fs.statSync(f).isFile()) return f; }
     return null;
   }
-  function readFile(where, file, kind) { // kind: 'image' | 'poster' | 'video'
-    var ext = path.extname(file);
-    var okExt = kind === 'video' ? /\.(mp4|webm)$/i.test(file) : IMAGE_EXT.test(file);
-    if (!okExt) { problems.push(where + ': ' + file + ' is not an accepted ' + (kind === 'video' ? 'video (MP4 or WebM)' : 'image (PNG or WebP)') + ' file name'); return null; }
+  function readFile(where, file, kind) { // kind: 'image' | 'poster' | 'video' (a full player's file) | 'clip'
+    var ext = path.extname(file), isVid = kind === 'video' || kind === 'clip';
+    var okExt = isVid ? /\.(mp4|webm)$/i.test(file) : IMAGE_EXT.test(file);
+    if (!okExt) { problems.push(where + ': ' + file + (/\.gif$/i.test(file) ? ' is a GIF: not accepted, a clip is MP4 or WebM (a GIF is five to ten times the size and draws text worse)' : ' is not an accepted ' + (isVid ? 'video (MP4 or WebM)' : 'image (PNG or WebP)') + ' file name')); return null; }
     if (!dirs.length) { counts.notRead.push(file + ' (no asset folder given)'); return null; }
     var f = find(file);
     if (!f) { problems.push(where + ': ' + file + ' is not in ' + dirs.map(function (d) { return path.join(d, 'assets', 'images', slug || '?'); }).join(' or ')); return null; }
     var size = fs.statSync(f).size, mg = magicOk(f, ext);
     counts.files++; counts.bytes += size;
     if (!mg.ok) { problems.push(where + ': ' + file + ' ' + mg.why); return null; }
-    var warnAt = kind === 'video' ? LIMITS.videoWarnBytes : LIMITS.imageWarnBytes, failAt = kind === 'video' ? LIMITS.videoFailBytes : kind === 'poster' ? LIMITS.posterFailBytes : LIMITS.imageFailBytes;
+    var warnAt = kind === 'clip' ? LIMITS.clipWarnBytes : kind === 'video' ? LIMITS.videoWarnBytes : LIMITS.imageWarnBytes;
+    var failAt = kind === 'clip' ? LIMITS.clipFailBytes : kind === 'video' ? LIMITS.videoFailBytes : kind === 'poster' ? LIMITS.posterFailBytes : LIMITS.imageFailBytes;
     if (size > failAt) problems.push(where + ': ' + file + ' is ' + Math.round(size / 1024) + ' KB, over the ' + Math.round(failAt / 1024) + ' KB limit');
     else if (size > warnAt) warnings.push(where + ': ' + file + ' is ' + Math.round(size / 1024) + ' KB, over the ' + Math.round(warnAt / 1024) + ' KB target');
-    if (kind !== 'video' && /\.png$/i.test(file)) { var d = pngSize(f); if (d && d.w < 400) warnings.push(where + ': ' + file + ' is only ' + d.w + ' px wide; text in it will not be legible'); }
-    if (kind !== 'video' && /\.webp$/i.test(file)) counts.notRead.push(file + ' (WebP pixel size)');
+    if (!isVid && /\.png$/i.test(file)) { var d = pngSize(f); if (d && d.w < 400) warnings.push(where + ': ' + file + ' is only ' + d.w + ' px wide; text in it will not be legible'); }
+    if (!isVid && /\.webp$/i.test(file)) counts.notRead.push(file + ' (WebP pixel size)');
     return f;
   }
 
@@ -152,16 +160,32 @@ function check(md, opts) {
     if (P.caption && words(P.caption) < LIMITS.captionMinWords) problems.push(where + ': the caption is ' + words(P.caption) + ' words; say what it shows and why it matters (at least ' + LIMITS.captionMinWords + ')');
     if (kind === 'video-figure') {
       counts.videos++;
+      /* the form: an inline clip unless player="true"; a full player is the exception and carries its reason (player_why), which is not printed */
+      var isPlayer = P.player === 'true';
+      if (P.player !== undefined && P.player !== 'true' && P.player !== 'false') problems.push(where + ': player is ' + JSON.stringify(P.player) + '; the only value is "true" (the full player), and the default is the inline clip');
+      if (isPlayer) {
+        counts.players++;
+        if (words(P.player_why) < LIMITS.playerWhyMinWords) problems.push(where + ': a full player needs player_why, the reason this demo cannot be cut into 5 to 15 second step clips (at least ' + LIMITS.playerWhyMinWords + ' words; it is not printed, it is the report\'s media record)');
+      } else {
+        counts.clips++;
+        if (P.player_why) warnings.push(where + ': player_why is set but this is an inline clip (player="true" is what makes a full player)');
+      }
+      var fileKind = isPlayer ? 'video' : 'clip';
       if (P.text && words(P.text) < LIMITS.textMinWords) problems.push(where + ': the text alternative is ' + words(P.text) + ' words; describe what happens in the clip in order (at least ' + LIMITS.textMinWords + ')');
       if (P.text && P.caption && P.text.trim() === P.caption.trim()) problems.push(where + ': the text alternative repeats the caption; it describes the clip, the caption says why it matters');
       ['width', 'height'].forEach(function (k) { if (P[k] && !/^\d+$/.test(P[k])) problems.push(where + ': ' + k + ' ' + JSON.stringify(P[k]) + ' is not a whole number of pixels'); });
       if (/^\d+$/.test(P.width || '') && +P.width > LIMITS.videoMaxWidth) problems.push(where + ': width ' + P.width + ' is over ' + LIMITS.videoMaxWidth + ' px');
-      if (P.src && !/\.mp4$/i.test(P.src)) problems.push(where + ': src ' + P.src + ' is not an MP4');
-      if (P.webm && !/\.webm$/i.test(P.webm)) problems.push(where + ': webm ' + P.webm + ' is not a WebM');
+      if (P.src && !/\.mp4$/i.test(P.src)) problems.push(where + ': src ' + P.src + (/\.gif$/i.test(P.src) ? ' is a GIF: not accepted, a clip is MP4 or WebM (a GIF is five to ten times the size and draws text worse)' : ' is not an MP4'));
+      if (P.webm && !/\.webm$/i.test(P.webm)) problems.push(where + ': webm ' + P.webm + (/\.gif$/i.test(P.webm) ? ' is a GIF: not accepted' : ' is not a WebM'));
       if (P.seconds && !/^\d+$/.test(P.seconds)) problems.push(where + ': seconds ' + JSON.stringify(P.seconds) + ' is not a whole number');
-      var vf = P.src ? readFile(where, P.src, 'video') : null;
-      if (P.webm) readFile(where, P.webm, 'video');
+      else if (P.seconds && !isPlayer) {
+        if (+P.seconds > LIMITS.clipFailSeconds) problems.push(where + ': seconds says ' + P.seconds + ', over ' + LIMITS.clipFailSeconds + ' s: an inline clip is 5 to 15 s. Cut the demo into step clips, or, only if it cannot be cut, use player="true" with player_why');
+        else if (+P.seconds > LIMITS.clipWarnSeconds) warnings.push(where + ': seconds says ' + P.seconds + ', over the 15 s an inline clip should run');
+        else if (+P.seconds < LIMITS.clipMinSeconds) warnings.push(where + ': seconds says ' + P.seconds + ', under the 5 s of a clip; a screenshot may show it as well');
+      }
+      var vf = P.src ? readFile(where, P.src, fileKind) : null, wf = P.webm ? readFile(where, P.webm, fileKind) : null;
       if (P.poster) readFile(where, P.poster, 'poster');
+      if (!isPlayer) { var sz = Math.max(vf ? fs.statSync(vf).size : 0, wf ? fs.statSync(wf).size : 0); counts.clipBytes += sz; }
       if (vf) {
         var pr = ffprobe(vf);
         if (!pr) counts.notRead.push(P.src + ' (duration, codec and audio track: ffprobe ' + (FFPROBE ? 'could not read it' : 'is not installed') + ')');
@@ -172,8 +196,15 @@ function check(md, opts) {
             if (v.codec_name !== 'h264') problems.push(where + ': ' + P.src + ' is ' + v.codec_name + ', not H.264');
             if (P.width && P.height && (+v.width !== +P.width || +v.height !== +P.height)) problems.push(where + ': ' + P.src + ' is ' + v.width + 'x' + v.height + ' but the figure says ' + P.width + 'x' + P.height);
           }
-          if (dur > LIMITS.videoFailSeconds) problems.push(where + ': ' + P.src + ' runs ' + Math.round(dur) + ' s, over ' + LIMITS.videoFailSeconds + ' s');
-          else if (dur > LIMITS.videoWarnSeconds) warnings.push(where + ': ' + P.src + ' runs ' + Math.round(dur) + ' s, over the ' + LIMITS.videoWarnSeconds + ' s target');
+          if (isPlayer) {
+            if (dur > LIMITS.videoFailSeconds) problems.push(where + ': ' + P.src + ' runs ' + Math.round(dur) + ' s, over ' + LIMITS.videoFailSeconds + ' s');
+            else if (dur > LIMITS.videoWarnSeconds) warnings.push(where + ': ' + P.src + ' runs ' + Math.round(dur) + ' s, over the ' + LIMITS.videoWarnSeconds + ' s target');
+          } else {
+            if (dur > LIMITS.clipFailSeconds) problems.push(where + ': ' + P.src + ' runs ' + Math.round(dur) + ' s, over ' + LIMITS.clipFailSeconds + ' s: an inline clip is 5 to 15 s. Cut the demo into step clips, or, only if it cannot be cut, use player="true" with player_why');
+            else if (dur > LIMITS.clipWarnSeconds + 0.5) warnings.push(where + ': ' + P.src + ' runs ' + Math.round(dur) + ' s, over the ' + LIMITS.clipWarnSeconds + ' s an inline clip should run');
+            else if (dur < LIMITS.clipMinSeconds - 0.5) warnings.push(where + ': ' + P.src + ' runs ' + dur.toFixed(1) + ' s, under the ' + LIMITS.clipMinSeconds + ' s of a clip; a screenshot may show it as well');
+          }
+          if ((pr.streams || []).some(function (s) { return s.codec_type === 'audio'; })) warnings.push(where + ': ' + P.src + ' carries an audio track; a clip plays muted, so the track is dead weight (strip it with -an)');
         }
       }
     } else {
@@ -212,6 +243,13 @@ function check(md, opts) {
     }
   }
 
+  if (counts.clipBytes > LIMITS.reportClipWarnBytes) warnings.push('the report\'s inline clips add up to ' + Math.round(counts.clipBytes / 1024) + ' KB, over the ' + Math.round(LIMITS.reportClipWarnBytes / 1024) + ' KB a reader may be asked to fetch if they scroll past every one');
+  /* one clip per step, beside the paragraph it proves: two media includes with nothing between them are two clips stacked, not a step each */
+  var incs = [], re2 = /\{%-?\s*include\s+(video-figure|figure-pair)\.html\s+[\s\S]*?-?%\}/g, m2;
+  while ((m2 = re2.exec(body))) incs.push({ at: m2.index, end: m2.index + m2[0].length, kind: m2[1] });
+  for (var ii = 1; ii < incs.length; ii++) {
+    if (incs[ii].kind === 'video-figure' && incs[ii - 1].kind === 'video-figure' && !body.slice(incs[ii - 1].end, incs[ii].at).trim()) warnings.push('video-figure at line ' + lineOf(body, incs[ii].at) + ' follows another video-figure with no text between them; one clip per step, each beside the paragraph it proves');
+  }
   if (counts.notRead.length) notes.push('not read: ' + counts.notRead.join('; '));
   return { status: problems.length ? 'FAIL' : 'PASS', problems: problems, warnings: warnings, notes: notes, counts: counts, kind: vulnKind ? 'vulnerability-research' : 'threat', slug: slug };
 }

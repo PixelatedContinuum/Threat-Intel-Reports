@@ -695,6 +695,13 @@ main.content {
    image is hidden on screen and takes the video's place on paper. A pair is two columns from 700px up and one column under it (before above after). */
 .hl-post-content .hl-vfig__video { display: block; width: 100%; max-width: 100%; height: auto; margin: 0 auto; padding: 0; background: #000; border: 1px solid var(--hl-border-card); }
 .hl-post-content .hl-vfig .hl-vfig__print { display: none !important; }
+/* T-0721 P4f: the inline clip. A frame holds the video and its Pause/Play button (text, on the corner; in the middle of the poster for a reader who asked for reduced motion). */
+.hl-post-content .hl-vfig__frame { position: relative; line-height: 0; }
+.hl-post-content .hl-vfig__toggle { position: absolute; right: 10px; bottom: 10px; min-width: 64px; min-height: 44px; padding: 4px 16px; font: 600 var(--hl-fs-meta, 15px)/1.2 var(--hl-font-mono, monospace); letter-spacing: 0.04em; color: #e6edf3; background: rgba(13, 17, 23, 0.82); border: 1px solid rgba(230, 237, 243, 0.55); border-radius: 999px; cursor: pointer; }
+.hl-post-content .hl-vfig__toggle[hidden] { display: none !important; }
+.hl-post-content .hl-vfig__toggle:hover { background: rgba(13, 17, 23, 0.95); border-color: #e6edf3; }
+.hl-post-content .hl-vfig__toggle:focus-visible { outline: 2px solid #58a6ff; outline-offset: 2px; }
+.hl-post-content .hl-vfig--clip[data-clip-reduced] .hl-vfig__toggle { right: 50%; bottom: 50%; transform: translate(50%, 50%); min-width: 96px; min-height: 48px; padding: 8px 24px; font-size: 16px; }
 .hl-post-content .hl-vfig__text { margin: 8px 0 0; font-size: 0.82em; line-height: 1.55; color: var(--hl-text-secondary); text-align: left; }
 .hl-post-content .hl-vf-error { margin: 2rem 0; padding: 10px 14px; border: 2px solid #f85149; color: #f85149; }
 .hl-post-content .hl-fpair__cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
@@ -705,7 +712,7 @@ main.content {
 .hl-post-content .hl-fpair__item--after .hl-fpair__label { color: #4ade80; }
 @media (max-width: 699px) { .hl-post-content .hl-fpair__cols { grid-template-columns: minmax(0, 1fr); } }
 @media print {
-  .hl-post-content .hl-vfig__video { display: none !important; }
+  .hl-post-content .hl-vfig__video, .hl-post-content .hl-vfig__toggle { display: none !important; }
   .hl-post-content .hl-vfig .hl-vfig__print { display: block !important; width: 100%; height: auto; margin: 0 auto; }
   .hl-post-content .hl-vfig, .hl-post-content .hl-fpair { break-inside: avoid; }
 }

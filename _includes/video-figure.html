@@ -1,30 +1,43 @@
 {%- comment -%}
-  VIDEO FIGURE (T-0721 P4e). One short clip in a report, in the same place and with the same
+  VIDEO FIGURE (T-0721 P4e, inline clip default P4f). Proof video in a report, in the same place and with the same
   numbering a screenshot gets. Pairs with assets/css/custom.scss (VIDEO AND BEFORE/AFTER FIGURES),
-  assets/css/hl-report-tabs.css (the same block, tabbed pages and print), the pause-on-tab-change
-  hook in assets/js/hl-report-tabs.js, tools/report-tooling/check-media.js (the source lint) and
-  the media rows of check-browser-report.js.
+  assets/css/hl-report-tabs.css (the same block, tabbed pages and print), assets/js/hl-clips.js (scroll play),
+  the pause-on-tab-change hook in assets/js/hl-report-tabs.js, tools/report-tooling/check-media.js (the source lint)
+  and the media rows of check-browser-report.js.
 
-  PARAMETERS (all but webm and seconds are required; a missing one prints a visible build error in
-  place of the figure and the gates FAIL on it, because a video with no poster or no text
-  alternative is not a thing to ship quietly):
+  TWO FORMS, one include.
+    INLINE CLIP (the default): a 5 to 15 second loop that sits in the text beside the paragraph it proves. It is
+      muted, loops, plays inline, has no player controls, and plays only while it is scrolled into view
+      (assets/js/hl-clips.js: one shared IntersectionObserver). It is fetched only when it comes into view, never
+      from a tab that is not shown. A reader who has asked for reduced motion gets the poster and a visible Play
+      button instead of autoplay. A small Pause/Play button (text, keyboard reachable) stays on every clip so the
+      reader can stop a clip that moves for longer than five seconds.
+    FULL PLAYER (explicit opt-in, player="true"): the browser's own controls, no autoplay, no loop. For one demo that
+      cannot be cut into step clips. The report's media record says why; the lint wants the reason in player_why.
+
+  PARAMETERS (all but webm, seconds, player and player_why are required; a missing one prints a visible build error
+  in place of the figure and the gates FAIL on it, because a video with no poster or no text alternative is not a
+  thing to ship quietly):
     slug     the report's asset folder under /assets/images/
-    src      the MP4 (H.264) file name
+    src      the MP4 (H.264) file name. No GIF: a GIF is five to ten times the size and renders text worse
     webm     optional second source, a WebM file name; the browser takes the first it can play
-    poster   the still image shown until the reader presses play (PNG or WebP); required
+    poster   the still image shown until the clip plays (PNG or WebP); required
     width, height   the clip's pixel size; reserves the box so the page does not jump
     n        the figure number, continuous with the report's other figures
     caption  what the clip shows and why it matters (the figure-contract caption)
     text     a text alternative: what happens in the clip, in order, in prose
     seconds  optional, the clip's length, printed in the label
+    player   optional, "true" for the full-player form
+    player_why  required by the lint when player is "true": why this demo cannot be split into clips. Not printed.
 
-  WHAT IT EMITS. A <video> with controls, muted, playsinline, preload="none" (no byte of the clip
-  is fetched until the reader presses play, so a clip in a hidden tab or below the fold costs
-  nothing), no autoplay, no loop; the caption; the text alternative as plain text (it prints and is
-  read by every reader, not folded away); and, for print only, the poster as an image, because a
-  printed page cannot play. The fallback sentence inside the <video> (for a browser that cannot play it) is marked
-  data-rv-chrome: it is page chrome, not report text, and the completeness gate would otherwise
-  count its words as report words that were never painted. Quotes inside a parameter: wrap the value in the other kind of quote.
+  WHAT IT EMITS. Inline clip: figure.hl-vfig.hl-vfig--clip holding a <video> with muted, loop, playsinline, preload="none",
+  no controls and no autoplay attribute (the script starts it), its poster, width and height; the Pause/Play button
+  (hidden until the script has loaded); the caption; the text alternative as plain text (it prints and is read by every
+  reader, not folded away); and, for print only, the poster as an image, because a printed page cannot play. Full
+  player: figure.hl-vfig.hl-vfig--player, a <video> with controls, muted, playsinline, preload="none", no autoplay, no loop.
+  The fallback sentence inside the <video> (for a browser that cannot play it) and the button are marked
+  data-rv-chrome: they are page chrome, not report text, and the completeness gate would otherwise count their words as
+  report words that were never painted. Quotes inside a parameter: wrap the value in the other kind of quote.
   The caption and the text are escaped here (escape_once), so a placeholder written as
   &lt;pid&gt; stays as written and a bare angle bracket cannot break the block (figure-contract.md).
 {%- endcomment -%}
@@ -41,7 +54,10 @@
 <p class="hl-vf-error" role="alert"><strong>Video figure not built:</strong> missing{{ _vf_miss }}.</p>
 {%- else -%}
 {%- assign _vf_base = "/assets/images/" | append: include.slug | append: "/" -%}
-<figure class="hl-vfig" id="figure-{{ include.n }}">
+{%- assign _vf_player = false -%}
+{%- if include.player == true or include.player == "true" -%}{%- assign _vf_player = true -%}{%- endif -%}
+{%- if _vf_player -%}
+<figure class="hl-vfig hl-vfig--player" id="figure-{{ include.n }}">
 <video class="hl-vfig__video" controls muted playsinline preload="none" poster="{{ _vf_base | append: include.poster | relative_url }}" width="{{ include.width }}" height="{{ include.height }}" style="aspect-ratio: {{ include.width }} / {{ include.height }}" aria-describedby="figure-{{ include.n }}-text">
 {%- if include.webm and include.webm != "" -%}<source src="{{ _vf_base | append: include.webm | relative_url }}" type="video/webm">{%- endif -%}
 <source src="{{ _vf_base | append: include.src | relative_url }}" type="video/mp4">
@@ -51,4 +67,19 @@
 <figcaption><em>Figure {{ include.n }}: {{ include.caption | escape_once }}</em></figcaption>
 <p class="hl-vfig__text" id="figure-{{ include.n }}-text"><strong>Video{% if include.seconds and include.seconds != "" %}, {{ include.seconds }} seconds{% endif %}.</strong> {{ include.text | escape_once }}</p>
 </figure>
+{%- else -%}
+<figure class="hl-vfig hl-vfig--clip" id="figure-{{ include.n }}" data-hl-clip>
+<div class="hl-vfig__frame">
+<video class="hl-vfig__video" muted loop playsinline disablepictureinpicture disableremoteplayback preload="none" poster="{{ _vf_base | append: include.poster | relative_url }}" width="{{ include.width }}" height="{{ include.height }}" style="aspect-ratio: {{ include.width }} / {{ include.height }}" aria-describedby="figure-{{ include.n }}-text">
+{%- if include.webm and include.webm != "" -%}<source src="{{ _vf_base | append: include.webm | relative_url }}" type="video/webm">{%- endif -%}
+<source src="{{ _vf_base | append: include.src | relative_url }}" type="video/mp4">
+<span class="hl-vfig__fallback" data-rv-chrome data-pagefind-ignore>This browser cannot play the video. <a href="{{ _vf_base | append: include.src | relative_url }}">Download the MP4</a>. The text below describes it.</span>
+</video>
+<button type="button" class="hl-vfig__toggle" hidden data-rv-chrome data-pagefind-ignore aria-label="Play clip, figure {{ include.n }}">Play</button>
+</div>
+<img class="hl-vfig__print" src="{{ _vf_base | append: include.poster | relative_url }}" alt="" loading="lazy" width="{{ include.width }}" height="{{ include.height }}">
+<figcaption><em>Figure {{ include.n }}: {{ include.caption | escape_once }}</em></figcaption>
+<p class="hl-vfig__text" id="figure-{{ include.n }}-text"><strong>Video{% if include.seconds and include.seconds != "" %}, {{ include.seconds }} seconds{% endif %}.</strong> {{ include.text | escape_once }}</p>
+</figure>
+{%- endif -%}
 {%- endif -%}

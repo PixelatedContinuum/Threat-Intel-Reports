@@ -1,5 +1,5 @@
 'use strict';
-/* T-0721 P4e: the source lint for proof media (lib/check-media.js, check-media.js). Known positive: a vulnerability research report with
+/* T-0721 P4e (extended in P4f for the inline clip, the default video form): the source lint for proof media (lib/check-media.js, check-media.js). Known positive: a vulnerability research report with
    one video figure, one before/after pair and one screenshot figure, every file present, PASSES with its denominators. Known negatives:
    one fault each (a missing poster, a GIF poster, a raw <video>, the wrong asset folder, a thin caption, a text alternative that repeats the
    caption, a figure number used twice, a missing file, a renamed file whose bytes are not what its extension says, an oversize clip,
@@ -64,9 +64,14 @@ test('known negative: a missing poster, a missing text alternative and a missing
   assert.equal(r.status, 'FAIL'); assert.ok(has(r, /missing .*poster/)); assert.ok(has(r, /missing .*text/)); assert.ok(has(r, /missing .*width/));
 });
 test('known negative: a GIF poster, a GIF screenshot and an MPEG source are not accepted file names', () => {
-  assert.ok(has(run([VIDEO({ poster: 'poster.gif' })]), /poster\.gif is not an accepted image/));
-  assert.ok(has(run([PAIR({ before: 'before.gif' })]), /before\.gif is not an accepted image/));
+  assert.ok(has(run([VIDEO({ poster: 'poster.gif' })]), /poster\.gif is a GIF: not accepted/));
+  assert.ok(has(run([PAIR({ before: 'before.gif' })]), /before\.gif is a GIF: not accepted/));
   assert.ok(has(run([VIDEO({ src: 'clip.mov' })]), /clip\.mov is not an MP4/));
+  /* P4f: a GIF as the clip itself, and as a raw screenshot figure, are named as GIFs with the reason */
+  const gifClip = run([VIDEO({ src: 'demo.gif', webm: null })], Object.assign(GOOD_FILES(), { 'demo.gif': Buffer.from('GIF89a') }));
+  assert.equal(gifClip.status, 'FAIL'); assert.ok(has(gifClip, /demo\.gif is a GIF: not accepted, a clip is MP4 or WebM/), gifClip.problems.join(' | '));
+  assert.ok(has(run([SHOT(3).replace('shot.png', 'shot.gif')]), /shot\.gif is a GIF: not accepted/));
+  assert.equal(run([VIDEO()]).status, 'PASS', 'control: the same report with an MP4 PASSES');
 });
 test('known negative: a raw <video>, <iframe> or <source> in the report FAILS (the include carries the poster, controls, muted and text alternative)', () => {
   for (const tag of ['<video controls src="x.mp4"></video>', '<iframe src="x"></iframe>', '<source src="x.mp4">']) assert.ok(has(run([tag]), /raw </), tag);
@@ -90,13 +95,50 @@ test('known negative: a PNG renamed to .mp4 and a clip whose bytes are not a Web
   const r = run([VIDEO()], f);
   assert.ok(has(r, /clip\.mp4 is not an MP4/)); assert.ok(has(r, /clip\.webm is not a WebM/));
 });
-test('size limits: 1.6 MB of video is a warning, 3.2 MB is a FAIL; 250 KB of PNG is a warning, 700 KB is a FAIL', () => {
+test('size limits: a clip warns above 768 KB and FAILS above 1536 KB; a full player warns above 1536 KB and FAILS above 3072 KB; 250 KB of PNG is a warning, 700 KB is a FAIL', () => {
   const big = (n) => Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from('ftypisom'), Buffer.alloc(n)]);
-  const w = run([VIDEO()], Object.assign(GOOD_FILES(), { 'clip.mp4': big(1.6 * 1024 * 1024) })); assert.equal(w.status, 'PASS'); assert.ok(w.warnings.some((x) => /clip\.mp4 is 1\d{3} KB, over the 1536 KB target/.test(x)), w.warnings.join('|'));
-  const f = run([VIDEO()], Object.assign(GOOD_FILES(), { 'clip.mp4': big(3.2 * 1024 * 1024) })); assert.ok(has(f, /clip\.mp4 is \d+ KB, over the 3072 KB limit/));
+  const kb = (n) => n * 1024;
+  const cw = run([VIDEO()], Object.assign(GOOD_FILES(), { 'clip.mp4': big(kb(800)) })); assert.equal(cw.status, 'PASS'); assert.ok(cw.warnings.some((x) => /clip\.mp4 is 8\d\d KB, over the 768 KB target/.test(x)), cw.warnings.join('|'));
+  const cf = run([VIDEO()], Object.assign(GOOD_FILES(), { 'clip.mp4': big(kb(1600)) })); assert.ok(has(cf, /clip\.mp4 is \d+ KB, over the 1536 KB limit/), cf.problems.join('|'));
+  const cok = run([VIDEO()], Object.assign(GOOD_FILES(), { 'clip.mp4': big(kb(700)) })); assert.equal(cok.status, 'PASS'); assert.ok(!cok.warnings.some((x) => /clip\.mp4/.test(x)), 'control: 700 KB is inside the clip target');
+  const W = 'this demo is one continuous login flow that cannot be cut without losing the state it builds up';
+  const pw = run([VIDEO({ player: 'true', player_why: W })], Object.assign(GOOD_FILES(), { 'clip.mp4': big(kb(1600)) })); assert.equal(pw.status, 'PASS', pw.problems.join('|')); assert.ok(pw.warnings.some((x) => /clip\.mp4 is 1\d{3} KB, over the 1536 KB target/.test(x)), pw.warnings.join('|'));
+  const pf = run([VIDEO({ player: 'true', player_why: W })], Object.assign(GOOD_FILES(), { 'clip.mp4': big(kb(3200)) })); assert.ok(has(pf, /clip\.mp4 is \d+ KB, over the 3072 KB limit/));
   const png = (n) => Buffer.concat([PNG, Buffer.alloc(n)]);
-  const pw = run([PAIR()], Object.assign(GOOD_FILES(), { 'before.png': png(250 * 1024) })); assert.equal(pw.status, 'PASS'); assert.ok(pw.warnings.some((x) => /before\.png .* over the 200 KB target/.test(x)));
-  const pf = run([PAIR()], Object.assign(GOOD_FILES(), { 'before.png': png(700 * 1024) })); assert.ok(has(pf, /before\.png is \d+ KB, over the 600 KB limit/));
+  const iw = run([PAIR()], Object.assign(GOOD_FILES(), { 'before.png': png(250 * 1024) })); assert.equal(iw.status, 'PASS'); assert.ok(iw.warnings.some((x) => /before\.png .* over the 200 KB target/.test(x)));
+  const imf = run([PAIR()], Object.assign(GOOD_FILES(), { 'before.png': png(700 * 1024) })); assert.ok(has(imf, /before\.png is \d+ KB, over the 600 KB limit/));
+});
+test('P4f form: the default is the inline clip; player="true" is the full player and needs player_why; a stray value is refused', () => {
+  const W = 'this demo is one continuous login flow that cannot be cut without losing the state it builds up';
+  const clip = run([VIDEO()]); assert.equal(clip.status, 'PASS', clip.problems.join('|')); assert.equal(clip.counts.clips, 1); assert.equal(clip.counts.players, 0);
+  const pl = run([VIDEO({ player: 'true', player_why: W })]); assert.equal(pl.status, 'PASS', pl.problems.join('|')); assert.equal(pl.counts.clips, 0); assert.equal(pl.counts.players, 1);
+  const bare = CM.check(REPORT(['{% include video-figure.html slug="' + SLUG + '" src="clip.mp4" poster="poster.png" width="1280" height="720" n="1" player=true player_why="' + W + '" caption="A request with no credential returns the signed-in page on the vulnerable build." text="The clip opens on the sign-in page of the vulnerable build, a request is sent, the server answers 200 and shows the page." %}']), { assetDirs: [assets(GOOD_FILES())] });
+  assert.equal(bare.status, 'PASS', bare.problems.join('|')); assert.equal(bare.counts.players, 1, 'the bare word true is a literal, not a Liquid variable');
+  const noWhy = run([VIDEO({ player: 'true' })]); assert.equal(noWhy.status, 'FAIL'); assert.ok(has(noWhy, /a full player needs player_why/));
+  assert.ok(has(run([VIDEO({ player: 'true', player_why: 'too long' })]), /needs player_why/), 'a two word reason is not a reason');
+  assert.ok(has(run([VIDEO({ player: 'yes', player_why: W })]), /player is "yes"; the only value is "true"/));
+  assert.ok(run([VIDEO({ player_why: W })]).warnings.some((w) => /player_why is set but this is an inline clip/.test(w)));
+});
+test('P4f length: a clip declared over 20 s FAILS, over 15 s warns, under 5 s warns; the same 25 s as a full player is not held to the clip length', () => {
+  const W = 'this demo is one continuous login flow that cannot be cut without losing the state it builds up';
+  const f = run([VIDEO({ seconds: '25' })]); assert.equal(f.status, 'FAIL'); assert.ok(has(f, /seconds says 25, over 20 s: an inline clip is 5 to 15 s.*player="true" with player_why/), f.problems.join('|'));
+  const w = run([VIDEO({ seconds: '18' })]); assert.equal(w.status, 'PASS'); assert.ok(w.warnings.some((x) => /seconds says 18, over the 15 s/.test(x)));
+  const sh = run([VIDEO({ seconds: '3' })]); assert.equal(sh.status, 'PASS'); assert.ok(sh.warnings.some((x) => /seconds says 3, under the 5 s/.test(x)));
+  const ok = run([VIDEO({ seconds: '12' })]); assert.equal(ok.status, 'PASS'); assert.deepEqual(ok.warnings, [], 'control: 12 s is a clip, with no warning');
+  const pl = run([VIDEO({ seconds: '25', player: 'true', player_why: W })]); assert.equal(pl.status, 'PASS', pl.problems.join('|'));
+});
+test('P4f stacking: two clips with no text between them warn (one clip per step, beside the paragraph it proves); with a paragraph between them there is no warning', () => {
+  const stacked = run([VIDEO({ n: '1' }) + '\n\n' + VIDEO({ n: '2' })]);
+  assert.equal(stacked.status, 'PASS'); assert.ok(stacked.warnings.some((x) => /follows another video-figure with no text between them/.test(x)), stacked.warnings.join('|'));
+  const spaced = run([VIDEO({ n: '1' }), 'The second step sends the same request after the permission is removed.', VIDEO({ n: '2' })]);
+  assert.equal(spaced.status, 'PASS'); assert.ok(!spaced.warnings.some((x) => /no text between/.test(x)), 'control');
+});
+test('P4f total: six 760 KB clips add up to more than 4 MB and warn once; three do not', () => {
+  const big = Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from('ftypisom'), Buffer.alloc(760 * 1024)]);
+  const files = Object.assign(GOOD_FILES(), { 'clip.mp4': big, 'clip.webm': WEBM });
+  const mk = (k) => Array.from({ length: k }, (_, i) => (i ? 'Step text ' + i + '.\n\n' : '') + VIDEO({ n: String(i + 1) }));
+  const six = run(mk(6), files); assert.equal(six.status, 'PASS', six.problems.join('|')); assert.equal(six.counts.clips, 6); assert.ok(six.warnings.some((x) => /inline clips add up to \d+ KB, over the 4096 KB/.test(x)), six.warnings.join('|'));
+  const three = run(mk(3), files); assert.ok(!three.warnings.some((x) => /add up to/.test(x)), 'control: three clips (2.2 MB) do not warn');
 });
 test('known negative: a Liquid variable where a literal belongs, equal labels, the same file twice, a thin alt', () => {
   const r = CM.check(REPORT(['{% include video-figure.html slug=page.slug src="clip.mp4" poster="poster.png" width="1280" height="720" n="1" caption="A request with no credential returns the signed-in page on the vulnerable build." text="The clip opens on the sign-in page of the vulnerable build, a request is sent, the server answers 200 and shows the page." %}']), { assetDirs: [assets(GOOD_FILES())] });
@@ -119,7 +161,7 @@ test('the CLI prints one verdict line with the denominators and exits 0 on PASS 
   const dir = assets(GOOD_FILES()); const f = path.join(dir, 'index.md'); fs.writeFileSync(f, REPORT([VIDEO(), PAIR()]));
   const cli = path.join(__dirname, '..', 'check-media.js');
   const ok = cp.spawnSync('node', [cli, f, '--assets', dir], { encoding: 'utf8' });
-  assert.equal(ok.status, 0, ok.stdout); assert.match(ok.stdout, /^PASS  media in .* 1 video figure\(s\), 1 before\/after pair\(s\), 0 screenshot figure\(s\); 5 file\(s\) read/);
+  assert.equal(ok.status, 0, ok.stdout); assert.match(ok.stdout, /^PASS  media in .* 1 video figure\(s\) \(1 inline clip, 0 full player\), 1 before\/after pair\(s\), 0 screenshot figure\(s\); 5 file\(s\) read/);
   fs.writeFileSync(f, REPORT([VIDEO({ poster: null })]));
   const bad = cp.spawnSync('node', [cli, f, '--assets', dir], { encoding: 'utf8' });
   assert.equal(bad.status, 1); assert.match(bad.stdout, /FAIL .*FAIL  video-figure at line \d+: missing poster/s);
@@ -135,4 +177,19 @@ test('ffprobe, when present: a clip that is not H.264, or whose size differs fro
   assert.equal(rep('good.mp4', '640', '360').status, 'PASS', rep('good.mp4', '640', '360').problems.join('|'));
   assert.ok(has(rep('mpeg.mp4', '640', '360'), /mpeg4, not H\.264/));
   assert.ok(has(rep('good.mp4', '1280', '720'), /is 640x360 but the figure says 1280x720/));
+});
+test('P4f ffprobe, when present: a 22 s clip FAILS, an 18 s clip warns, a 2 s clip warns, a clip with an audio track warns; a 10 s silent clip is clean (skipped without ffmpeg)', (t) => {
+  if (cp.spawnSync('ffprobe', ['-version']).status !== 0 || cp.spawnSync('ffmpeg', ['-version']).status !== 0) return t.skip('NOT CHECKED: ffmpeg or ffprobe is not installed');
+  const dir = assets(GOOD_FILES()); const d = path.join(dir, 'assets', 'images', SLUG);
+  const mk = (out, secs, audio) => cp.spawnSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=blue:s=640x360:r=2:d=' + secs].concat(audio ? ['-f', 'lavfi', '-i', 'sine=d=' + secs, '-c:a', 'aac', '-shortest'] : ['-an'], ['-c:v', 'libx264', '-pix_fmt', 'yuv420p', path.join(d, out)]));
+  for (const [f, secs, au] of [['s10.mp4', 10, false], ['s22.mp4', 22, false], ['s18.mp4', 18, false], ['s2.mp4', 2, false], ['aud.mp4', 8, true]]) assert.equal(mk(f, secs, au).status, 0, f);
+  const rep = (src) => CM.check(REPORT([VIDEO({ src, webm: null, width: '640', height: '360', seconds: null })]), { assetDirs: [dir] });
+  const ok = rep('s10.mp4'); assert.equal(ok.status, 'PASS', ok.problems.join('|')); assert.deepEqual(ok.warnings, []);
+  const over = rep('s22.mp4'); assert.equal(over.status, 'FAIL'); assert.ok(has(over, /s22\.mp4 runs 22 s, over 20 s: an inline clip is 5 to 15 s/), over.problems.join('|'));
+  assert.ok(rep('s18.mp4').warnings.some((x) => /s18\.mp4 runs 18 s, over the 15 s an inline clip should run/.test(x)));
+  assert.ok(rep('s2.mp4').warnings.some((x) => /s2\.mp4 runs 2\.0 s, under the 5 s/.test(x)));
+  assert.ok(rep('aud.mp4').warnings.some((x) => /aud\.mp4 carries an audio track/.test(x)));
+  const WY = 'this demo is one continuous login flow that cannot be cut without losing the state it builds up';
+  const pl = CM.check(REPORT([VIDEO({ src: 's22.mp4', webm: null, width: '640', height: '360', seconds: null, player: 'true', player_why: WY })]), { assetDirs: [dir] });
+  assert.equal(pl.status, 'PASS', 'control: the same 22 s file as a full player is inside the player limit: ' + pl.problems.join('|'));
 });

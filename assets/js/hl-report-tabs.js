@@ -545,10 +545,13 @@
   function pauseHiddenVideos() {
     content.querySelectorAll('video').forEach(function (v) { if (!v.paused && v.closest('[hidden]')) { try { v.pause(); } catch (e) { /* no media stack (jsdom) */ } } });
   }
+  // T-0721 P4f: tell hl-clips.js that a tab was opened or the one-page switch moved the sections, so each inline clip is observed afresh (a moved video is paused by the browser and a tab change alters what is shown).
+  function announceLayout() { try { document.dispatchEvent(new Event('hl:layout')); } catch (e) { /* no Event constructor */ } }
   function select(i) {
     active = i; currentSection = null; page.dataset.rvHue = TOKENS[i];
     tabs.forEach(function (tab, j) { tab.setAttribute('aria-selected', String(i === j)); tab.tabIndex = i === j ? 0 : -1; panels[j].hidden = i !== j; });
     pauseHiddenVideos();
+    announceLayout();
     if (phone.matches && tabs[i] && tablist.scrollWidth > tablist.clientWidth + 1) { var tl = tabs[i].offsetLeft - tablist.offsetLeft - (tablist.clientWidth - tabs[i].offsetWidth) / 2; tablist.scrollLeft = Math.max(0, tl); }
     currentLabel.textContent = NAMES[i]; menuLinks.forEach(function (a, j) { if (j === i) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); closeMenu(false); fillMenuSections(); measureBar(); updateProgress(); clearLink();
   }
@@ -569,7 +572,7 @@
       tablist.hidden = false; oneLink.textContent = 'Read as one page'; oneLink.href = '#one-page'; select(active);
       if (typeof readBtn !== 'undefined' && readBtn) { readBtn.href = '#one-page'; readBtn.querySelector('.hl-quicklink__label').textContent = 'Read the full report'; }
     }
-    closeMenu(false); measureBar(); updateProgress();
+    closeMenu(false); measureBar(); updateProgress(); announceLayout();
   }
   function measureBar() {
     if (!document || !document.documentElement) return;

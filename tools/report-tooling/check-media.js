@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 
-/* CLI for the proof-media source lint (T-0721 P4e). Usage:
+/* CLI for the proof-media source lint (T-0721 P4e; clips and players counted apart from P4f). Usage:
      node check-media.js <report index.md | folder> [--assets DIR]... [--silent-if-none]
    --assets DIR: a folder laid out as the site lays its assets (DIR/assets/images/<slug>/file); repeatable. The checkout's
    own assets/ folder is always looked in too. With no file readable the files are counted as not read.
@@ -25,7 +25,7 @@ try { md = fs.readFileSync(file, 'utf8'); } catch (e) { console.log('NOT CHECKED
 var r = CM.check(md, { assetDirs: dirs });
 var c = r.counts;
 if (silent && r.status === 'PASS' && c.media === 0) process.exit(0);
-console.log(r.status + '  media in ' + file + ' (' + r.kind + '): ' + c.videos + ' video figure(s), ' + c.pairs + ' before/after pair(s), ' + c.screenshots + ' screenshot figure(s); ' + c.files + ' file(s) read, ' + Math.round(c.bytes / 1024) + ' KB' +
+console.log(r.status + '  media in ' + file + ' (' + r.kind + '): ' + c.videos + ' video figure(s) (' + c.clips + ' inline clip, ' + c.players + ' full player), ' + c.pairs + ' before/after pair(s), ' + c.screenshots + ' screenshot figure(s); ' + c.files + ' file(s) read, ' + Math.round(c.bytes / 1024) + ' KB' +
   (r.problems.length ? '; ' + r.problems.length + ' problem(s)' : '') + (r.warnings.length ? '; ' + r.warnings.length + ' warning(s)' : ''));
 r.problems.forEach(function (p) { console.log('   FAIL  ' + p); });
 r.warnings.forEach(function (w) { console.log('   WARN  ' + w); });

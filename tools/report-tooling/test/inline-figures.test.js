@@ -33,12 +33,13 @@ test('no report opts back to the dashboard (site rollout, Joseph 2026-11-15); th
   for (const d of PREVIEWS) assert.match(frontMatter(read('reports/' + d + '/index.md')), /^figures: inline$/m, d);
 });
 
-test('the cache-busters moved with what changed: both to 20261211.1 (T-1199 replayed T-0721, which changed the script and the stylesheet, over T-0973)', () => {
-  /* T-0973 and before it T-0680 changed the stylesheet only, so only its query moved; T-0721 (kind tabs, browser-gate reads, ADVISORY label, video figures and pairs) changed both. */
+test('the cache-busters moved with what changed: both to 20261211.2 (T-0721 P4f: the inline clip changed the stylesheet and the layout announcement in the tab script; 20261127.1 was the P4e video figure)', () => {
+  /* T-0680 changes the stylesheet only, so only its query moves; the two carried the same value while every
+     change touched both (77b2887 and before it). */
   const a = read('_layouts/post.html').match(/hl-report-tabs\.js' \| relative_url \}\}\?v=([0-9.]+)/)[1];
   const b = read('_includes/default/head.liquid').match(/hl-report-tabs\.css' \| relative_url \}\}\?v=([0-9.]+)/)[1];
-  assert.equal(b, '20261211.1');
-  assert.equal(a, '20261211.1');
+  assert.equal(b, '20261211.2');
+  assert.equal(a, '20261211.2');
 });
 
 test('every rule the inline block adds to the stylesheet is scoped under .hl-figs-inline, so no other report can see it', () => {
