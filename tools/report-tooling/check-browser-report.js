@@ -915,8 +915,9 @@ function shapesInPage(SPECS, ALT) {
       tiles.push(first + ' to ' + last);
     }
   } else {
-    var meta = [].slice.call(document.querySelectorAll('.hl-rv-source > p')).map(txt).filter(function (t) { return /^(Campaign Identifier|Last Updated|Threat Level):/.test(t); }).join(' ');
-    var th = meta.match(/(?:^|\s)Threat Level:\s*(CRITICAL|HIGH|MEDIUM|MODERATE|LOW)\b/i); if (th) tiles.push(th[1]);
+    var meta = [].slice.call(document.querySelectorAll('.hl-rv-source > p')).map(txt).filter(function (t) { return /^(Campaign Identifier|Advisory|Last Updated|Threat Level|Highest Severity):/.test(t); }).join(' ');
+    /* the severity word comes from "Threat Level:" (a threat report) or "Highest Severity:" (a vulnerability research report, report-structure-template); the layout reads both the same way (hl-report-tabs.js, severityLine) */
+    var th = meta.match(/(?:^|\s)(?:Threat Level|Highest Severity):\s*(CRITICAL|HIGH|MEDIUM|MODERATE|LOW)\b/i); if (th) tiles.push(th[1]);
     var risks = (tabs.overview || []).filter(function (m) { return m.valid && m.headers.some(function (h) { return /^(Risk (Dimension|Factor)|Dimension)$/i.test(h); }) && m.headers.some(function (h) { return /^Score|^Rating/i.test(h); }); });
     var overall = null;
     risks.forEach(function (m) { if (overall) return; var nc = col(m, /^(Risk (Dimension|Factor)|Dimension)$/i), sc = col(m, /^Score|^Rating/i);

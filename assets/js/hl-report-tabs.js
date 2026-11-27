@@ -305,6 +305,11 @@
   var RISK_WORDS = { LOW: 1, MEDIUM: 2, MODERATE: 2, HIGH: 3, CRITICAL: 4 };
   // T-0637 (p7): the level the stylesheet colours the threat fact by (low green, medium and moderate yellow, high and critical red); a level not in this list gets no attribute and keeps the impact red.
   var THREAT_LEVELS = { LOW: 'low', MEDIUM: 'medium', MODERATE: 'medium', HIGH: 'high', CRITICAL: 'critical' };
+  // The header block that opens a report (no h2). A threat report carries "Threat Level: X"; a vulnerability research report (header opens on "Advisory:",
+  // report-structure-template) carries "Highest Severity: X". One severity word, read the same way from either line, and labelled by the line it came from.
+  var HEADER_LINE = /^(Campaign Identifier|Advisory|Last Updated|Threat Level|Highest Severity):/, SEVERITY_LINE = /(?:^|\s)(Threat Level|Highest Severity):\s*(CRITICAL|HIGH|MEDIUM|MODERATE|LOW)\b/i;
+  function headerParagraphs() { return sections.flatMap(function (s) { return Array.from(s.node.children); }).filter(function (n) { return n.tagName === 'P' && HEADER_LINE.test(text(n)); }); }
+  function severityLine(paras) { var m = paras.map(text).join(' ').match(SEVERITY_LINE); return m ? { word: m[2], line: /^highest/i.test(m[1]) ? 'Highest Severity' : 'Threat Level' } : null; }
   function parseScore(value) {
     var t = String(value).replace(/\s+/g, ' ').trim(), n = t.match(/^(\d+(?:\.\d+)?)\s*(?:\/\s*(\d+(?:\.\d+)?)|out of\s*(\d+(?:\.\d+)?))?/);
     if (n) return { text: t, num: +n[1], max: +(n[2] || n[3] || 10), rest: t.slice(n[0].length).replace(/^[\s,;:()\-]+|[\s,;:()\-]+$/g, '') };
@@ -329,11 +334,7 @@
     var found = []; text(para).replace(/(\d+(?:\.\d+)?)\s*(?:\/|out of)\s*10\b/g, function (_, n) { if (found.indexOf(n) < 0) found.push(n); });
     return found.length === 1 ? { value: found[0] + '/10', rest: '', from: text(sec.heading) + ', its first paragraph', model: null, heading: sec.heading } : null;
   }
-  var threatLevel = (function () {
-    var m = sections.flatMap(function (s) { return Array.from(s.node.children); }).filter(function (n) { return n.tagName === 'P' && /^(Campaign Identifier|Last Updated|Threat Level):/.test(text(n)); })
-      .map(text).join(' ').match(/(?:^|\s)Threat Level:\s*(CRITICAL|HIGH|MEDIUM|MODERATE|LOW)\b/i);
-    return m ? m[1] : null;
-  })();
+  var severity = severityLine(headerParagraphs()), threatLevel = severity ? severity.word : null, severityName = severity ? severity.line : '';
   function tacticName(value) { return value.replace(/\s*\(?T\d{4}.*$/, '').replace(/\s*[·:|/-]\s*$/, '').trim(); }
   var TACTIC_ORDER = ['Reconnaissance', 'Resource Development', 'Initial Access', 'Execution', 'Persistence', 'Privilege Escalation', 'Stealth', 'Defense Evasion', 'Credential Access', 'Discovery', 'Lateral Movement', 'Collection', 'Command and Control', 'Exfiltration', 'Defense Impairment', 'Impact'];
   // The chronology as dated events: the date text as printed, the observation, and a coordinate where the date parses (the visible date keeps its own qualifier).
@@ -1224,8 +1225,8 @@
         }
       } else {
         // Fallback set, from the data this report has: threat level, overall risk score, distinct ATT&CK techniques, detection rules, IOC entries. A tile with no source is not drawn.
-        if (threatLevel) { tile(tiles, threatLevel, 'threat level', 'The Threat Level line at the top of the report.', 'overview', 'threat level',
-          { kind: 'threat', level: THREAT_LEVELS[threatLevel.toUpperCase()], from: 'the report\'s Threat Level line', noLink: true, viz: { parts: [1, 2, 3, 4].map(function (n) { return { n: 1, cls: n <= (RISK_WORDS[threatLevel.toUpperCase()] || 0) ? 'on' : 'off' }; }) } }); count++; }
+        if (threatLevel) { tile(tiles, threatLevel, severityName.toLowerCase(), 'The ' + severityName + ' line at the top of the report.', 'overview', severityName.toLowerCase(),
+          { kind: 'threat', level: THREAT_LEVELS[threatLevel.toUpperCase()], from: 'the report\'s ' + severityName + ' line', noLink: true, viz: { parts: [1, 2, 3, 4].map(function (n) { return { n: 1, cls: n <= (RISK_WORDS[threatLevel.toUpperCase()] || 0) ? 'on' : 'off' }; }) } }); count++; }
         var overall = overallRisk();
         if (overall) { var hid = overall.heading && overall.heading.id;
           tile(tiles, overall.value, 'overall risk score', 'The report\'s own overall score for the toolkit or campaign, read as printed; not computed here.', 'overview', 'risk score',
@@ -1708,10 +1709,10 @@
   // Older figure-nav adds its own chips before this deferred script. They are
   // navigation chrome, not words of the report.
   content.querySelectorAll('.hl-fignav').forEach(function (n) { n.setAttribute('data-rv-chrome', ''); n.setAttribute('data-pagefind-ignore', ''); });
-  var metadata = sections.flatMap(function (s) { return Array.from(s.node.children); }).filter(function (n) { return n.tagName === 'P' && /^(Campaign Identifier|Last Updated|Threat Level):/.test(text(n)); });
+  var metadata = headerParagraphs();
   metadata.forEach(function (p) { p.classList.add('hl-rv-metadata'); });
-  var level = metadata.map(text).join(' ').match(/(?:^|\s)Threat Level:\s*(CRITICAL|HIGH|MEDIUM|MODERATE|LOW)\b/i);
-  if (level) { var masthead = document.querySelector('.hl-post-header__eyebrow'); if (masthead) make('span', 'hl-rv-threat', 'Threat Level: ' + level[1], masthead); }
+  var level = severityLine(metadata);
+  if (level) { var masthead = document.querySelector('.hl-post-header__eyebrow'); if (masthead) make('span', 'hl-rv-threat', level.line + ': ' + level.word, masthead); }
   var printStyle = make('style', '', null, document.body);
   var printTitle = text(document.querySelector('.hl-post-header__title'));
   var canonical = document.querySelector('link[rel=canonical]');
