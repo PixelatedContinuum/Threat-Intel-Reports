@@ -89,7 +89,7 @@ sys.exit(rc)
 
 const NODE_TOOLS = ['check-report', 'generate-detection-manifests', 'check-detection-manifest', 'lib/check-figure-nav', 'lib/check-tiers',
   'check-tabs', 'check-wire', 'check-ioc-feeds', 'generate-detection-attack', 'check-detection-attack', 'check-companions',
-  'check-defang'];
+  'check-catalog-kind', 'check-defang'];
 
 function w(p, text, mode) {
   fs.mkdirSync(path.dirname(p), { recursive: true });

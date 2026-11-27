@@ -61,7 +61,7 @@
 #   1i    check_victim_naming.py --slug
 #   5     check_victim_naming.py --publish; the UTA activity-log precondition (check-preview-files.js uta-log)
 #   5     new-report-gates.sh on the vault folder, then on the site folder with the vault copy as baseline
-#   5     check-companions.js, check-defang.js on the site report folder
+#   5     check-companions.js, check-catalog-kind.js, check-defang.js on the site report folder
 #   The case_ledger precondition of Step 5 is the 0a command: it ran first and is not run twice.
 # Not run, left to the person: writing the report, detection file, IOC feed and catalog entry; propose-tabs.js --write;
 # 1m (a curation file); the UTA activity-log ROW (only that the log names the slug is checked); the commit and push of the
@@ -86,7 +86,7 @@
 #     4g-generate/check-xref  4d-suricata-generate, 4d-suricata-validate (exit 3 is NOT CHECKED), 4d-suricata-publish, 4d-feed-shipped
 #     align-offline  4b-metrics, 4b-impact  4c-social-card, 4c-thumbnail  6-stix-generate, 6-bundle-safety, 6-bundle-staleness,
 #     6-stix-index, 6-public-copy, 6-public-bundle-safety  1i-victim-naming (again, after the public copy)  4h-generate/check-misp,
-#     4h-generate/check-stix-manifest  1a 1c 1d 1h 5-victim-publish 5-uta-log 5-gates-vault 5-gates-site 5-companions
+#     4h-generate/check-stix-manifest  1a 1c 1d 1h 5-victim-publish 5-uta-log 5-gates-vault 5-gates-site 5-companions 5-catalog-kind
 #     5-defang (the preview's gates over the flipped files)  5c-sponsors (informational NOT CHECKED: never stops the run)
 #     7-site-commit  7-stix-commit
 #   NOT APPLICABLE for a vulnerability research report: 0-stix-clean, 2-tlp-clear, 4f, the Step 6 steps, 7-stix-commit; 1f, 4g, 4b and
@@ -347,6 +347,7 @@ run_all() {
     step 5-gates-site -- bash "$T/new-report-gates.sh" "$REPO/reports/$SLUG" --out "$OUT/gates-site" ${gv[@]+"${gv[@]}"} || return 1
   fi
   step 5-companions -- "$N" "$T/check-companions.js" --root "$REPO" || return 1
+  step 5-catalog-kind -- "$N" "$T/check-catalog-kind.js" || return 1
   step 5-defang -- "$N" "$T/check-defang.js" "$REPO/reports/$SLUG" || return 1
   return 0
 }
@@ -577,6 +578,7 @@ run_golive() {
     step 5-gates-site -- bash "$T/new-report-gates.sh" "$REPO/reports/$SLUG" --out "$OUT/gates-site" ${gv[@]+"${gv[@]}"} || return 1
   fi
   step 5-companions -- "$N" "$T/check-companions.js" --root "$REPO" || return 1
+  step 5-catalog-kind -- "$N" "$T/check-catalog-kind.js" || return 1
   step 5-defang -- "$N" "$T/check-defang.js" "$REPO/reports/$SLUG" || return 1
   step 5c-sponsors --info-nc --cwd "$WF" -- "$PY" "$WF/.claude/scripts/check_sponsor_interests.py" --slug "$SLUG" || return 1
 

@@ -75,6 +75,12 @@ var CHECKS = {
     cmd: 'check-actors.js',
     why: '_data/actors.yml, its generated index, an actor page or its Navigator layer, the catalog, a report or a detection page is staged'
   },
+  'catalog-kind': {
+    id: 'catalog-kind',
+    label: 'catalog kind',
+    cmd: 'check-catalog-kind.js',
+    why: '_data/catalog.yml is staged (T-0838, S8-16(4): it was in neither the hook nor CI)'
+  },
   tags: {
     id: 'tags',
     label: 'catalog tags',
@@ -180,6 +186,10 @@ function plan(paths, opts) {
        Theft" while four published entries still said "Credential Theft", with
        the gate never asked. */
     if (p === '_data/catalog.yml' || p === '_data/tags.yml') want.tags = true;
+    /* The catalog's `kind` field (T-0838, S8-16(4)): an entry whose report is a vulnerability research
+       report must carry kind: vuln-research and the reverse. The gate ran in neither this hook nor CI;
+       it costs one yaml read. A parked (commented) entry is not parsed, so it passes until go-live. */
+    if (p === '_data/catalog.yml') want['catalog-kind'] = true;
     /* The actor index derives from the hand-written record, the catalog (which
        says which reports are published), every report (its mentions and its
        ATT&CK table) and the detection pages (their mentions), and writes stub

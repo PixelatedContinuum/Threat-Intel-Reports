@@ -86,6 +86,24 @@ const CATALOG = (kind) => 'entries:\n  - title: "A"\n    date: 2026-12-01\n    s
   '    report_url: /reports/a/\n' + (kind ? '    kind: ' + kind + '\n' : '');
 const THREAT_REPORT = FM + '**Campaign Identifier:** X<br>\n**Threat Level:** HIGH\n\n## 1. Executive Summary\n{: .hl-tier-1}\n\nText.\n';
 
+test('a staged catalog is routed to check-catalog-kind.js: an unknown kind is blocked, the same catalog without it passes (control)', () => {
+  const bad = scratch({ 'reports/a/index.md': THREAT_REPORT, '_data/catalog.yml': CATALOG('advisory') },
+    ['_data/catalog.yml'], ['reports/a/index.md']);
+  try {
+    const r = PS.hook(bad);
+    assert.match(rowOf(r.stdout, 'catalog kind'), /^\s*FAIL\s/, r.stdout);
+    assert.match(r.stdout, /kind "advisory" is not one of/, r.stdout);
+    assert.match(r.stdout, /COMMIT BLOCKED/, r.stdout);
+    assert.strictEqual(r.status, 1);
+  } finally { PS.rmRoot(bad); }
+  const good = scratch({ 'reports/a/index.md': THREAT_REPORT, '_data/catalog.yml': CATALOG(null) },
+    ['_data/catalog.yml'], ['reports/a/index.md']);
+  try {
+    const r = PS.hook(good);
+    assert.match(rowOf(r.stdout, 'catalog kind'), /^\s*PASS\s/, r.stdout);
+  } finally { PS.rmRoot(good); }
+});
+
 test('control: a staged README alone routes neither the tabs row nor the catalog kind row', () => {
   const root = scratch({ 'README.md': 'x\n' }, ['README.md']);
   try {

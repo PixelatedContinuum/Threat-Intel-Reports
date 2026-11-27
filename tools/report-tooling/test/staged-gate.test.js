@@ -49,7 +49,7 @@ test('a catalog edit routes to the index, the viewer tables AND the tag gate',
     // Publication status gates the first two; the tag vocabulary gates the third,
     // because the catalog is the only place a retired spelling can come back.
     var p = SG.plan(['_data/catalog.yml']);
-    assert.deepEqual(ids(p), ['actors', 'ioc-index', 'ioc-tables', 'misp', 'stix-manifest', 'tags', 'xref']);
+    assert.deepEqual(ids(p), ['actors', 'catalog-kind', 'ioc-index', 'ioc-tables', 'misp', 'stix-manifest', 'tags', 'xref']);
   });
 
 test('a vocabulary edit routes to the tag gate, not the catalog alone', function () {
@@ -144,7 +144,7 @@ test('a mixed commit queues every check it touches, deduplicated', function () {
     'README.md'
   ], { existing: ['reports/one/index.md', 'reports/two/index.md'] });
   assert.deepEqual(ids(p),
-    ['actors', 'detection-attack', 'embargo-artifacts', 'feed-attack', 'feed-hygiene', 'ioc-index',
+    ['actors', 'catalog-kind', 'detection-attack', 'embargo-artifacts', 'feed-attack', 'feed-hygiene', 'ioc-index',
      'ioc-tables', 'manifest', 'misp', 'stix-manifest', 'tags', 'wire', 'xref']);
   assert.deepEqual(p.reports.sort(), ['reports/one/index.md', 'reports/two/index.md']);
   assert.equal(p.owed.length, 1);
@@ -271,6 +271,12 @@ test('a figure or sub-page added beside a report is not a new report', function 
 test('a deleted new-looking report index is not asked for tabs (no markdown left to read)', function () {
   var p = SG.plan(['reports/gone/index.md'], { existing: [], added: ['reports/gone/index.md'] });
   assert.deepEqual(p.newReports, []);
+});
+
+test('a staged catalog routes to check-catalog-kind.js; a report edit alone does not', function () {
+  assert.ok(ids(SG.plan(['_data/catalog.yml'])).indexOf('catalog-kind') !== -1);
+  assert.equal(SG.CHECKS['catalog-kind'].cmd, 'check-catalog-kind.js');
+  assert.ok(ids(SG.plan(['reports/a/index.md'], { existing: ['reports/a/index.md'] })).indexOf('catalog-kind') === -1);
 });
 
 test('defangSlugs: any staged, on-disk .md under reports/<slug>/ names its slug once; deleted, non-md and non-report paths name none (T-0901)', function () {

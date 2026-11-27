@@ -359,17 +359,22 @@ var results = [];
 /* A row whose name starts "NOT CHECKED" could not measure what it names. It is printed as NOT CHECKED (never "FAIL NOT
    CHECKED"), counted apart from FAIL, and on its own it ends the run at exit 2 (T-0500.1.9, dry-run finding F6). */
 function check(name, pass, detail) {
-  var nc = !pass && /^NOT CHECKED/.test(name);
-  results.push({ name: name, pass: pass, notChecked: nc });
-  console.log('   ' + (pass ? 'PASS  ' : nc ? 'NOT CHECKED  ' : 'FAIL  ') + (nc ? name.replace(/^NOT CHECKED:?\s*/, '') : name));
+  var na = !pass && /^NOT APPLICABLE/.test(name);
+  var nc = !pass && !na && /^NOT CHECKED/.test(name);
+  results.push({ name: name, pass: pass, notChecked: nc, notApplicable: na });
+  console.log('   ' + (pass ? 'PASS  ' : na ? 'NOT APPLICABLE  ' : nc ? 'NOT CHECKED  ' : 'FAIL  ') + (na ? name.replace(/^NOT APPLICABLE:?\s*/, '') : nc ? name.replace(/^NOT CHECKED:?\s*/, '') : name));
   if (detail) console.log('         ' + detail);
 }
-/* The end of the run, pure so a test can drive each exit: a FAIL beats a NOT CHECKED, a NOT CHECKED beats a PASS. */
+/* The end of the run, pure so a test can drive each exit: a FAIL beats a NOT CHECKED, a NOT CHECKED beats a PASS.
+   T-0721 P4d: a row named "NOT APPLICABLE ..." is a row that has no meaning for this kind of report (a vulnerability research report has no
+   Attack chain tab). It is a fourth state: it is not a PASS (it is not counted in `pass`), not a FAIL and not a NOT CHECKED (nothing was left
+   unmeasured that should have been measured), and it never moves the exit code. It stays in `total`, so the denominator is every row printed. */
 function summarise(rows) {
   var failed = rows.filter(function (r) { return !r.pass; });
+  var na = failed.filter(function (r) { return /^NOT APPLICABLE/.test(r.name); }).length;
   var nc = failed.filter(function (r) { return /^NOT CHECKED/.test(r.name); }).length;
-  var fail = failed.length - nc;
-  return { total: rows.length, pass: rows.length - failed.length, fail: fail, notChecked: nc,
+  var fail = failed.length - nc - na;
+  return { total: rows.length, pass: rows.length - failed.length, fail: fail, notChecked: nc, notApplicable: na,
     label: fail ? 'FAIL' : (nc ? 'NOT CHECKED' : 'PASS'), exit: fail ? 1 : (nc ? 2 : 0) };
 }
 
@@ -416,7 +421,7 @@ var TAB_TOKENS = ['overview', 'victims', 'chain', 'timeline', 'attribution', 'in
 /* T-0721 P4c: a vulnerability research report has its own six tokens (hl-report-tabs.js VULN_TOKENS, check-tabs.js). The two vocabularies do not mix;
    the kind is the one whose vulnerability-only token a page carries. `orderedTokens` puts a set of present tokens in its kind's fixed order, and
    `ALL_TAB_TOKENS` is every token either kind has, for reading what a page built or a report tagged. */
-var VULN_TAB_TOKENS = ['overview', 'findings', 'defend', 'method', 'disclosure', 'confidence'];
+var VULN_TAB_TOKENS = ['overview', 'defend', 'findings', 'method', 'disclosure', 'confidence'];
 var ALL_TAB_TOKENS = TAB_TOKENS.concat(['findings', 'defend', 'method', 'disclosure']);
 function orderedTokens(present) {
   var vuln = ['findings', 'defend', 'method', 'disclosure'].some(function (t) { return present.indexOf(t) !== -1; });
@@ -447,6 +452,25 @@ function menuSelectVerdict(beforeId, afterId, first, other) {
   return afterId === 'tabbtn-' + first && (beforeId || null) === expectedBefore;
 }
 function rowTabs() { var a = firstTab(), b = otherTab(); return a === b ? [a] : [a, b]; }
+/* T-0721 P4d: the two kinds of report have two tab vocabularies (hl-report-tabs.js THREAT_TOKENS and VULN_TOKENS), and several rows read the tab that holds
+   one KIND of content, not a fixed tab id: the chronology (the Date / Observation table and its timeline figure) and the detection guidance (the rule-count
+   sentence and its figure). A threat report keeps them in `timeline` and `indicators`; a vulnerability research report keeps them in `disclosure` and `defend`
+   (the page script's CHRON and IND, hl-report-tabs.js). The kind is read the way the page reads it: one vulnerability-only token in the tabs the page built
+   makes it that kind. A row with no meaning for a kind (the Attack chain rows on a report with no Attack chain tab by definition) reports NOT APPLICABLE
+   with its reason, never PASS. `emptyFrom` and `emptyTo` are the tab whose sections the "no tab without a section" control moves and the tab it moves them to. */
+var VULN_ONLY_TOKENS = ['findings', 'defend', 'method', 'disclosure'];
+var KIND_TABS = {
+  threat: { kind: 'threat', vuln: false, label: 'a threat report', ind: 'indicators', chron: 'timeline', chronName: 'Timeline', emptyFrom: 'timeline', emptyTo: 'chain' },
+  vuln: { kind: 'vuln', vuln: true, label: 'a vulnerability research report', ind: 'defend', chron: 'disclosure', chronName: 'Disclosure', emptyFrom: 'disclosure', emptyTo: 'method' }
+};
+function kindOfTokens(list) { return VULN_ONLY_TOKENS.some(function (t) { return list.indexOf(t) !== -1; }) ? 'vuln' : 'threat'; }
+function kindTabs() { return KIND_TABS[kindOfTokens(liveTokens())]; }
+function isVulnKind() { return kindTabs().vuln; }
+function indTab() { return kindTabs().ind; }
+function chronTab() { return kindTabs().chron; }
+/* One NOT APPLICABLE row: the name as the threat row has it, and why this kind has no such row. */
+function notApplicableRow(name, reason) { check('NOT APPLICABLE: ' + name, false, reason); }
+function noThreatTabReason(what) { return 'a vulnerability research report has no ' + what + ' by definition (its tabs are overview, defend, findings, method, disclosure and confidence), so there is nothing for this row to measure'; }
 /* What each dashboard view reads, mirrored from hl-report-tabs.js on purpose and read from the report's own SOURCE tables
    (never from the view), so a page whose view dropped a table it should have read cannot excuse itself. J5 (Joseph, 2026-10-30):
    a table or sentence shape is a SHOULD; a report without it gets the "view unavailable" notice, and that is not a failure. */
@@ -833,7 +857,10 @@ function serialiseAlt() {
      rows, ids  the data-row count and the first-column texts of the first usable matching table, the expectation the view is checked against
    Overview reads four shapes, so it carries the expected tile values in the builder's order and the irregular tables of the three it reads.
    The mirror of hl-report-tabs.js is on purpose: a layout that mis-reads a table cannot excuse itself. */
-function shapesInPage(SPECS, ALT) {
+function shapesInPage(SPECS, ALT, ROLE) {
+  /* T-0721 P4d: ROLE says which tabs hold the chronology and the detection guidance (a threat report: timeline and indicators; a vulnerability research
+     report: disclosure and defend) and whether the Overview draws this kind's facts. Without it the threat vocabulary is read, as before. */
+  var R = ROLE || { vuln: false, ind: 'indicators', chron: 'timeline' };
   function txt(n) { return (n.textContent || '').replace(/\s+/g, ' ').trim(); }
   function model(table, index) {
     var trs = [].slice.call(table.rows), m = [];
@@ -867,10 +894,11 @@ function shapesInPage(SPECS, ALT) {
   function irregularOf(list) { return list.filter(function (m) { return !m.valid; }).map(function (m) { return { table: m.index, headers: m.headers, rows: m.rows.length, why: m.why }; }); }
   var out = {};
   Object.keys(SPECS).forEach(function (k) {
-    var cand = (tabs[k] || []).filter(function (m) { return matches(m, SPECS[k]); });
-    if (!cand.length && ALT && ALT[k]) cand = (tabs[k] || []).filter(function (m) { return matches(m, ALT[k]); });
+    var tk = k === 'timeline' ? R.chron : k === 'indicators' ? R.ind : k;   /* the tab that holds this kind of content on this kind of report */
+    var cand = (tabs[tk] || []).filter(function (m) { return matches(m, SPECS[k]); });
+    if (!cand.length && ALT && ALT[k]) cand = (tabs[tk] || []).filter(function (m) { return matches(m, ALT[k]); });
     var good = cand.filter(function (m) { return m.valid; })[0] || null;
-    out[k] = { tab: !!document.getElementById('tab-' + k), shape: !!good, irregular: irregularOf(cand), rows: good ? good.rows.length : null,
+    out[k] = { tab: !!document.getElementById('tab-' + tk), shape: !!good, irregular: irregularOf(cand), rows: good ? good.rows.length : null,
       ids: good ? good.rows.map(function (r) { return r[0]; }) : null };
   });
   /* Overview: the procedure table, then the detection sentence, then the tiles in the order the builder draws them. */
@@ -893,7 +921,7 @@ function shapesInPage(SPECS, ALT) {
     others: legacy ? legacyCand.filter(function (m) { return m.valid && m !== legacy; }).map(function (m) { return m.rows.length; }) : [],
     absent: !attack ? [] : [!hasHeader(attack, /^Status$/i) && 'Status', !hasHeader(attack, /Conf/i) && 'Confidence', !hasHeader(attack, /Scope/i) && 'Scope'].filter(Boolean) };
   var rule = null, seen = false;
-  [].slice.call(document.querySelectorAll('#tab-indicators .hl-rv-source')).forEach(function (b) {
+  [].slice.call(document.querySelectorAll('#tab-' + R.ind + ' .hl-rv-source')).forEach(function (b) {
     var h = b.querySelector('h2'); if (seen || !h || !/Detection|Hunting/i.test(txt(h))) return; seen = true;
     var p = b.querySelector('p'), t = p ? txt(p) : '', mt = t.match(/(\d+) rules\b/), eng = [];
     t.replace(/(\d+) (Sigma|Suricata|YARA) \((\d+) detection, (\d+) hunting\)/g, function (_, a, e, d, hh) { eng.push([+a, +d, +hh]); });
@@ -905,11 +933,27 @@ function shapesInPage(SPECS, ALT) {
      threat level, overall risk score, distinct ATT&CK techniques (its own table, else the detection page's), detection rules (the report's sentence, else the detection page's
      manifest), IOC entries (the feed table, else the report's sentence). The site data is the JSON block the layout writes from _data (hl-report-site-data). */
   var tiles = [], vic = (tabs.victims || []).filter(function (m) { return matches(m, SPECS.victims) && m.valid; })[0];
-  var chron = (tabs.timeline || []).filter(function (m) { return matches(m, SPECS.timeline) && m.valid; })[0];
+  var chron = (tabs[R.chron] || []).filter(function (m) { return matches(m, SPECS.timeline) && m.valid; })[0];
   var site = {}; try { site = JSON.parse((document.getElementById('hl-report-site-data') || {}).textContent || '{}') || {}; } catch (e) { site = {}; }
-  var rich = !!(vic && attack);
-  if (vic) { var g = col(vic, /Grade/i); tiles.push(String(vic.rows.filter(function (r) { return /^(ACCESS SHOWN|COMPROMISED)\b/.test(r[g]); }).length)); }
-  if (rich) {
+  var rich = !R.vuln && !!(vic && attack);
+  if (vic && !R.vuln) { var g = col(vic, /Grade/i); tiles.push(String(vic.rows.filter(function (r) { return /^(ACCESS SHOWN|COMPROMISED)\b/.test(r[g]); }).length)); }
+  if (R.vuln) {
+    /* T-0721 P4d: the facts of a vulnerability research report, in the order its Overview draws them (hl-report-tabs.js vulnOverview), each only when its source
+       holds, each read from the report's own header block and sections and never from the page's tiles: the distinct CVE IDs on the Advisory line, the severity word of
+       the Highest Severity line, the first token of Fixed In when it starts with a digit, one finding per h3 of the findings tab, and the detection rules. */
+    var paras = [].slice.call(document.querySelectorAll('.hl-rv-source > p')), adv = paras.filter(function (q) { return /^Advisory:/.test(txt(q)); })[0], f = {};
+    if (adv) adv.innerHTML.split(/<br\s*\/?>/i).forEach(function (frag) {
+      var t = frag.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim(), mm = t.match(/^([A-Za-z][A-Za-z ]*?):\s*(.*)$/);
+      if (mm) f[mm[1]] = mm[2];
+    });
+    var cveIds = {}; ((f.Advisory || '').match(/CVE-\d{4}-\d{4,}/g) || []).forEach(function (c) { cveIds[c] = 1; });
+    if (Object.keys(cveIds).length) tiles.push(String(Object.keys(cveIds).length));
+    var sev = paras.map(txt).join(' ').match(/(?:^|\s)Highest Severity:\s*(CRITICAL|HIGH|MEDIUM|MODERATE|LOW)\b/i); if (sev) tiles.push(sev[1]);
+    var fx = (f['Fixed In'] || '').match(/^(\d[\w.\-]*)\b/); if (fx) tiles.push(fx[1]);
+    var nFind = 0; [].slice.call(document.querySelectorAll('#tab-findings .hl-rv-source')).forEach(function (b) { nFind += b.querySelectorAll(':scope > h3').length; });
+    if (nFind) tiles.push(String(nFind));
+    if (rule !== null) tiles.push(String(rule)); else if (site.rules && site.rules.total > 0) tiles.push(String(site.rules.total));
+  } else if (rich) {
     var ids = {}; attack.rows.forEach(function (r) { (r[idCol].match(/T\d{4}(?:\.\d{3})?/g) || []).forEach(function (id) { ids[id] = 1; }); });
     tiles.push(String(Object.keys(ids).length)); tiles.push(String(attack.rows.length));
     if (rule !== null) tiles.push(String(rule));
@@ -942,7 +986,7 @@ function shapesInPage(SPECS, ALT) {
     if (attack) { var ids2 = {}; attack.rows.forEach(function (r) { (r[idCol].match(/T\d{4}(?:\.\d{3})?/g) || []).forEach(function (id) { ids2[id] = 1; }); }); tiles.push(String(Object.keys(ids2).length)); }
     else if (dtech) tiles.push(String(dtech));
     if (rule !== null) tiles.push(String(rule)); else if (site.rules && site.rules.total > 0) tiles.push(String(site.rules.total));
-    var feedSentence = null, ind = [].slice.call(document.querySelectorAll('#tab-indicators .hl-rv-source')).map(txt).join(' ').match(/(?:carries|contains) (\d+) operator-side indicator entries/i);
+    var feedSentence = null, ind = [].slice.call(document.querySelectorAll('#tab-' + R.ind + ' .hl-rv-source')).map(txt).join(' ').match(/(?:carries|contains) (\d+) operator-side indicator entries/i);
     if (site.iocs && site.iocs.total > 0) tiles.push(String(site.iocs.total)); else if (ind) tiles.push(ind[1]);
   }
   var ovIrregular = out.victims.irregular.map(function (x) { return Object.assign({ view: 'victims' }, x); })
@@ -953,7 +997,10 @@ function shapesInPage(SPECS, ALT) {
   out.chain.attack = attackInfo;
   return out;
 }
-var SHAPES_EXPR = '(' + shapesInPage.toString() + ')(' + serialiseSpecs() + ',' + serialiseAlt() + ')';
+/* T-0721 P4d: the expression for one kind (`shapesExprFor(KIND_TABS.vuln)`); SHAPES_EXPR is the threat reading, as it always was. */
+function shapesExprFor(role) { return '(' + shapesInPage.toString() + ')(' + serialiseSpecs() + ',' + serialiseAlt() + ',' + JSON.stringify(role) + ')'; }
+var SHAPES_EXPR = shapesExprFor(KIND_TABS.threat);
+function shapesExpr() { return shapesExprFor(kindTabs()); }
 
 /* The documented "missing" notice of one view (hl-report-tabs.js missing(): "View unavailable: needs ... The full report follows."). */
 function viewNoticeExpr(token) {
@@ -1095,16 +1142,16 @@ function timelineFixtureHtml(html) {
    section, 25 rows at 30-day steps, and the real layout builds a timeline from it. That row says the chronology was injected. What the
    report itself shows in place of its absent chronology (no tab, or the documented notice, and no mark drawn) is its own two timeline rows.
    No tab section to inject before gives null, and the fixture rows are NOT CHECKED. */
-function timelineInjectedFixtureHtml(html) {
+function timelineInjectedFixtureHtml(html, tab) {
   var str = String(html);
   var m = /<h2\b[^>]*class="[^"]*\bhl-tab-[a-z]+[^"]*"[^>]*>/.exec(str);
   if (!m) return null;
-  var block = '<h2 id="hl-gate-fixture-chronology" class="hl-tab-timeline">Fixture chronology (injected by the gate)</h2>' +
+  var block = '<h2 id="hl-gate-fixture-chronology" class="hl-tab-' + (tab || 'timeline') + '">Fixture chronology (injected by the gate)</h2>' +
     '<table><thead><tr><th>Date</th><th>Observation</th></tr></thead><tbody>' + fixtureChronologyRows(['Date', 'Observation'], 0, 1) + '</tbody></table>';
   return str.slice(0, m.index) + block + str.slice(m.index);
 }
 /* Which fixture the thinning rows run on: the report's own chronology scaled to 25 rows, or (the report has none) the injected one. */
-function timelineFixturePlan(html, shapes, timelineTabBuilt) {
+function timelineFixturePlan(html, shapes, timelineTabBuilt, tab) {
   /* T-0500.1.11: a fixture derived from the report's own dated table builds a timeline view only if the page builds a Timeline tab
      (the table sits in whatever section the report put it in: inkognito's two Date / Event tables are in Attack chain sections). With no
      Timeline tab the derived fixture would have nothing to draw, so the layout's thinning is exercised on the injected chronology
@@ -1113,9 +1160,9 @@ function timelineFixturePlan(html, shapes, timelineTabBuilt) {
   var derived = noTab ? null : timelineFixtureHtml(html);
   if (derived) return { kind: 'derived', html: derived };
   if (noTab || (shapes && shapes.timeline && shapes.timeline.shape === false)) {
-    var injected = timelineInjectedFixtureHtml(html);
+    var injected = timelineInjectedFixtureHtml(html, tab);
     if (injected) return { kind: 'injected', html: injected };
-    return { kind: 'none', html: null, reason: (noTab ? 'the page builds no Timeline tab' : 'the report has no chronology table') + ' and the fetched page has no tab section to inject one before' };
+    return { kind: 'none', html: null, reason: (noTab ? 'the page builds no ' + (tab && tab !== 'timeline' ? tab.charAt(0).toUpperCase() + tab.slice(1) : 'Timeline') + ' tab' : 'the report has no chronology table') + ' and the fetched page has no tab section to inject one before' };
   }
   return { kind: 'none', html: null, reason: 'the fetched page has no Date/Time/When table to build the fixture from' };
 }
@@ -2064,6 +2111,8 @@ async function infoRows(page, url) {
     var w = states[i][0], h = states[i][1];
     if (!(await prepare(w, h))) { check('NOT CHECKED: ' + w + 'x' + h + ': ' + name, false, 'the tab controller never built, so nothing was measured'); continue; }
     var rows = await page.json(INFO_EXPR);
+    /* T-0721 P4d: on an inline page the only "i" popover is the Attack chain filter console's (the comment in prepare above); a vulnerability research report has no Attack chain tab, so there is none to find by definition */
+    if (!rows.length && INLINE && isVulnKind() && !hasTab('chain')) { notApplicableRow(w + 'x' + h + ': ' + name, noThreatTabReason('Attack chain tab, and so no Attack chain filter console, the only "i" popover an inline page has') ); continue; }
     if (!rows.length) { check('NOT CHECKED: ' + w + 'x' + h + ': ' + name, false, 'this report\'s ' + firstTab() + ' tab has no "i" popover (no generated figure with a how-counted note), so nothing was measured'); continue; }
     var v = infoVerdict(rows, await infoProbe(page));
     check(w + 'x' + h + ': ' + name, v.ok, v.detail);
@@ -2558,7 +2607,11 @@ async function chainRows(page, url) {
     var w = states[i][0], h = states[i][1], phone = w < 700;
     await setViewport(page, w, h);
     if (!(await gotoAndWait(page, url))) { check('NOT CHECKED: ' + w + 'x' + h + ': Attack chain rows', false, 'the tab controller never built, so nothing was measured'); continue; }
-    if (!hasTab('chain')) { check('NOT CHECKED: ' + w + 'x' + h + ': Attack chain rows', false, 'the report has no Attack chain tab'); continue; }
+    if (!hasTab('chain')) {
+      if (isVulnKind()) notApplicableRow(w + 'x' + h + ': Attack chain rows', noThreatTabReason('Attack chain tab'));
+      else check('NOT CHECKED: ' + w + 'x' + h + ': Attack chain rows', false, 'the report has no Attack chain tab');
+      continue;
+    }
     await page.evaluate('location.hash="#tab-chain"'); await CDP.sleep(250);
     if (phone) { await page.json('(function(){var t=document.querySelector("#tab-chain .hl-rv-view-summary button[aria-expanded=false]:not(.hl-rv-info)");if(t)t.click();return !!t;})()'); await CDP.sleep(250); }
     if (INLINE) { await page.evaluate('(function(){[].slice.call(document.querySelectorAll("#tab-chain .hl-rv-source table")).forEach(function(tb){for(var d=tb.closest("details");d;d=d.parentElement&&d.parentElement.closest("details"))d.open=true;});})()'); await CDP.sleep(250); }   /* the report\'s table may sit in a closed teardown, with its console */
@@ -2925,7 +2978,7 @@ function attackStripVerdict(m) {
   var skipped = (m.tables || []).filter(function (t) { return !t.mapped && t.withId > 0; });
   var skipNote = skipped.length ? '; no strip expected for ' + skipped.map(function (t) { return 'table ' + t.index + (t.label ? ' (' + t.label + ')' : ''); }).join(', ') +
     ': it carries technique IDs but no row pairs one with an ATT&CK tactic, so attack-coverage.js maps nothing from it' : '';
-  if (!want.length) return { notChecked: true, ok: false, detail: 'no ATT&CK mapping table on this report (no row of the ' + m.tablesRead + ' source table(s) pairs a technique ID with an ATT&CK tactic), so no strip is expected' + skipNote };
+  if (!want.length) return { notChecked: true, ok: false, noMapping: true, detail: 'no ATT&CK mapping table on this report (no row of the ' + m.tablesRead + ' source table(s) pairs a technique ID with an ATT&CK tactic), so no strip is expected' + skipNote };
   var why = [], parts = [];
   want.forEach(function (t) {
     var name = 'mapping table ' + t.index + (t.label ? ' (' + t.label + ')' : '') + (t.panel ? ' in ' + t.panel : '');
@@ -2994,6 +3047,25 @@ async function attackStripRows(page, url, html) {
      on a tab it built; asking for #tab-chain on a page without one selected nothing. */
   var stripTab = hasTab('chain') ? 'chain' : firstTab();
   var states = [[1280, 900], [390, 844]];
+  /* T-0721 P4d: a vulnerability research report has no ATT&CK mapping table by definition. When the page is that kind and the read of its source tables finds none,
+     the strip rows and their three controls have nothing to measure and are NOT APPLICABLE, with the count of tables read; a vulnerability research report that
+     did carry such a table runs every row below as a threat report does. */
+  if (isVulnKind()) {
+    await setViewport(page, 1280, 900);
+    if (await gotoAndWait(page, url + '#tab-' + stripTab)) {
+      await CDP.sleep(250);
+      var v0 = attackStripVerdict(JSON.parse(await page.evaluate(ATTACK_STRIP_EXPR)));
+      if (v0.noMapping) {
+        var why0 = 'a vulnerability research report has no ATT&CK mapping table by definition, and none was found: ' + v0.detail;
+        states.forEach(function (st) { notApplicableRow(st[0] + 'x' + st[1] + ': ' + name, why0); });
+        ['control: the strip row FAILS on a copy of the page without attack-coverage.js',
+         'control: the strip row FAILS on a copy of the page that does not draw the strip of the last mapping table',
+         'control: the strip row FAILS on a copy of the page whose strips are hidden, in the tab that holds each mapping table'].forEach(function (cn) { notApplicableRow(cn, why0); });
+        await restoreReportPage(page, url);
+        return;
+      }
+    }
+  }
   for (var i = 0; i < states.length; i++) {
     await setViewport(page, states[i][0], states[i][1]);
     var label = states[i][0] + 'x' + states[i][1] + ': ' + name;
@@ -3113,7 +3185,7 @@ var MUT_NO_STRIP = ["if (inline) { var st = drawStrip(horizontal, rows, lanes, s
 var MUT_TIGHT_STRIP = ["var STRIP = { pitch: 44, min: 4, k: 6, labelFrom: 6, edge: 4 };", "var STRIP = { pitch: 20, min: 0, k: 0, labelFrom: 6, edge: 0 };"];
 var MUT_NO_THIN = ['if (box.left < last + 6) n.hidden = true; else { last = box.right; drawn++; }', '{ last = box.right; drawn++; }'];
 function thinExpr(fw) {
-  return '(function(){var e=document.querySelector("#tab-timeline .hl-rv-axis");if(!e)return {width:' + fw + ',missing:true};' +
+  return '(function(){var e=document.querySelector("#tab-' + chronTab() + ' .hl-rv-axis");if(!e)return {width:' + fw + ',missing:true};' +
     'var boxes=[].slice.call(e.children).filter(function(n){return !n.hidden;}).map(function(n){return n.getBoundingClientRect();});' +
     'return {width:' + fw + ',candidates:Number(e.dataset.candidates),drawn:Number(e.dataset.drawn),' +
     'overlaps:boxes.filter(function(x,i){return boxes.some(function(y,j){return j>i&&x.left<y.right&&x.right>y.left;});}).length};})()';
@@ -3193,7 +3265,7 @@ function viewFactsExpr(tokens) {
     'var ids=null;if(I[t]){ids=[].slice.call(document.querySelectorAll("#tab-"+t+" "+I[t])).map(tx);}' +
     'var tiles=t==="overview"?[].slice.call(document.querySelectorAll("#tab-overview .hl-rv-tile strong")).map(tx):null;' +
     'var attack=null;if(t==="chain"){var rows=[].slice.call(document.querySelectorAll("#tab-chain #procedures tbody tr td:first-child"));var u=document.querySelector("#hl-rv-view-chain .hl-rv-unstated");attack={count:rows.length,ids:rows.map(tx),unstated:u?tx(u):null};}' +
-    'var printed=t==="timeline"?document.querySelectorAll("#hl-rv-view-timeline #chronology tbody tr").length:null;' +
+    'var printed=t===' + JSON.stringify(chronTab()) + '?document.querySelectorAll("#hl-rv-view-' + chronTab() + ' #chronology tbody tr").length:null;' +
     'return {token:t,line:s?s.textContent.trim():"",count:c,notice:n?n.textContent.trim():null,ids:ids,tiles:tiles,attack:attack,printed:printed};});})(' + JSON.stringify(tokens) + ')';
 }
 /* The card verdict for one view from one page measurement: the SOURCE expectation (SHAPES[token]) plus what the view drew. */
@@ -3208,7 +3280,8 @@ async function tabControlRows(page, url, html) {
   var forced = mutatedTabsScript([MUT_FORCE_TABS]);
   if (!forced) check('NOT CHECKED: ' + nameA, false, 'hl-report-tabs.js no longer contains the text the control changes (' + MUT_FORCE_TABS[0].slice(0, 60) + '...), so no copy could be built');
   else {
-    var moved = String(html).replace(/hl-tab-timeline/g, 'hl-tab-chain');
+    var KT = kindTabs();   /* T-0721 P4d: the threat control moves the timeline sections to chain; the vulnerability research control moves the disclosure sections to method */
+    var moved = String(html).replace(new RegExp('hl-tab-' + KT.emptyFrom, 'g'), 'hl-tab-' + KT.emptyTo);
     var cpath = new URL(url).pathname + '__empty-tab-control/';
     var forcedSrv = await SERVER.start({ [cpath]: moved }, { root: ROOT, base: BASE, files: { [TABS_SCRIPT_PATH]: forced } });
     var realSrv = await SERVER.start({ [cpath]: moved }, { root: ROOT, base: BASE });
@@ -3221,8 +3294,8 @@ async function tabControlRows(page, url, html) {
       if (!onForced || !onReal) check('NOT CHECKED: ' + nameA, false, 'the tab controller never built on a control copy');
       else {
         var fv = emptyTabsVerdict(onForced), rv = emptyTabsVerdict(onReal);
-        var fired = !fv.ok && /empty: .*timeline/.test(fv.detail);
-        check(nameA, fired && rv.ok, 'forced copy: ' + (fv.ok ? 'PASS (the row cannot see an empty tab)' : fv.detail) + ' | real script, timeline sections moved to chain: ' + rv.detail);
+        var fired = !fv.ok && new RegExp('empty: .*' + KT.emptyFrom).test(fv.detail);
+        check(nameA, fired && rv.ok, 'forced copy: ' + (fv.ok ? 'PASS (the row cannot see an empty tab)' : fv.detail) + ' | real script, ' + KT.emptyFrom + ' sections moved to ' + KT.emptyTo + ': ' + rv.detail);
       }
     } finally { forcedSrv.close(); realSrv.close(); }
   }
@@ -3239,11 +3312,18 @@ async function tabControlRows(page, url, html) {
       try {
         if (!(await gotoAndWait(page, isrv0.origin + ipath0))) check('NOT CHECKED: ' + nameI, false, 'the tab controller never built on the control copy');
         else {
-          var iv0 = inlinePlacementVerdict(await page.json(INLINE_EXPR), SHAPES);
+          var iv0 = inlinePlacementVerdict(await page.json(inlineExpr()), SHAPES);
           check(nameI, iv0.ok === false && !iv0.notChecked, iv0.ok === false ? 'FAILS as designed: ' + iv0.detail.slice(0, 300) : 'the control did NOT fire: ' + iv0.detail);
         }
       } finally { isrv0.close(); }
     }
+    await restoreReportPage(page, url);
+    return;
+  }
+  if (isVulnKind()) {
+    /* T-0721 P4d: the card controls below read the threat views (victims, chain, attribution, indicators); a vulnerability research page in the dashboard layout
+       (figures: dashboard, which is not the default) has no reading of its own tabs here, so one NOT CHECKED row says so rather than three rows judged on the wrong vocabulary. */
+    check('NOT CHECKED: the dashboard-layout card controls (figures: dashboard) on a vulnerability research report', false, 'the card rows and their controls read the threat views and have no reading of the vulnerability research tabs; this kind is gated in the inline layout, the default, and this page is the dashboard layout');
     await restoreReportPage(page, url);
     return;
   }
@@ -3294,7 +3374,7 @@ async function tabControlRows(page, url, html) {
       if (!(await gotoAndWait(page, lsrv.origin + lpath))) check('NOT CHECKED: ' + nameC, false, 'the tab controller never built on the control copy');
       else {
         /* the source tables are the article's own and the mutation leaves them alone, so the expectation is read from this very page */
-        var lshapes = await page.json(SHAPES_EXPR);
+        var lshapes = await page.json(shapesExpr());
         var lbuilt = await page.json(TAB_SECTIONS_EXPR);
         var lfacts = await page.json(viewFactsExpr(lbuilt.map(function (t) { return t.token; })));
         var applies = [], caught = [], uncaught = [];
@@ -3327,7 +3407,7 @@ async function tabControlRows(page, url, html) {
       var isrv = await SERVER.start({ [ipath]: irregularTableHtml(irrHtml, irrCands[ci]) }, { root: ROOT, base: BASE });
       try {
         if (!(await gotoAndWait(page, isrv.origin + ipath))) { result = { hit: false, why: 'the tab controller never built on the control copy' }; continue; }
-        var ishapes = await page.json(SHAPES_EXPR);
+        var ishapes = await page.json(shapesExpr());
         var ibuilt = await page.json(TAB_SECTIONS_EXPR);
         var ifacts = await page.json(viewFactsExpr(ibuilt.map(function (t) { return t.token; })));
         var hits = [], passed = [];
@@ -3354,7 +3434,8 @@ async function tabControlRows(page, url, html) {
    dots would take), and none is grey. */
 var TIMELINE_VIEWPORTS = [[1280, 900], [768, 1024], [390, 844]];
 var STATUS_QUALITIES = ['given', 'year-inferred', 'range', 'disputed'];
-var TIMELINE_EXPR = '(function(){function vis(e){var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=="hidden";}' +
+/* T-0721 P4d: CH is the tab that holds the chronology on this kind of report (timeline, or disclosure for a vulnerability research report); TIMELINE_EXPR is the threat reading. */
+function timelineExprFor(CH) { return '(function(){function vis(e){var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=="hidden";}' +
   'function R(e){var r=e.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height};}' +
   'function paint(e){var cs=getComputedStyle(e),bg=cs.backgroundColor;return /^rgba\\(0, 0, 0, 0\\)$|^transparent$/.test(bg)?cs.borderTopColor:bg;}' +
   'var Q=' + JSON.stringify(STATUS_QUALITIES) + ';' +
@@ -3374,7 +3455,9 @@ var TIMELINE_EXPR = '(function(){function vis(e){var r=e.getBoundingClientRect()
   'numMin:nums.length?Math.min.apply(null,nums):null,numCount:nums.length,marks:marks,axis:axis,kinds:kinds,dots:dotList,numbers:numberList,refs:refs,legend:legend,' +
   'inline:!!document.querySelector(".hl-figs-inline"),events:document.querySelectorAll(".hl-rv-vertical-timeline li").length,markerTotal:document.querySelectorAll(".hl-rv-marker").length,' +
   'dated:[].slice.call(document.querySelectorAll(".hl-rv-vertical-timeline .hl-rv-date")).filter(function(e){return e.textContent.trim().length>0;}).length,' +
-  'tableRows:(function(){var d=document.querySelectorAll(".hl-rv-chronology-table tbody tr").length;if(d||!document.querySelector(".hl-figs-inline"))return d;var f=document.querySelector("figure.hl-fig--timeline");if(!f)return 0;var tb=[].slice.call(document.querySelectorAll("#tab-timeline .hl-rv-source table")).filter(function(t){return !!(f.compareDocumentPosition(t)&4);})[0];return tb&&tb.tBodies[0]?tb.tBodies[0].rows.length:0;})()};})()';
+  'tableRows:(function(){var d=document.querySelectorAll(".hl-rv-chronology-table tbody tr").length;if(d||!document.querySelector(".hl-figs-inline"))return d;var f=document.querySelector("figure.hl-fig--timeline");if(!f)return 0;var tb=[].slice.call(document.querySelectorAll("#tab-' + CH + ' .hl-rv-source table")).filter(function(t){return !!(f.compareDocumentPosition(t)&4);})[0];return tb&&tb.tBodies[0]?tb.tBodies[0].rows.length:0;})()};})()'; }
+var TIMELINE_EXPR = timelineExprFor('timeline');
+function timelineExpr() { return timelineExprFor(chronTab()); }
 function overlapPairs(rects) {
   var hits = 0;
   for (var i = 0; i < rects.length; i++) for (var j = i + 1; j < rects.length; j++) {
@@ -3463,13 +3546,13 @@ function unparsedTimelineRows(unp, want, vp, nameA, nameB) {
      ten times longer in time is wider on screen; a label says how long wherever the time is 6 hours or more, and nowhere else, in words that match the table; no label
      overlaps another label or a marker; the strip is about one marker row plus labels tall and the whole figure is bounded; a strip wider than the page scrolls in its
      own box and the page itself does not. */
-function inlineTimelineMeasure() {
-  var f = document.querySelector('figure.hl-fig--timeline');
+function inlineTimelineMeasure(CH) {
+  var f = document.querySelector('figure.hl-fig--timeline');   /* CH: the tab that holds the chronology on this kind of report (T-0721 P4d) */
   if (!f) return { found: false };
   var doc = document.documentElement;
   function R(e) { var r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; }
   var strip = f.querySelector('.hl-strip');
-  var tb = [].slice.call(document.querySelectorAll('#tab-timeline .hl-rv-source table')).filter(function (t) { return !!(f.compareDocumentPosition(t) & 4); })[0];
+  var tb = [].slice.call(document.querySelectorAll('#tab-' + (CH || 'timeline') + ' .hl-rv-source table')).filter(function (t) { return !!(f.compareDocumentPosition(t) & 4); })[0];
   var dates = [];
   if (tb && tb.tBodies[0]) {
     var heads = [].slice.call(tb.tHead ? tb.tHead.rows[0].cells : []).map(function (c) { return c.textContent.replace(/\s+/g, ' ').trim(); });
@@ -3487,7 +3570,9 @@ function inlineTimelineMeasure() {
     pageOverflow: doc.scrollWidth - doc.clientWidth, vertical: f.querySelectorAll('.hl-rv-vertical-timeline li').length && getComputedStyle(f.querySelector('.hl-rv-vertical-timeline')).display !== 'none'
   };
 }
-var INLINE_TIMELINE_EXPR = '(' + inlineTimelineMeasure.toString() + ')()';
+function inlineTimelineExprFor(chron) { return '(' + inlineTimelineMeasure.toString() + ')(' + JSON.stringify(chron) + ')'; }
+var INLINE_TIMELINE_EXPR = inlineTimelineExprFor('timeline');
+function inlineTimelineExpr() { return inlineTimelineExprFor(chronTab()); }
 var INLINE_STRIP_LABEL_FROM_H = 6;   /* hours from which a gap is labelled: the figure's source line states the same number */
 /* T-0637 (p5): mirrors the page. stripStamp (hl-report-tabs.js) reads an ISO date, with an optional time, from the printed cell; where there is none it falls back to the
    chronology row's own coordinate, which chronologyRows gives from "Oct 30, 2026" or "Oct 31 (inferred)" by Date.parse of the text without its brackets plus the table's one
@@ -3569,28 +3654,29 @@ async function timelineRows(page, url, html) {
     var w = TIMELINE_VIEWPORTS[i][0], h = TIMELINE_VIEWPORTS[i][1];
     await setViewport(page, w, h);
     if (!(await gotoAndWait(page, url))) { check('NOT CHECKED: ' + w + 'x' + h + ': ' + nameA, false, 'the tab controller never built, so nothing was measured'); check('NOT CHECKED: ' + w + 'x' + h + ': ' + nameB, false, 'the tab controller never built, so nothing was measured'); continue; }
-    if (hasTab('timeline')) await page.evaluate('location.hash="#tab-timeline"');
+    var CT = chronTab();   /* T-0721 P4d: the tab that holds the chronology on this kind of report: timeline, or disclosure for a vulnerability research report */
+    if (hasTab(CT)) await page.evaluate('location.hash="#tab-' + CT + '"');
     await CDP.sleep(450);
     /* on a phone the data view starts folded: open it, as a reader would, before measuring */
-    await page.evaluate('(function(){var b=document.querySelector("#tab-timeline .hl-rv-view-summary button");if(b&&b.getAttribute("aria-expanded")==="false")b.click();})()');
+    await page.evaluate('(function(){var b=document.querySelector("#tab-' + CT + ' .hl-rv-view-summary button");if(b&&b.getAttribute("aria-expanded")==="false")b.click();})()');
     await CDP.sleep(450);
     /* T-0500.1.9 (J5): a report without a Date / Observation chronology table (or without a timeline tab at all) is not a failure. The
        row then checks what the page shows INSTEAD: no timeline tab, or the documented "View unavailable" notice, and no mark drawn. */
-    var tlTab = liveTokens().indexOf('timeline') >= 0;
+    var tlTab = liveTokens().indexOf(CT) >= 0;
     if (!tlTab || (SHAPES && SHAPES.timeline && SHAPES.timeline.shape === false)) {
       var drawnExpr = 'document.querySelectorAll(".hl-rv-marker, .hl-rv-vertical-marker, .hl-rv-timeline-legend, figure.hl-fig--timeline").length';
       var drawn = await page.json(drawnExpr);
       /* T-0637 (p4): an inline page builds no timeline view, so there is no "View unavailable" notice to read: the report's own section is the whole tab, and the row asks that nothing of the timeline figure is drawn from a table that is not there */
-      var tlNotice = tlTab && !INLINE ? (await page.json(viewNoticeExpr('timeline'))).notice : null;
+      var tlNotice = tlTab && !INLINE ? (await page.json(viewNoticeExpr(CT))).notice : null;
       var noneOk = drawn === 0 && (!tlTab || INLINE || (tlNotice && tlNotice.indexOf('View unavailable: needs') === 0));
       var noneDetail = tlTab
         ? 'the report has no Date / Observation chronology table: ' + (INLINE ? 'the inline page draws no timeline figure for it' : 'the timeline view says ' + JSON.stringify(tlNotice)) + ' and draws ' + drawn + ' mark(s), legend(s) or timeline figure(s)'
-        : 'the report tags no section for the timeline tab, so the page builds none: ' + drawn + ' mark(s) or legend(s) drawn';
+        : 'the report tags no section for the ' + CT + ' tab, so the page builds none: ' + drawn + ' mark(s) or legend(s) drawn';
       check(w + 'x' + h + ': ' + nameA, noneOk, noneDetail);
       check(w + 'x' + h + ': ' + nameB, noneOk, noneDetail);
       if (INLINE && tlTab && i === 0) {
         /* control (known positive): a timeline mark and a figure put on the page where the report has no chronology table must make the same verdict FAIL */
-        await page.evaluate('(function(){var p=document.getElementById("tab-timeline")||document.body;var f=document.createElement("figure");f.className="hl-fig hl-fig--timeline";f.id="hl-gate-tl-ctl";p.appendChild(f);})()'); await CDP.sleep(100);
+        await page.evaluate('(function(){var p=document.getElementById("tab-' + CT + '")||document.body;var f=document.createElement("figure");f.className="hl-fig hl-fig--timeline";f.id="hl-gate-tl-ctl";p.appendChild(f);})()'); await CDP.sleep(100);
         var cdrawn = await page.json(drawnExpr);
         await page.evaluate('(function(){var f=document.getElementById("hl-gate-tl-ctl");if(f)f.remove();})()');
         check('control: a timeline figure drawn on a report with no chronology table makes the no-timeline row FAIL', cdrawn > 0 && drawn === 0, cdrawn > 0 ? 'FAILS as designed: ' + cdrawn + ' timeline figure(s) or mark(s) drawn from no table' : 'the control did NOT fire: ' + cdrawn + ' drawn');
@@ -3601,7 +3687,7 @@ async function timelineRows(page, url, html) {
        and says so ("View unavailable: needs a chronology with parseable dates"). The marks and the legend are then NOT CHECKED: the gate cannot
        test a mark that is not there, and a PASS under the mark rows' names (b23fix) said it had. What the page shows INSTEAD is a row of its own,
        counted against the SOURCE table: no mark or legend drawn, the notice present, every source row printed as written (fix5a). */
-    var unp = await page.json('(function(){var b=document.getElementById("hl-rv-view-timeline"),n=b?b.querySelector(".hl-rv-unavailable"):null;return {notice:n?n.textContent.trim():null,printed:document.querySelectorAll("#hl-rv-view-timeline #chronology tbody tr").length,drawn:document.querySelectorAll(".hl-rv-marker, .hl-rv-vertical-marker, .hl-rv-timeline-legend").length};})()');
+    var unp = await page.json('(function(){var b=document.getElementById("hl-rv-view-' + CT + '"),n=b?b.querySelector(".hl-rv-unavailable"):null;return {notice:n?n.textContent.trim():null,printed:document.querySelectorAll("#hl-rv-view-' + CT + ' #chronology tbody tr").length,drawn:document.querySelectorAll(".hl-rv-marker, .hl-rv-vertical-marker, .hl-rv-timeline-legend").length};})()');
     if (unp && unp.notice && /parseable dates/.test(unp.notice)) {
       var want = SHAPES && SHAPES.timeline && typeof SHAPES.timeline.rows === 'number' ? SHAPES.timeline.rows : null;
       unparsedTimelineRows(unp, want, w + 'x' + h, nameA, nameB).forEach(function (row) { check(row.name, row.pass, row.detail); });
@@ -3609,14 +3695,14 @@ async function timelineRows(page, url, html) {
     }
     if (INLINE) {
       /* T-0637 (p4): a chronology with a row the page cannot place (a date cell such as "80+") draws no timeline on an inline page, as the dashboard draws no mark and says "dates do not parse": the marks and the legend are NOT CHECKED, and the figure-placement row is the one that checks nothing is drawn from it */
-      var tim = await page.json(INLINE_EXPR);
+      var tim = await page.json(inlineExpr());
       if (!(tim.figs || []).some(function (f) { return f.kind === 'timeline'; }) && tim.chronParses === false) {
         var whyNC = 'the chronology has a row with no date the page can place, so the inline page draws no timeline figure (the figure-placement row checks that none is drawn); there is no mark or legend to measure';
         check('NOT CHECKED: ' + w + 'x' + h + ': ' + nameA, false, whyNC); check('NOT CHECKED: ' + w + 'x' + h + ': ' + nameB, false, whyNC);
         continue;
       }
     }
-    var m = await page.json(TIMELINE_EXPR);
+    var m = await page.json(timelineExpr());
     var tv = timelineVerdict(m), lv = legendVerdict(m);
     if (tv.notChecked) check('NOT CHECKED: ' + w + 'x' + h + ': ' + nameA, false, tv.detail); else check(w + 'x' + h + ': ' + nameA, tv.ok, tv.detail);
     if (lv.notChecked) check('NOT CHECKED: ' + w + 'x' + h + ': ' + nameB, false, lv.detail); else check(w + 'x' + h + ': ' + nameB, lv.ok, lv.detail);
@@ -3627,7 +3713,7 @@ var INLINE_STRIP_ROW = 'the timeline is one row of markers in report order, spac
 /* The strip row at one viewport, and (first viewport only) its controls: each is a real fault put on the live page that the same verdict must FAIL on. */
 async function inlineTimelineStripRows(page, url, html, w, h, withControls) {
   var tag = w + 'x' + h + ': ';
-  var mm = await page.json(INLINE_TIMELINE_EXPR), v = inlineTimelineVerdict(mm);
+  var mm = await page.json(inlineTimelineExpr()), v = inlineTimelineVerdict(mm);
   if (v.notChecked) { check('NOT CHECKED: ' + tag + INLINE_STRIP_ROW, false, v.detail); return; }
   check(tag + INLINE_STRIP_ROW, v.ok, v.detail);
   if (!withControls) return;
@@ -3647,9 +3733,9 @@ async function inlineTimelineStripRows(page, url, html, w, h, withControls) {
       continue;
     }
     await gotoAndWait(page, url);
-    await page.evaluate('location.hash=' + JSON.stringify('#tab-timeline')); await CDP.sleep(350);   /* only reached when the report has a timeline tab: timelineRows returns before this for a page without one */
+    await page.evaluate('location.hash=' + JSON.stringify('#tab-' + chronTab())); await CDP.sleep(350);   /* only reached when the report has a timeline tab: timelineRows returns before this for a page without one */
     await page.evaluate(faults[i][1]); await CDP.sleep(150);
-    ctl(faults[i][0], inlineTimelineVerdict(await page.json(INLINE_TIMELINE_EXPR)));
+    ctl(faults[i][0], inlineTimelineVerdict(await page.json(inlineTimelineExpr())));
   }
   // the layout this replaces: the same page with the strip switched off falls back to the date-axis lanes, where 11 of 13 (082) or 18 of 21 (083) events stack in one column
   var cname = 'control: the strip row FAILS on a copy of the page whose layout stacks the markers by date again (the tower)';
@@ -3660,8 +3746,8 @@ async function inlineTimelineStripRows(page, url, html, w, h, withControls) {
     var tsrv = await SERVER.start({ [tpath]: html }, { root: ROOT, base: BASE, files: { [TABS_SCRIPT_PATH]: tower } });
     try {
       await setViewport(page, 1280, 900);
-      if (!(await gotoAndWait(page, tsrv.origin + tpath + '#tab-timeline'))) check('NOT CHECKED: ' + cname, false, 'the tab controller never built on the control copy');
-      else { await CDP.sleep(400); ctl(cname.replace(/^control: /, ''), inlineTimelineVerdict(await page.json(INLINE_TIMELINE_EXPR))); }
+      if (!(await gotoAndWait(page, tsrv.origin + tpath + '#tab-' + chronTab()))) check('NOT CHECKED: ' + cname, false, 'the tab controller never built on the control copy');
+      else { await CDP.sleep(400); ctl(cname.replace(/^control: /, ''), inlineTimelineVerdict(await page.json(inlineTimelineExpr()))); }
     } finally { tsrv.close(); }
   }
   await setViewport(page, w, h);
@@ -3676,13 +3762,13 @@ async function equalPitchOnFixture(page, url, html, fault, v, ctl, w, h) {
   var fsrv = await SERVER.start({ [fpath]: fx.html }, { root: ROOT, base: BASE });
   try {
     await setViewport(page, 1280, 900);
-    if (!(await gotoAndWait(page, fsrv.origin + fpath + '#tab-timeline'))) { check('NOT CHECKED: ' + name, false, 'the tab controller never built on the copy with the injected chronology'); return; }
-    await page.evaluate('location.hash=' + JSON.stringify('#tab-timeline')); await CDP.sleep(450);
-    var fv = inlineTimelineVerdict(await page.json(INLINE_TIMELINE_EXPR));
+    if (!(await gotoAndWait(page, fsrv.origin + fpath + '#tab-' + chronTab()))) { check('NOT CHECKED: ' + name, false, 'the tab controller never built on the copy with the injected chronology'); return; }
+    await page.evaluate('location.hash=' + JSON.stringify('#tab-' + chronTab())); await CDP.sleep(450);
+    var fv = inlineTimelineVerdict(await page.json(inlineTimelineExpr()));
     if (fv.notChecked || !(fv.grew > 0)) { check('NOT CHECKED: ' + name, false, 'the copy with the injected chronology (' + fx.rows + ' rows) did not give a strip with a pair of gaps to compare: ' + (fv.detail || 'no pair compared')); return; }
     if (!fv.ok) { check('NOT CHECKED: ' + name, false, 'the strip drawn from the injected chronology fails its own row before any fault is put in (' + (fv.why || []).slice(0, 2).join('; ') + '), so the control has no clean strip to start from'); return; }
     await page.evaluate(fault[1]); await CDP.sleep(150);
-    var fm = inlineTimelineVerdict(await page.json(INLINE_TIMELINE_EXPR));
+    var fm = inlineTimelineVerdict(await page.json(inlineTimelineExpr()));
     check(name, fm.ok === false && !fm.notChecked, fm.ok === false ? 'FAILS as designed, on a chronology the gate injects (' + fx.rows + ' rows, ' + fv.grew + ' pair(s) of gaps compared; the unmutated strip PASSES): ' + (fm.why || [fm.detail]).slice(0, 2).join('; ') : 'the control did NOT fire: ' + fm.detail);
   } finally { fsrv.close(); await setViewport(page, w, h); }
 }
@@ -4134,7 +4220,8 @@ async function viewFitRows(page, url, html) {
    toolbars, and what one-page mode and print do with them. Every expectation is read from the source tables (SHAPES, the article with scripts off), never from the figure itself,
    and each row has a control that re-creates the defect on the same page and must FAIL. A kind of figure the report has no table for is not a row: the placement row compares
    the set drawn with the set the report's tables support, so a figure drawn from nothing FAILS there. */
-function inlineMeasure() {
+function inlineMeasure(ROLE) {
+  var R = ROLE || { ind: 'indicators', chron: 'timeline' };   /* T-0721 P4d: the tab that holds the chronology and the detection guidance on this kind of report */
   function t(e) { return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }
   function has(hs, re) { return hs.some(function (h) { return re.test(h); }); }
   function heads(tb) { var hr = tb.tHead ? tb.tHead.rows[0] : tb.rows[0]; return [].slice.call(hr.cells).map(t); }
@@ -4152,14 +4239,14 @@ function inlineMeasure() {
     stages: pick('chain', function (h) { return has(h, /^(Stage|Phase)$/i) && has(h, /What.*(did|does|happens)/i); })[0] || null,   /* the same two header pairs the page reads (and the gate's SHAPES) */
     attack: pick('chain', function (h) { return has(h, /Tactic.*Technique/i) && has(h, /^Status$/i); }).sort(function (a, b) { return b.n - a.n; })[0] ||
       pick('chain', function (h) { return has(h, /Tactic.*Technique/i) || has(h, /^Tactic$/i) && has(h, /^Technique( ID)?$/i); }).sort(function (a, b) { return b.n - a.n; })[0] || null,
-    chron: pick('timeline', function (h) { return has(h, /^Date|^Time|^When/i) && has(h, /Observation|Event/i); })[0] || null,
+    chron: pick(R.chron, function (h) { return has(h, /^Date|^Time|^When/i) && has(h, /Observation|Event/i); })[0] || null,
     judg: pick('confidence', function (h) { return has(h, /Claim|Judgment/i) && has(h, /Confidence/i); })[0] || pick('confidence', function (h) { return has(h, /Claim|Judgment|Finding/i) && has(h, /Confidence/i); })[0] || null,
-    indic: pick('indicators', function (h) { return has(h, /^Indicator/i) && has(h, /Action/i); })[0] || null,
+    indic: pick(R.ind, function (h) { return has(h, /^Indicator/i) && has(h, /Action/i); })[0] || null,
     risks: pick('overview', function (h) { return h.some(function (x) { return RISK_HEAD.test(x); }) && h.some(function (x) { return RISK_SCORE.test(x); }); })
   };
   // the detection sentence, as the layout reads it
   var rule = null, detBlock = null;
-  [].slice.call(document.querySelectorAll('#tab-indicators .hl-rv-source')).forEach(function (b) {
+  [].slice.call(document.querySelectorAll('#tab-' + R.ind + ' .hl-rv-source')).forEach(function (b) {
     var h = b.querySelector(':scope > h2'); if (detBlock || !h || !/Detection|Hunting/i.test(t(h))) return; detBlock = b;
     var p = b.querySelector('p'), tx = p ? t(p) : '', mt = tx.match(/(\d+) rules\b/), eng = [];
     tx.replace(/(\d+) (Sigma|Suricata|YARA) \((\d+) detection, (\d+) hunting\)/g, function (_, a, e, d, hh) { eng.push([+a, +d, +hh]); });
@@ -4265,7 +4352,9 @@ function inlineMeasure() {
     grade: grade, keyCounts: keyCounts, victimGrades: victimGrades, heat: heat, risk: risk, dist: dist, flow: flow, diamond: diamond, rules: rules, bars: bars,
     attribution: !!document.getElementById('tab-attribution') };
 }
-var INLINE_EXPR = '(' + inlineMeasure.toString() + ')()';
+function inlineExprFor(role) { return '(' + inlineMeasure.toString() + ')(' + JSON.stringify(role) + ')'; }
+var INLINE_EXPR = inlineExprFor(KIND_TABS.threat);
+function inlineExpr() { return inlineExprFor(kindTabs()); }
 /* The placement row: the set of figures the page draws is the set the report's tables support, each directly before its source table (or after the paragraph it is named after). */
 function inlinePlacementVerdict(m, shapes) {
   if (!m) return { notChecked: true, ok: false, detail: 'nothing was measured' };
@@ -4921,7 +5010,7 @@ async function inlineFigureRows(page, url) {
     await setViewport(page, w, h);
     if (!(await gotoAndWait(page, url))) { check('NOT CHECKED: ' + tag + 'inline figures', false, 'the tab controller never built, so nothing was measured'); continue; }
     // the measure reads every tab's figures at once: figures of a hidden tab are in the DOM, so no tab switch is needed except for the geometry rows
-    var m = await page.json(INLINE_EXPR);
+    var m = await page.json(inlineExpr());
     var vP = inlinePlacementVerdict(m, SHAPES), vA = inlineAnatomyVerdict(m), vO = inlineOnceVerdict(m, article);
     function row(name, v) { if (v.notChecked) check('NOT CHECKED: ' + tag + name, false, v.detail); else check(tag + name, v.ok, v.detail); }
     row('the figures drawn are the figures the report\'s tables support, each directly before its own source table or after the paragraph it is named after, and the facts line opens the Overview', vP);
@@ -4937,32 +5026,33 @@ async function inlineFigureRows(page, url) {
         await gotoAndWait(page, url);
         var did = await page.json(ctls[ci][1]);
         if (!did) continue;   /* a kind of figure the report has no table for draws nothing, has no row, and so has no control; the placement row asserts that nothing is drawn for it */
-        var mm = await page.json(INLINE_EXPR), x = ctls[ci][2](mm);
+        var mm = await page.json(inlineExpr()), x = ctls[ci][2](mm);
         ctl(ctls[ci][0], x ? x.v : { ok: true, detail: 'the row was not produced' });
       }
       await gotoAndWait(page, url);
       var moved = await page.json('(function(){var f=document.querySelector("figure.hl-fig--grades")||document.querySelector("figure.hl-fig--heat");if(!f)return false;document.body.appendChild(f);return true;})()');
-      if (!moved) check('NOT CHECKED: control: a figure moved away from its table makes the placement row FAIL', false, 'the report draws no grade or heat figure to move');
-      else ctl('a figure moved away from its table makes the placement row FAIL', inlinePlacementVerdict(await page.json(INLINE_EXPR), SHAPES));
+      if (!moved && isVulnKind()) notApplicableRow('control: a figure moved away from its table makes the placement row FAIL', 'the grade strip and the technique heat map are threat-report figures (they read a victim grade table and an ATT&CK table), and a vulnerability research report has neither table, so there is no such figure to move');
+      else if (!moved) check('NOT CHECKED: control: a figure moved away from its table makes the placement row FAIL', false, 'the report draws no grade or heat figure to move');
+      else ctl('a figure moved away from its table makes the placement row FAIL', inlinePlacementVerdict(await page.json(inlineExpr()), SHAPES));
       await gotoAndWait(page, url);
       var copied = await page.json('(function(){var t=document.querySelector(".hl-rv-source table"),p=document.querySelector(".hl-rv-panel");if(!t||!p)return false;p.appendChild(t.cloneNode(true));return true;})()');
       if (!copied) check('NOT CHECKED: control: a table drawn a second time outside the report\'s sections makes the one-table-once row FAIL', false, 'the report has no table in a tab to copy');
-      else ctl('a table drawn a second time outside the report\'s sections makes the one-table-once row FAIL', inlineOnceVerdict(await page.json(INLINE_EXPR), article));
+      else ctl('a table drawn a second time outside the report\'s sections makes the one-table-once row FAIL', inlineOnceVerdict(await page.json(inlineExpr()), article));
       await gotoAndWait(page, url);
       /* T-0637: a report that draws no figure has nothing to strip (the 109.230.231.37 overview threw here) */
       var stripped = await page.json('(function(){var f=document.querySelector("figure.hl-fig");if(!f)return false;f.style.cssText="border:0;border-top:1px solid #888;border-radius:16px;background:transparent;box-shadow:0 2px 8px #000";return true;})()');
       var aname = 'a figure stripped of its panel (no side borders, no fill) and given a 16px radius and a shadow makes the anatomy row FAIL';
       if (!stripped) check('NOT CHECKED: control: ' + aname, false, 'the report draws no figure to strip');
-      else ctl(aname, inlineAnatomyVerdict(await page.json(INLINE_EXPR)));
+      else ctl(aname, inlineAnatomyVerdict(await page.json(inlineExpr())));
       await gotoAndWait(page, url);
       /* T-0637 (p6): the two known positives of Joseph's 2026-11-16 point: a FIGURE label drawn above the caption (the old ::before) and a caption with no title */
       var kick = await page.json('(function(){if(!document.querySelector("figure.hl-fig"))return false;var s=document.createElement("style");s.textContent=' + JSON.stringify('.hl-fig > figcaption::before{content:"FIGURE" !important;display:block}') + ';document.head.appendChild(s);return true;})()');
       if (!kick) check('NOT CHECKED: control: ' + tag + 'a FIGURE label drawn above the captions makes the anatomy row FAIL', false, 'the report draws no figure');
-      else ctl('a FIGURE label drawn above the captions makes the anatomy row FAIL', inlineAnatomyVerdict(await page.json(INLINE_EXPR)));
+      else ctl('a FIGURE label drawn above the captions makes the anatomy row FAIL', inlineAnatomyVerdict(await page.json(inlineExpr())));
       await gotoAndWait(page, url);
       var untitled = await page.json('(function(){var t=document.querySelector("figure.hl-fig > figcaption .hl-fig-title");if(!t)return false;t.remove();return true;})()');
       if (!untitled) check('NOT CHECKED: control: ' + tag + 'a caption with its title removed makes the anatomy row FAIL', false, 'the report draws no figure title to remove');
-      else ctl('a caption with its title removed makes the anatomy row FAIL', inlineAnatomyVerdict(await page.json(INLINE_EXPR)));
+      else ctl('a caption with its title removed makes the anatomy row FAIL', inlineAnatomyVerdict(await page.json(inlineExpr())));
       await gotoAndWait(page, url);
     }
   }
@@ -5000,7 +5090,7 @@ async function tabbedChecks(page, opts) {
   var pageTabs = await page.json(TAB_SECTIONS_EXPR);
   var built = orderedTokens(ALL_TAB_TOKENS.filter(function (t) { return pageTabs.some(function (x) { return x.token === t; }); }));
   LIVE_TOKENS = built.length ? built : null;
-  SHAPES = await page.json(SHAPES_EXPR);
+  SHAPES = await page.json(shapesExpr());
   INLINE = await page.json('!!document.querySelector(".hl-report-page.hl-figs-inline")');
 
   /* ---- the authored report is the expectation (fix rounds 1 and 2) -------
@@ -5756,9 +5846,10 @@ async function tabbedChecks(page, opts) {
   }
 
   /* ---- the 25-date timeline fixture (5.4) ------------------------------- */
-  var plan = timelineFixturePlan(opts.html, SHAPES, hasTab('timeline'));
+  var CT = chronTab(), CN = kindTabs().chronName;   /* T-0721 P4d: Timeline on a threat report, Disclosure on a vulnerability research report */
+  var plan = timelineFixturePlan(opts.html, SHAPES, hasTab(CT), CT);
   var fixture = plan.html;
-  var fx = plan.kind === 'injected' ? ' (a chronology the gate injected: ' + (hasTab('timeline') ? 'the report has none' : 'the page builds no Timeline tab') + ')' : '';
+  var fx = plan.kind === 'injected' ? ' (a chronology the gate injected: ' + (hasTab(CT) ? 'the report has none' : 'the page builds no ' + CN + ' tab') + ')' : '';
   if (!fixture) {
     check('NOT CHECKED: the 25-date timeline fixture', false, plan.reason);
     await restoreReportPage(page, url);
@@ -5772,17 +5863,17 @@ async function tabbedChecks(page, opts) {
     for (var f = 0; f < 3; f++) {
       var fw = [1280, 768, 390][f];
       await setViewport(page, fw, 900);
-      var ok = await gotoAndWait(page, fsrv.origin + fixturePath + '#tab-timeline');
+      var ok = await gotoAndWait(page, fsrv.origin + fixturePath + '#tab-' + CT);
       if (!ok) {
         thin.push({ width: fw, error: 'tab controller did not build on the fixture' });
         continue;
       }
-      if (INLINE) { await CDP.sleep(300); inlineFx.push({ w: fw, m: await page.json(INLINE_TIMELINE_EXPR) }); continue; }   /* T-0637 (p1b): an inline page has one strip at every width: it is measured, not thinned or turned vertical */
+      if (INLINE) { await CDP.sleep(300); inlineFx.push({ w: fw, m: await page.json(inlineTimelineExpr()) }); continue; }   /* T-0637 (p1b): an inline page has one strip at every width: it is measured, not thinned or turned vertical */
       if (fw < 480) {
-        if (!(await clickToggle(page, 'timeline')) && !INLINE) { vertical = { count: 0, shown: 0, noToggle: true }; continue; }   /* an inline page has no view to open: its chart is in the text */
+        if (!(await clickToggle(page, CT)) && !INLINE) { vertical = { count: 0, shown: 0, noToggle: true }; continue; }   /* an inline page has no view to open: its chart is in the text */
         await CDP.sleep(200);
         vertical = await page.json('(function(){' +
-          'var ls=[].slice.call(document.querySelectorAll("#tab-timeline .hl-rv-vertical-timeline li"));' +
+          'var ls=[].slice.call(document.querySelectorAll("#tab-' + CT + ' .hl-rv-vertical-timeline li"));' +
           'return {count:ls.length,shown:ls.filter(function(x){' +
           'var r=x.getBoundingClientRect();return r.width>0||r.height>0;}).length};})()');
       } else {
@@ -5805,8 +5896,8 @@ async function tabbedChecks(page, opts) {
         var tsrv2 = await SERVER.start({ [fixturePath]: fixture }, { root: ROOT, base: BASE, files: { [TABS_SCRIPT_PATH]: tight } });
         try {
           await setViewport(page, 1280, 900);
-          if (!(await gotoAndWait(page, tsrv2.origin + fixturePath + '#tab-timeline'))) check('NOT CHECKED: ' + fcname, false, 'the tab controller never built on the control copy');
-          else { await CDP.sleep(300); var tv2 = inlineTimelineVerdict(await page.json(INLINE_TIMELINE_EXPR)); if (tv2.notChecked) check('NOT CHECKED: ' + fcname, false, tv2.detail); else check(fcname, tv2.ok === false, tv2.ok === false ? 'FAILS as designed: ' + (tv2.why || [tv2.detail]).slice(0, 2).join('; ') : 'the control did NOT fire: ' + tv2.detail); }
+          if (!(await gotoAndWait(page, tsrv2.origin + fixturePath + '#tab-' + CT))) check('NOT CHECKED: ' + fcname, false, 'the tab controller never built on the control copy');
+          else { await CDP.sleep(300); var tv2 = inlineTimelineVerdict(await page.json(inlineTimelineExpr())); if (tv2.notChecked) check('NOT CHECKED: ' + fcname, false, tv2.detail); else check(fcname, tv2.ok === false, tv2.ok === false ? 'FAILS as designed: ' + (tv2.why || [tv2.detail]).slice(0, 2).join('; ') : 'the control did NOT fire: ' + tv2.detail); }
         } finally { tsrv2.close(); }
       }
     } else if (!horiz.length) {
@@ -5822,7 +5913,7 @@ async function tabbedChecks(page, opts) {
         }).join('; '));
       check('below 480 px the 25-date fixture turns vertical with every event' + fx,
         !!vertical && vertical.shown === 25,
-        vertical ? vertical.shown + ' of 25 events painted vertically' + (vertical.noToggle ? ' (the fixture has no #hl-rv-toggle-timeline to open)' : '') : 'no vertical list built');
+        vertical ? vertical.shown + ' of 25 events painted vertically' + (vertical.noToggle ? ' (the fixture has no #hl-rv-toggle-' + CT + ' to open)' : '') : 'no vertical list built');
       /* The control (review F4): the same fixture on a layout that does not thin. The thinning row must FAIL on it, so a PASS above is
          a measured one and not a row that cannot see an unthinned axis. */
       var cname = 'control: the thinning row FAILS on a copy of the fixture whose layout never thins its labels';
@@ -5832,7 +5923,7 @@ async function tabbedChecks(page, opts) {
         var nsrv = await SERVER.start({ [fixturePath]: fixture }, { root: ROOT, base: BASE, files: { [TABS_SCRIPT_PATH]: nothin } });
         try {
           await setViewport(page, 1280, 900);
-          if (!(await gotoAndWait(page, nsrv.origin + fixturePath + '#tab-timeline'))) check('NOT CHECKED: ' + cname, false, 'the tab controller never built on the control copy');
+          if (!(await gotoAndWait(page, nsrv.origin + fixturePath + '#tab-' + CT))) check('NOT CHECKED: ' + cname, false, 'the tab controller never built on the control copy');
           else {
             await CDP.sleep(250);
             var nt = await page.json(thinExpr(1280));
@@ -6386,7 +6477,7 @@ async function main() {
 
   var end = summarise(results);
   console.log('\n' + end.label + '  /reports/' + s + '/ in a real browser at ' + BASE + '  (' + end.pass + '/' + end.total + ' checks' +
-    (end.fail ? '; ' + end.fail + ' failed' : '') + (end.notChecked ? '; ' + end.notChecked + ' not checked' : '') + ')');
+    (end.fail ? '; ' + end.fail + ' failed' : '') + (end.notChecked ? '; ' + end.notChecked + ' not checked' : '') + (end.notApplicable ? '; ' + end.notApplicable + ' not applicable' : '') + ')');
   process.exit(end.exit);
 }
 
@@ -6421,7 +6512,7 @@ async function main() {
 if (require.main === module) {
   main().catch(function (e) {
     var recordedFailures = results.filter(function (r) {
-      return !r.pass && !/^NOT CHECKED/.test(r.name);
+      return !r.pass && !/^NOT CHECKED/.test(r.name) && !/^NOT APPLICABLE/.test(r.name);
     });
     /* T-0678, T-1073: the two causes are told apart by the one shared mapping, lib/gate-ledger.js uncaught(). An error lib/cdp.js
        or lib/page-server.js marked notChecked is the instrument failing: NOT CHECKED (exit 2), unless checks had already failed,
@@ -6447,6 +6538,15 @@ if (require.main === module) {
     VULN_TAB_TOKENS: VULN_TAB_TOKENS,
     orderedTokens: orderedTokens,
     summarise: summarise,
+    KIND_TABS: KIND_TABS,
+    kindOfTokens: kindOfTokens,
+    kindTabs: kindTabs,
+    isVulnKind: isVulnKind,
+    shapesExprFor: shapesExprFor,
+    inlineExprFor: inlineExprFor,
+    inlineTimelineExprFor: inlineTimelineExprFor,
+    check: check,
+    results: results,
     timelineFixtureHtml: timelineFixtureHtml,
     timelineInjectedFixtureHtml: timelineInjectedFixtureHtml,
     timelineFixturePlan: timelineFixturePlan,
@@ -6526,6 +6626,7 @@ if (require.main === module) {
     timelineVerdict: timelineVerdict,
     legendVerdict: legendVerdict,
     TIMELINE_EXPR: TIMELINE_EXPR,
+    timelineExprFor: timelineExprFor,
     typeScaleVerdict: typeScaleVerdict,
     requiredTypeRows: requiredTypeRows,
     TYPE_PHONE_ABSENT: TYPE_PHONE_ABSENT,

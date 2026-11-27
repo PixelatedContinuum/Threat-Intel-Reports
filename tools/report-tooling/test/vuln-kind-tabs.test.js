@@ -55,8 +55,8 @@ test('known positive: a vulnerability research page builds exactly its six tabs,
   try {
     assert.ok(f.ready, 'the script enhanced the page');
     const ids = [...f.d.querySelectorAll('[role=tab]')].map((t) => t.id);
-    assert.deepEqual(ids, ['tabbtn-overview', 'tabbtn-findings', 'tabbtn-defend', 'tabbtn-method', 'tabbtn-disclosure', 'tabbtn-confidence']);
-    assert.deepEqual([...f.d.querySelectorAll('[role=tab] .hl-rv-tab-full')].map(txt), ['Overview', 'The findings', 'Defend and detect', 'How it was found', 'Disclosure', 'Confidence and gaps']);
+    assert.deepEqual(ids, ['tabbtn-overview', 'tabbtn-defend', 'tabbtn-findings', 'tabbtn-method', 'tabbtn-disclosure', 'tabbtn-confidence']);
+    assert.deepEqual([...f.d.querySelectorAll('[role=tab] .hl-rv-tab-full')].map(txt), ['Overview', 'Defend and detect', 'The findings', 'How it was found', 'Disclosure', 'Confidence and gaps']);
     assert.equal(f.d.querySelectorAll('[role=tab] svg').length, 6, 'each tab has its icon');
     assert.equal(f.d.querySelector('#tab-findings').querySelectorAll('h2').length >= 1, true, 'the findings section sits in the findings panel');
   } finally { f.w.close(); }

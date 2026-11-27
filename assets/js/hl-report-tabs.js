@@ -21,7 +21,7 @@
   // attribution, indicators) is not in the vocabulary, so `token()` fails and the page keeps the complete article, as it does for any
   // other tag it cannot place. A threat report that tags `findings` is the same failure from the other side.
   var THREAT_TOKENS = ['overview', 'victims', 'chain', 'timeline', 'attribution', 'indicators', 'confidence'];
-  var VULN_TOKENS = ['overview', 'findings', 'defend', 'method', 'disclosure', 'confidence'];
+  var VULN_TOKENS = ['overview', 'defend', 'findings', 'method', 'disclosure', 'confidence'];
   var phone = window.matchMedia('(max-width: 699px)');
   var sourceNodes = Array.from(content.childNodes);
   var headings = Array.from(content.children).filter(function (n) { return n.tagName === 'H2'; });
@@ -29,16 +29,16 @@
   var ALL_TOKENS = vulnKind ? VULN_TOKENS : THREAT_TOKENS;
   var TOKENS = ALL_TOKENS.slice();
   var NAMES = vulnKind
-    ? ['Overview', 'The findings', 'Defend and detect', 'How it was found', 'Disclosure', 'Confidence and gaps']
+    ? ['Overview', 'Defend and detect', 'The findings', 'How it was found', 'Disclosure', 'Confidence and gaps']
     : ['Overview', 'Victims and impact', 'Attack chain', 'Infrastructure and timeline', 'Attribution', 'Indicators and detections', 'Confidence and gaps'];
   var QUESTIONS = vulnKind
-    ? ['What was found, and how bad is it?', 'What is wrong in each case, and what fixed it?', 'What should I change, and what can I hunt for?', 'How was the code audited, and how was each claim shown?', 'What happened between the report and the fix?', 'How strong is each claim, and what did I not test?']
+    ? ['What was found, and how bad is it?', 'What should I change, and what can I hunt for?', 'What is wrong in each case, and what fixed it?', 'How was the code audited, and how was each claim shown?', 'What happened between the report and the fix?', 'How strong is each claim, and what did I not test?']
     : ['What happened and how bad is it?', 'Who was hit, and how far did the operator get?', 'How did the operator get in and spread?', 'Which servers, and when did each thing happen?', 'Who is behind it, and what would change my mind?', 'What can a defender deploy today?', "How strong is each finding, and what remains unknown?"];
   var ARIA_LABELS = vulnKind
-    ? ['Overview', 'Findings: the vulnerabilities', 'Defend: defender actions and detection rules', 'Method: how it was found', 'Disclosure: timeline and credit', 'Confidence and gaps']
+    ? ['Overview', 'Defend: defender actions and detection rules', 'Findings: the vulnerabilities', 'Method: how it was found', 'Disclosure: timeline and credit', 'Confidence and gaps']
     : ['Overview', 'Victims and impact', 'Chain: attack chain', 'Timeline: infrastructure and timeline', 'Actor: attribution', 'IOCs: indicators and detections', 'Confidence and gaps'];
   var SHORT_NAMES = vulnKind
-    ? ['Overview', 'Findings', 'Defend', 'Method', 'Disclosure', 'Confidence']
+    ? ['Overview', 'Defend', 'Findings', 'Method', 'Disclosure', 'Confidence']
     : ['Overview', 'Victims', 'Chain', 'Timeline', 'Actor', 'IOCs', 'Confidence'];
   // The tab that holds what a threat report keeps under `indicators` and `timeline`, for the data the dashboard reads from them.
   var IND = vulnKind ? 'defend' : 'indicators', CHRON = vulnKind ? 'disclosure' : 'timeline';

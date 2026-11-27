@@ -73,7 +73,7 @@ var CT = require('./lib/check-tiers.js');
 var KS = require('./lib/kramdown-slug.js');
 
 var TOKENS = ['overview', 'victims', 'chain', 'timeline', 'attribution', 'indicators', 'confidence'];
-var VULN_TOKENS = ['overview', 'findings', 'defend', 'method', 'disclosure', 'confidence'];
+var VULN_TOKENS = ['overview', 'defend', 'findings', 'method', 'disclosure', 'confidence'];
 // The tokens only one kind has. `overview` and `confidence` are in both lists and prove nothing about the kind.
 var VULN_ONLY = VULN_TOKENS.filter(function (t) { return TOKENS.indexOf(t) === -1; });
 var THREAT_ONLY = TOKENS.filter(function (t) { return VULN_TOKENS.indexOf(t) === -1; });
@@ -307,7 +307,7 @@ function validate(headings, ids, opts) {
       var why = other.indexOf(h.tab) !== -1
         ? ' "' + h.tab + '" belongs to ' + (kind === KIND_VULN ? 'threat reports' : 'vulnerability research reports') +
           (kind === KIND_VULN ? '; this report\'s header opens on **Advisory:**, so it is a vulnerability research report and uses ' +
-            'overview, findings, defend, method, disclosure and confidence.'
+            'overview, defend, findings, method, disclosure and confidence.'
             : '; this report has no **Advisory:** header, so it is a threat report and uses overview, victims, chain, timeline, ' +
               'attribution, indicators and confidence.')
         : '';

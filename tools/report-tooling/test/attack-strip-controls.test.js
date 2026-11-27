@@ -41,7 +41,7 @@ function names() {
   return G.results.map(function (r) { return r.name; });
 }
 
-test('a page with no attack-coverage.js tag records its own NOT CHECKED and still runs the partial-loss and hidden-strip controls', { skip: G.results ? false : 'needs the browser gate results export, which arrives with the held vulnerability-research commits' }, async function () {
+test('a page with no attack-coverage.js tag records its own NOT CHECKED and still runs the partial-loss and hidden-strip controls', async function () {
   G.setLiveTokens(['overview', 'chain']);
   G.results.length = 0;
   try {
@@ -59,7 +59,7 @@ test('a page with no attack-coverage.js tag records its own NOT CHECKED and stil
   }
 });
 
-test('control: the same page WITH the tag still reaches the first control, whose own guard fires with its own reason', { skip: G.results ? false : 'needs the browser gate results export, which arrives with the held vulnerability-research commits' }, async function () {
+test('control: the same page WITH the tag still reaches the first control, whose own guard fires with its own reason', async function () {
   G.setLiveTokens(['overview', 'chain']);
   G.results.length = 0;
   try {
