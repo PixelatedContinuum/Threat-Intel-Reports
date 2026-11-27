@@ -42,8 +42,17 @@
    longer has (round-2 review F2, P3). The advisory names the line so a writer can
    see that no class is applied there.
 
-   The vocabulary is fixed (TOKENS below). An unknown token is a FAIL, not a new
-   tab: the layout only knows these seven.
+   The vocabulary is fixed, and there are two of them (T-0721 P4c). A threat report
+   uses TOKENS, the seven below. A vulnerability research report (its header block
+   opens on `**Advisory:**`, report-structure-template, "Vulnerability research
+   reports") uses VULN_TOKENS: `overview` and `confidence` are the same two tabs, and
+   `findings`, `defend`, `method` and `disclosure` belong to that kind alone. The
+   kind is read from the markdown's Advisory line, or from the tokens a rendered
+   page carries (one vulnerability-only token makes it that kind). A token outside
+   the report's own vocabulary is a FAIL, and the message names the kind it
+   belongs to: a threat report cannot tag `findings`, and a vulnerability research
+   report cannot tag `victims`, `chain`, `timeline`, `attribution` or `indicators`.
+   An unknown token is a FAIL, not a new tab: the layout only knows these.
 
    PASS, FAIL and NOT CHECKED, the third never folded into the first. A report
    with no tab marking anywhere is PASS with a reason, exactly as check-tiers
@@ -64,6 +73,26 @@ var CT = require('./lib/check-tiers.js');
 var KS = require('./lib/kramdown-slug.js');
 
 var TOKENS = ['overview', 'victims', 'chain', 'timeline', 'attribution', 'indicators', 'confidence'];
+var VULN_TOKENS = ['overview', 'findings', 'defend', 'method', 'disclosure', 'confidence'];
+// The tokens only one kind has. `overview` and `confidence` are in both lists and prove nothing about the kind.
+var VULN_ONLY = VULN_TOKENS.filter(function (t) { return TOKENS.indexOf(t) === -1; });
+var THREAT_ONLY = TOKENS.filter(function (t) { return VULN_TOKENS.indexOf(t) === -1; });
+var KIND_THREAT = 'threat', KIND_VULN = 'vulnerability research';
+function vocabularyOf(kind) { return kind === KIND_VULN ? VULN_TOKENS : TOKENS; }
+
+/* The kind of a report from its markdown: the first block after the front matter opens on
+   `**Advisory:**` within the first 40 lines of the body (the same reading pre-review-check.py
+   and check_victim_naming.py make). Anything else is a threat report. */
+function kindOf(md) {
+  var lines = String(md).split(/\r?\n/), start = 0;
+  if (lines[0] && lines[0].trim() === '---') {
+    for (var i = 1; i < lines.length; i++) if (lines[i].trim() === '---') { start = i + 1; break; }
+  }
+  for (var j = start; j < Math.min(lines.length, start + 40); j++) {
+    if (/^\*\*Advisory:\*\*/.test(lines[j].trim())) return KIND_VULN;
+  }
+  return KIND_THREAT;
+}
 
 var TAB_RE = /^\{:\s*\.hl-tab-([0-9A-Za-z_-]+)\s*\}\s*$/;
 // Same-line forms, all of which kramdown declines to parse as an IAL on a heading.
@@ -90,9 +119,10 @@ function verdict(status, reason, extra) {
     byTab: {},
     sequence: [],
     misplaced: [],
-    advisories: []
+    advisories: [],
+    kind: (extra && extra.kind) || KIND_THREAT
   };
-  TOKENS.forEach(function (t) { v.byTab[t] = 0; });
+  vocabularyOf(v.kind).forEach(function (t) { v.byTab[t] = 0; });
   Object.keys(extra || {}).forEach(function (k) { v[k] = extra[k]; });
   return v;
 }
@@ -250,16 +280,17 @@ function scanMarkdown(md) {
     });
   }
 
-  return { headings: out, ids: KS.headings(src), misplaced: misplaced, advisories: advisories };
+  return { headings: out, ids: KS.headings(src), misplaced: misplaced, advisories: advisories, kind: kindOf(md) };
 }
 
 /* The rule set, shared by the markdown and DOM paths so they cannot drift. */
 function validate(headings, ids, opts) {
   opts = opts || {};
+  var kind = opts.kind === KIND_VULN ? KIND_VULN : KIND_THREAT, vocab = vocabularyOf(kind);
   var problems = [];
   var advisories = (opts.advisories || []).slice();
   var byTab = {};
-  TOKENS.forEach(function (t) { byTab[t] = 0; });
+  vocab.forEach(function (t) { byTab[t] = 0; });
   var tagged = 0;
   var unmarked = [];
   var sequence = [];
@@ -271,9 +302,17 @@ function validate(headings, ids, opts) {
 
   headings.forEach(function (h) {
     if (h.tab === null || h.tab === undefined) { unmarked.push(h.text); return; }
-    if (TOKENS.indexOf(h.tab) === -1) {
-      problems.push('"' + h.text + '" declares hl-tab-' + h.tab + ', and the only tokens are ' +
-        TOKENS.join(', ') + '. The layout draws no panel for any other name.');
+    if (vocab.indexOf(h.tab) === -1) {
+      var other = kind === KIND_VULN ? TOKENS : VULN_TOKENS;
+      var why = other.indexOf(h.tab) !== -1
+        ? ' "' + h.tab + '" belongs to ' + (kind === KIND_VULN ? 'threat reports' : 'vulnerability research reports') +
+          (kind === KIND_VULN ? '; this report\'s header opens on **Advisory:**, so it is a vulnerability research report and uses ' +
+            'overview, findings, defend, method, disclosure and confidence.'
+            : '; this report has no **Advisory:** header, so it is a threat report and uses overview, victims, chain, timeline, ' +
+              'attribution, indicators and confidence.')
+        : '';
+      problems.push('"' + h.text + '" declares hl-tab-' + h.tab + ', and the only tokens for a ' + kind + ' report are ' +
+        vocab.join(', ') + '. The layout draws no panel for any other name.' + why);
       return;
     }
     byTab[h.tab]++;
@@ -307,6 +346,7 @@ function validate(headings, ids, opts) {
      tabs". A report with no sections is the same failure: nothing was scanned. */
   if (opts.require && !anyTab) {
     return verdict('FAIL', null, {
+      kind: kind,
       problems: [total
         ? 'no tab tags declared: 0 of ' + total + ' sections carry a {: .hl-tab-...} line, and ' +
           '--require says a new report is tabbed. Run propose-tabs.js <index.md> --write, then ' +
@@ -319,7 +359,7 @@ function validate(headings, ids, opts) {
   // Nothing tagged at all is not a defect: it is a report without tabs.
   if (!anyTab) {
     return verdict('PASS', 'no tab tags declared', {
-      problems: [], tagged: 0, unmarked: unmarked.length, byTab: byTab,
+      kind: kind, problems: [], tagged: 0, unmarked: unmarked.length, byTab: byTab,
       sequence: [], advisories: advisories
     });
   }
@@ -335,6 +375,7 @@ function validate(headings, ids, opts) {
   }
 
   return verdict(problems.length ? 'FAIL' : 'PASS', null, {
+    kind: kind,
     problems: problems,
     tagged: tagged,
     unmarked: unmarked.length,
@@ -354,7 +395,7 @@ function checkMarkdown(src, label, opts) {
   }
   return validate(scan.headings, scan.ids, {
     label: label, misplaced: scan.misplaced, advisories: scan.advisories,
-    require: !!(opts && opts.require)
+    require: !!(opts && opts.require), kind: scan.kind
   });
 }
 
@@ -394,7 +435,9 @@ function checkDom(doc, label, opts) {
     }
   }
 
-  var r = validate(headings, ids, { label: label, misplaced: misplaced, require: !!(opts && opts.require) });
+  // The kind of a rendered page is read from the tokens it carries: one vulnerability-only token makes it that kind.
+  var domKind = headings.some(function (h) { return VULN_ONLY.indexOf(h.tab) !== -1; }) ? KIND_VULN : KIND_THREAT;
+  var r = validate(headings, ids, { label: label, misplaced: misplaced, require: !!(opts && opts.require), kind: domKind });
   r.advisories.push('placement was not checked line by line: the rendered page carries the merged ' +
     'class, so run this gate on the markdown for the line-directly-after-the-tier-line rule');
   return r;
@@ -402,6 +445,13 @@ function checkDom(doc, label, opts) {
 
 module.exports = {
   TOKENS: TOKENS,
+  VULN_TOKENS: VULN_TOKENS,
+  VULN_ONLY: VULN_ONLY,
+  THREAT_ONLY: THREAT_ONLY,
+  kindOf: kindOf,
+  KIND_VULN: KIND_VULN,
+  KIND_THREAT: KIND_THREAT,
+  vocabularyOf: vocabularyOf,
   TAB_RE: TAB_RE,
   MERGED_RE: MERGED_RE,
   scanMarkdown: scanMarkdown,
@@ -431,7 +481,7 @@ if (require.main === module) {
 
   function report(r, label) {
     var tail = r.status === 'PASS'
-      ? (r.reason || r.tagged + ' sections tagged (' + TOKENS.filter(function (t) {
+      ? (r.reason || r.tagged + ' sections tagged (' + vocabularyOf(r.kind).filter(function (t) {
         return r.byTab[t] > 0;
       }).map(function (t) { return t + ' ' + r.byTab[t]; }).join(', ') + ')')
       : r.status === 'NOT CHECKED' ? r.reason : r.problems.join('; ');

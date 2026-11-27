@@ -14,15 +14,34 @@
   var startHash = location.hash, booting = true;
   // ALL_TOKENS is the fixed tab order a report may tag; TOKENS (and the arrays indexed with it) is narrowed below to the
   // tabs that hold a section, so a report with nothing tagged for Victims or Timeline gets no empty tab (T-0500.1.9).
-  var ALL_TOKENS = ['overview', 'victims', 'chain', 'timeline', 'attribution', 'indicators', 'confidence'];
-  var TOKENS = ALL_TOKENS.slice();
-  var NAMES = ['Overview', 'Victims and impact', 'Attack chain', 'Infrastructure and timeline', 'Attribution', 'Indicators and detections', 'Confidence and gaps'];
-  var QUESTIONS = ['What happened and how bad is it?', 'Who was hit, and how far did the operator get?', 'How did the operator get in and spread?', 'Which servers, and when did each thing happen?', 'Who is behind it, and what would change my mind?', 'What can a defender deploy today?', "How strong is each finding, and what remains unknown?"];
-  var ARIA_LABELS = ['Overview', 'Victims and impact', 'Chain: attack chain', 'Timeline: infrastructure and timeline', 'Actor: attribution', 'IOCs: indicators and detections', 'Confidence and gaps'];
-  var SHORT_NAMES = ['Overview', 'Victims', 'Chain', 'Timeline', 'Actor', 'IOCs', 'Confidence'];
+  // Two report kinds, two fixed vocabularies (T-0721 P4c). A threat report uses the seven tokens below. A vulnerability research report
+  // (report-structure-template, "Vulnerability research reports") uses VULN_TOKENS: `overview` and `confidence` are the same two tabs
+  // under the same names; `findings`, `defend`, `method` and `disclosure` belong to that kind alone. The kind is read from the tokens the
+  // report tags: one vulnerability-only token makes it that kind, and from then on a threat-only token (victims, chain, timeline,
+  // attribution, indicators) is not in the vocabulary, so `token()` fails and the page keeps the complete article, as it does for any
+  // other tag it cannot place. A threat report that tags `findings` is the same failure from the other side.
+  var THREAT_TOKENS = ['overview', 'victims', 'chain', 'timeline', 'attribution', 'indicators', 'confidence'];
+  var VULN_TOKENS = ['overview', 'findings', 'defend', 'method', 'disclosure', 'confidence'];
   var phone = window.matchMedia('(max-width: 699px)');
   var sourceNodes = Array.from(content.childNodes);
   var headings = Array.from(content.children).filter(function (n) { return n.tagName === 'H2'; });
+  var vulnKind = ['findings', 'defend', 'method', 'disclosure'].some(function (t) { return headings.some(function (h) { return h.classList.contains('hl-tab-' + t); }); });
+  var ALL_TOKENS = vulnKind ? VULN_TOKENS : THREAT_TOKENS;
+  var TOKENS = ALL_TOKENS.slice();
+  var NAMES = vulnKind
+    ? ['Overview', 'The findings', 'Defend and detect', 'How it was found', 'Disclosure', 'Confidence and gaps']
+    : ['Overview', 'Victims and impact', 'Attack chain', 'Infrastructure and timeline', 'Attribution', 'Indicators and detections', 'Confidence and gaps'];
+  var QUESTIONS = vulnKind
+    ? ['What was found, and how bad is it?', 'What is wrong in each case, and what fixed it?', 'What should I change, and what can I hunt for?', 'How was the code audited, and how was each claim shown?', 'What happened between the report and the fix?', 'How strong is each claim, and what did I not test?']
+    : ['What happened and how bad is it?', 'Who was hit, and how far did the operator get?', 'How did the operator get in and spread?', 'Which servers, and when did each thing happen?', 'Who is behind it, and what would change my mind?', 'What can a defender deploy today?', "How strong is each finding, and what remains unknown?"];
+  var ARIA_LABELS = vulnKind
+    ? ['Overview', 'Findings: the vulnerabilities', 'Defend: defender actions and detection rules', 'Method: how it was found', 'Disclosure: timeline and credit', 'Confidence and gaps']
+    : ['Overview', 'Victims and impact', 'Chain: attack chain', 'Timeline: infrastructure and timeline', 'Actor: attribution', 'IOCs: indicators and detections', 'Confidence and gaps'];
+  var SHORT_NAMES = vulnKind
+    ? ['Overview', 'Findings', 'Defend', 'Method', 'Disclosure', 'Confidence']
+    : ['Overview', 'Victims', 'Chain', 'Timeline', 'Actor', 'IOCs', 'Confidence'];
+  // The tab that holds what a threat report keeps under `indicators` and `timeline`, for the data the dashboard reads from them.
+  var IND = vulnKind ? 'defend' : 'indicators', CHRON = vulnKind ? 'disclosure' : 'timeline';
   function token(h) { return ALL_TOKENS.find(function (t) { return h.classList.contains('hl-tab-' + t); }); }
   // Invalid/partial annotations degrade to the complete server-rendered article.
   if (!headings.length || headings.some(function (h) { return !token(h); })) return;
@@ -55,7 +74,12 @@
     timeline: '<rect x="3" y="4" width="18" height="6.5" rx="1.8"/><rect x="3" y="13.5" width="18" height="6.5" rx="1.8"/><path d="M7 7.25h.01M7 16.75h.01"/>',
     attribution: '<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/>',
     indicators: '<path d="M4 9h16M4 15h16M10 4L8 20M16 4l-2 16"/>',
-    confidence: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><circle cx="12" cy="17" r="1.3" fill="currentColor"/>'
+    confidence: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><circle cx="12" cy="17" r="1.3" fill="currentColor"/>',
+    // The four tabs of a vulnerability research report (T-0721 P4c): a bug, a shield, a magnifier, an envelope.
+    findings: '<path d="M9 7.5a3 3 0 0 1 6 0v1H9z"/><rect x="7.5" y="8.5" width="9" height="10" rx="4.5"/><path d="M12 8.5v10M3.5 11.5h4M16.5 11.5h4M4.5 6.5l3 2.5M19.5 6.5l-3 2.5M4.5 17.5l3-2.5M19.5 17.5l-3-2.5"/>',
+    defend: '<path d="M12 3l7.5 3v5.5c0 4.5-3.1 8-7.5 9.5-4.4-1.5-7.5-5-7.5-9.5V6z"/><path d="M8.8 12l2.4 2.4 4-4.4"/>',
+    method: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M8 10.5h5M10.5 8v5"/>',
+    disclosure: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6.5L20.5 7"/>'
   };
   function icon(inner, size, parent, cls) {
     var span = make('span', cls || '', null, parent); span.setAttribute('aria-hidden', 'true');
@@ -279,20 +303,20 @@
   var attackC = attackCols(attack);
   var stages = find('chain', [/^Stage$/i, /What.*did/i]) || find('chain', [/^Stage$|^Phase$/i, /What.*(does|happens)/i]);
   var victims = find('victims', [/Organisation|Organization|Victim/i, /Grade/i]);
-  var chronology = find('timeline', [/^Date|^Time|^When/i, /Observation|Event/i]);
+  var chronology = find(CHRON, [/^Date|^Time|^When/i, /Observation|Event/i]);
   // A legacy confidence table is Finding | Confidence, with or without a column for what would change it; the view says when that column is absent.
   var judgments = find('confidence', [/Claim|Judgment/i, /Confidence/i, /change/i]) || find('confidence', [/Claim|Judgment|Finding/i, /Confidence/i]);
-  var indicators = find('indicators', [/^Indicator/i, /Action/i]);
+  var indicators = find(IND, [/^Indicator/i, /Action/i]);
   var hypotheses = find('attribution', [/Hypothesis/i, /stands|Assessment/i]) || find('attribution', [/Hypothesis/i, /Verdict|Consistency|Likelihood|Ruling|Why/i]);
   var calls = find('attribution', [/^Call|Judgment/i, /change/i]);
-  var detectionSection = sections.find(function (s) { return s.token === 'indicators' && s.heading && /Detection|Hunting/i.test(text(s.heading)); });
+  var detectionSection = sections.find(function (s) { return s.token === IND && s.heading && /Detection|Hunting/i.test(text(s.heading)); });
   var detectionParagraph = detectionSection && detectionSection.node.querySelector('p');
   var detectionText = text(detectionParagraph), ruleMatch = detectionText.match(/(\d+) rules\b/);
   var engines = [];
   detectionText.replace(/(\d+) (Sigma|Suricata|YARA) \((\d+) detection, (\d+) hunting\)/g, function (_, total, engine, detection, hunting) { engines.push({ engine: engine, total: +total, detection: +detection, hunting: +hunting }); });
   if (/no YARA/.test(detectionText)) engines.push({ engine: 'YARA', total: 0, detection: 0, hunting: 0 });
   var ruleTotal = ruleMatch && engines.length && engines.every(function (e) { return e.total === e.detection + e.hunting; }) && engines.reduce(function (n, e) { return n + e.total; }, 0) === +ruleMatch[1] ? +ruleMatch[1] : null;
-  var indicatorText = sections.filter(function (s) { return s.token === 'indicators'; }).map(function (s) { return text(s.node); }).join(' ');
+  var indicatorText = sections.filter(function (s) { return s.token === IND; }).map(function (s) { return text(s.node); }).join(' ');
   var feedMatch = indicatorText.match(/(?:carries|contains) (\d+) operator-side indicator entries/i);
   var victimBlock = sections.find(function (s) { return s.token === 'victims' && s.heading && /Who.*Hit|Victim/i.test(text(s.heading)); });
   var tallyParagraph = victimBlock && Array.from(victimBlock.node.querySelectorAll('p')).find(function (p) { return /\d+ ACCESS SHOWN.*\d+ COMPROMISED.*\d+ REACHED.*\d+ LISTED/.test(text(p)); });
@@ -335,6 +359,35 @@
     return found.length === 1 ? { value: found[0] + '/10', rest: '', from: text(sec.heading) + ', its first paragraph', model: null, heading: sec.heading } : null;
   }
   var severity = severityLine(headerParagraphs()), threatLevel = severity ? severity.word : null, severityName = severity ? severity.line : '';
+  // The advisory header of a vulnerability research report as {label: value}, one per `<br>`-separated line of its paragraph (T-0721 P4c).
+  function advisoryFields() {
+    var out = {}, p = headerParagraphs().find(function (q) { return /^Advisory:/.test(text(q)); });
+    if (!p) return out;
+    p.innerHTML.split(/<br\s*\/?>/i).forEach(function (frag) {
+      var t = frag.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim(), m = t.match(/^([A-Za-z][A-Za-z ]*?):\s*(.*)$/);
+      if (m) out[m[1]] = m[2];
+    });
+    return out;
+  }
+  // The most severe CVSS figure the severity note states, with CVSS 3.x version strings removed first (the same reading pre-review-check.py makes of the note); null when it states none.
+  function noteScore() {
+    var note = sections.flatMap(function (s) { return Array.from(s.node.querySelectorAll('blockquote')); }).find(function (b) { return /how severity is set here/i.test(text(b)); });
+    if (!note) return null;
+    var found = (text(note).replace(/CVSS\s*3\.[01]/gi, '').match(/\b(?:10\.0|\d\.\d)\b/g) || []).map(Number);
+    return found.length ? Math.max.apply(null, found) : null;
+  }
+  // Each finding (an h3 of the findings tab) with the last "scored it N.N" in its own text: the report states its own score first and the vendor's last, and Highest Severity follows the vendor's.
+  function findingScores() {
+    var out = [];
+    sections.filter(function (s) { return s.token === 'findings'; }).forEach(function (s) {
+      var node = null, buf = [];
+      function flush() { if (!node) return; var m = buf.join(' ').match(/scored it (\d{1,2}\.\d)\b/g); out.push({ heading: node, score: m ? Number(m[m.length - 1].replace(/^scored it /, '')) : null }); }
+      Array.from(s.node.children).forEach(function (c) { if (c.tagName === 'H3') { flush(); node = c; buf = []; } else if (node) buf.push(text(c)); });
+      flush();
+    });
+    return out;
+  }
+  function cvssBand(n) { return n >= 9 ? 'critical' : n >= 7 ? 'high' : n >= 4 ? 'medium' : n > 0 ? 'low' : 'none'; }
   function tacticName(value) { return value.replace(/\s*\(?T\d{4}.*$/, '').replace(/\s*[·:|/-]\s*$/, '').trim(); }
   var TACTIC_ORDER = ['Reconnaissance', 'Resource Development', 'Initial Access', 'Execution', 'Persistence', 'Privilege Escalation', 'Stealth', 'Defense Evasion', 'Credential Access', 'Discovery', 'Lateral Movement', 'Collection', 'Command and Control', 'Exfiltration', 'Defense Impairment', 'Impact'];
   // The chronology as dated events: the date text as printed, the observation, and a coordinate where the date parses (the visible date keeps its own qualifier).
@@ -974,7 +1027,7 @@
   var factFrom = [], timelineNote = '';
   // T-0637 (p7, Joseph 2026-11-16): a count of one reads in the singular on the facts line ("1 organisation with inside or authenticated access"); every other count keeps the plural its label carries.
   // Only the count tiles are touched (a threat level, a risk score and the observation window are not counts), and only inline: the dashboard tile keeps its label.
-  var COUNT_KINDS = ['inside', 'techniques', 'dtech', 'procedures', 'rules', 'drules', 'iocs'], SINGULAR = [[/organisations\b/, 'organisation'], [/technique IDs\b/, 'technique ID'], [/techniques\b/, 'technique'], [/rows\b/, 'row'], [/rules\b/, 'rule'], [/entries\b/, 'entry']];
+  var COUNT_KINDS = ['inside', 'techniques', 'dtech', 'procedures', 'rules', 'drules', 'iocs', 'cves', 'findings'], SINGULAR = [[/organisations\b/, 'organisation'], [/technique IDs\b/, 'technique ID'], [/techniques\b/, 'technique'], [/rows\b/, 'row'], [/rules\b/, 'rule'], [/entries\b/, 'entry'], [/CVE IDs\b/, 'CVE ID'], [/findings\b/, 'finding']];
   function countLabel(value, label, kind) {
     if (String(value) !== '1' || COUNT_KINDS.indexOf(kind) < 0) return label;
     return SINGULAR.reduce(function (l, p) { return l.replace(p[0], p[1]); }, label);
@@ -1184,8 +1237,44 @@
     });
   }
 
+  // The Overview tiles of a vulnerability research report (T-0721 P4c), each read from the report's own content and drawn only when it has a source:
+  // CVE IDs (the Advisory line), highest severity with the CVSS figure its note states, the fixed version (the Fixed In line), the findings with their
+  // CVSS bands (each finding's own "scored it N.N" sentence) and the detection rules (the detection section, or the site's rule manifest). Threat-report tiles
+  // (victims, ATT&CK, IOC entries, risk score, observation window) are never drawn for this kind: it has none of those sources.
+  function vulnOverview(body) {
+    var tiles = make('div', inline ? 'hl-facts' : 'hl-rv-tiles', null, body), count = 0, adv = advisoryFields();
+    var cves = Array.from(new Set((adv.Advisory || '').match(/CVE-\d{4}-\d{4,}/g) || []));
+    if (cves.length) { tile(tiles, cves.length, 'CVE IDs', 'Distinct CVE identifiers in the Advisory line at the top of the report.', 'overview', 'CVE IDs',
+      { kind: 'cves', from: 'the report\'s Advisory line', noLink: true, viz: { dots: true, parts: cves.map(function () { return { n: 1 }; }) } }); count++; }
+    if (threatLevel) {
+      var top = noteScore();
+      tile(tiles, threatLevel, severityName.toLowerCase(), 'The ' + severityName + ' line at the top of the report.', 'overview', severityName.toLowerCase(),
+        { kind: 'threat', level: THREAT_LEVELS[threatLevel.toUpperCase()], from: 'the report\'s ' + severityName + ' line' + (top !== null ? ' and its severity note' : ''), noLink: true,
+          viz: { parts: [1, 2, 3, 4].map(function (n) { return { n: 1, cls: n <= (RISK_WORDS[threatLevel.toUpperCase()] || 0) ? 'on' : 'off' }; }) }, sub: top !== null ? 'CVSS ' + top.toFixed(1) + ' in the severity note' : '' }); count++;
+    }
+    var fixed = (adv['Fixed In'] || '').match(/^(\d[\w.\-]*)\b(?:,?\s*(.*))?$/);
+    if (fixed) { tile(tiles, fixed[1], 'fixed in', 'The version named on the Fixed In line at the top of the report.', 'overview', 'fixed in',
+      { kind: 'fixed', from: 'the report\'s Fixed In line', noLink: true, sub: fixed[2] || '' }); count++; }
+    var fs = findingScores();
+    if (fs.length) {
+      var scored = fs.filter(function (f) { return f.score !== null; }), by = {};
+      scored.forEach(function (f) { var b = cvssBand(f.score); by[b] = (by[b] || 0) + 1; });
+      var order = ['critical', 'high', 'medium', 'low'].filter(function (b) { return by[b]; }), all = scored.length === fs.length;
+      tile(tiles, fs.length, 'findings', 'The ' + fs.length + ' finding sections (one h3 each) of the findings tab' + (all ? '; each band is read from the last "scored it N.N" in that finding\'s text.' : '; ' + scored.length + ' of ' + fs.length + ' state a score in the form "scored it N.N", so no band split is drawn.'), 'findings', 'findings',
+        { kind: 'findings', from: 'the findings section', viz: all ? { parts: order.map(function (b) { return { n: by[b] }; }) } : { parts: [{ n: fs.length }] }, sub: all ? order.map(function (b) { return by[b] + ' ' + b; }).join(', ') : '' }); count++;
+    }
+    if (ruleTotal !== null) { tile(tiles, ruleTotal, 'detection and hunting rules', 'Counts in the report detection guidance, reconciled to the engine and tier counts.', 'defend', 'rules',
+      { kind: 'rules', viz: { parts: engines.map(function (e) { return { n: e.total }; }).filter(function (p) { return p.n; }) }, sub: engines.filter(function (e) { return e.total; }).map(function (e) { return e.total + ' ' + e.engine; }).join(', ') }); count++; }
+    else if (siteData.rules && siteData.rules.total > 0) { var sr = siteData.rules, detPage2 = siteData.detection_page && safeHref(siteData.detection_page) ? siteData.detection_page : null;
+      tile(tiles, sr.total, 'detection and hunting rules', 'Rules in the report\'s detection page: ' + [['sigma', 'Sigma'], ['yara', 'YARA'], ['suricata', 'Suricata']].filter(function (e) { return sr[e[0]]; }).map(function (e) { return sr[e[0]] + ' ' + e[1]; }).join(', ') + '; ' + sr.detection + ' detection tier, ' + sr.hunting + ' hunting tier.', 'overview', 'rules',
+        { kind: 'drules', from: 'the detection page (_data/detection_manifests.yml)', href: detPage2 || undefined, dest: 'Detection page', viz: { parts: [{ n: sr.detection, hue: 'var(--acc)' }, { n: sr.hunting }].filter(function (p) { return p.n; }) }, sub: sr.detection + ' detection, ' + sr.hunting + ' hunting' }); count++; }
+    if (!count) missing(body, 'a CVE ID, severity, fixed version, finding or detection rule source to count');
+    var line = Array.from(tiles.querySelectorAll('.hl-rv-tile')).map(function (t) { return (t.dataset.rvFull || text(t.querySelector('strong'))) + ' ' + t.dataset.rvShort; }).join(' · ');
+    return line || 'Headline figures remain in the full report';
+  }
   var builders = {
     overview: function (body) {
+      if (vulnKind) return vulnOverview(body);
       var tiles = make('div', inline ? 'hl-facts' : 'hl-rv-tiles', null, body), count = 0;
       var destTab = TOKENS.indexOf('indicators') >= 0 ? 'indicators' : 'overview';
       var det = siteData.techniques && siteData.techniques.rows && siteData.techniques.rows.length ? siteData.techniques : null;
@@ -1568,6 +1657,22 @@
       if (detection) { var p = detection.node.querySelector('p'); if (p) { make('p', 'hl-rv-note', text(p), body); link('Read detection guidance', '#' + detection.heading.id, body); } }
       return indicators.rows.length + (feedMatch ? ' of ' + feedMatch[1] + ' feed indicators' : ' highlighted indicator rows') + (ruleTotal !== null ? ', ' + ruleTotal + ' rules' : '') + ', copied as printed';
     },
+    // The four tabs only a vulnerability research report has (T-0721 P4c). Each draws what its own tables give and nothing else: the findings tab a count,
+    // the defend tab the detection-rule figure the indicators tab draws for a threat report, the disclosure tab the dated-events figure the timeline tab draws.
+    findings: function (body) {
+      var fs = findingScores();
+      if (!inline) make('p', 'hl-rv-note', fs.length ? fs.length + ' findings, one section each: the cause, what was shown, both scores and what the fix does.' : 'No finding sections (h3) were found in this tab.', body);
+      return fs.length + ' findings, in the order the report gives them';
+    },
+    defend: function (body) {
+      if (inline) return builders.indicators(body);
+      return ruleTotal !== null ? ruleTotal + ' detection and hunting rules, with the defender actions that come first' : 'Defender actions and rules remain in the full report';
+    },
+    method: function (body) {
+      if (!inline) make('p', 'hl-rv-note', 'How the audit ran and how each claim was shown follows in full; this tab has no generated view.', body);
+      return 'The method, in the report\'s own words';
+    },
+    disclosure: function (body) { return builders.timeline(body); },
     confidence: function (body) {
       if (!judgments) { missing(body, 'a Claim / Confidence / What would change it table'); return 'Confidence and gaps remain in the full report'; }
       if (inline) {
@@ -1619,8 +1724,8 @@
       var body = make('div', 'hl-rv-view-body', null, view); body.id = 'hl-rv-view-' + t;
       toggle.setAttribute('aria-controls', body.id);
       line.textContent = builders[t](body);
-      sourceFooter(body, { overview: [victims, attack, judgments, chronology], victims: [victims], chain: [stages, attack], timeline: [chronology], attribution: [hypotheses, calls], indicators: [indicators], confidence: [judgments] }[t]);
-      if ((t === 'overview' || t === 'indicators') && detectionSection) link('Counts from: ' + text(detectionSection.heading) + ', first paragraph', '#' + detectionSection.heading.id, body.querySelector('.hl-rv-source-footer'));
+      sourceFooter(body, { overview: [victims, attack, judgments, chronology], victims: [victims], chain: [stages, attack], timeline: [chronology], attribution: [hypotheses, calls], indicators: [indicators], confidence: [judgments], findings: [], defend: [indicators], method: [], disclosure: [chronology] }[t]);
+      if ((t === 'overview' || t === 'indicators' || t === 'defend') && detectionSection) link('Counts from: ' + text(detectionSection.heading) + ', first paragraph', '#' + detectionSection.heading.id, body.querySelector('.hl-rv-source-footer'));
       // Design D: the "how counted" and "from" notes of this view sit behind its "i" in the bar; "Not stated" lines and the curated note stay visible.
       var viewNotes = Array.from(body.querySelectorAll('.hl-rv-note:not(.hl-rv-unstated), .hl-rv-source-footer'));
       if (viewNotes.length) infoButton(summary, viewNotes, 'How this view is counted and where it is read from');

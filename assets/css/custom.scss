@@ -3469,6 +3469,29 @@ a.hl-sponsor-rail__item:focus-visible { outline: 2px solid #ffffff; outline-offs
   gap: 11px;
 }
 
+/* Kind badge (T-0721 P4c): a catalog entry with `kind: vulnerability-research` says so on its /reports/ card (in the meta line, after
+   the severity and date) and on the home page (the lead block and the Latest rows). Threat reports carry no badge. */
+.hl-kind-badge {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1px solid var(--hl-accent-steel);
+  border-radius: 3px;
+  font-family: var(--hl-font-sans);
+  font-size: var(--hl-fs-meta);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+  color: var(--hl-accent-steel);
+  white-space: nowrap;
+}
+.c3-kind {
+  padding: 0 6px;
+  border: 1px solid var(--hl-accent-steel);
+  border-radius: 3px;
+  color: var(--hl-accent-steel);
+  white-space: nowrap;
+}
+
 /* Part chip on cards inside a cluster (and on the home series card) */
 .hl-card__part {
   font-family: var(--hl-font-sans);

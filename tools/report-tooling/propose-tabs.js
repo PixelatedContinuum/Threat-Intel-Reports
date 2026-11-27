@@ -182,9 +182,25 @@ function byTemplate(text) {
   return null;
 }
 
-function byName(text) {
-  var s = String(text).toLowerCase();
-  for (var i = 0; i < RULES.length; i++) if (RULES[i][1].test(s)) return RULES[i][0];
+/* A vulnerability research report's own mapping (T-0721 P4c): its eleven section headings against its six tabs
+   (report-structure-template, "Vulnerability research reports", section set). Used only when the report's header
+   opens on `**Advisory:**`; the threat-report RULES, the Tier 3 rule and the template pass never run for it, because
+   they would place a section on a tab this kind does not have. Most specific first, as for RULES. */
+var VULN_RULES = [
+  ['overview', /executive summary|\bbluf\b|bottom line|^summary$/],
+  ['overview', /who is affected|who is exposed|affected (versions|products|users|deployments)/],
+  ['overview', /why it matters|why this matters/],
+  ['defend', /what (defenders|i|you|we) (should|can|could) do|defender actions?|mitigations?|upgrade/],
+  ['defend', /detection|hunting|\brules?\b/],
+  ['findings', /\bfindings?\b|vulnerabilit(y|ies)|root cause/],
+  ['method', /how the (audit|research|work|code) (ran|was|worked)|\bmethod(s|ology)?\b|how (i|we) (found|audited|tested)/],
+  ['disclosure', /disclosure|timeline|credit|thanks|acknowledg/],
+  ['confidence', /confidence|did not test|where my scoring|scoring came out|limits?\b|what stays open/]
+];
+
+function byName(text, kind) {
+  var s = String(text).toLowerCase(), rules = kind === TT.KIND_VULN ? VULN_RULES : RULES;
+  for (var i = 0; i < rules.length; i++) if (rules[i][1].test(s)) return rules[i][0];
   return null;
 }
 
@@ -201,6 +217,7 @@ function bySpan(proposals, i) {
 
 function proposeFor(md) {
   var scan = TT.scanMarkdown(md);
+  var vuln = scan.kind === TT.KIND_VULN;
   var proposals = scan.headings.map(function (h) {
     return {
       text: h.text,
@@ -215,13 +232,13 @@ function proposeFor(md) {
 
   proposals.forEach(function (p) {
     if (p.existing) { p.tab = p.existing; p.how = 'set'; return; }
-    var n = byName(p.text);
+    var n = byName(p.text, scan.kind);
     if (n) { p.tab = n; p.how = 'name'; }
   });
 
   proposals.forEach(function (p) {
     if (p.tab) return;
-    if (String(p.tier) === '3') { p.tab = 'chain'; p.how = 'tier3'; }
+    if (!vuln && String(p.tier) === '3') { p.tab = 'chain'; p.how = 'tier3'; }
   });
 
   proposals.forEach(function (p, i) {
@@ -231,7 +248,7 @@ function proposeFor(md) {
   });
 
   proposals.forEach(function (p) {
-    if (p.tab) return;
+    if (p.tab || vuln) return;
     var t = byTemplate(p.text);
     if (t) { p.tab = t; p.how = 'template'; }
   });

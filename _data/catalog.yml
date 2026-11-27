@@ -22,6 +22,15 @@
 #     member carries series and series_order with exactly one order-0 parent (index.md:120, sorted at
 #     _includes/series-cluster.html:7), and series_title sits on any one member (series-cluster.html:9).
 #     detection_tiers is set on 51 entries and read by nothing; do not add it.
+#   kind - optional; the one value is `vulnerability-research`. It marks an entry whose report is a vulnerability research write-up
+#     (report-structure-template, "Vulnerability research reports": the report's header block opens on `**Advisory:**` and ends on
+#     `**Highest Severity:**`), and it adds a "Vulnerability research" badge to that report's card on /reports/ (_includes/catalog-card.html,
+#     reports/index.md) and to its lead block and Latest row on the home page (index.md). Such an entry sets `severity` from the report's
+#     Highest Severity line (CRITICAL critical, HIGH high, MEDIUM med, LOW low, the CVSS 3.1 bands) and has no `ioc_url`. Both ways
+#     are checked by tools/report-tooling/check-catalog-kind.js (npm run verify:catalog-kind): an entry that declares the kind for a
+#     report with no Advisory header, an Advisory report whose entry declares none, and a severity that is not the derived word all FAIL.
+#     A parked (commented-out) entry keeps its `kind` line like any other field. It is listed with the other kinds of report on /reports/;
+#     it has no section of its own yet (Joseph, 2026-11-27: revisit at five or six).
 
 entries:
   - title: "A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged"

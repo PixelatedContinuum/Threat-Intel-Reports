@@ -413,6 +413,15 @@ function summarise(rows) {
    check-report-text.js: the reader opens the teardown. */
 
 var TAB_TOKENS = ['overview', 'victims', 'chain', 'timeline', 'attribution', 'indicators', 'confidence'];
+/* T-0721 P4c: a vulnerability research report has its own six tokens (hl-report-tabs.js VULN_TOKENS, check-tabs.js). The two vocabularies do not mix;
+   the kind is the one whose vulnerability-only token a page carries. `orderedTokens` puts a set of present tokens in its kind's fixed order, and
+   `ALL_TAB_TOKENS` is every token either kind has, for reading what a page built or a report tagged. */
+var VULN_TAB_TOKENS = ['overview', 'findings', 'defend', 'method', 'disclosure', 'confidence'];
+var ALL_TAB_TOKENS = TAB_TOKENS.concat(['findings', 'defend', 'method', 'disclosure']);
+function orderedTokens(present) {
+  var vuln = ['findings', 'defend', 'method', 'disclosure'].some(function (t) { return present.indexOf(t) !== -1; });
+  return (vuln ? VULN_TAB_TOKENS : TAB_TOKENS).filter(function (t) { return present.indexOf(t) !== -1; });
+}
 /* T-0500.1.9: a report builds only the tabs that hold a section, so the rows below loop over the tabs THE PAGE BUILT
    (read once in tabbedChecks), not over the seven the pilot has. Whether those are the right tabs is its own two rows:
    "every tab the page builds holds a section" and "the page builds the tabs the report tags". */
@@ -1138,7 +1147,7 @@ function tabSetVsReportVerdict(pageTabs, authoredTokens) {
     var info = pageTabs.filter(function (x) { return x.token === t; })[0];
     return !(t === 'overview' && info && info.headed === 0 && info.sections > 0);
   });
-  var order = TAB_TOKENS.filter(function (t) { return built.indexOf(t) !== -1; });
+  var order = orderedTokens(built);
   var inOrder = order.join(' ') === built.join(' ');
   var why = [];
   if (missing.length) why.push('tagged in the report but not built: ' + missing.join(', '));
@@ -4989,7 +4998,7 @@ async function tabbedChecks(page, opts) {
   }
   /* The tabs THIS page built (T-0500.1.9): every row below loops over these, not over a fixed seven. */
   var pageTabs = await page.json(TAB_SECTIONS_EXPR);
-  var built = TAB_TOKENS.filter(function (t) { return pageTabs.some(function (x) { return x.token === t; }); });
+  var built = orderedTokens(ALL_TAB_TOKENS.filter(function (t) { return pageTabs.some(function (x) { return x.token === t; }); }));
   LIVE_TOKENS = built.length ? built : null;
   SHAPES = await page.json(SHAPES_EXPR);
   INLINE = await page.json('!!document.querySelector(".hl-report-page.hl-figs-inline")');
@@ -5157,7 +5166,7 @@ async function tabbedChecks(page, opts) {
   if (emptyV.notChecked) check('NOT CHECKED: no tab is built without a section', false, emptyV.detail);
   else check('no tab is built without a section', emptyV.ok, emptyV.detail);
   var authoredTokens = opts.authoredKnown && opts.authored.tabs
-    ? TAB_TOKENS.filter(function (t) { return Object.keys(opts.authored.tabs).some(function (id) { return opts.authored.tabs[id] === t; }); })
+    ? orderedTokens(ALL_TAB_TOKENS.filter(function (t) { return Object.keys(opts.authored.tabs).some(function (id) { return opts.authored.tabs[id] === t; }); }))
     : null;
   var setV = tabSetVsReportVerdict(pageTabs, authoredTokens);
   if (setV.notChecked) check('NOT CHECKED: the page builds the tabs the report tags', false, setV.detail);
@@ -6435,6 +6444,8 @@ if (require.main === module) {
     normaliseHeadingText: normaliseHeadingText,
     isTabbedHtml: isTabbedHtml,
     TAB_TOKENS: TAB_TOKENS,
+    VULN_TAB_TOKENS: VULN_TAB_TOKENS,
+    orderedTokens: orderedTokens,
     summarise: summarise,
     timelineFixtureHtml: timelineFixtureHtml,
     timelineInjectedFixtureHtml: timelineInjectedFixtureHtml,

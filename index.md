@@ -54,7 +54,7 @@ hl_idx: home
 
 <section class="c3-lead" aria-labelledby="c3-lead-h">
   <div class="c3-lead__txt">
-    <div class="c3-kick"><span class="c3-sev c3-sev--{{ lead_sev }}">{{ lead_sevlabel }}</span>{% if lead_page.category %}<span>{{ lead_page.category }}</span>{% endif %}<span>Latest report</span></div>
+    <div class="c3-kick"><span class="c3-sev c3-sev--{{ lead_sev }}">{{ lead_sevlabel }}</span>{% if lead.kind == "vulnerability-research" %}<span class="c3-kind">Vulnerability research</span>{% endif %}{% if lead_page.category %}<span>{{ lead_page.category }}</span>{% endif %}<span>Latest report</span></div>
     <h2 class="c3-lead__h" id="c3-lead-h"><a href="{{ lead.report_url | relative_url }}">{{ lead.title }}</a></h2>
     <p class="c3-lead__stand">{{ lead_page.description | default: lead.title }}</p>
     {%- if lead.tags %}
@@ -110,6 +110,7 @@ hl_idx: home
 {%- assign row_sev = e.severity -%}
 {%- assign row_tags = e.tags -%}
 {%- assign row_cover = e.cover_label -%}
+{%- assign row_kind = e.kind -%}
 {%- assign row_part = "" -%}
 {%- assign row_emit = true -%}
 {%- if e.series -%}
@@ -127,6 +128,7 @@ hl_idx: home
 {%- assign row_sev = series_parent.severity -%}
 {%- assign row_tags = series_parent.tags -%}
 {%- assign row_cover = series_parent.cover_label -%}
+{%- assign row_kind = series_parent.kind -%}
 {%- capture row_part -%}Series &middot; {{ series_members.size }} reports{%- endcapture -%}
 {%- endif -%}
 {%- endif -%}
@@ -136,7 +138,7 @@ hl_idx: home
 <a class="c3-row" href="{{ row_url | relative_url }}">
   {% include c3-cover.html label=row_cover severity=row_sev size="row" %}
   <div class="c3-row__main">
-    <div class="c3-row__k"><span class="c3-sev c3-sev--{{ row_sev }}">{{ row_sevlabel }}</span><span>{{ e.date | date: "%-d %b %Y" }}</span>{% if row_part != "" %}<span>{{ row_part }}</span>{% endif %}</div>
+    <div class="c3-row__k"><span class="c3-sev c3-sev--{{ row_sev }}">{{ row_sevlabel }}</span>{% if row_kind == "vulnerability-research" %}<span class="c3-kind">Vulnerability research</span>{% endif %}<span>{{ e.date | date: "%-d %b %Y" }}</span>{% if row_part != "" %}<span>{{ row_part }}</span>{% endif %}</div>
     <div class="c3-row__t">{{ _shown_title }}</div>
   </div>
   <div class="c3-row__g">{% for t in row_tags %}{% unless forloop.first %} &middot; {% endunless %}{{ t }}{% endfor %}</div>

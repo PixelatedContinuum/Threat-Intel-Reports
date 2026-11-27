@@ -137,6 +137,106 @@ test('the real corpus has 40+ published', function () {
   // check-embargo-artifacts.js FAILS on a held campaign's IOC feed sitting in the repo.
 });
 
+// ---- an entry with no ioc_url (T-0721 P4c, P4b PROPOSAL 4) ------------------
+//
+// A vulnerability research report ships no IOC feed, so its catalog entry has a report_url and a detection_url and no
+// ioc_url. The two-signal check used to skip it (`if (!cur || !cur.ioc_url) ...`), so a parked entry and a missing
+// `unlisted: true` could disagree with nothing reporting it. Known positive: that disagreement is a conflict, in both
+// directions. Known negative: the same entries with both signals agreeing, and every entry that HAS a feed, behave as before.
+
+var FEEDLESS = [
+  'entries:',
+  '  #  - title: "Parked advisory"',
+  '  #    date: 2026-12-10',
+  '  #    severity: critical',
+  '  #    report_url: /reports/parked-advisory/',
+  '  #    detection_url: /hunting-detections/parked-advisory-detections',
+  '  - title: "Live advisory"',
+  '    date: 2026-12-11',
+  '    severity: high',
+  '    kind: vulnerability-research',
+  '    report_url: /reports/live-advisory/',
+  '    detection_url: /hunting-detections/live-advisory-detections',
+  '  - title: "Threat campaign"',
+  '    date: 2026-07-28',
+  '    severity: high',
+  '    report_url: /reports/threat-campaign/',
+  '    ioc_url: /ioc-feeds/threat-campaign-iocs.json'
+].join('\n');
+
+test('a parked entry with no ioc_url is embargoed, keyed by its report slug, and a live one is published', function () {
+  var p = CS.parse(FEEDLESS);
+  assert.equal(p.reportStatus['parked-advisory'], 'embargoed');
+  assert.equal(p.reportStatus['live-advisory'], 'published');
+  assert.equal(CS.statusOfReport(p, 'parked-advisory'), 'embargoed');
+  assert.equal(CS.statusOfReport(p, 'nope'), 'unknown', 'a report the catalog never mentions is unknown, not embargoed');
+});
+
+test('a feedless parked entry carries no metadata, a live one carries its own', function () {
+  var p = CS.parse(FEEDLESS);
+  assert.equal(p.reportMeta['parked-advisory'], undefined);
+  assert.equal(p.reportMeta['live-advisory'].severity, 'high');
+  assert.equal(p.reportMeta['live-advisory'].detection_url, '/hunting-detections/live-advisory-detections');
+});
+
+test('an entry that HAS a feed is still keyed by feed only, and is not counted twice', function () {
+  var p = CS.parse(FEEDLESS);
+  assert.equal(p.status['threat-campaign-iocs.json'], 'published');
+  assert.equal(p.reportStatus['threat-campaign'], undefined);
+  assert.deepEqual(Object.keys(p.status), ['threat-campaign-iocs.json']);
+});
+
+test('feedless: both signals agreeing is no conflict', function () {
+  var r = CS.resolve(FEEDLESS, { 'parked-advisory': true });
+  assert.deepEqual(r.conflicts, []);
+  assert.equal(r.reportStatus['parked-advisory'], 'embargoed');
+  assert.equal(r.reportStatus['live-advisory'], 'published');
+});
+
+test('feedless: parked in the catalog but not unlisted in front matter is a CONFLICT that fails safe', function () {
+  var r = CS.resolve(FEEDLESS, {});
+  assert.equal(r.conflicts.length, 1);
+  assert.equal(r.conflicts[0].slug, 'parked-advisory');
+  assert.equal(r.conflicts[0].feed, null);
+  assert.equal(r.conflicts[0].kind, 'report');
+  assert.equal(r.conflicts[0].catalog, 'embargoed');
+  assert.equal(r.conflicts[0].front_matter, 'published');
+  assert.equal(r.reportStatus['parked-advisory'], 'embargoed', 'withhold, never leak');
+});
+
+test('feedless: live in the catalog but still unlisted in front matter is a CONFLICT, and its metadata is withheld', function () {
+  var r = CS.resolve(FEEDLESS, { 'parked-advisory': true, 'live-advisory': true });
+  assert.equal(r.conflicts.length, 1);
+  assert.equal(r.conflicts[0].slug, 'live-advisory');
+  assert.equal(r.conflicts[0].catalog, 'published');
+  assert.equal(r.conflicts[0].front_matter, 'unlisted');
+  assert.equal(r.reportStatus['live-advisory'], 'embargoed');
+  assert.equal(r.reportMeta['live-advisory'], undefined);
+});
+
+test('control: the feed-bearing fixture resolves exactly as before, with no new keys and no new conflicts', function () {
+  var r = CS.resolve(CATALOG, AGREED);
+  assert.deepEqual(r.conflicts, []);
+  assert.deepEqual(r.reportStatus, {});
+  assert.deepEqual(r.unkeyed, []);
+  assert.equal(r.status['live-campaign-iocs.json'], 'published');
+  assert.equal(r.status['held-campaign-iocs.json'], 'embargoed');
+});
+
+test('an entry with neither ioc_url nor report_url has no key and is counted, not skipped', function () {
+  var p = CS.parse(['entries:', '  - title: "No keys"', '    date: 2026-01-01'].join('\n'));
+  assert.equal(p.unkeyed.length, 1);
+  assert.equal(p.unkeyed[0].title, 'No keys');
+  assert.deepEqual(p.reportStatus, {});
+});
+
+test('the real catalog: feedless entries are keyed and none conflicts with the real front matter', function () {
+  var real = fs.readFileSync(path.join(__dirname, '..', '..', '..', '_data', 'catalog.yml'), 'utf8');
+  var r = CS.resolve(real, realUnlisted());
+  assert.deepEqual(r.conflicts, []);
+  assert.equal(r.unkeyed.length, 0, 'every real entry has an ioc_url or a report_url');
+});
+
 /* T-0902 (T-0842 card R3-04): a `#`-commented field line inside a LIVE entry is absent, as a YAML
    reader sees it, and is named in `miscommented`. Before the fix field() read it through the `#?`
    meant for parked blocks, so commenting out a live entry's ioc_url kept the feed published. */
@@ -152,6 +252,8 @@ test('a commented ioc_url inside a live entry is absent: no feed key, the feed r
   var p = CS.parse(LIVE_COMMENTED_FEED);
   assert.equal(p.status['withheld-feed-iocs.json'], undefined);
   assert.equal(CS.statusOf(p, 'withheld-feed-iocs.json'), 'unknown');
+  // The entry is then a feedless live entry, keyed by its report slug.
+  assert.equal(p.reportStatus['withheld-feed'], 'published');
 });
 
 test('a commented field inside a live entry is named in miscommented, never skipped silently', function () {

@@ -1561,6 +1561,10 @@ html:has(.hl-report-page) {
 .hl-report-page.hl-figs-inline .hl-fact:is([data-rv-tile="techniques"], [data-rv-tile="dtech"]) { --fc: var(--hl-c-purple); }
 .hl-report-page.hl-figs-inline .hl-fact:is([data-rv-tile="rules"], [data-rv-tile="drules"]) { --fc: var(--hl-c-green); }
 .hl-report-page.hl-figs-inline .hl-fact[data-rv-tile="window"] { --fc: var(--hl-c-yellow); }
+/* T-0721 P4c: the facts of a vulnerability research report, in the same five brand tokens: the CVE IDs and the findings in the report's own red and purple, the fixed version in the fix's green. */
+.hl-report-page.hl-figs-inline .hl-fact[data-rv-tile="cves"] { --fc: var(--hl-c-red); }
+.hl-report-page.hl-figs-inline .hl-fact[data-rv-tile="findings"] { --fc: var(--hl-c-purple); }
+.hl-report-page.hl-figs-inline .hl-fact[data-rv-tile="fixed"] { --fc: var(--hl-c-green); }
 /* Titles: the figure's colour, then the old caption sentence as a quieter subtitle */
 .hl-report-page.hl-figs-inline .hl-post-content .hl-fig > figcaption .hl-fig-title { display: block; font-size: 20px; font-weight: 700; line-height: 1.3; color: var(--fc); }
 .hl-report-page.hl-figs-inline .hl-post-content .hl-fig > figcaption .hl-fig-sub { display: block; margin-top: 4px; font-size: var(--hl-fs-small); font-weight: 400; line-height: 1.5; color: var(--hl-fig-label); max-width: 60em; }

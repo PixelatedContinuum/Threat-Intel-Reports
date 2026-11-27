@@ -29,7 +29,7 @@ position: 2
 {%- include series-cluster.html members=series_members slug=e.series -%}
 {%- endunless -%}
 {%- else -%}
-{%- include catalog-card.html url=e.report_url title=e.title date=e.date severity=e.severity tags=e.tags -%}
+{%- include catalog-card.html url=e.report_url title=e.title date=e.date severity=e.severity tags=e.tags kind=e.kind -%}
 {%- endif -%}
 {%- endfor -%}
 </div>

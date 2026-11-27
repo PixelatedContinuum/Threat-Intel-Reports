@@ -21,7 +21,16 @@
    conflict and the gate stops on it.
 
    Three states, never two. `unknown` is not folded into `embargoed`: a feed the
-   catalog never mentions is in an undefined state, and saying so is the point. */
+   catalog never mentions is in an undefined state, and saying so is the point.
+
+   AN ENTRY WITH NO `ioc_url` IS COVERED TOO (T-0721 P4c, from P4b PROPOSAL 4). A vulnerability
+   research report ships no IOC feed, so it has no feed filename to key on, and until now it was
+   invisible here: its parked catalog entry and its `unlisted: true` could drift apart with
+   nothing reporting it. Such an entry is keyed by the slug of its `report_url` in `reportStatus`,
+   judged against the same `unlisted` map, and a disagreement is reported in `conflicts` with
+   `feed: null` and `kind: 'report'`. An entry with neither `ioc_url` nor `report_url` has no key
+   and is counted in `unkeyed`, never skipped silently. Entries WITH an `ioc_url` behave exactly
+   as before and are not also keyed by report. */
 
 // Commented blocks in the catalog are INDENTED, so the marker is tested after
 // trimming. Missing that is the one bug that would leak an embargoed campaign.
@@ -40,15 +49,38 @@ function basename(url) { return String(url).split('/').pop(); }
 
 function slugOf(feedFile) { return String(feedFile).replace(/-iocs\.json$/, ''); }
 
-/* Catalog signal only. Returns { status, meta } keyed by feed filename, and miscommented: the `#`-commented fields inside live entries (T-0902). */
+// The slug of a report URL: its last non-empty path segment, as check-embargo-artifacts.js derives it from a permalink.
+function reportSlugOf(url) {
+  var parts = String(url).split('/').filter(Boolean);
+  return parts.length ? parts[parts.length - 1] : null;
+}
+
+/* Catalog signal only. Returns { status, meta } keyed by feed filename. */
 function parse(text) {
   var lines = String(text).split(/\r?\n/);
   var status = {}, meta = {};
-  var miscommented = [];
+  var reportStatus = {}, reportMeta = {}, unkeyed = [], miscommented = [];
   var cur = null;
 
   function flush() {
-    if (!cur || !cur.ioc_url) { cur = null; return; }
+    if (cur && !cur.ioc_url) {
+      var rslug = cur.report_url ? reportSlugOf(cur.report_url) : null;
+      if (rslug) {
+        reportStatus[rslug] = cur.commented ? 'embargoed' : 'published';
+        // As for a feed: no metadata for a parked entry.
+        if (!cur.commented) {
+          reportMeta[rslug] = {
+            title: cur.title || null, date: cur.date || null, severity: cur.severity || null,
+            report_url: cur.report_url, detection_url: cur.detection_url || null
+          };
+        }
+      } else {
+        unkeyed.push({ title: cur.title || null, commented: !!cur.commented });
+      }
+      cur = null;
+      return;
+    }
+    if (!cur) return;
     var file = basename(cur.ioc_url);
     status[file] = cur.commented ? 'embargoed' : 'published';
     // Deliberately no metadata for an embargoed entry: nothing downstream can
@@ -90,7 +122,7 @@ function parse(text) {
     });
   }
   flush();
-  return { status: status, meta: meta, miscommented: miscommented };
+  return { status: status, meta: meta, reportStatus: reportStatus, reportMeta: reportMeta, unkeyed: unkeyed, miscommented: miscommented };
 }
 
 /* Both signals. `unlistedBySlug` maps report slug -> true when that report's
@@ -122,6 +154,22 @@ function resolve(catalogText, unlistedBySlug) {
     delete base.meta[file];
   });
 
+  // Entries with no feed: keyed by report slug, same two signals, same fail-safe direction.
+  Object.keys(base.reportStatus).forEach(function (slug) {
+    var catalogSaysPublished = base.reportStatus[slug] === 'published';
+    var frontMatterSaysPublished = !unlisted[slug];
+    if (catalogSaysPublished === frontMatterSaysPublished) return;
+    conflicts.push({
+      feed: null,
+      kind: 'report',
+      slug: slug,
+      catalog: catalogSaysPublished ? 'published' : 'embargoed',
+      front_matter: frontMatterSaysPublished ? 'published' : 'unlisted'
+    });
+    base.reportStatus[slug] = 'embargoed';
+    delete base.reportMeta[slug];
+  });
+
   base.conflicts = conflicts;
   return base;
 }
@@ -130,10 +178,17 @@ function statusOf(parsed, feedFile) {
   return (parsed && parsed.status && parsed.status[feedFile]) || 'unknown';
 }
 
+/* The same three states for an entry with no feed, keyed by report slug. */
+function statusOfReport(parsed, reportSlug) {
+  return (parsed && parsed.reportStatus && parsed.reportStatus[reportSlug]) || 'unknown';
+}
+
 module.exports = {
   parse: parse,
   resolve: resolve,
   statusOf: statusOf,
+  statusOfReport: statusOfReport,
+  reportSlugOf: reportSlugOf,
   isCommented: isCommented,
   slugOf: slugOf
 };
