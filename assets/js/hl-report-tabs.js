@@ -376,7 +376,7 @@
     var found = (text(note).replace(/CVSS\s*3\.[01]/gi, '').match(/\b(?:10\.0|\d\.\d)\b/g) || []).map(Number);
     return found.length ? Math.max.apply(null, found) : null;
   }
-  // Each finding (an h3 of the findings tab) with the last "scored it N.N" in its own text: the report states its own score first and the vendor's last, and Highest Severity follows the vendor's.
+  // Each finding (an h3 of the findings tab) with the last "scored it N.N" in its own text: the report states the vendor's score (ours too, last-but-one, only when it falls in another band), and Highest Severity follows the vendor's.
   function findingScores() {
     var out = [];
     sections.filter(function (s) { return s.token === 'findings'; }).forEach(function (s) {
@@ -1672,7 +1672,7 @@
     // the defend tab the detection-rule figure the indicators tab draws for a threat report, the disclosure tab the dated-events figure the timeline tab draws.
     findings: function (body) {
       var fs = findingScores();
-      if (!inline) make('p', 'hl-rv-note', fs.length ? fs.length + ' findings, one section each: the cause, what was shown, both scores and what the fix does.' : 'No finding sections (h3) were found in this tab.', body);
+      if (!inline) make('p', 'hl-rv-note', fs.length ? fs.length + ' findings, one section each: the cause, what was shown, the vendor\'s score and what the fix does.' : 'No finding sections (h3) were found in this tab.', body);
       return fs.length + ' findings, in the order the report gives them';
     },
     defend: function (body) {

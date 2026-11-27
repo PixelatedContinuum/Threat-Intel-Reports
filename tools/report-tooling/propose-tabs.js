@@ -195,7 +195,7 @@ var VULN_RULES = [
   ['findings', /\bfindings?\b|vulnerabilit(y|ies)|root cause/],
   ['method', /how the (audit|research|work|code) (ran|was|worked)|\bmethod(s|ology)?\b|how (i|we) (found|audited|tested)/],
   ['disclosure', /disclosure|timeline|credit|thanks|acknowledg/],
-  ['confidence', /confidence|did not test|where my scoring|scoring came out|limits?\b|what stays open/]
+  ['confidence', /confidence|did not test|where my scoring|scoring came out|do differently|lessons|limits?\b|what stays open/]
 ];
 
 function byName(text, kind) {

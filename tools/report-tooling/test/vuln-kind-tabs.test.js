@@ -224,7 +224,7 @@ test('check-tabs: the rendered page (DOM path) reads the kind from its tokens', 
 
 test('propose-tabs: the pgAdmin report\'s eleven headings are proposed onto the six tokens by name, and no threat-only token appears', () => {
   const heads = ['Executive Summary', 'Who Is Affected', 'Why It Matters', 'What Defenders Should Do', 'Detection and Hunting Rules', 'The Four Findings',
-    'How the Audit Ran', 'Disclosure Timeline', 'Where My Scoring Came Out Low', 'Confidence Summary and What I Did Not Test', 'Credit and Thanks'];
+    'How the Audit Ran', 'Disclosure Timeline', 'What I Would Do Differently', 'Confidence Summary and What I Did Not Test', 'Credit and Thanks'];
   const md = ADV + '\n' + heads.map((h, i) => '## ' + (i + 1) + '. ' + h + '\n{: .hl-tier-1}\n\nText.\n').join('\n');
   const want = ['overview', 'overview', 'overview', 'defend', 'defend', 'findings', 'method', 'disclosure', 'confidence', 'confidence', 'disclosure'];
   const got = PT.proposeFor(md).map((p) => p.tab);
