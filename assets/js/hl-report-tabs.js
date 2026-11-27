@@ -237,11 +237,11 @@
       sections.push({ node: currentBlock, token: h ? token(h) : 'overview', heading: h, order: sections.length });
       currentBlock.style.setProperty('--rv-order', sections.length);
       // The panel's header bar prints a mono label from this attribute (CSS content, never report text).
-      // A section with an h2 is labelled by its number; the first block, which has no h2, is the campaign record.
+      // A section with an h2 is labelled by its number; the first block, which has no h2, is the campaign record (the advisory header block for a vulnerability research report, which has no campaign: T-0721 P4e).
       if (h) {
         var num = h.firstChild && h.firstChild.textContent.match(/^\s*(\d+)\./);
         h.setAttribute('data-rv-sec', num ? 'SECTION ' + (num[1].length < 2 ? '0' + num[1] : num[1]) : numbered ? 'APPENDIX' : 'SECTION');
-      } else { currentBlock.classList.add('hl-rv-nohead'); currentBlock.setAttribute('data-rv-sec', 'CAMPAIGN RECORD'); }
+      } else { currentBlock.classList.add('hl-rv-nohead'); currentBlock.setAttribute('data-rv-sec', vulnKind ? 'ADVISORY' : 'CAMPAIGN RECORD'); }
       leading.forEach(function (w) { currentBlock.appendChild(w); }); leading = [];
     }
     currentBlock.appendChild(n);
@@ -540,9 +540,15 @@
   menuButton.addEventListener('click', function () { fillMenuSections(); menu.hidden = !menu.hidden; menuButton.setAttribute('aria-expanded', String(!menu.hidden)); root.classList.toggle('hl-rv-menu-open', !menu.hidden); });
   bar.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenu(true); });
   document.addEventListener('click', function (e) { if (!bar.contains(e.target)) closeMenu(false); });
+  // T-0721 P4e: a clip that is playing when its tab is left is paused. A video figure carries preload="none" (nothing is fetched until play), so a clip in a tab that was never opened costs no bytes;
+  // this covers the other direction, a clip started and then hidden by a tab change or by the one-page switch (which moves the sections), where it would go on playing unseen.
+  function pauseHiddenVideos() {
+    content.querySelectorAll('video').forEach(function (v) { if (!v.paused && v.closest('[hidden]')) { try { v.pause(); } catch (e) { /* no media stack (jsdom) */ } } });
+  }
   function select(i) {
     active = i; currentSection = null; page.dataset.rvHue = TOKENS[i];
     tabs.forEach(function (tab, j) { tab.setAttribute('aria-selected', String(i === j)); tab.tabIndex = i === j ? 0 : -1; panels[j].hidden = i !== j; });
+    pauseHiddenVideos();
     if (phone.matches && tabs[i] && tablist.scrollWidth > tablist.clientWidth + 1) { var tl = tabs[i].offsetLeft - tablist.offsetLeft - (tablist.clientWidth - tabs[i].offsetWidth) / 2; tablist.scrollLeft = Math.max(0, tl); }
     currentLabel.textContent = NAMES[i]; menuLinks.forEach(function (a, j) { if (j === i) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); closeMenu(false); fillMenuSections(); measureBar(); updateProgress(); clearLink();
   }
@@ -1785,7 +1791,7 @@
       if (summary) make('span', 'hl-rv-teardown-count', 'Teardown · ' + tables.length + ' tables · ' + rows + ' rows', summary);
     });
     s.node.querySelectorAll('h2[id],h3[id]').forEach(function (h) { link('§', '#' + h.id, h).className = 'hl-rv-permalink'; });
-    s.node.querySelectorAll('figure img').forEach(function (img) {
+    s.node.querySelectorAll('figure img:not(.hl-vfig__print)').forEach(function (img) {
       // Keep the original image untouched. A separate full-screen control has no
       // effect on image/link counts once chrome is removed by the text gate.
       var b = button('Open figure full screen', img.parentElement, function () {
@@ -1794,6 +1800,9 @@
         var full = make('img', '', null, dialog); full.src = img.currentSrc || img.src; full.alt = img.alt;
         dialog.addEventListener('close', function () { dialog.remove(); b.focus(); }); dialog.showModal(); close.focus();
       }); b.className = 'hl-rv-figure-open';
+      // T-0721 P4e: the two images of a before/after pair each get this control; the accessible name says which (it keeps the visible words, so label-in-name holds).
+      var pairLabel = img.closest('.hl-fpair__item') && img.closest('.hl-fpair__item').querySelector('.hl-fpair__label');
+      if (pairLabel) b.setAttribute('aria-label', 'Open figure full screen: ' + pairLabel.textContent.trim());
       img.addEventListener('click', function () { b.click(); });
     });
   });

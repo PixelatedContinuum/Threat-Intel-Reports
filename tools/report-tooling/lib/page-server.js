@@ -23,12 +23,14 @@ var http = require('node:http');
 var https = require('node:https');
 var path = require('node:path');
 var fs = require('node:fs');
+var serveFile = require('./serve-file.js').serveFile;
 
 var TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm',
   '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.eot': 'application/vnd.ms-fontobject',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp',
   '.svg': 'image/svg+xml', '.gif': 'image/gif', '.ico': 'image/x-icon',
+  '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.webm': 'video/webm', '.vtt': 'text/vtt; charset=utf-8',
   '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml'
 };
 
@@ -58,7 +60,10 @@ function contentType(file) {
 
    `opts.files` maps a URL path to a file served in place of the working tree's (or the live
    site's) copy, e.g. { '/assets/js/hl-report-tabs.js': '<mutated source>' }. A gate control
-   uses it to serve the page with ONE script changed and asks the row under test to fail. */
+   uses it to serve the page with ONE script changed and asks the row under test to fail.
+
+   `opts.overlay` is a folder laid out as the site lays its assets; it answers the paths the working tree lacks (the screenshots and video of a report that is not
+   in this checkout yet) before the live site is asked. Every file served from disk goes through serve-file.js, so a Range request gets 206 as on the live host. */
 function start(pages, opts) {
   opts = opts || {};
   var files = opts.files || {};
@@ -94,8 +99,14 @@ function start(pages, opts) {
       // the same rule startDir() below and the overlay check already enforce.
       var inRepo = file.indexOf(root + path.sep) === 0;
       if (inRepo && fs.existsSync(file) && !fs.statSync(file).isDirectory()) {
-        res.writeHead(200, { 'content-type': contentType(file) });
-        return fs.createReadStream(file).pipe(res);
+        return serveFile(req, res, file, contentType(file));   // Range-aware: a <video> seeks with byte ranges (T-0721 P4e)
+      }
+
+      /* opts.overlay: a folder laid out as the site lays its assets (<dir>/assets/images/<slug>/clip.mp4), for the media of a report that is not in this
+         checkout yet (T-0721 P4e). The working tree wins; the overlay answers only what the tree does not have, before the live site is asked. */
+      if (opts.overlay) {
+        var ov = path.join(path.resolve(opts.overlay), rel);
+        if (ov.indexOf(path.resolve(opts.overlay) + path.sep) === 0 && fs.existsSync(ov) && fs.statSync(ov).isFile()) return serveFile(req, res, ov, contentType(ov));
       }
 
       if (!base) {
@@ -173,10 +184,7 @@ function startDir(dir) {
       if (file && (file === root || file.indexOf(root + path.sep) === 0)) {
         try {
           if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
-          if (fs.existsSync(file) && fs.statSync(file).isFile()) {
-            res.writeHead(200, { 'content-type': contentType(file) });
-            return fs.createReadStream(file).pipe(res);
-          }
+          if (fs.existsSync(file) && fs.statSync(file).isFile()) return serveFile(req, res, file, contentType(file));
         } catch (e) { /* fall through to the 404 */ }
       }
       misses.push(url);

@@ -312,10 +312,20 @@ function pathOf(rest) {
    (`[id]: url`, not footnotes), and href/src-style attributes. The targets are returned, not dropped: the caller scans them with the
    same rules and allow files as text (T-0500.1.12 review, decision 1). `<scheme://...>` autolinks stay in the text, where the URL scan
    already reads them. */
+/* The words a reader sees in a media include's parameters: caption, text, before_alt, after_alt, before_label, after_label. */
+function mediaIncludeText(args) {
+  var out = [], re = /\b(caption|text|before_alt|after_alt|before_label|after_label)\s*=\s*(?:"([^"]*)"|'([^']*)')/g, m;
+  while ((m = re.exec(args))) out.push(m[2] !== undefined ? m[2] : m[3]);
+  return out.join(' ');
+}
 function splitTargets(line) {
   var targets = [], text = line;
   var rd = text.match(/^(\s*)\[([^\]]+)\]:\s*(<[^>]*>|\S+)(.*)$/);
   if (rd && rd[2].charAt(0) !== '^') { targets.push(rd[3]); return { text: rd[4] || '', targets: targets }; }
+  /* T-0721 P4e: the two media includes (video-figure, figure-pair) carry words a reader sees (caption, text alternative, alt text, labels) in their
+     parameters. Blanked like any Liquid tag, an un-defanged address in a caption would pass this gate and reach the page; so their text parameters are
+     put back into the line as text, and only those (a file name or a slug is not text a reader sees). */
+  text = text.replace(/\{%-?\s*include\s+(?:video-figure|figure-pair)\.html\s+([\s\S]*?)-?%\}/g, function (m, args) { return ' ' + mediaIncludeText(args) + ' '; });
   text = text.replace(/\{\{[^}]*\}\}|\{%[^%]*%\}/g, ' '); /* Liquid output/tags (a src="{{ "/assets/.." | relative_url }}" path holds quotes) */
   text = text.replace(/\]\((<[^>]*>|[^)\s]*)(?:\s+"[^"]*")?\)/g, function (m, t) { targets.push(t); return ']'; });
   text = text.replace(/\b(?:href|src|poster|srcset|action|data-href|data-src)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi, function (m, d, q) { targets.push(d !== undefined ? d : q); return ' '; });
@@ -1036,6 +1046,6 @@ function mainSite(site, allowData, only, all, records, pagesOnly) {
 function D_print(t) { return defangForPrint(t); }
 
 module.exports = { isPublicSuffix: isPublicSuffix, allowedBy: allowedBy, getTlds: getTlds, isTld: isTld, analyseBlock: analyseBlock, cmdPosBracket: cmdPosBracket, multiTenantKind: multiTenantKind, autoAllow: autoAllow, scanLine: scanLine, scanFile: scanFile, run: run, makeAllow: makeAllow, newStats: newStats, selfTest: selfTest,
-  lineLooksLikeCommand: lineLooksLikeCommand, defangForPrint: defangForPrint, BRACKET_CMD: BRACKET_CMD, BUILTIN_ALLOW: BUILTIN_ALLOW };
+  lineLooksLikeCommand: lineLooksLikeCommand, defangForPrint: defangForPrint, mediaIncludeText: mediaIncludeText, BRACKET_CMD: BRACKET_CMD, BUILTIN_ALLOW: BUILTIN_ALLOW };
 
 if (require.main === module) main();

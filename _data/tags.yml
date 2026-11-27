@@ -70,6 +70,8 @@ tags:
     color: blue
   - tag: Threat
     color: red
+  - tag: Vuln Research
+    color: yellow
 
   # ---- technique / behaviour ----
   - tag: Evasion

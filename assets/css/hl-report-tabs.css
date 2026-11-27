@@ -374,6 +374,27 @@ a.hl-rv-feat__item:hover .hl-rv-feat__cta, a.hl-rv-featcard__item:hover .hl-rv-f
 .hl-report-page .hl-post-content figure img { display: block; max-width: 100%; width: 100%; height: auto; margin: 0; padding: 0; background: var(--rv-bg); border: 1px solid var(--rv-line); border-radius: var(--rv-radius); cursor: zoom-in; }
 .hl-report-page .hl-post-content figcaption { font-size: var(--rv-fs); font-style: normal; color: var(--rv-muted); text-align: left; margin-top: 8px; }
 .hl-report-page .hl-rv-source-figure-open, .hl-report-page .hl-rv-figure-open { margin-top: 8px; }
+/* T-0721 P4e: video figures and before/after pairs on a tabbed page (_includes/video-figure.html, figure-pair.html). The rules above that style every figure img (zoom cursor,
+   width, border) also reach the pair's images, which is wanted; the print poster is hidden on screen, and the video takes the page's own colours. A pair is two columns from 700px and
+   one under it. The caption and the text alternative are report text: they stay visible in every tab state and in print. */
+.hl-report-page .hl-post-content figure.hl-vfig img.hl-vfig__print { display: none !important; cursor: auto; }
+.hl-report-page .hl-post-content .hl-vfig__video { display: block; width: 100%; max-width: 100%; height: auto; margin: 0; padding: 0; /* the theme pads every video 0 9% (main.css), which shrinks the picture inside its own box */ background: #000; border: 1px solid var(--rv-line); border-radius: var(--rv-radius); }
+.hl-report-page .hl-post-content .hl-vfig__video:focus-visible { outline: 2px solid var(--acc, #58a6ff); outline-offset: 2px; }
+.hl-report-page .hl-post-content .hl-vfig__text { margin: 8px 0 0; font-size: var(--rv-fs); line-height: 1.55; color: var(--rv-muted); max-width: none; }
+.hl-report-page .hl-post-content .hl-vf-error { margin: 0 0 24px; padding: 10px 14px; border: 2px solid var(--rv-bad, #f85149); color: var(--rv-bad, #f85149); }
+.hl-report-page .hl-post-content .hl-fpair__cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.hl-report-page .hl-post-content .hl-fpair__item { min-width: 0; }
+.hl-report-page .hl-post-content .hl-fpair__label { margin: 0 0 6px; font-family: var(--rv-mono); font-size: var(--hl-fs-label, 16px); letter-spacing: 0.04em; color: var(--rv-muted); }
+.hl-report-page .hl-post-content .hl-fpair__item--before { border-left: 3px solid var(--rv-warn, #d29922); padding-left: 10px; }
+.hl-report-page .hl-post-content .hl-fpair__item--after { border-left: 3px solid var(--rv-ok, #3fb950); padding-left: 10px; }
+@media (max-width: 699px) { .hl-report-page .hl-post-content .hl-fpair__cols { grid-template-columns: minmax(0, 1fr); } }
+@media print {
+  .hl-report-page .hl-post-content .hl-vfig__video { display: none !important; }
+  .hl-report-page .hl-post-content figure.hl-vfig img.hl-vfig__print { display: block !important; width: 100%; height: auto; border: 1px solid #bbbbbb; }
+  .hl-report-page .hl-post-content .hl-fpair__item { border-left-color: #000000; }
+  .hl-report-page .hl-post-content .hl-fpair__cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .hl-report-page :is(.hl-vfig, .hl-fpair) { break-inside: avoid; }
+}
 .hl-report-page .hl-fignav { justify-content: flex-start; }
 /* the figure-nav chips are quiet navigation pills (the site's own component), not prose links: muted text, the accent on hover */
 .hl-report-page .hl-post-content a.hl-fignav__chip { border-radius: var(--rv-radius); border-color: var(--rv-line); font-size: var(--rv-fs); background: none; padding: 4px 10px; color: var(--rv-muted) !important; text-decoration: none; }

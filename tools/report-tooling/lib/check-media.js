@@ -1,0 +1,219 @@
+'use strict';
+
+/* Source lint for a report's proof media (T-0721 P4e): the video figures and before/after pairs
+   that _includes/video-figure.html and _includes/figure-pair.html build, and, for a vulnerability
+   research report, its plain screenshot figures. The rules are written once, in
+   .claude/skills/report-screenshot-placement/SKILL.md ("Proof media for a vulnerability research
+   report"); this is the part of them a script can read from the markdown and the asset files.
+
+   What it reads: the include tags and their parameters; for a vulnerability research report
+   (the first block opens on **Advisory:**) every <figure> block with an <img>; any raw <video>,
+   <source>, <iframe> or <embed> (a video must come through the include, which is what carries
+   the poster, the controls, the muted and no-autoplay attributes and the text alternative).
+   What it reads from disk, when given the folders: each referenced file's presence, its size,
+   its magic bytes (a renamed file fails), a PNG's pixel size.
+
+   What it cannot read, and says so (counts.notRead): the duration, codec and audio track of a
+   video (that needs ffprobe: read only when it is on the PATH, else counted as not read), the
+   pixel size of a WebP, and what a frame shows (the lab-marker and request-body rules are a human
+   review of the pixels; see the skill).
+
+   Result: { status: PASS | FAIL | NOT CHECKED, problems: [...], warnings: [...], counts: {...},
+   notes: [...] }. A report with no media at all is PASS with counts.media = 0 (the CLI prints that
+   denominator; it is never a clean bill for media that were not there to read). */
+
+var fs = require('node:fs');
+var path = require('node:path');
+var childProcess = require('node:child_process');
+
+/* The limits, with the measurement each rests on (corpus read 2026-11-27: 273 report images outside
+   assets/images/cards, median 54 KB, 90th percentile 132 KB, 99th 190 KB, largest 571 KB (a JPG);
+   the heaviest report folder holds 1.8 MB of images in all, the median 0.43 MB). No video exists on
+   the site yet, so the video limits come from the folder sizes, not from a measured clip. */
+var LIMITS = {
+  imageWarnBytes: 200 * 1024,        // the 99th percentile of what the site carries (190 KB), rounded up
+  imageFailBytes: 600 * 1024,        // just above the largest image on the site (571 KB): nothing larger is allowed to arrive
+  videoWarnBytes: 1536 * 1024,       // a clip heavier than this outweighs the 90th-percentile report's whole image folder (1.1 MB) by half
+  videoFailBytes: 3 * 1024 * 1024,   // above the heaviest whole report folder (1.8 MB) and then some
+  posterFailBytes: 600 * 1024,
+  videoWarnSeconds: 30, videoFailSeconds: 60,
+  videoMaxWidth: 1920, imageMinAltWords: 10, captionMinWords: 8, textMinWords: 15
+};
+
+var VIDEO_PARAMS = ['slug', 'src', 'poster', 'width', 'height', 'n', 'caption', 'text'];
+var PAIR_PARAMS = ['slug', 'n', 'before', 'after', 'before_alt', 'after_alt', 'before_label', 'after_label', 'caption'];
+var IMAGE_EXT = /\.(png|webp)$/i;
+
+function words(s) { return String(s || '').replace(/&[a-z]+;/gi, ' ').split(/\s+/).filter(function (w) { return /[A-Za-z0-9]/.test(w); }).length; }
+
+function frontMatterAndBody(md) {
+  var m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(md);
+  return m ? { fm: m[1], body: m[2] } : { fm: '', body: md };
+}
+function slugOf(fm) {
+  var m = /^permalink:\s*["']?\/reports\/([^"'\s/]+)\/?["']?\s*$/m.exec(fm);
+  return m ? m[1] : null;
+}
+function lineOf(text, index) { return text.slice(0, index).split('\n').length; }
+
+/* The parameters of one include tag: key="value", key='value' or key=bareword. A bare word is a
+   Liquid variable or a number; only digits are accepted as a value (a variable would be read at
+   build time and cannot be linted here, so it is a problem of its own). */
+function parseParams(src) {
+  var out = {}, bad = [], re = /([a-z_]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'%]+))/g, m;
+  while ((m = re.exec(src))) {
+    if (m[4] !== undefined && !/^\d+$/.test(m[4])) bad.push(m[1] + '=' + m[4]);
+    out[m[1]] = m[2] !== undefined ? m[2] : m[3] !== undefined ? m[3] : m[4];
+  }
+  return { params: out, variables: bad };
+}
+
+function magicOk(file, ext) {
+  var fd, buf = Buffer.alloc(16);
+  try { fd = fs.openSync(file, 'r'); fs.readSync(fd, buf, 0, 16, 0); } catch (e) { return { ok: false, why: 'cannot be read: ' + e.message }; } finally { if (fd !== undefined) try { fs.closeSync(fd); } catch (e) { /* closed */ } }
+  ext = ext.toLowerCase();
+  if (ext === '.png') return { ok: buf.slice(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])), why: 'is not a PNG (signature)' };
+  if (ext === '.webp') return { ok: buf.slice(0, 4).toString('latin1') === 'RIFF' && buf.slice(8, 12).toString('latin1') === 'WEBP', why: 'is not a WebP (RIFF/WEBP)' };
+  if (ext === '.mp4') return { ok: buf.slice(4, 8).toString('latin1') === 'ftyp', why: 'is not an MP4 (ftyp box)' };
+  if (ext === '.webm') return { ok: buf.slice(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3])), why: 'is not a WebM (EBML header)' };
+  return { ok: false, why: 'has an extension this check does not accept' };
+}
+function pngSize(file) {
+  var buf = Buffer.alloc(24);
+  try { var fd = fs.openSync(file, 'r'); fs.readSync(fd, buf, 0, 24, 0); fs.closeSync(fd); } catch (e) { return null; }
+  return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
+}
+var FFPROBE = undefined;
+function ffprobe(file) {
+  if (FFPROBE === undefined) { var r = childProcess.spawnSync('ffprobe', ['-version'], { encoding: 'utf8' }); FFPROBE = !r.error && r.status === 0; }
+  if (!FFPROBE) return null;
+  var p = childProcess.spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration:stream=codec_type,codec_name,width,height', '-of', 'json', file], { encoding: 'utf8' });
+  if (p.status !== 0) return null;
+  try { return JSON.parse(p.stdout); } catch (e) { return null; }
+}
+
+/* md: the report markdown. opts.assetDirs: folders to look for /assets/images/<slug>/<file> in, each laid out
+   as the site lays its assets (<dir>/assets/images/<slug>/<file>); with none, files are not read and that is
+   counted. opts.slug overrides the permalink. */
+function check(md, opts) {
+  opts = opts || {};
+  var problems = [], warnings = [], notes = [];
+  var counts = { videos: 0, pairs: 0, screenshots: 0, media: 0, files: 0, bytes: 0, notRead: [] };
+  var parts = frontMatterAndBody(String(md));
+  var body = parts.body;
+  var slug = opts.slug || slugOf(parts.fm);
+  var vulnKind = /^\*\*Advisory:\*\*/m.test(body);
+  var dirs = (opts.assetDirs || []).map(function (d) { return path.resolve(d); });
+  var seenN = Object.create(null);
+
+  function claimN(n, where) {
+    if (!/^\d+$/.test(String(n))) { problems.push(where + ': figure number ' + JSON.stringify(n) + ' is not a whole number'); return; }
+    if (seenN[n]) problems.push(where + ': Figure ' + n + ' is numbered twice (first at ' + seenN[n] + ')');
+    else seenN[n] = where;
+  }
+  function find(file) {
+    for (var i = 0; i < dirs.length; i++) { var f = path.join(dirs[i], 'assets', 'images', slug || '', file); if (slug && fs.existsSync(f) && fs.statSync(f).isFile()) return f; }
+    return null;
+  }
+  function readFile(where, file, kind) { // kind: 'image' | 'poster' | 'video'
+    var ext = path.extname(file);
+    var okExt = kind === 'video' ? /\.(mp4|webm)$/i.test(file) : IMAGE_EXT.test(file);
+    if (!okExt) { problems.push(where + ': ' + file + ' is not an accepted ' + (kind === 'video' ? 'video (MP4 or WebM)' : 'image (PNG or WebP)') + ' file name'); return null; }
+    if (!dirs.length) { counts.notRead.push(file + ' (no asset folder given)'); return null; }
+    var f = find(file);
+    if (!f) { problems.push(where + ': ' + file + ' is not in ' + dirs.map(function (d) { return path.join(d, 'assets', 'images', slug || '?'); }).join(' or ')); return null; }
+    var size = fs.statSync(f).size, mg = magicOk(f, ext);
+    counts.files++; counts.bytes += size;
+    if (!mg.ok) { problems.push(where + ': ' + file + ' ' + mg.why); return null; }
+    var warnAt = kind === 'video' ? LIMITS.videoWarnBytes : LIMITS.imageWarnBytes, failAt = kind === 'video' ? LIMITS.videoFailBytes : kind === 'poster' ? LIMITS.posterFailBytes : LIMITS.imageFailBytes;
+    if (size > failAt) problems.push(where + ': ' + file + ' is ' + Math.round(size / 1024) + ' KB, over the ' + Math.round(failAt / 1024) + ' KB limit');
+    else if (size > warnAt) warnings.push(where + ': ' + file + ' is ' + Math.round(size / 1024) + ' KB, over the ' + Math.round(warnAt / 1024) + ' KB target');
+    if (kind !== 'video' && /\.png$/i.test(file)) { var d = pngSize(f); if (d && d.w < 400) warnings.push(where + ': ' + file + ' is only ' + d.w + ' px wide; text in it will not be legible'); }
+    if (kind !== 'video' && /\.webp$/i.test(file)) counts.notRead.push(file + ' (WebP pixel size)');
+    return f;
+  }
+
+  /* raw video markup: never allowed in a report */
+  var rawRe = /<\s*(video|source|iframe|embed|object)\b/gi, rm;
+  while ((rm = rawRe.exec(body))) problems.push('line ' + lineOf(body, rm.index) + ': a raw <' + rm[1].toLowerCase() + '> tag. A video comes through the video-figure include, which carries the poster, controls, muted, no autoplay and the text alternative');
+
+  /* the include tags */
+  var incRe = /\{%-?\s*include\s+(video-figure|figure-pair)\.html\s+([\s\S]*?)-?%\}/g, im;
+  while ((im = incRe.exec(body))) {
+    var kind = im[1], where = kind + ' at line ' + lineOf(body, im.index), pp = parseParams(im[2]), P = pp.params;
+    counts.media++;
+    pp.variables.forEach(function (v) { problems.push(where + ': ' + v + ' is a Liquid variable; media parameters are written out so they can be checked'); });
+    var need = kind === 'video-figure' ? VIDEO_PARAMS : PAIR_PARAMS;
+    var missing = need.filter(function (k) { return !P[k] || !String(P[k]).trim(); });
+    if (missing.length) { problems.push(where + ': missing ' + missing.join(', ')); }
+    if (P.n) claimN(P.n, where);
+    if (!slug) problems.push(where + ': the report has no permalink, so its asset folder is unknown');
+    else if (P.slug && P.slug !== slug) problems.push(where + ': slug ' + P.slug + ' is not this report\'s (' + slug + ')');
+    if (P.caption && words(P.caption) < LIMITS.captionMinWords) problems.push(where + ': the caption is ' + words(P.caption) + ' words; say what it shows and why it matters (at least ' + LIMITS.captionMinWords + ')');
+    if (kind === 'video-figure') {
+      counts.videos++;
+      if (P.text && words(P.text) < LIMITS.textMinWords) problems.push(where + ': the text alternative is ' + words(P.text) + ' words; describe what happens in the clip in order (at least ' + LIMITS.textMinWords + ')');
+      if (P.text && P.caption && P.text.trim() === P.caption.trim()) problems.push(where + ': the text alternative repeats the caption; it describes the clip, the caption says why it matters');
+      ['width', 'height'].forEach(function (k) { if (P[k] && !/^\d+$/.test(P[k])) problems.push(where + ': ' + k + ' ' + JSON.stringify(P[k]) + ' is not a whole number of pixels'); });
+      if (/^\d+$/.test(P.width || '') && +P.width > LIMITS.videoMaxWidth) problems.push(where + ': width ' + P.width + ' is over ' + LIMITS.videoMaxWidth + ' px');
+      if (P.src && !/\.mp4$/i.test(P.src)) problems.push(where + ': src ' + P.src + ' is not an MP4');
+      if (P.webm && !/\.webm$/i.test(P.webm)) problems.push(where + ': webm ' + P.webm + ' is not a WebM');
+      if (P.seconds && !/^\d+$/.test(P.seconds)) problems.push(where + ': seconds ' + JSON.stringify(P.seconds) + ' is not a whole number');
+      var vf = P.src ? readFile(where, P.src, 'video') : null;
+      if (P.webm) readFile(where, P.webm, 'video');
+      if (P.poster) readFile(where, P.poster, 'poster');
+      if (vf) {
+        var pr = ffprobe(vf);
+        if (!pr) counts.notRead.push(P.src + ' (duration, codec and audio track: ffprobe ' + (FFPROBE ? 'could not read it' : 'is not installed') + ')');
+        else {
+          var v = (pr.streams || []).filter(function (s) { return s.codec_type === 'video'; })[0], dur = pr.format && parseFloat(pr.format.duration);
+          if (!v) problems.push(where + ': ' + P.src + ' holds no video stream');
+          else {
+            if (v.codec_name !== 'h264') problems.push(where + ': ' + P.src + ' is ' + v.codec_name + ', not H.264');
+            if (P.width && P.height && (+v.width !== +P.width || +v.height !== +P.height)) problems.push(where + ': ' + P.src + ' is ' + v.width + 'x' + v.height + ' but the figure says ' + P.width + 'x' + P.height);
+          }
+          if (dur > LIMITS.videoFailSeconds) problems.push(where + ': ' + P.src + ' runs ' + Math.round(dur) + ' s, over ' + LIMITS.videoFailSeconds + ' s');
+          else if (dur > LIMITS.videoWarnSeconds) warnings.push(where + ': ' + P.src + ' runs ' + Math.round(dur) + ' s, over the ' + LIMITS.videoWarnSeconds + ' s target');
+        }
+      }
+    } else {
+      counts.pairs++;
+      ['before_alt', 'after_alt'].forEach(function (k) { if (P[k] && words(P[k]) < LIMITS.imageMinAltWords) problems.push(where + ': ' + k + ' is ' + words(P[k]) + ' words; say what is visible (at least ' + LIMITS.imageMinAltWords + ')'); });
+      if (P.before_label && P.after_label && P.before_label.trim().toLowerCase() === P.after_label.trim().toLowerCase()) problems.push(where + ': the two labels are the same, so the pair says nothing about which is which');
+      if (P.before && P.after && P.before === P.after) problems.push(where + ': before and after are the same file');
+      if (P.before) readFile(where, P.before, 'image');
+      if (P.after) readFile(where, P.after, 'image');
+    }
+  }
+
+  /* plain screenshot figures: the kind's standard; a threat report's existing figures are not held to it */
+  var figRe = /<figure\b[^>]*>[\s\S]*?<\/figure>/gi, fm;
+  while ((fm = figRe.exec(body))) {
+    var block = fm[0], at = lineOf(body, fm.index);
+    if (/\bclass="hl-(?:vfig|fpair)\b/.test(block)) continue;
+    var img = /<img\b[^>]*>/i.exec(block);
+    if (!img) continue;
+    if (!vulnKind) continue;
+    counts.screenshots++; counts.media++;
+    var where2 = 'screenshot figure at line ' + at;
+    var altm = /\balt="([^"]*)"/i.exec(img[0]), srcm = /\bsrc="\{\{\s*"([^"]+)"/i.exec(img[0]) || /\bsrc="([^"]*)"/i.exec(img[0]), capm = /<figcaption[^>]*>([\s\S]*?)<\/figcaption>/i.exec(block);
+    if (!altm || words(altm[1]) < LIMITS.imageMinAltWords) problems.push(where2 + ': alt text is ' + (altm ? words(altm[1]) : 0) + ' words; say what is visible (at least ' + LIMITS.imageMinAltWords + ')');
+    if (!capm) problems.push(where2 + ': no figcaption');
+    else {
+      var plain = capm[1].replace(/<[^>]*>/g, ' ');
+      var nm = /Figure\s+(\d+)\s*:/i.exec(plain);
+      if (!nm) problems.push(where2 + ': the caption does not start "Figure N:"'); else claimN(nm[1], where2);
+      if (words(plain) < LIMITS.captionMinWords) problems.push(where2 + ': the caption is ' + words(plain) + ' words; say what it shows and why it matters');
+    }
+    if (srcm) {
+      var fn = /\/assets\/images\/([^/"]+)\/([^"]+)$/.exec(srcm[1]);
+      if (!fn) problems.push(where2 + ': the image path is not under /assets/images/<slug>/');
+      else { if (slug && fn[1] !== slug) problems.push(where2 + ': image folder ' + fn[1] + ' is not this report\'s (' + slug + ')'); readFile(where2, fn[2].trim(), 'image'); }
+    }
+  }
+
+  if (counts.notRead.length) notes.push('not read: ' + counts.notRead.join('; '));
+  return { status: problems.length ? 'FAIL' : 'PASS', problems: problems, warnings: warnings, notes: notes, counts: counts, kind: vulnKind ? 'vulnerability-research' : 'threat', slug: slug };
+}
+
+module.exports = { check: check, LIMITS: LIMITS, parseParams: parseParams, words: words };

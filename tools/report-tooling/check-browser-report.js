@@ -5077,6 +5077,243 @@ async function inlineFigureRows(page, url) {
   await inlineOnePageRows(page, url);
 }
 
+/* ---------- T-0721 P4e: proof media (video figures and before/after pairs) ----------
+   A vulnerability research report carries a few screenshots or a short clip (report-screenshot-placement, "Proof media for a vulnerability research report").
+   The figures come from _includes/video-figure.html and _includes/figure-pair.html. These rows run only when the page holds such a figure: a report with none gets no row from
+   this family (so a threat report's rows are exactly what they were). The expectation is read from the markup the include is specified to emit and from what the page does,
+   never from a count of its own: attributes, the poster decoding, the box inside its column at its own aspect ratio, focus, nothing fetched from a tab that was never opened,
+   a played clip paused when its tab is left, the pair's two images side by side at 700px and wider and stacked (before first) under it, print swapping the clip for its poster.
+   Each row has a control that breaks the page the way the row names and must FAIL. */
+function mediaMeasure() {
+  function t(e) { return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }
+  function box(e) { var b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom, w: b.width, h: b.height }; }
+  var out = { vw: window.innerWidth, docW: document.documentElement.scrollWidth, errors: document.querySelectorAll('.hl-vf-error').length, videos: [], pairs: [] };
+  [].slice.call(document.querySelectorAll('figure.hl-vfig')).forEach(function (f) {
+    var v = f.querySelector('video'), cap = f.querySelector('figcaption');
+    if (!v) { out.videos.push({ id: f.id, noVideo: true }); return; }
+    var d = v.getAttribute('aria-describedby'), de = d ? document.getElementById(d) : null, b = box(v), fb = box(f), p = f.closest('.hl-rv-panel');
+    var pr = f.querySelector('img.hl-vfig__print'), pc = pr ? getComputedStyle(pr) : null, vc = getComputedStyle(v);
+    out.videos.push({ id: f.id, tab: p ? p.id.replace(/^tab-/, '') : null, shown: b.w > 0 && b.h > 0, controls: v.hasAttribute('controls'), muted: v.hasAttribute('muted'), playsinline: v.hasAttribute('playsinline'),
+      autoplay: v.hasAttribute('autoplay'), loop: v.hasAttribute('loop'), preload: v.getAttribute('preload'), poster: v.getAttribute('poster'), wattr: +v.getAttribute('width'), hattr: +v.getAttribute('height'),
+      types: [].slice.call(v.querySelectorAll('source')).map(function (s) { return s.getAttribute('type'); }), caption: t(cap), described: t(de), box: b, fig: fb,
+      pad: (parseFloat(vc.paddingLeft) || 0) + (parseFloat(vc.paddingRight) || 0) + (parseFloat(vc.paddingTop) || 0) + (parseFloat(vc.paddingBottom) || 0), readyState: v.readyState, networkState: v.networkState, paused: v.paused, display: vc.display, printImg: pr ? { display: pc.display, w: pr.getBoundingClientRect().width } : null,
+      canPlay: { mp4: v.canPlayType('video/mp4; codecs="avc1.42E01E"'), webm: v.canPlayType('video/webm; codecs="vp9"') } });
+  });
+  [].slice.call(document.querySelectorAll('figure.hl-fpair')).forEach(function (f) {
+    var items = [].slice.call(f.querySelectorAll('.hl-fpair__item')), cap = f.querySelector('figcaption'), p = f.closest('.hl-rv-panel');
+    out.pairs.push({ id: f.id, tab: p ? p.id.replace(/^tab-/, '') : null, label: f.getAttribute('aria-label'), caption: t(cap), fig: box(f),
+      items: items.map(function (it) { var im = it.querySelector('img'), lb = it.querySelector('.hl-fpair__label'), lc = lb ? getComputedStyle(lb) : null;
+        return { label: t(lb), labelShown: !!lb && lc.display !== 'none' && lc.visibility !== 'hidden' && lb.getBoundingClientRect().height > 0, alt: im ? im.getAttribute('alt') : null, decoded: !!im && im.complete && im.naturalWidth > 0, box: box(it), img: im ? box(im) : null }; }) });
+  });
+  return out;
+}
+var MEDIA_EXPR = '(' + mediaMeasure.toString() + ')()';
+function wordCount(s) { return String(s || '').split(/\s+/).filter(function (w) { return /[A-Za-z0-9]/.test(w); }).length; }
+/* The faults of the video figures in one measurement, by row. Pure: tested without a browser (test/media-gate.test.js). */
+function mediaVideoFaults(m, opts) {
+  opts = opts || {};
+  var attr = [], fit = [], seen = 0;
+  m.videos.forEach(function (v) {
+    if (v.noVideo) { attr.push(v.id + ': the figure holds no <video>'); return; }
+    if (opts.onlyShown && !v.shown) return;
+    seen++;
+    var bad = [];
+    if (!v.controls) bad.push('no controls'); if (!v.muted) bad.push('not muted'); if (!v.playsinline) bad.push('no playsinline');
+    if (v.autoplay) bad.push('autoplay'); if (v.loop) bad.push('loop');
+    if (v.preload !== 'none' && v.preload !== 'metadata') bad.push('preload is ' + JSON.stringify(v.preload) + ', not none or metadata');
+    if (!v.poster) bad.push('no poster');
+    if (!(v.wattr > 0 && v.hattr > 0)) bad.push('no width and height');
+    if (v.types.indexOf('video/mp4') < 0) bad.push('no MP4 source');
+    if (!v.caption || !/^Figure \d+: /.test(v.caption)) bad.push('no "Figure N:" caption');
+    if (wordCount(v.described) < 5) bad.push('no text alternative that aria-describedby reaches');
+    if (bad.length) attr.push(v.id + ': ' + bad.join(', '));
+    if (v.shown) {
+      var col = v.fig.w, ratio = v.box.h ? v.box.w / v.box.h : 0, want = v.hattr ? v.wattr / v.hattr : 0, f = [];
+      if (v.pad > 0) f.push('the theme pads the video by ' + Math.round(v.pad) + 'px in all, so the picture is smaller than its box');
+      if (v.box.w > col + 0.5) f.push('the video is ' + Math.round(v.box.w) + 'px wide in a ' + Math.round(col) + 'px figure');
+      if (want && Math.abs(ratio / want - 1) > 0.01) f.push('aspect ' + ratio.toFixed(3) + ' against the ' + want.toFixed(3) + ' it declares');
+      if (m.docW > m.vw + 1) f.push('the page scrolls sideways (' + m.docW + 'px in a ' + m.vw + 'px window)');
+      if (f.length) fit.push(v.id + ': ' + f.join('; '));
+    }
+  });
+  return { attr: attr, fit: fit, seen: seen };
+}
+/* The faults of the pairs: both images decoded with an alt, visible text labels that differ, two columns (before left) at 700px and wider, one column (before above) under it. */
+function mediaPairFaults(m) {
+  var bad = [], seen = 0;
+  m.pairs.forEach(function (p) {
+    if (!p.fig.w) return;
+    seen++;
+    if (p.items.length !== 2) { bad.push(p.id + ': ' + p.items.length + ' item(s), not 2'); return; }
+    var a = p.items[0], b = p.items[1];
+    [a, b].forEach(function (it, i) { var n = i ? 'after' : 'before'; if (!it.decoded) bad.push(p.id + ': the ' + n + ' image did not decode'); if (wordCount(it.alt) < 10) bad.push(p.id + ': the ' + n + ' alt text is ' + wordCount(it.alt) + ' words'); if (!it.label || !it.labelShown) bad.push(p.id + ': the ' + n + ' label is not visible text'); });
+    if (a.label && a.label === b.label) bad.push(p.id + ': both labels read ' + JSON.stringify(a.label));
+    if (!/^Figure \d+: /.test(p.caption)) bad.push(p.id + ': no "Figure N:" caption');
+    var wide = a.box.w > 0 && m.vw >= 700, sideBySide = Math.abs(a.box.t - b.box.t) < 4 && b.box.l >= a.box.r - 1;
+    var stacked = b.box.t >= a.box.b - 1 && Math.abs(a.box.l - b.box.l) < 4;
+    if (m.vw >= 700 && !sideBySide) bad.push(p.id + ': at ' + m.vw + 'px the two images are not side by side');
+    if (m.vw < 700 && !stacked) bad.push(p.id + ': at ' + m.vw + 'px the two images are not stacked, before above after');
+    if (a.box.r > p.fig.r + 0.5 || b.box.r > p.fig.r + 0.5) bad.push(p.id + ': an image runs out of its figure');
+    if (m.docW > m.vw + 1) bad.push(p.id + ': the page scrolls sideways (' + m.docW + 'px in a ' + m.vw + 'px window)');
+  });
+  return { bad: bad, seen: seen };
+}
+function mediaTabsExpr() {
+  return '[].slice.call(document.querySelectorAll("figure.hl-vfig, figure.hl-fpair")).map(function(f){var p=f.closest(".hl-rv-panel");return {id:f.id,kind:f.classList.contains("hl-vfig")?"video":"pair",tab:p?p.id.replace(/^tab-/,""):null};})';
+}
+async function mediaRows(page, url, html) {
+  var figs = await page.json(mediaTabsExpr());
+  if (!figs.length) return;   // no proof media on this page: this family prints nothing
+  var nv = figs.filter(function (f) { return f.kind === 'video'; }).length, np = figs.length - nv;
+  var tabs = [];
+  figs.forEach(function (f) { if (f.tab && tabs.indexOf(f.tab) < 0) tabs.push(f.tab); });
+  var den = nv + ' video figure(s), ' + np + ' pair(s) in tab(s) ' + (tabs.join(', ') || 'none');
+  var vps = [[1280, 900], [390, 844]];
+  var attrRow = 'every video figure carries controls, muted, playsinline, no autoplay, no loop, preload none or metadata, a poster, its size, an MP4 source, a "Figure N:" caption and a text alternative';
+  var fitRow = 'every video box stays inside its figure at its own aspect ratio, and the page does not scroll sideways';
+  var pairRow = 'every before/after pair has two decoded images with alt text, two different visible labels, side by side from 700px and stacked (before above after) under it';
+  var firstVideoTab = null;
+  for (var v = 0; v < vps.length; v++) {
+    var vp = vps[v][0] + 'x' + vps[v][1] + ': ';
+    await setViewport(page, vps[v][0], vps[v][1]);
+    if (!(await gotoAndWait(page, url))) { check('NOT CHECKED: ' + vp + attrRow, false, 'the tab controller never built'); continue; }
+    var attrs = [], fits = [], pairs = [], seenV = 0, seenP = 0, errs = 0;
+    for (var t = 0; t < tabs.length; t++) {
+      await page.evaluate('location.hash="#tab-' + tabs[t] + '"'); await CDP.sleep(300);
+      var m = await page.json(MEDIA_EXPR);
+      var vf = mediaVideoFaults(m, { onlyShown: true }), pf = mediaPairFaults(m);
+      attrs = attrs.concat(vf.attr); fits = fits.concat(vf.fit); pairs = pairs.concat(pf.bad); seenV += vf.seen; seenP += pf.seen; errs += m.errors;
+      if (nv && vf.seen && !firstVideoTab) firstVideoTab = tabs[t];
+    }
+    if (nv) {
+      if (!seenV) check('NOT CHECKED: ' + vp + attrRow, false, 'no video figure was shown in any tab (' + den + ')');
+      else {
+        check(vp + attrRow, !attrs.length && !errs, seenV + ' of ' + nv + ' video figure(s) read' + (attrs.length ? '; ' + attrs.slice(0, 3).join(' | ') : '') + (errs ? '; ' + errs + ' build error(s) on the page' : ''));
+        check(vp + fitRow, !fits.length, seenV + ' of ' + nv + ' video figure(s) measured' + (fits.length ? '; ' + fits.slice(0, 3).join(' | ') : ''));
+      }
+    }
+    if (np) {
+      if (!seenP) check('NOT CHECKED: ' + vp + pairRow, false, 'no pair was shown in any tab (' + den + ')');
+      else check(vp + pairRow, !pairs.length && !errs, seenP + ' of ' + np + ' pair(s) measured' + (pairs.length ? '; ' + pairs.slice(0, 3).join(' | ') : ''));
+    }
+  }
+  await setViewport(page, 1280, 900);
+  if (!(await gotoAndWait(page, url))) { check('NOT CHECKED: the clip rows', false, 'the tab controller never built'); return; }
+
+  /* controls for the three rows above: break the page the way each row names, and the row must FAIL */
+  if (nv && firstVideoTab) {
+    await page.evaluate('location.hash="#tab-' + firstVideoTab + '"'); await CDP.sleep(300);
+    await page.evaluate('(function(){var v=document.querySelector("figure.hl-vfig video");v.setAttribute("autoplay","");v.removeAttribute("muted");v.removeAttribute("poster");})()');
+    var c1 = mediaVideoFaults(await page.json(MEDIA_EXPR), { onlyShown: true });
+    check('control: a clip with autoplay, no muted and no poster makes the attribute row FAIL', c1.attr.length > 0, c1.attr.length ? 'FAILS as designed: ' + c1.attr[0] : 'the control did NOT fire');
+    await page.evaluate('(function(){var v=document.querySelector("figure.hl-vfig video");v.style.width="4000px";v.style.maxWidth="none";})()'); await CDP.sleep(150);
+    var c2 = mediaVideoFaults(await page.json(MEDIA_EXPR), { onlyShown: true });
+    check('control: a clip forced wider than its column makes the fit row FAIL', c2.fit.length > 0, c2.fit.length ? 'FAILS as designed: ' + c2.fit[0] : 'the control did NOT fire');
+    await gotoAndWait(page, url);
+  }
+  var pairTab = (figs.filter(function (f) { return f.kind === 'pair' && f.tab; })[0] || {}).tab;
+  if (np && pairTab) {
+    await page.evaluate('location.hash="#tab-' + pairTab + '"'); await CDP.sleep(300);
+    await page.evaluate('(function(){var c=document.querySelector("figure.hl-fpair .hl-fpair__cols");c.style.gridTemplateColumns="minmax(0,1fr)";var l=document.querySelector("figure.hl-fpair .hl-fpair__label");l.style.display="none";})()'); await CDP.sleep(150);
+    var c3 = mediaPairFaults(await page.json(MEDIA_EXPR));
+    check('control: a pair forced into one column with a hidden label makes the pair row FAIL', c3.bad.length > 0, c3.bad.length ? 'FAILS as designed: ' + c3.bad[0] : 'the control did NOT fire');
+    await gotoAndWait(page, url);
+  }
+  if (!nv) { await restoreReportPage(page, url); return; }
+
+  /* the clip is reachable from the keyboard: a real Tab key from the focusable element before it lands on the video (its own controls then take the keys) */
+  var tabName = 'every video is reached by the Tab key from the element before it, and shows a focus ring';
+  async function tabReach(pg, pageUrl, tokenTab) {
+    if (!(await gotoAndWait(pg, pageUrl))) return { notChecked: 'the tab controller never built' };
+    await pg.evaluate('location.hash="#tab-' + tokenTab + '"'); await CDP.sleep(300);
+    var prep = await pg.json('(function(){var v=document.querySelector("figure.hl-vfig video");if(!v)return {none:true};v.scrollIntoView({block:"center"});' +
+      'var sel="a[href],button:not([disabled]),input:not([disabled]),select,textarea,summary,[tabindex]:not([tabindex=\\"-1\\"]),video[controls]";' +
+      'var all=[].slice.call(document.querySelectorAll(sel)).filter(function(e){var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=="hidden";});' +
+      'var i=all.indexOf(v);if(i<1)return {prev:false,index:i};all[i-1].focus();return {prev:true,index:i,from:all[i-1].tagName.toLowerCase()};})()');
+    if (prep.none) return { notChecked: 'no video in that tab' };
+    if (!prep.prev) return { notChecked: 'no focusable element sits before the video to Tab from (index ' + prep.index + ')' };
+    await pressKey(pg, 'Tab', 'Tab', 9);
+    return await pg.json('(function(){var v=document.querySelector("figure.hl-vfig video"),a=document.activeElement;var c=getComputedStyle(v);return {onVideo:a===v,outline:c.outlineStyle,outlineW:c.outlineWidth,from:' + JSON.stringify(prep.from) + '};})()');
+  }
+  var tr = await tabReach(page, url, firstVideoTab);
+  if (tr.notChecked) check('NOT CHECKED: ' + tabName, false, tr.notChecked);
+  else {
+    check(tabName, tr.onVideo === true && tr.outline !== 'none', 'Tab from a <' + tr.from + '> focused the video: ' + tr.onVideo + '; outline ' + tr.outline + ' ' + tr.outlineW);
+    await page.evaluate('document.querySelector("figure.hl-vfig video").setAttribute("tabindex","-1")');
+    await page.evaluate('document.activeElement && document.activeElement.blur()');
+    var sent = await page.json('(function(){var v=document.querySelector("figure.hl-vfig video");var sel="a[href],button:not([disabled]),input:not([disabled]),select,textarea,summary,[tabindex]:not([tabindex=\\"-1\\"])";var all=[].slice.call(document.querySelectorAll(sel)).filter(function(e){var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&(e.compareDocumentPosition(v)&4);});var p=all[all.length-1];if(!p)return false;p.focus();return true;})()');
+    if (!sent) check('NOT CHECKED: control: a video taken out of the tab order is not reached by the Tab key, so the keyboard row can FAIL', false, 'no focusable element before the video');
+    else {
+      await pressKey(page, 'Tab', 'Tab', 9);
+      var ctl = await page.evaluate('document.activeElement===document.querySelector("figure.hl-vfig video")');
+      check('control: a video with tabindex -1 is not reached by the Tab key, so the keyboard row can FAIL', ctl === false, ctl === false ? 'FAILS as designed: the Tab key passed over it' : 'the control did NOT fire: the video still took focus');
+    }
+  }
+
+  /* a clip in a tab that was never opened fetches nothing and plays nothing */
+  var hidName = 'a video in a tab that was never opened has fetched no video bytes, has readyState 0 and is not playing';
+  var other = liveTokens().filter(function (x) { return x !== firstVideoTab; })[0];
+  await gotoAndWait(page, url);
+  if (!other || !firstVideoTab) check('NOT CHECKED: ' + hidName, false, 'the page has a single tab, so no tab is hidden');
+  else {
+    await page.evaluate('location.hash="#tab-' + other + '"'); await CDP.sleep(500);
+    var hid = await page.json('(function(){var out=[].slice.call(document.querySelectorAll("figure.hl-vfig video")).filter(function(v){return !!v.closest("[hidden]");}).map(function(v){return {ready:v.readyState,net:v.networkState,paused:v.paused};});' +
+      'var res=performance.getEntriesByType("resource").map(function(e){return e.name;}).filter(function(n){return /\\.(mp4|webm)(\\?|$)/i.test(n);});return {videos:out,fetched:res};})()');
+    if (!hid.videos.length) check('NOT CHECKED: ' + hidName, false, 'no video figure was in a hidden panel');
+    else check(hidName, hid.fetched.length === 0 && hid.videos.every(function (x) { return x.ready === 0 && x.net !== 2 && x.paused; }),
+      hid.videos.length + ' hidden video(s): readyState ' + hid.videos.map(function (x) { return x.ready; }).join('/') + ', ' + hid.fetched.length + ' video request(s) in the resource timeline' + (hid.fetched.length ? ' (' + hid.fetched.join(', ') + ')' : ''));
+  }
+
+  /* press play, then leave the tab: the clip stops (control: the same page with the pause hook removed keeps playing) */
+  var playName = 'a clip that is playing is paused when its tab is left';
+  async function playThenLeave(pg, pageUrl) {
+    if (!(await gotoAndWait(pg, pageUrl))) return { notChecked: 'the tab controller never built' };
+    await pg.evaluate('location.hash="#tab-' + firstVideoTab + '"'); await CDP.sleep(300);
+    var can = await pg.json('(function(){var v=document.querySelector("figure.hl-vfig video");return {mp4:v.canPlayType("video/mp4; codecs=\\"avc1.42E01E\\""),webm:v.canPlayType("video/webm; codecs=\\"vp9\\"")};})()');
+    if (!can.mp4 && !can.webm) return { notChecked: 'this browser can play neither the MP4 (H.264) nor the WebM source' };
+    var started = await pg.evaluate('(async function(){var v=document.querySelector("figure.hl-vfig video");try{await v.play();}catch(e){return "play() refused: "+e.name;}' +
+      'for(var i=0;i<30&&v.currentTime<0.3&&!v.error;i++)await new Promise(function(r){setTimeout(r,100);});return v.error?"media error "+v.error.code:(v.currentTime>=0.3&&!v.paused?"playing":"not advancing, currentTime "+v.currentTime);})()');
+    if (started !== 'playing') return { notChecked: 'the clip did not start in this browser: ' + started };
+    await pg.evaluate('location.hash="#tab-' + (liveTokens().filter(function (x) { return x !== firstVideoTab; })[0]) + '"'); await CDP.sleep(400);
+    return { paused: await pg.evaluate('document.querySelector("figure.hl-vfig video").paused') };
+  }
+  var pl = await playThenLeave(page, url);
+  if (pl.notChecked) check('NOT CHECKED: ' + playName, false, pl.notChecked);
+  else {
+    check(playName, pl.paused === true, 'played from tab ' + firstVideoTab + ', left it, paused=' + pl.paused);
+    var nopause = mutatedTabsScript([MUT_NO_PAUSE]);
+    if (!nopause) check('NOT CHECKED: control: ' + playName + ' (the page without the pause hook keeps playing)', false, 'hl-report-tabs.js no longer contains the text the control changes');
+    else {
+      var npath = new URL(url).pathname + '__no-pause-control/';
+      var nsrv = await SERVER.start({ [npath]: html }, { root: ROOT, base: BASE, files: { [TABS_SCRIPT_PATH]: nopause } });
+      try {
+        var pl2 = await playThenLeave(page, nsrv.origin + npath);
+        if (pl2.notChecked) check('NOT CHECKED: control: ' + playName + ' (the page without the pause hook keeps playing)', false, pl2.notChecked);
+        else check('control: with the pause hook removed the clip keeps playing after its tab is left, so the row above can FAIL', pl2.paused === false, pl2.paused === false ? 'FAILS as designed: still playing in a hidden tab' : 'the control did NOT fire: paused=' + pl2.paused);
+      } finally { nsrv.close(); }
+    }
+  }
+
+  /* the poster decodes, and print swaps the clip for it */
+  await setViewport(page, 1280, 900);
+  await gotoAndWait(page, url);
+  var posterName = 'every video poster decodes as an image';
+  var posters = await page.evaluate('(async function(){var r=[];var vs=[].slice.call(document.querySelectorAll("figure.hl-vfig video"));for(var i=0;i<vs.length;i++){var u=vs[i].getAttribute("poster");var ok=await new Promise(function(res){var im=new Image();im.onload=function(){res(im.naturalWidth>0?im.naturalWidth+"x"+im.naturalHeight:"0");};im.onerror=function(){res("error");};im.src=u;setTimeout(function(){res("timeout");},4000);});r.push(ok);}return JSON.stringify(r);})()');
+  var pr = JSON.parse(posters);
+  check(posterName, pr.length === nv && pr.every(function (x) { return /^\d+x\d+$/.test(x); }), pr.length + ' poster(s) loaded: ' + pr.join(', '));
+  var printName = 'print shows the poster in place of the video box, with the caption and the text alternative';
+  await page.send('Emulation.setEmulatedMedia', { media: 'print' });
+  await page.evaluate('window.dispatchEvent(new Event("beforeprint"))'); await CDP.sleep(350);
+  var pm = await page.json('(function(){return [].slice.call(document.querySelectorAll("figure.hl-vfig")).map(function(f){var v=f.querySelector("video"),i=f.querySelector("img.hl-vfig__print"),c=f.querySelector("figcaption"),t=f.querySelector(".hl-vfig__text");function h(e){return e?e.getBoundingClientRect().height:0;}' +
+    'return {id:f.id,video:getComputedStyle(v).display,img:i?getComputedStyle(i).display:null,imgW:i?i.getBoundingClientRect().width:0,cap:h(c),text:h(t)};});})()');
+  await page.send('Emulation.setEmulatedMedia', { media: 'screen' });
+  await page.evaluate('window.dispatchEvent(new Event("afterprint"))'); await CDP.sleep(250);
+  var pbad = pm.filter(function (x) { return x.video !== 'none' || x.img !== 'block' || !(x.imgW > 0) || !(x.cap > 0) || !(x.text > 0); });
+  check(printName, pm.length === nv && !pbad.length, pm.length + ' of ' + nv + ' video figure(s) measured in print' + (pbad.length ? '; ' + pbad.map(function (x) { return x.id + ': video ' + x.video + ', poster ' + x.img + ' ' + Math.round(x.imgW) + 'px, caption ' + Math.round(x.cap) + 'px, text ' + Math.round(x.text) + 'px'; }).join(' | ') : ''));
+  await restoreReportPage(page, url);
+}
+var MUT_NO_PAUSE = ['\n    pauseHiddenVideos();\n', '\n'];
+
 async function tabbedChecks(page, opts) {
   var url = opts.url;
 
@@ -5783,6 +6020,7 @@ async function tabbedChecks(page, opts) {
   await tabControlRows(page, url, opts.html);
   await boxFitRows(page, url, opts.html);
   await viewFitRows(page, url, opts.html);
+  await mediaRows(page, url, opts.html);   /* T-0721 P4e: prints nothing on a page with no video figure or pair */
 
   /* ---- 4a: the bar at 768/812x375, and the targets 4a names (p7) -------- */
   await tabBarRows(page, url);
@@ -6558,6 +6796,12 @@ if (require.main === module) {
     MUT_DROP_LAST_STRIP: MUT_DROP_LAST_STRIP,
     lastStripLossOk: lastStripLossOk,
     MUT_NO_THIN: MUT_NO_THIN,
+    MUT_NO_PAUSE: MUT_NO_PAUSE,
+    mediaMeasure: mediaMeasure,
+    mediaRows: mediaRows,
+    MEDIA_EXPR: MEDIA_EXPR,
+    mediaVideoFaults: mediaVideoFaults,
+    mediaPairFaults: mediaPairFaults,
     irregularTableCandidates: irregularTableCandidates,
     irregularTableHtml: irregularTableHtml,
     viewFactsExpr: viewFactsExpr,

@@ -1,6 +1,6 @@
 ---
 title: Reports
-description: "Original malware analysis and reverse engineering reports, each shipped with detection rules and machine-readable indicators."
+description: "Original malware analysis and reverse engineering with detection rules and indicators, and vulnerability write-ups reported to the vendor."
 layout: page
 hl_idx: list
 permalink: /reports/
@@ -8,7 +8,7 @@ thumbnail: /assets/images/cards/reports.png
 position: 2
 ---
 
-{% capture _desc %}Original malware analysis and reverse engineering. Each report ships with detection rules and machine-readable indicators. Filter by tag or search by name. Reports that were revised after publication are tracked on <a href="/changes/">Changes</a>.{% endcapture %}
+{% capture _desc %}Original malware analysis and reverse engineering, and write-ups of vulnerabilities found in source audits and reported to the vendor. Malware reports ship with detection rules and machine-readable indicators; a vulnerability write-up ships with the fixed version and defender guidance. Filter by tag or search by name. Reports that were revised after publication are tracked on <a href="/changes/">Changes</a>.{% endcapture %}
 {% include index-header.html accent="#a371f7" label="Reports" title="Threat Intelligence Reports" desc=_desc %}
 
 {% assign report_entries = site.data.catalog.entries | where_exp: "e", "e.report_url" | sort: "date" | reverse %}

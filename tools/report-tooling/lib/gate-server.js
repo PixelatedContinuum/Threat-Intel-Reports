@@ -22,7 +22,7 @@
 
    Usage: node lib/gate-server.js --tagged <html> --untagged <html> --css <css>
             --slug <slug> --cert <pem> --key <pem> --ready <json file>
-          [--live https://the-hunters-ledger.com]
+          [--live https://the-hunters-ledger.com] [--overlay <dir holding assets/...>]
    Writes { http, https } ports (ephemeral) to --ready once listening. SIGTERM
    closes both. Read-only: it never writes the working tree. */
 
@@ -30,6 +30,7 @@ var http = require('node:http');
 var https = require('node:https');
 var fs = require('node:fs');
 var path = require('node:path');
+var serveFile = require('./serve-file.js').serveFile;
 
 var ROOT = path.join(__dirname, '..', '..', '..');
 
@@ -38,6 +39,7 @@ var TYPES = {
   '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.eot': 'application/vnd.ms-fontobject',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp',
   '.svg': 'image/svg+xml', '.gif': 'image/gif', '.ico': 'image/x-icon',
+  '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.webm': 'video/webm', '.vtt': 'text/vtt; charset=utf-8',
   '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml'
 };
 
@@ -84,9 +86,8 @@ function main() {
   var live = (a.live || 'https://the-hunters-ledger.com').replace(/\/+$/, '');
   var cache = {};
 
-  function respondFile(res, file, type) {
-    res.writeHead(200, { 'content-type': type || TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream', 'cache-control': 'no-store' });
-    fs.createReadStream(file).pipe(res);
+  function respondFile(req, res, file, type) {
+    serveFile(req, res, file, type || TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream', { 'cache-control': 'no-store' });
   }
 
   function handler(req, res) {
@@ -94,14 +95,20 @@ function main() {
     var decoded;
     try { decoded = decodeURIComponent(urlPath); } catch (e) { res.writeHead(400); return res.end(); }
 
-    if (decoded === '/reports/' + a.slug + '/') return respondFile(res, a.tagged, TYPES['.html']);
-    if (decoded === '/__baseline/untagged/') return respondFile(res, a.untagged, TYPES['.html']);
-    if (decoded === '/assets/css/custom.css') return respondFile(res, a.css, TYPES['.css']);
+    if (decoded === '/reports/' + a.slug + '/') return respondFile(req, res, a.tagged, TYPES['.html']);
+    if (decoded === '/__baseline/untagged/') return respondFile(req, res, a.untagged, TYPES['.html']);
+    if (decoded === '/assets/css/custom.css') return respondFile(req, res, a.css, TYPES['.css']);
 
     if (/^\/assets\//.test(decoded)) {
       var file = path.join(ROOT, decoded);
       if (file.indexOf(path.join(ROOT, 'assets')) === 0 && fs.existsSync(file) && fs.statSync(file).isFile()) {
-        return respondFile(res, file);
+        return respondFile(req, res, file);
+      }
+      /* --overlay DIR: assets of a report that is not in this checkout yet (its screenshots and video, T-0721 P4e), laid out as the
+         site lays them (DIR/assets/images/<slug>/...). The working tree wins; the overlay answers only what the tree does not have. */
+      if (a.overlay) {
+        var ov = path.join(path.resolve(a.overlay), decoded);
+        if (ov.indexOf(path.resolve(a.overlay) + path.sep) === 0 && fs.existsSync(ov) && fs.statSync(ov).isFile()) return respondFile(req, res, ov);
       }
     }
 

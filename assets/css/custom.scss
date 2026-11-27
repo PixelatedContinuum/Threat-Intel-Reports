@@ -689,6 +689,27 @@ main.content {
   font-style: normal;
 }
 
+/* --- VIDEO AND BEFORE/AFTER FIGURES (T-0721 P4e) -------------------
+   _includes/video-figure.html and _includes/figure-pair.html. The tabbed report page restyles the same classes in hl-report-tabs.css.
+   A video is as wide as its column and never wider, keeps its own aspect ratio (the include sets it) and shows its poster until played. The print
+   image is hidden on screen and takes the video's place on paper. A pair is two columns from 700px up and one column under it (before above after). */
+.hl-post-content .hl-vfig__video { display: block; width: 100%; max-width: 100%; height: auto; margin: 0 auto; padding: 0; background: #000; border: 1px solid var(--hl-border-card); }
+.hl-post-content .hl-vfig .hl-vfig__print { display: none !important; }
+.hl-post-content .hl-vfig__text { margin: 8px 0 0; font-size: 0.82em; line-height: 1.55; color: var(--hl-text-secondary); text-align: left; }
+.hl-post-content .hl-vf-error { margin: 2rem 0; padding: 10px 14px; border: 2px solid #f85149; color: #f85149; }
+.hl-post-content .hl-fpair__cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.hl-post-content .hl-fpair__item { min-width: 0; }
+.hl-post-content .hl-fpair__label { margin: 0 0 6px; font-size: 0.82em; font-weight: 700; text-align: left; letter-spacing: 0.02em; }
+.hl-post-content .hl-fpair__item img { width: 100%; height: auto; padding: 0; border: 1px solid var(--hl-border-card); }
+.hl-post-content .hl-fpair__item--before .hl-fpair__label { color: #f0883e; }
+.hl-post-content .hl-fpair__item--after .hl-fpair__label { color: #4ade80; }
+@media (max-width: 699px) { .hl-post-content .hl-fpair__cols { grid-template-columns: minmax(0, 1fr); } }
+@media print {
+  .hl-post-content .hl-vfig__video { display: none !important; }
+  .hl-post-content .hl-vfig .hl-vfig__print { display: block !important; width: 100%; height: auto; margin: 0 auto; }
+  .hl-post-content .hl-vfig, .hl-post-content .hl-fpair { break-inside: avoid; }
+}
+
 
 /* ============================================================
    INDEX PAGE COMPONENTS

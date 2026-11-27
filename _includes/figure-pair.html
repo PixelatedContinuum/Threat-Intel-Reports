@@ -1,0 +1,41 @@
+{%- comment -%}
+  BEFORE AND AFTER PAIR (T-0721 P4e). Two screenshots of the same view, side by side on a wide
+  screen and stacked on a phone, one figure number, one caption. For a vulnerability research
+  report: the vulnerable build on the left, the fixed build on the right. Pairs with
+  assets/css/custom.scss and hl-report-tabs.css (VIDEO AND BEFORE/AFTER FIGURES) and with
+  tools/report-tooling/check-media.js.
+
+  PARAMETERS (all required; a missing one prints a visible build error in place of the figure):
+    slug          the report's asset folder under /assets/images/
+    n             the figure number
+    before, after the two image file names (PNG or WebP)
+    before_alt, after_alt   what each image shows, a sentence or two, not the label
+    before_label, after_label   the visible words over each image, for example "Vulnerable build 9.19"
+                  and "Fixed build 9.20": the label is text, so the pair does not rely on position or colour
+    caption       what the pair shows and why it matters (the figure-contract caption)
+    before_width, before_height, after_width, after_height   optional pixel sizes, to reserve the boxes
+
+  The caption, labels and alt texts are escaped here (escape_once).
+{%- endcomment -%}
+{%- assign _fp_miss = "" -%}
+{%- unless include.slug and include.slug != "" -%}{%- assign _fp_miss = _fp_miss | append: " slug" -%}{%- endunless -%}
+{%- unless include.n and include.n != "" -%}{%- assign _fp_miss = _fp_miss | append: " n" -%}{%- endunless -%}
+{%- unless include.before and include.before != "" -%}{%- assign _fp_miss = _fp_miss | append: " before" -%}{%- endunless -%}
+{%- unless include.after and include.after != "" -%}{%- assign _fp_miss = _fp_miss | append: " after" -%}{%- endunless -%}
+{%- unless include.before_alt and include.before_alt != "" -%}{%- assign _fp_miss = _fp_miss | append: " before_alt" -%}{%- endunless -%}
+{%- unless include.after_alt and include.after_alt != "" -%}{%- assign _fp_miss = _fp_miss | append: " after_alt" -%}{%- endunless -%}
+{%- unless include.before_label and include.before_label != "" -%}{%- assign _fp_miss = _fp_miss | append: " before_label" -%}{%- endunless -%}
+{%- unless include.after_label and include.after_label != "" -%}{%- assign _fp_miss = _fp_miss | append: " after_label" -%}{%- endunless -%}
+{%- unless include.caption and include.caption != "" -%}{%- assign _fp_miss = _fp_miss | append: " caption" -%}{%- endunless -%}
+{%- if _fp_miss != "" -%}
+<p class="hl-vf-error" role="alert"><strong>Figure pair not built:</strong> missing{{ _fp_miss }}.</p>
+{%- else -%}
+{%- assign _fp_base = "/assets/images/" | append: include.slug | append: "/" -%}
+<figure class="hl-fpair" id="figure-{{ include.n }}" role="group" aria-label="Figure {{ include.n }}: {{ include.before_label | escape_once }} beside {{ include.after_label | escape_once }}">
+<div class="hl-fpair__cols">
+<div class="hl-fpair__item hl-fpair__item--before"><p class="hl-fpair__label">{{ include.before_label | escape_once }}</p><img loading="lazy" src="{{ _fp_base | append: include.before | relative_url }}" alt="{{ include.before_alt | escape_once }}"{% if include.before_width %} width="{{ include.before_width }}" height="{{ include.before_height }}"{% endif %}></div>
+<div class="hl-fpair__item hl-fpair__item--after"><p class="hl-fpair__label">{{ include.after_label | escape_once }}</p><img loading="lazy" src="{{ _fp_base | append: include.after | relative_url }}" alt="{{ include.after_alt | escape_once }}"{% if include.after_width %} width="{{ include.after_width }}" height="{{ include.after_height }}"{% endif %}></div>
+</div>
+<figcaption><em>Figure {{ include.n }}: {{ include.caption | escape_once }}</em></figcaption>
+</figure>
+{%- endif -%}

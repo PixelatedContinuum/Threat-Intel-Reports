@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # new-report-gates.sh: the one command a doer runs on a NEW report before the preview push.
 #
-#   bash tools/report-tooling/new-report-gates.sh <report folder holding index.md> [--out DIR] [--baseline-md FILE] [--views FILE] [--defang-allow FILE]
+#   bash tools/report-tooling/new-report-gates.sh <report folder holding index.md> [--out DIR] [--baseline-md FILE] [--views FILE] [--defang-allow FILE] [--assets DIR]
 #
 # The folder may be OUTSIDE this checkout (threat-intel-vault/reports/<slug>/); nothing is
 # written to the checkout. It prints one line per gate, PASS, FAIL or NOT CHECKED, then a count.
@@ -18,6 +18,9 @@
 #                     the render, so the page the gates measure carries the curated views the live page will carry, not
 #                     the generic ones. Without it the render sees only the curation files already in this checkout.
 #
+# --assets DIR        a folder laid out as the site lays its assets (DIR/assets/images/<slug>/shot.png, clip.mp4): the screenshots and
+#                     video of a report that is not in this checkout yet, served by the local server so the browser gate sees them
+#                     (T-0721 P4e). The checkout's own assets win; DIR answers only what the checkout does not have.
 # --defang-allow FILE more names for the defang gate to leave raw, on top of the report's own allow file. A report's own file needs
 #                     no flag: check-defang.js reads tools/report-tooling/defang-allow/<report folder name>.txt by itself (a vault
 #                     folder whose name differs is mapped by defang-allow/_aliases.txt) and the gate row ends with
@@ -30,6 +33,9 @@
 #   defang              check-defang.js on the folder's source: every un-defanged non-private network indicator outside a block
 #                       marked {: .hl-copy}, and every attacker code block with no bracketed command token (T-0500.1.12). Node only.
 #                       The report's allow file is found by folder name (see --defang-allow); without one, only the built-in names pass
+#   media               check-media.js (T-0721 P4e): the video figures, before/after pairs and, for a vulnerability research report, the screenshot
+#                       figures: parameters, file names, magic bytes, sizes, figure numbers. A report with no media gets NO line from this gate, so its
+#                       output is what it was; a report with media gets PASS, FAIL or NOT CHECKED with its denominators. --assets DIR is where it looks
 #   render              render-report.rb renders the folder twice with the site's own layouts:
 #                       tagged (as written) and untagged (every tab line removed)
 #   check-tabs          check-tabs.js --require: a report that declares no tab tags FAILs
@@ -73,6 +79,7 @@ BASELINE_MD=""
 VIEWS=""
 FOLDER=""
 DEFANG_ALLOW=""
+ASSETS=""
 while [ $# -gt 0 ]; do
   case "$1" in
     -h|--help) usage; exit 0 ;;
@@ -80,11 +87,12 @@ while [ $# -gt 0 ]; do
     --baseline-md) BASELINE_MD="${2:-}"; shift 2 ;;
     --views) VIEWS="${2:-}"; shift 2 ;;
     --defang-allow) DEFANG_ALLOW="${2:-}"; shift 2 ;;
+    --assets) ASSETS="${2:-}"; shift 2 ;;
     -*) echo "unknown option $1" >&2; usage >&2; exit 2 ;;
     *) FOLDER="$1"; shift ;;
   esac
 done
-if [ -z "$FOLDER" ]; then echo "usage: bash new-report-gates.sh <report folder holding index.md> [--out DIR] [--baseline-md FILE] [--views FILE] [--defang-allow FILE]" >&2; exit 2; fi
+if [ -z "$FOLDER" ]; then echo "usage: bash new-report-gates.sh <report folder holding index.md> [--out DIR] [--baseline-md FILE] [--views FILE] [--defang-allow FILE] [--assets DIR]" >&2; exit 2; fi
 if [ -f "$FOLDER" ]; then FOLDER="$(dirname "$FOLDER")"; fi
 if [ ! -f "$FOLDER/index.md" ]; then echo "no index.md in $FOLDER" >&2; exit 2; fi
 FOLDER="$(cd "$FOLDER" && pwd)"
@@ -94,6 +102,12 @@ if [ -n "$BASELINE_MD" ]; then
   if [ -d "$BASELINE_MD" ]; then BASELINE_MD="$BASELINE_MD/index.md"; fi
   if [ ! -f "$BASELINE_MD" ]; then echo "no baseline markdown at $BASELINE_MD" >&2; exit 2; fi
   BASELINE_ARGS=("$(cd "$(dirname "$BASELINE_MD")" && pwd)/$(basename "$BASELINE_MD")")
+fi
+
+OVERLAY_ARGS=()
+if [ -n "$ASSETS" ]; then
+  if [ ! -d "$ASSETS" ]; then echo "no assets folder at $ASSETS" >&2; exit 2; fi
+  OVERLAY_ARGS=(--overlay "$(cd "$ASSETS" && pwd)")
 fi
 
 DEFANG_ARGS=()
@@ -193,6 +207,17 @@ case $rc in
   *) line "NOT CHECKED" check-tabs "$(last "$OUT/check-tabs.txt")" ;;
 esac
 
+# --- proof media (needs only node; prints a line only when the report has media or a raw video)
+ASSET_ARGS=(); [ -n "$ASSETS" ] && ASSET_ARGS=(--assets "$ASSETS")
+node check-media.js "$MD" ${ASSET_ARGS[@]+"${ASSET_ARGS[@]}"} --silent-if-none > "$OUT/media.txt" 2>&1; rc=$?
+if [ -s "$OUT/media.txt" ]; then
+  case $rc in
+    0) line PASS media "$(head -n 1 "$OUT/media.txt" | cut -c1-200)" ;;
+    1) line FAIL media "$(head -n 1 "$OUT/media.txt" | cut -c1-200) (findings: $OUT/media.txt)" ;;
+    *) line "NOT CHECKED" media "$(head -n 1 "$OUT/media.txt" | cut -c1-200)" ;;
+  esac
+fi
+
 # --- render
 RENDER_OK=0
 if ! command -v ruby >/dev/null 2>&1; then
@@ -219,7 +244,7 @@ if [ "$RENDER_OK" = 1 ]; then
     # point the gates at a server that no longer exists (or at another run's). Delete it first.
     rm -f "$OUT/ready.json" "$OUT/server.log"
     node lib/gate-server.js --tagged "$OUT/render/tagged.html" --untagged "$OUT/render/untagged.html" --css "$OUT/render/custom.css" \
-      --slug "$SLUG" --cert "$OUT/cert.pem" --key "$OUT/key.pem" --ready "$OUT/ready.json" > "$OUT/server.log" 2>&1 &
+      --slug "$SLUG" --cert "$OUT/cert.pem" --key "$OUT/key.pem" --ready "$OUT/ready.json" ${OVERLAY_ARGS[@]+"${OVERLAY_ARGS[@]}"} > "$OUT/server.log" 2>&1 &
     SERVER_PID=$!
     for _ in $(seq 1 100); do [ -s "$OUT/ready.json" ] && break; kill -0 "$SERVER_PID" 2>/dev/null || break; sleep 0.2; done
     if [ -s "$OUT/ready.json" ] && grep -q '"http"' "$OUT/ready.json" && kill -0 "$SERVER_PID" 2>/dev/null; then
