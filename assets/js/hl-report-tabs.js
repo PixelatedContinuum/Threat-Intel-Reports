@@ -1032,7 +1032,8 @@
   }
   // A stat tile is the number, its label, a small drawing of what it counts and where it leads (design D, B's panel). Its "How counted" note is the body of
   // the tile's "i" popover, text unchanged, in the DOM; a tile says where its number is read from and is never drawn without a source.
-  // opt: kind (the tile's name for the gate), from (the source sentence), href and dest (where it leads when that is not a tab), viz (a drawing: segments or dots), sub (one line of detail).
+  // opt: kind (the tile's name for the gate), from (the source sentence), href and dest (where it leads when that is not a tab), viz (a drawing: segments or dots), sub (one line of detail on the dashboard tile),
+  // factSub (T-0721 P5d-B: the same detail for the inline facts line, drawn after the label in its own span; only the vulnerability research tiles pass it, so a threat report's facts are unchanged).
   var factFrom = [], timelineNote = '';
   // T-0637 (p7, Joseph 2026-11-16): a count of one reads in the singular on the facts line ("1 organisation with inside or authenticated access"); every other count keeps the plural its label carries.
   // Only the count tiles are touched (a threat level, a risk score and the observation window are not counts), and only inline: the dashboard tile keeps its label.
@@ -1051,6 +1052,7 @@
       label = countLabel(value, label, opt.kind);
       fact.title = value + ' ' + label + '. How counted: ' + how + ' From ' + from + '.';
       make('strong', '', value, fact); make('span', 'hl-fact-l', ' ' + label, fact);   // T-0637 (p6): the label is its own span, so the stylesheet can tint it; the text is unchanged
+      if (opt.factSub) { make('span', 'hl-fact-sub', ' (' + opt.factSub + ')', fact); fact.title = value + ' ' + label + ' (' + opt.factSub + '). How counted: ' + how + ' From ' + from + '.'; }
       if (factFrom.indexOf(from) < 0) factFrom.push(from);
       return;
     }
@@ -1259,7 +1261,7 @@
       var top = noteScore();
       tile(tiles, threatLevel, severityName.toLowerCase(), 'The ' + severityName + ' line at the top of the report.', 'overview', severityName.toLowerCase(),
         { kind: 'threat', level: THREAT_LEVELS[threatLevel.toUpperCase()], from: 'the report\'s ' + severityName + ' line' + (top !== null ? ' and its severity note' : ''), noLink: true,
-          viz: { parts: [1, 2, 3, 4].map(function (n) { return { n: 1, cls: n <= (RISK_WORDS[threatLevel.toUpperCase()] || 0) ? 'on' : 'off' }; }) }, sub: top !== null ? 'CVSS ' + top.toFixed(1) + ' in the severity note' : '' }); count++;
+          viz: { parts: [1, 2, 3, 4].map(function (n) { return { n: 1, cls: n <= (RISK_WORDS[threatLevel.toUpperCase()] || 0) ? 'on' : 'off' }; }) }, sub: top !== null ? 'CVSS ' + top.toFixed(1) + ' in the severity note' : '', factSub: top !== null ? 'CVSS ' + top.toFixed(1) : '' }); count++;
     }
     var fixed = (adv['Fixed In'] || '').match(/^(\d[\w.\-]*)\b(?:,?\s*(.*))?$/);
     if (fixed) { tile(tiles, fixed[1], 'fixed in', 'The version named on the Fixed In line at the top of the report.', 'overview', 'fixed in',
@@ -1270,7 +1272,7 @@
       scored.forEach(function (f) { var b = cvssBand(f.score); by[b] = (by[b] || 0) + 1; });
       var order = ['critical', 'high', 'medium', 'low'].filter(function (b) { return by[b]; }), all = scored.length === fs.length;
       tile(tiles, fs.length, 'findings', 'The ' + fs.length + ' finding sections (one h3 each) of the findings tab' + (all ? '; each band is read from the last "scored it N.N" in that finding\'s text.' : '; ' + scored.length + ' of ' + fs.length + ' state a score in the form "scored it N.N", so no band split is drawn.'), 'findings', 'findings',
-        { kind: 'findings', from: 'the findings section', viz: all ? { parts: order.map(function (b) { return { n: by[b] }; }) } : { parts: [{ n: fs.length }] }, sub: all ? order.map(function (b) { return by[b] + ' ' + b; }).join(', ') : '' }); count++;
+        { kind: 'findings', from: 'the findings section', viz: all ? { parts: order.map(function (b) { return { n: by[b] }; }) } : { parts: [{ n: fs.length }] }, sub: all ? order.map(function (b) { return by[b] + ' ' + b; }).join(', ') : '', factSub: all ? order.map(function (b) { return by[b] + ' ' + b; }).join(', ') : '' }); count++;
     }
     if (ruleTotal !== null) { tile(tiles, ruleTotal, 'detection and hunting rules', 'Counts in the report detection guidance, reconciled to the engine and tier counts.', 'defend', 'rules',
       { kind: 'rules', viz: { parts: engines.map(function (e) { return { n: e.total }; }).filter(function (p) { return p.n; }) }, sub: engines.filter(function (e) { return e.total; }).map(function (e) { return e.total + ' ' + e.engine; }).join(', ') }); count++; }

@@ -15,6 +15,12 @@ const cp = require('node:child_process');
 const CM = require('../lib/check-media.js');
 
 const SLUG = 'example-vuln-2026';
+/* The fixture clips are not real video, so the default ffprobe is replaced by a stub that reads them as a valid 1280x720 H.264 clip; the tests that need
+   the real ffprobe (below) pass none. P5d-B: a real ffprobe on a fake clip FAILS (a corrupt file does not pass), so the stub is the only way the fake passes. */
+const STUB = () => ({ state: 'ok', data: { streams: [{ codec_type: 'video', codec_name: 'h264', width: 1280, height: 720 }], format: { duration: '8' } } });
+const chk = (md, o) => CM.check(md, Object.assign({ ffprobe: STUB }, o));
+const HAVE_FF = cp.spawnSync('ffprobe', ['-version']).status === 0 && cp.spawnSync('ffmpeg', ['-version']).status === 0;
+const pngW = (w) => { const b = Buffer.from(PNG); b.writeUInt32BE(w, 16); return b; };
 const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52, 0, 0, 4, 0xb0, 0, 0, 2, 0x58]), Buffer.alloc(2000)]);   // 1200 x 600
 const MP4 = Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from('ftypisom'), Buffer.alloc(4000)]);
 const WEBM = Buffer.concat([Buffer.from([0x1a, 0x45, 0xdf, 0xa3]), Buffer.alloc(4000)]);
@@ -37,7 +43,7 @@ const PAIR = (o) => { o = Object.assign({ slug: SLUG, n: '2', before: 'before.pn
   return '{% include figure-pair.html ' + Object.entries(o).filter(([, v]) => v !== null).map(([k, v]) => k + '="' + v + '"').join(' ') + ' %}'; };
 const SHOT = (n) => '<figure style="text-align: center; margin: 2em 0;">\n  <img loading="lazy" src="{{ "/assets/images/' + SLUG + '/shot.png" | relative_url }}" alt="The settings page of the fixed build with the option set to off and the save button greyed out in the lower right corner.">\n  <figcaption><em>Figure ' + n + ': The option is off on the fixed build, which is the setting the defender guidance names.</em></figcaption>\n</figure>';
 const REPORT = (blocks, header) => '---\ntitle: "x"\npermalink: /reports/' + SLUG + '/\n---\n\n' + (header === undefined ? '**Advisory:** One thing in ExampleServer: CVE-2026-1<br>\n**Highest Severity:** HIGH\n\n---\n\n' : header) + '## 3. The Findings\n\n' + blocks.join('\n\n') + '\n';
-const run = (blocks, files, header) => CM.check(REPORT(blocks, header), { assetDirs: [assets(files || GOOD_FILES())] });
+const run = (blocks, files, header) => chk(REPORT(blocks, header), { assetDirs: [assets(files || GOOD_FILES())] });
 const has = (r, re) => r.problems.some((p) => re.test(p));
 
 test('known positive: a video figure, a pair and a screenshot figure with every file present PASS, with their denominators', () => {
@@ -112,7 +118,7 @@ test('P4f form: the default is the inline clip; player="true" is the full player
   const W = 'this demo is one continuous login flow that cannot be cut without losing the state it builds up';
   const clip = run([VIDEO()]); assert.equal(clip.status, 'PASS', clip.problems.join('|')); assert.equal(clip.counts.clips, 1); assert.equal(clip.counts.players, 0);
   const pl = run([VIDEO({ player: 'true', player_why: W })]); assert.equal(pl.status, 'PASS', pl.problems.join('|')); assert.equal(pl.counts.clips, 0); assert.equal(pl.counts.players, 1);
-  const bare = CM.check(REPORT(['{% include video-figure.html slug="' + SLUG + '" src="clip.mp4" poster="poster.png" width="1280" height="720" n="1" player=true player_why="' + W + '" caption="A request with no credential returns the signed-in page on the vulnerable build." text="The clip opens on the sign-in page of the vulnerable build, a request is sent, the server answers 200 and shows the page." %}']), { assetDirs: [assets(GOOD_FILES())] });
+  const bare = chk(REPORT(['{% include video-figure.html slug="' + SLUG + '" src="clip.mp4" poster="poster.png" width="1280" height="720" n="1" player=true player_why="' + W + '" caption="A request with no credential returns the signed-in page on the vulnerable build." text="The clip opens on the sign-in page of the vulnerable build, a request is sent, the server answers 200 and shows the page." %}']), { assetDirs: [assets(GOOD_FILES())] });
   assert.equal(bare.status, 'PASS', bare.problems.join('|')); assert.equal(bare.counts.players, 1, 'the bare word true is a literal, not a Liquid variable');
   const noWhy = run([VIDEO({ player: 'true' })]); assert.equal(noWhy.status, 'FAIL'); assert.ok(has(noWhy, /a full player needs player_why/));
   assert.ok(has(run([VIDEO({ player: 'true', player_why: 'too long' })]), /needs player_why/), 'a two word reason is not a reason');
@@ -141,7 +147,7 @@ test('P4f total: six 760 KB clips add up to more than 4 MB and warn once; three 
   const three = run(mk(3), files); assert.ok(!three.warnings.some((x) => /add up to/.test(x)), 'control: three clips (2.2 MB) do not warn');
 });
 test('known negative: a Liquid variable where a literal belongs, equal labels, the same file twice, a thin alt', () => {
-  const r = CM.check(REPORT(['{% include video-figure.html slug=page.slug src="clip.mp4" poster="poster.png" width="1280" height="720" n="1" caption="A request with no credential returns the signed-in page on the vulnerable build." text="The clip opens on the sign-in page of the vulnerable build, a request is sent, the server answers 200 and shows the page." %}']), { assetDirs: [assets(GOOD_FILES())] });
+  const r = chk(REPORT(['{% include video-figure.html slug=page.slug src="clip.mp4" poster="poster.png" width="1280" height="720" n="1" caption="A request with no credential returns the signed-in page on the vulnerable build." text="The clip opens on the sign-in page of the vulnerable build, a request is sent, the server answers 200 and shows the page." %}']), { assetDirs: [assets(GOOD_FILES())] });
   assert.ok(has(r, /slug=page\.slug is a Liquid variable/));
   assert.ok(has(run([PAIR({ after_label: 'vulnerable build 9.19' })]), /the two labels are the same/));
   assert.ok(has(run([PAIR({ after: 'before.png' })]), /before and after are the same file/));
@@ -153,20 +159,97 @@ test('known negative: a screenshot figure of this kind with a thin alt, no capti
   assert.ok(has(run([SHOT(3).replace('Figure 3:', 'Fig:')]), /does not start "Figure N:"/));
   assert.ok(has(run([SHOT(3).replace(SLUG + '/shot.png', 'elsewhere-2026/shot.png')]), /image folder elsewhere-2026 is not this report's/));
 });
-test('with no asset folder given the files are counted as not read, never as found', () => {
+test('P5d-B F1: with no asset folder the files are NOT read and the result is NOT CHECKED, never PASS; a bad extension still FAILS (control), and with the folder it PASSES', () => {
   const r = CM.check(REPORT([VIDEO()]), {});
-  assert.equal(r.status, 'PASS'); assert.equal(r.counts.files, 0); assert.ok(r.counts.notRead.length >= 3, 'mp4, webm and poster are named as not read');
+  assert.equal(r.status, 'NOT CHECKED'); assert.equal(r.problems.length, 0); assert.equal(r.counts.files, 0); assert.ok(r.counts.notRead.length >= 3, 'mp4, webm and poster are named as not read');
+  assert.equal(CM.check(REPORT([VIDEO({ src: 'clip.gif' })]), {}).status, 'FAIL', 'control: the lint ran, a GIF fails without any folder');
+  assert.equal(run([VIDEO()]).status, 'PASS', 'control: the same report with its files is PASS');
+  assert.equal(CM.check(REPORT([]), {}).status, 'PASS', 'a report with no media has nothing unread');
 });
-test('the CLI prints one verdict line with the denominators and exits 0 on PASS and 1 on FAIL, 2 when the file cannot be read', () => {
-  const dir = assets(GOOD_FILES()); const f = path.join(dir, 'index.md'); fs.writeFileSync(f, REPORT([VIDEO(), PAIR()]));
-  const cli = path.join(__dirname, '..', 'check-media.js');
-  const ok = cp.spawnSync('node', [cli, f, '--assets', dir], { encoding: 'utf8' });
-  assert.equal(ok.status, 0, ok.stdout); assert.match(ok.stdout, /^PASS  media in .* 1 video figure\(s\) \(1 inline clip, 0 full player\), 1 before\/after pair\(s\), 0 screenshot figure\(s\); 5 file\(s\) read/);
-  fs.writeFileSync(f, REPORT([VIDEO({ poster: null })]));
-  const bad = cp.spawnSync('node', [cli, f, '--assets', dir], { encoding: 'utf8' });
-  assert.equal(bad.status, 1); assert.match(bad.stdout, /FAIL .*FAIL  video-figure at line \d+: missing poster/s);
+test('P5d-B F1: a fallback folder (the CLI checkout) that lacks the files is NOT CHECKED, but a named folder that lacks them FAILS', () => {
+  const empty = assets({});
+  const fb = chk(REPORT([VIDEO()]), { fallbackDirs: [empty] });
+  assert.equal(fb.status, 'NOT CHECKED', fb.problems.join('|')); assert.equal(fb.counts.files, 0);
+  assert.equal(chk(REPORT([VIDEO()]), { assetDirs: [empty], fallbackDirs: [empty] }).status, 'FAIL');
+  const there = chk(REPORT([VIDEO()]), { fallbackDirs: [assets(GOOD_FILES())] }); assert.equal(there.status, 'PASS', there.problems.join('|')); assert.equal(there.counts.files, 3);
+});
+test('P5d-B F1: ffprobe absent is NOT CHECKED (the clip is not read), ffprobe installed but unable to read the clip FAILS, a readable clip PASSES', () => {
+  const dir = assets(GOOD_FILES()), md = REPORT([VIDEO()]);
+  const absent = CM.check(md, { assetDirs: [dir], ffprobe: () => ({ state: 'absent' }) });
+  assert.equal(absent.status, 'NOT CHECKED'); assert.equal(absent.problems.length, 0); assert.ok(absent.counts.notRead.some((x) => /clip\.mp4 \(duration, codec and audio track: ffprobe is not installed\)/.test(x)), absent.counts.notRead.join('|'));
+  const failed = CM.check(md, { assetDirs: [dir], ffprobe: () => ({ state: 'failed' }) });
+  assert.equal(failed.status, 'FAIL'); assert.ok(has(failed, /clip\.mp4 could not be read by ffprobe/));
+  assert.equal(CM.check(md, { assetDirs: [dir], ffprobe: STUB }).status, 'PASS', 'control');
+});
+test('P5d-B F1, real ffprobe when present: the fixture "MP4" (magic bytes and zeros) is a corrupt file and FAILS; a real 1 s clip PASSES (skipped without ffmpeg)', (t) => {
+  if (!HAVE_FF) return t.skip('NOT CHECKED: ffmpeg or ffprobe is not installed');
+  const dir = assets(GOOD_FILES()); const d = path.join(dir, 'assets', 'images', SLUG);
+  assert.equal(cp.spawnSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=blue:s=1280x720:r=2:d=6', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-an', path.join(d, 'real.mp4')]).status, 0);
+  const md = (src) => REPORT([VIDEO({ src, webm: null })]);
+  const bad = CM.check(md('clip.mp4'), { assetDirs: [dir] }); assert.equal(bad.status, 'FAIL'); assert.ok(has(bad, /could not be read by ffprobe/), bad.problems.join('|'));
+  const good = CM.check(md('real.mp4'), { assetDirs: [dir] }); assert.equal(good.status, 'PASS', good.problems.join('|'));
+});
+test('the CLI prints one verdict line with the denominators and exits 0 on PASS, 1 on FAIL, 2 on NOT CHECKED (the file cannot be read; the media were not read)', () => {
+  const dir = assets(GOOD_FILES()); const f = path.join(dir, 'index.md');
+  const cli = path.join(__dirname, '..', 'check-media.js'), sh = (...a) => cp.spawnSync('node', [cli, f, ...a], { encoding: 'utf8' });
+  /* a report with no video, so the result does not depend on ffprobe */
+  fs.writeFileSync(f, REPORT([PAIR(), SHOT(3)]));
+  const ok = sh('--assets', dir);
+  assert.equal(ok.status, 0, ok.stdout); assert.match(ok.stdout, /^PASS  media in .* 0 video figure\(s\) \(0 inline clip, 0 full player\), 1 before\/after pair\(s\), 1 screenshot figure\(s\); 3 file\(s\) read/);
+  const nc = sh();   // P5d-B F1: no --assets and nothing in the checkout: NOT CHECKED, exit 2, not PASS
+  assert.equal(nc.status, 2, nc.stdout); assert.match(nc.stdout, /^NOT CHECKED  media in .*0 file\(s\) read/); assert.match(nc.stdout, /note  not read: .*before\.png/);
+  fs.writeFileSync(f, REPORT([PAIR({ before_alt: 'a screenshot' })]));
+  const bad = sh('--assets', dir);
+  assert.equal(bad.status, 1); assert.match(bad.stdout, /^FAIL  media[^\n]*\n   FAIL  figure-pair at line \d+: before_alt is 2 words/);
   const nf = cp.spawnSync('node', [cli, path.join(dir, 'absent.md')], { encoding: 'utf8' });
   assert.equal(nf.status, 2); assert.match(nf.stdout, /^NOT CHECKED/);
+});
+test('the CLI on a report with a real clip: PASS 0 with the folder, FAIL 1 with a missing poster (skipped without ffmpeg)', (t) => {
+  if (!HAVE_FF) return t.skip('NOT CHECKED: ffmpeg or ffprobe is not installed');
+  const dir = assets(GOOD_FILES()); const d = path.join(dir, 'assets', 'images', SLUG); const f = path.join(dir, 'index.md');
+  assert.equal(cp.spawnSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=blue:s=1280x720:r=2:d=6', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-an', path.join(d, 'clip.mp4')]).status, 0);
+  const cli = path.join(__dirname, '..', 'check-media.js');
+  fs.writeFileSync(f, REPORT([VIDEO({ webm: null })]));
+  const ok = cp.spawnSync('node', [cli, f, '--assets', dir], { encoding: 'utf8' });
+  assert.equal(ok.status, 0, ok.stdout); assert.match(ok.stdout, /^PASS  media in .* 1 video figure\(s\) \(1 inline clip, 0 full player\).* 2 file\(s\) read/);
+  fs.writeFileSync(f, REPORT([VIDEO({ webm: null, poster: null })]));
+  const bad = cp.spawnSync('node', [cli, f, '--assets', dir], { encoding: 'utf8' });
+  assert.equal(bad.status, 1); assert.match(bad.stdout, /FAIL .*FAIL  video-figure at line \d+: missing poster/s);
+});
+test('P5d-B F1: the gate runner keeps NOT CHECKED as NOT CHECKED: its media step run on a NOT CHECKED, a PASS and a FAIL result of the CLI', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'new-report-gates.sh'), 'utf8');
+  const a = src.indexOf('# --- proof media'), b = src.indexOf('\n\n', a); assert.ok(a > 0 && b > a, 'the media block is found in the runner');
+  const block = src.slice(a, b);
+  const dir = assets(GOOD_FILES()); const md = path.join(dir, 'index.md'); fs.writeFileSync(md, REPORT([PAIR(), SHOT(3)]));
+  const go = (assetsDir, report) => {
+    fs.writeFileSync(md, report);
+    const script = 'PASS=0;FAIL=0;NC=0\nline() { echo "$1|$2"; }\nOUT="$HL_OUT"; MD="$HL_MD"; ASSETS="$HL_ASSETS"\ncd "$HL_TOOLS"\n' + block + '\n';
+    return cp.spawnSync('bash', ['-c', script], { encoding: 'utf8', env: Object.assign({}, process.env, { HL_OUT: fs.mkdtempSync(path.join(os.tmpdir(), 'hl-out-')), HL_MD: md, HL_ASSETS: assetsDir, HL_TOOLS: path.join(__dirname, '..') }) }).stdout.split('\n')[0];
+  };
+  assert.match(go(dir, REPORT([PAIR(), SHOT(3)])), /^PASS\|media/);
+  assert.match(go('', REPORT([PAIR(), SHOT(3)])), /^NOT CHECKED\|media/, 'no assets folder: NOT CHECKED, not PASS');
+  assert.match(go(dir, REPORT([PAIR({ before_alt: 'a screenshot' })])), /^FAIL\|media/);
+});
+const IMG_REPORT = (name) => REPORT([PAIR({ before: name, after: 'after.png' })]);
+const widthRun = (files, name) => chk(IMG_REPORT(name), { assetDirs: [assets(Object.assign(GOOD_FILES(), files))] });
+test('P5d-B F6: a screenshot or pair image is 800 to 1600 px wide as saved: 800 and 1600 pass, 799 and 1601 FAIL, and a poster is not held to it', () => {
+  for (const w of [800, 1200, 1600]) { const r = widthRun({ 'w.png': pngW(w) }, 'w.png'); assert.equal(r.status, 'PASS', w + ' ' + r.problems.join('|')); }
+  for (const w of [799, 400, 1601, 3000]) { const r = widthRun({ 'w.png': pngW(w) }, 'w.png'); assert.equal(r.status, 'FAIL', String(w)); assert.ok(has(r, new RegExp('w\\.png is ' + w + ' px wide as saved; a screenshot is 800 to 1600')), r.problems.join('|')); }
+  const shot = chk(REPORT([SHOT(3)]), { assetDirs: [assets(Object.assign(GOOD_FILES(), { 'shot.png': pngW(799) }))] });
+  assert.equal(shot.status, 'FAIL'); assert.ok(has(shot, /screenshot figure at line \d+: shot\.png is 799 px wide/));
+  const poster = chk(REPORT([VIDEO()]), { assetDirs: [assets(Object.assign(GOOD_FILES(), { 'poster.png': pngW(1920) }))] });
+  assert.equal(poster.status, 'PASS', 'control: the skill states no poster width: ' + poster.problems.join('|'));
+});
+test('P5d-B F6: a WebP screenshot is measured too (VP8X, VP8L and VP8 headers); one whose header cannot be read is NOT CHECKED, never PASS', () => {
+  const riff = (fourcc, body) => Buffer.concat([Buffer.from('RIFF'), Buffer.from([0, 0, 0, 0]), Buffer.from('WEBP'), Buffer.from(fourcc), Buffer.from([0, 0, 0, 0]), body, Buffer.alloc(40)]);
+  const le24 = (n) => Buffer.from([n & 255, (n >> 8) & 255, (n >> 16) & 255]);
+  const vp8x = (w, h) => riff('VP8X', Buffer.concat([Buffer.alloc(4), le24(w - 1), le24(h - 1)]));
+  const vp8l = (w, h) => { const b = Buffer.alloc(5); b[0] = 0x2f; b.writeUInt32LE(((w - 1) | ((h - 1) << 14)) >>> 0, 1); return riff('VP8L', b); };
+  const vp8 = (w, h) => { const b = Buffer.alloc(10); b[3] = 0x9d; b[4] = 0x01; b[5] = 0x2a; b.writeUInt16LE(w, 6); b.writeUInt16LE(h, 8); return riff('VP8 ', b); };
+  assert.deepEqual([vp8x, vp8l, vp8].map((mk) => widthRun({ 'w.webp': mk(1200, 600) }, 'w.webp').status), ['PASS', 'PASS', 'PASS']);
+  for (const mk of [vp8x, vp8l, vp8]) { const lo = widthRun({ 'w.webp': mk(799, 600) }, 'w.webp'), hi = widthRun({ 'w.webp': mk(1601, 600) }, 'w.webp'); assert.equal(lo.status, 'FAIL'); assert.equal(hi.status, 'FAIL'); assert.ok(has(hi, /w\.webp is 1601 px wide/), hi.problems.join('|')); }
+  const junk = widthRun({ 'w.webp': riff('ZZZZ', Buffer.alloc(8)) }, 'w.webp');
+  assert.equal(junk.status, 'NOT CHECKED'); assert.ok(junk.counts.notRead.some((x) => /w\.webp \(pixel size/.test(x)));
 });
 test('ffprobe, when present: a clip that is not H.264, or whose size differs from the figure, FAILS (skipped when ffprobe is not installed)', (t) => {
   if (cp.spawnSync('ffprobe', ['-version']).status !== 0 || cp.spawnSync('ffmpeg', ['-version']).status !== 0) return t.skip('NOT CHECKED: ffmpeg or ffprobe is not installed');

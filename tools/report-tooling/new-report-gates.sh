@@ -214,7 +214,7 @@ if [ -s "$OUT/media.txt" ]; then
   case $rc in
     0) line PASS media "$(head -n 1 "$OUT/media.txt" | cut -c1-200)" ;;
     1) line FAIL media "$(head -n 1 "$OUT/media.txt" | cut -c1-200) (findings: $OUT/media.txt)" ;;
-    *) line "NOT CHECKED" media "$(head -n 1 "$OUT/media.txt" | cut -c1-200)" ;;
+    *) line "NOT CHECKED" media "$(head -n 1 "$OUT/media.txt" | cut -c1-200) (what was not read: $OUT/media.txt)" ;;
   esac
 fi
 

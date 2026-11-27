@@ -14,13 +14,18 @@
    its magic bytes (a renamed file fails), a PNG's pixel size.
 
    What it cannot read, and says so (counts.notRead): the duration, codec and audio track of a
-   video (that needs ffprobe: read only when it is on the PATH, else counted as not read), the
-   pixel size of a WebP, and what a frame shows (the lab-marker and request-body rules are a human
-   review of the pixels; see the skill).
+   video (that needs ffprobe: read only when it is on the PATH, else counted as not read; a file
+   ffprobe is installed for and cannot parse is a PROBLEM, a corrupt file never passes), and what a
+   frame shows (the lab-marker and request-body rules are a human review of the pixels; see the
+   skill). A PNG's and a WebP's pixel size are read from the file header (P5d-B: the WebP size was
+   once left unread).
 
    Result: { status: PASS | FAIL | NOT CHECKED, problems: [...], warnings: [...], counts: {...},
-   notes: [...] }. A report with no media at all is PASS with counts.media = 0 (the CLI prints that
-   denominator; it is never a clean bill for media that were not there to read). */
+   notes: [...] }. FAIL when there is any problem; NOT CHECKED when there is none but a check that
+   applies was not performed (anything in counts.notRead: no asset folder, a file not found while no
+   folder was named, no ffprobe); PASS only when every check that applies ran. A report with no media
+   at all is PASS with counts.media = 0 (the CLI prints that denominator; it is never a clean bill
+   for media that were not there to read). */
 
 var fs = require('node:fs');
 var path = require('node:path');
@@ -44,6 +49,7 @@ var LIMITS = {
      past, not for every clip in the report. None of these is a measured real clip; there is none yet (P6b). */
   clipWarnBytes: 768 * 1024, clipFailBytes: 1536 * 1024, clipMinSeconds: 5, clipWarnSeconds: 15, clipFailSeconds: 20, reportClipWarnBytes: 4 * 1024 * 1024,
   playerWhyMinWords: 6,
+  screenshotMinWidth: 800, screenshotMaxWidth: 1600,   // the skill's table: "at least 800 px wide, 1600 px at most as saved"; it states no width for a poster
   videoMaxWidth: 1920, imageMinAltWords: 10, captionMinWords: 8, textMinWords: 15
 };
 
@@ -90,18 +96,33 @@ function pngSize(file) {
   try { var fd = fs.openSync(file, 'r'); fs.readSync(fd, buf, 0, 24, 0); fs.closeSync(fd); } catch (e) { return null; }
   return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
 }
+/* A WebP's pixel size from its header: VP8 (lossy), VP8L (lossless) or VP8X (extended). null when the header is not one of those. */
+function webpSize(file) {
+  var buf = Buffer.alloc(32), n = 0;
+  try { var fd = fs.openSync(file, 'r'); n = fs.readSync(fd, buf, 0, 32, 0); fs.closeSync(fd); } catch (e) { return null; }
+  if (n < 30) return null;
+  var fmt = buf.slice(12, 16).toString('latin1');
+  if (fmt === 'VP8 ' && buf[23] === 0x9d && buf[24] === 0x01 && buf[25] === 0x2a) return { w: buf.readUInt16LE(26) & 0x3fff, h: buf.readUInt16LE(28) & 0x3fff };
+  if (fmt === 'VP8L' && buf[20] === 0x2f) { var b = buf.readUInt32LE(21); return { w: (b & 0x3fff) + 1, h: ((b >>> 14) & 0x3fff) + 1 }; }
+  if (fmt === 'VP8X') return { w: (buf[24] | (buf[25] << 8) | (buf[26] << 16)) + 1, h: (buf[27] | (buf[28] << 8) | (buf[29] << 16)) + 1 };
+  return null;
+}
+/* ffprobe: { state: 'absent' } when it is not installed, { state: 'failed' } when it is installed and could not read the file (a corrupt
+   file), { state: 'ok', data } otherwise. opts.ffprobe replaces it (a test's stub); the default is cached for the process. */
 var FFPROBE = undefined;
 function ffprobe(file) {
   if (FFPROBE === undefined) { var r = childProcess.spawnSync('ffprobe', ['-version'], { encoding: 'utf8' }); FFPROBE = !r.error && r.status === 0; }
-  if (!FFPROBE) return null;
+  if (!FFPROBE) return { state: 'absent' };
   var p = childProcess.spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration:stream=codec_type,codec_name,width,height', '-of', 'json', file], { encoding: 'utf8' });
-  if (p.status !== 0) return null;
-  try { return JSON.parse(p.stdout); } catch (e) { return null; }
+  if (p.status !== 0) return { state: 'failed' };
+  try { return { state: 'ok', data: JSON.parse(p.stdout) }; } catch (e) { return { state: 'failed' }; }
 }
 
 /* md: the report markdown. opts.assetDirs: folders to look for /assets/images/<slug>/<file> in, each laid out
    as the site lays its assets (<dir>/assets/images/<slug>/<file>); with none, files are not read and that is
-   counted. opts.slug overrides the permalink. */
+   counted. opts.fallbackDirs: folders looked in after those (the CLI passes the checkout); a file found in none of them is a problem when
+   assetDirs was given and NOT read otherwise (nothing said where the files are). opts.slug overrides the permalink. opts.ffprobe: a
+   replacement for the ffprobe call, for a test. */
 function check(md, opts) {
   opts = opts || {};
   var problems = [], warnings = [], notes = [];
@@ -110,7 +131,9 @@ function check(md, opts) {
   var body = parts.body;
   var slug = opts.slug || slugOf(parts.fm);
   var vulnKind = /^\*\*Advisory:\*\*/m.test(body);
-  var dirs = (opts.assetDirs || []).map(function (d) { return path.resolve(d); });
+  var named = (opts.assetDirs || []).map(function (d) { return path.resolve(d); });
+  var dirs = named.concat((opts.fallbackDirs || []).map(function (d) { return path.resolve(d); }));
+  var probe = opts.ffprobe || ffprobe;
   var seenN = Object.create(null);
 
   function claimN(n, where) {
@@ -128,6 +151,7 @@ function check(md, opts) {
     if (!okExt) { problems.push(where + ': ' + file + (/\.gif$/i.test(file) ? ' is a GIF: not accepted, a clip is MP4 or WebM (a GIF is five to ten times the size and draws text worse)' : ' is not an accepted ' + (isVid ? 'video (MP4 or WebM)' : 'image (PNG or WebP)') + ' file name')); return null; }
     if (!dirs.length) { counts.notRead.push(file + ' (no asset folder given)'); return null; }
     var f = find(file);
+    if (!f && !named.length) { counts.notRead.push(file + ' (not in the checkout and no asset folder given)'); return null; }
     if (!f) { problems.push(where + ': ' + file + ' is not in ' + dirs.map(function (d) { return path.join(d, 'assets', 'images', slug || '?'); }).join(' or ')); return null; }
     var size = fs.statSync(f).size, mg = magicOk(f, ext);
     counts.files++; counts.bytes += size;
@@ -136,8 +160,12 @@ function check(md, opts) {
     var failAt = kind === 'clip' ? LIMITS.clipFailBytes : kind === 'video' ? LIMITS.videoFailBytes : kind === 'poster' ? LIMITS.posterFailBytes : LIMITS.imageFailBytes;
     if (size > failAt) problems.push(where + ': ' + file + ' is ' + Math.round(size / 1024) + ' KB, over the ' + Math.round(failAt / 1024) + ' KB limit');
     else if (size > warnAt) warnings.push(where + ': ' + file + ' is ' + Math.round(size / 1024) + ' KB, over the ' + Math.round(warnAt / 1024) + ' KB target');
-    if (!isVid && /\.png$/i.test(file)) { var d = pngSize(f); if (d && d.w < 400) warnings.push(where + ': ' + file + ' is only ' + d.w + ' px wide; text in it will not be legible'); }
-    if (!isVid && /\.webp$/i.test(file)) counts.notRead.push(file + ' (WebP pixel size)');
+    if (!isVid) {
+      var d = /\.png$/i.test(file) ? pngSize(f) : webpSize(f);
+      if (!d) counts.notRead.push(file + ' (pixel size: the ' + (/\.png$/i.test(file) ? 'PNG' : 'WebP') + ' header could not be read)');
+      else if (kind === 'poster') { if (d.w < 400) warnings.push(where + ': ' + file + ' is only ' + d.w + ' px wide; text in it will not be legible'); }   // the skill states no poster width
+      else if (d.w < LIMITS.screenshotMinWidth || d.w > LIMITS.screenshotMaxWidth) problems.push(where + ': ' + file + ' is ' + d.w + ' px wide as saved; a screenshot is ' + LIMITS.screenshotMinWidth + ' to ' + LIMITS.screenshotMaxWidth + ' px wide');
+    }
     return f;
   }
 
@@ -187,8 +215,9 @@ function check(md, opts) {
       if (P.poster) readFile(where, P.poster, 'poster');
       if (!isPlayer) { var sz = Math.max(vf ? fs.statSync(vf).size : 0, wf ? fs.statSync(wf).size : 0); counts.clipBytes += sz; }
       if (vf) {
-        var pr = ffprobe(vf);
-        if (!pr) counts.notRead.push(P.src + ' (duration, codec and audio track: ffprobe ' + (FFPROBE ? 'could not read it' : 'is not installed') + ')');
+        var prr = probe(vf), pr = prr && prr.state === 'ok' ? prr.data : null;
+        if (prr && prr.state === 'failed') problems.push(where + ': ' + P.src + ' could not be read by ffprobe; a corrupt or truncated file does not pass');
+        else if (!pr) counts.notRead.push(P.src + ' (duration, codec and audio track: ffprobe is not installed)');
         else {
           var v = (pr.streams || []).filter(function (s) { return s.codec_type === 'video'; })[0], dur = pr.format && parseFloat(pr.format.duration);
           if (!v) problems.push(where + ': ' + P.src + ' holds no video stream');
@@ -251,7 +280,7 @@ function check(md, opts) {
     if (incs[ii].kind === 'video-figure' && incs[ii - 1].kind === 'video-figure' && !body.slice(incs[ii - 1].end, incs[ii].at).trim()) warnings.push('video-figure at line ' + lineOf(body, incs[ii].at) + ' follows another video-figure with no text between them; one clip per step, each beside the paragraph it proves');
   }
   if (counts.notRead.length) notes.push('not read: ' + counts.notRead.join('; '));
-  return { status: problems.length ? 'FAIL' : 'PASS', problems: problems, warnings: warnings, notes: notes, counts: counts, kind: vulnKind ? 'vulnerability-research' : 'threat', slug: slug };
+  return { status: problems.length ? 'FAIL' : counts.notRead.length ? 'NOT CHECKED' : 'PASS', problems: problems, warnings: warnings, notes: notes, counts: counts, kind: vulnKind ? 'vulnerability-research' : 'threat', slug: slug };
 }
 
 module.exports = { check: check, LIMITS: LIMITS, parseParams: parseParams, words: words };

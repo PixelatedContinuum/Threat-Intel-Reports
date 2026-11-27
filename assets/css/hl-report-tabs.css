@@ -1602,6 +1602,7 @@ html:has(.hl-report-page) {
 /* Facts line: each number in its category colour, its label a quiet tint of the same colour */
 .hl-report-page.hl-figs-inline .hl-fact strong { color: var(--fc); }
 .hl-report-page.hl-figs-inline .hl-fact .hl-fact-l { color: color-mix(in srgb, var(--fc) 30%, var(--hl-fig-label)); }
+.hl-report-page.hl-figs-inline .hl-fact .hl-fact-sub { color: color-mix(in srgb, var(--fc) 30%, var(--hl-fig-label)); }   /* T-0721 P5d-B: the CVSS figure and the band split a vulnerability research fact carries after its label */
 /* Chain ribbon and story: stage numbers, link counts, technique IDs */
 .hl-report-page.hl-figs-inline .hl-fig .hl-rv-flow .hl-rv-fnum { border-color: var(--fc); color: var(--fc); }
 .hl-report-page.hl-figs-inline .hl-fig.hl-fig--chain :is(.hl-rv-fct, .hl-rv-stage-count) { color: color-mix(in srgb, var(--fc) 40%, var(--hl-fig-label)); }   /* .hl-fig.hl-fig--chain: out-weighs the earlier light-label rule that lists these two classes */

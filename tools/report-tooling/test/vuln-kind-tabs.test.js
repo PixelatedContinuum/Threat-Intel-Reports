@@ -75,8 +75,26 @@ test('known positive: the Overview facts line draws CVE IDs, highest severity wi
     assert.equal(txt(by('fixed').querySelector('strong')), '9.20');
     assert.equal(txt(by('findings').querySelector('strong')), '4');
     assert.equal(facts.filter((x) => ['inside', 'techniques', 'procedures', 'iocs', 'risk', 'window'].includes(x.dataset.rvTile)).length, 0, 'no victims, ATT&CK, IOC, risk or window tile');
-    assert.match(by('findings').title, /4 findings\. How counted: .*last "scored it N\.N"/);
+    assert.match(by('findings').title, /4 findings \(1 critical, 1 high, 2 medium\)\. How counted: .*last "scored it N\.N"/);
+    // P5d-B F4: the default (inline) layout carries the same two sub-lines the dashboard tile does, in a span of its own so .hl-fact-l is still the label
+    assert.equal(txt(by('threat').querySelector('.hl-fact-sub')), '(CVSS 9.8)');
+    assert.equal(txt(by('findings').querySelector('.hl-fact-sub')), '(1 critical, 1 high, 2 medium)');
+    assert.equal(txt(by('findings')), '4 findings (1 critical, 1 high, 2 medium)');
+    assert.equal(txt(by('threat')), 'CRITICAL highest severity (CVSS 9.8)');
+    assert.equal(by('cves').querySelector('.hl-fact-sub'), null, 'a tile with no sub-line draws none');
+    assert.equal(by('fixed').querySelector('.hl-fact-sub'), null);
   } finally { f.w.close(); }
+});
+
+test('P5d-B F4: the inline and dashboard layouts state the same CVSS figure and band split; a finding without a score gives no split inline, as on the dashboard', () => {
+  const grab = (o, scored) => { const f = build(HEADER(CVES, '9.20, released December 10, 2026'), SECTIONS(scored), o); try {
+    return { cvss: o.dashboard ? txt(f.d.querySelector('.hl-rv-tile[data-rv-tile=threat] .hl-rv-tile-sub')) : txt(f.d.querySelector('.hl-fact[data-rv-tile=threat] .hl-fact-sub')),
+      bands: o.dashboard ? txt(f.d.querySelector('.hl-rv-tile[data-rv-tile=findings] .hl-rv-tile-sub')) : txt(f.d.querySelector('.hl-fact[data-rv-tile=findings] .hl-fact-sub')) }; } finally { f.w.close(); } };
+  const inl = grab({}), dash = grab({ dashboard: true });
+  assert.match(inl.cvss, /CVSS 9\.8/); assert.match(dash.cvss, /CVSS 9\.8/); assert.equal(inl.bands, '(' + dash.bands + ')');
+  const part = { findings: [FINDING(1, '9.1', '9.8'), FINDING(2, null, null)] };
+  const f = build(HEADER(CVES, '9.20, released December 10, 2026'), SECTIONS(part));
+  try { assert.equal(f.d.querySelector('.hl-fact[data-rv-tile=findings] .hl-fact-sub'), null, 'control: a finding with no score, no split inline, as on the dashboard'); assert.equal(txt(f.d.querySelector('.hl-fact[data-rv-tile=findings]')), '2 findings'); } finally { f.w.close(); }
 });
 
 test('dashboard layout: the tiles carry the CVSS sub-line, the fixed-version sub-line and the findings split by band', () => {
