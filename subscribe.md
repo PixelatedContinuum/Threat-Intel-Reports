@@ -106,7 +106,7 @@ hl_idx: single
   <div class="hl-feat" style="--fa: #58a6ff;">
     <div class="hl-feat__dot"></div>
     <div class="hl-feat__title">Reports</div>
-    <p class="hl-feat__desc">Original malware analysis &amp; campaign investigations.</p>
+    <p class="hl-feat__desc">Original malware analysis and reverse engineering, and write-ups of vulnerabilities found in source audits.</p>
   </div>
   <div class="hl-feat" style="--fa: #4ade80;">
     <div class="hl-feat__dot"></div>

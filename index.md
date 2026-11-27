@@ -169,7 +169,7 @@ hl_idx: home
   <div style="--sec: #4ade80;">
     <h3>Use the research</h3>
     <ul>
-      <li><a href="{{ '/reports/' | relative_url }}"><span class="c3-li__t">Reports</span><span class="c3-li__n">{{ n_reports }}</span><span class="c3-li__d">In-depth malware analysis &amp; reverse engineering</span></a></li>
+      <li><a href="{{ '/reports/' | relative_url }}"><span class="c3-li__t">Reports</span><span class="c3-li__n">{{ n_reports }}</span><span class="c3-li__d">Malware analysis, reverse engineering &amp; vulnerability write-ups</span></a></li>
       <li><a href="{{ '/hunting-detections/' | relative_url }}"><span class="c3-li__t">Detection Library</span><span class="c3-li__n">{{ n_det }}</span><span class="c3-li__d">Sigma, YARA, and Suricata rules</span></a></li>
       <li><a href="{{ '/ioc-feeds/' | relative_url }}"><span class="c3-li__t">IOC Feeds</span><span class="c3-li__n">{{ n_ioc }}</span><span class="c3-li__d">Indicators ready for your SIEM or EDR</span></a></li>
       <li><a href="{{ '/stix/' | relative_url }}"><span class="c3-li__t">STIX Bundles</span><span class="c3-li__n">{{ n_stix }}</span><span class="c3-li__d">STIX 2.1 bundles for OpenCTI &amp; MISP</span></a></li>

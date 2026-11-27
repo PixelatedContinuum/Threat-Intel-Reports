@@ -38,8 +38,8 @@ HUBS = {
     "reports": dict(
         accent=cardlib.HUE["reports"]["dark"], pill="REPORTS", kicker="ORIGINAL RESEARCH",
         title="Threat Intelligence Reports",
-        subtitle="Original malware analysis and reverse engineering — every "
-                 "report ships with detection rules and IOCs.",
+        subtitle="Original malware analysis and reverse engineering, and "
+                 "write-ups of vulnerabilities found in source audits.",
         footer_left=""),
     "ioc-feeds": dict(
         accent=cardlib.HUE["iocs"]["dark"], pill="IOC FEEDS", kicker="MACHINE-READABLE",
