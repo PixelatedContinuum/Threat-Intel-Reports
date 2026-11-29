@@ -50,7 +50,7 @@ figure_nav:
 ---
 
 **Campaign Identifier:** OpenDirectory-Sliver-AD-Intrusion-169[.]58[.]165[.]63<br>
-**Last Updated:** November 17, 2026<br>
+**Last Updated:** November 29, 2026<br>
 **Threat Level:** HIGH
 
 > **Risk vs. Campaign Threat Level:** The toolkit itself scores MEDIUM, 6.1 out of 10, because almost all of it is public tooling that existing detections already see (Section 2). The campaign is HIGH because of where it sat: authenticated access inside a university's network, its whole directory read, 328,942 rows of the university's records on the operator's server, and an ESXi attack path staged against the university's own address range while the server was still running on 16 November 2026.
@@ -121,7 +121,9 @@ Of the 7 rows, the grades are 1 ACCESS SHOWN, 3 COMPROMISED, 1 REACHED and 2 LIS
 
 The spray row needs care, because the operator's own output overstates it. Its spray log marks 3,805 lines as successes, and an operator file calls them valid credentials. They are not 3,805 accounts. Only 6 of the 3,804 distinct names match an account in the directory the operator itself dumped, and only one credential is shown to work, by its LDAP bind output.
 
-The controller's Guest account is enabled with no password required. I read the acceptances as a guest-session mapping at MODERATE, which is an explanation rather than an observed mechanism. A university resetting 3,804 accounts on the strength of that log would be acting on the operator's mistake.
+A log can say "accepted" for names that do not exist because two parts work together: a Windows server that will sign an unknown name in as its built-in Guest account, and a spray script that never asks whether it was signed in as Guest. When a name is not in the account database, Windows' NTLM sign-in can fall back to the Guest account, letting the name in as Guest when Guest is enabled and either has no password or its password matches the one tried (MS-NLMP, sections 3.2.5.1.2 and 5.1). The server marks such a session with a guest flag (MS-SMB2, section 2.2.6), but the spray script counts any sign-in that raises no error as valid and never reads that flag (`spray.py` lines 14 and 17), although the operator's own Administrator brute-force script does (`admbrute.py` line 18). The controller fits that pattern: its Guest account is enabled and flagged as needing no password (the operator's own directory export), 7 of the 11 names its Kerberos service reported as nonexistent are on the accepted list, and in a second operator run against the same controller, names outside the directory were accepted 59 times out of 59 with the sprayed password and 0 times out of 3,732 with any other.
+
+I read the acceptances as a guest-session mapping at MODERATE, because the guest flag on these sessions was not observed. A university resetting 3,804 accounts on the strength of that log would be acting on the operator's mistake.
 
 Whether access continues is unknown. The latest host output is from 2026-11-05. The latest event tied to the university's network is the run of tool requests on 2026-11-07 and 11-08 from the address registered to its research network (Section 7), which shows delivery to that address and not execution. The operator's server was still running on 2026-11-16, and nothing I hold says whether any implant was beaconing from inside V-01 then.
 
@@ -248,7 +250,9 @@ The toolkit is public software assembled with care, and the teardown below is or
 
 ### 9.1 Eight Sliver builds from one server configuration
 
-Seven of the eight Sliver builds dial the operator server directly, five over mTLS on port 31337 and two over HTTPS on port 8000, and the eighth is the pivot implant (Section 7). The five builds that carry an mTLS certificate authority carry the same one, a self-signed P-384 CA with SHA-256 `59eb3f044d9d2811c2664e9cd86bc7d1d39042978125bf043394647c7d343539`. That gives them a common Sliver server configuration and trust lineage, at HIGH. It does not establish one physical server or one administrator, because a CA can be copied with server state.
+Seven of the eight Sliver builds dial the operator server directly, five over mTLS on port 31337 and two over HTTPS on port 8000, and the eighth is the pivot implant (Section 7). The five builds that carry an mTLS certificate authority carry the same one, a self-signed P-384 CA with SHA-256 `59eb3f044d9d2811c2664e9cd86bc7d1d39042978125bf043394647c7d343539`. A Sliver server makes its certificate authority once, when it first starts, and writes a copy into every implant it builds for the mTLS transport so the implant can check that it is talking to that server (Sliver source, `server/certs/ca.go` lines 53-61 and `server/generate/binaries.go` lines 1170 and 1195-1196). Five builds carrying one CA therefore came from one Sliver server configuration, a common trust lineage, at HIGH. It does not establish one physical server or one administrator, because Sliver imports an existing CA from disk before it makes a new one (`ca.go` line 41), so the CA travels with copied server state.
+
+Five of the eight builds are garbled, and reading them took a different method from reading the plain ones. garble replaces each string in the source with a small piece of code that rebuilds it only while the program runs ("resolving to the same value at run-time", garble README), so the C2 address never sits in the file as text. Their C2 strings were recovered by running that rebuilding code in an emulator rather than running the implant; the checks on that method are below.
 
 <details markdown="1" class="hl-teardown">
 <summary>Per-build configuration, names and the garble recovery</summary>
@@ -266,11 +270,11 @@ The SHA-256 of every build is in the IOC feed (Section 12).
 | `u218.exe` | Windows x64, garbled | mTLS to port 31337 | `CRUDE_MINT` (Sliver default) |
 | `esxi_implant` | Linux x86-64, garbled | HTTPS to port 8000 | not recovered |
 
-The C2 string sits in plaintext in the two plain builds, and I hold those as DEFINITE that the string is in the file and HIGH that it is the live configuration, since the configuration constructor was not disassembled. The garbled builds hide every literal, so their C2 strings were recovered by emulating garble's literal decryptor. That method recovered 256 of 256 literals on a control program built with the same Go and garble versions, and the CA and signing key it pulled from the garbled builds are byte-identical to the plaintext copies in `sp.exe`. The garbled builds therefore stay at HIGH rather than DEFINITE, because no second method has re-run the recovery.
+The C2 string sits in plaintext in the two plain builds, and I hold those as DEFINITE that the string is in the file and HIGH that it is the live configuration, since the configuration constructor was not disassembled. The garbled builds hide every literal, and the emulator recovery described above is how their C2 strings were read. That method recovered 256 of 256 literals on a control program built with the same Go and garble versions, which shows it finds what is there, and the CA and signing key it pulled from the garbled builds are byte-identical to the plaintext copies in `sp.exe`, which shows it reads these builds correctly. The garbled builds therefore stay at HIGH rather than DEFINITE, because no second method has re-run the recovery.
 
 The builds are garble 0.15-style, which is why the older public ungarbling tools fail on them. Three of them, `u131`, `u218` and `u237`, have identical per-package function counts across all 262 packages with every name different: three garble runs of one implant source, each presumably with its own configuration (MODERATE). `sliver.exe` was built with the WireGuard transport compiled in, though no WireGuard address or key was among its recovered literals.
 
-The same minisign key (key id `20F1D34CD5D8E2ED`) sits in the CA-carrying builds and in the plain `vmupd.exe` and `spadc1.exe`. `esxi_implant` carries neither the CA nor that key among its recovered literals, so its tie to the same lineage rests on calling the same HTTPS address as `vmupd.exe` and on sharing the garbled builds' package shape (MODERATE to HIGH).
+The same minisign key (key id `20F1D34CD5D8E2ED`) sits in the CA-carrying builds and in the plain `vmupd.exe` and `spadc1.exe`. That split is what Sliver's build code produces: it writes the CA only into builds that use the mTLS transport and the server's minisign public key into every build (`binaries.go` lines 1192 and 1195-1196), so the HTTPS build and the pivot build carry the key without the CA. `esxi_implant` carries neither the CA nor that key among its recovered literals, so its tie to the same lineage rests on calling the same HTTPS address as `vmupd.exe` and on sharing the garbled builds' package shape (MODERATE to HIGH).
 
 The plain builds place Sliver's code under the module path `github.com/google/gvisor/runc/cgroup`. That looks like a disguise and is not one: Sliver's own build code rewrites the module root that way for every non-debug build. It marks plain Sliver builds family-wide and says nothing about this operator.
 
@@ -312,10 +316,24 @@ The two loops are generic. `loop.ps1` polls `hxxp://169[.]58[.]165[.]63/t/cmd` e
 
 The operator's credential work ran through three channels: Metasploit sessions on the four servers, Impacket-based tools run from the operator server against the domain controller, and a capture on the local network. The results it holds are one working domain account, six registry hive files from three servers, six captured NTLMv2 exchanges and a full directory read. It holds no domain-admin credential, and several of its attacks returned nothing.
 
+The directory read is the result the rest of the intrusion stands on. What the case shows is one ordinary account, with no privileged membership shown, whose bind returned the whole directory. The reason one ordinary account can be enough is that Active Directory, as shipped, lets its own members read it, through three defaults:
+
+- Every signed-in account carries the Authenticated Users identity (Microsoft, special identity groups).
+- The default security descriptors in the directory schema let that identity read every group and computer object (MS-ADSC, classes group and computer).
+- By default that identity, directly or through Everyone, is a member of the Pre-Windows 2000 Compatible Access group, whose members "have Read access for all users and groups in the domain" (Microsoft, Active Directory security groups).
+
+The identity itself is assigned by the operating system, but an administrator can change the permissions and the group membership, and this domain's group membership and delegated rights were not checked, so that this default route is the one the bind used is my reading, not something the case shows. The only obstacle the operator met was size: a first script stopped at the server's search size limit, and a second asked for the users page by page and got all 14,038 rows (`users_summary.txt`; `enum_full.py` lines 27-34).
+
+Inveigh, the capture tool in this case, collects a logon without touching the machine it comes from: it sits on a host the operator holds, waits for another machine to sign in to that host, and keeps the sign-in. What it keeps is a response computed from the account's password hash and the server's challenge (MS-NLMP, section 3.3.2), which is why it can be tested against password guesses offline, with no further traffic to the university.
+
 <details markdown="1" class="hl-teardown">
 <summary>What each credential tool returned</summary>
 
-Inveigh ran on one server, inferred from the log path `C:\Users\Public\inveigh\Microsoft-Log.txt` (MODERATE to HIGH), and captured six NTLMv2 responses over SMB from another server's local Administrator between 14:58:10 and 16:32:04 on 5 November. A short script then read that log back and printed only the NTLMv2, Basic, cleartext and SMB lines, which is the operator checking what the capture caught. Cracking is not shown. A separate poller on the operator server kept counting the captures every 2 minutes until 16 November, and the count stayed at 19 lines from 5 November on.
+Inveigh ran on one server, inferred from the log path `C:\Users\Public\inveigh\Microsoft-Log.txt` (MODERATE to HIGH), and captured six NTLMv2 responses over SMB from another server's local Administrator between 14:58:10 and 16:32:04 on 5 November.
+
+Machines are usually steered into signing in to the wrong host through name lookups, because a Windows host that cannot resolve a name asks the local network over LLMNR or NBT-NS and connects to whoever answers first; a credentialed scan or script pointed at the capture host does the same (MITRE ATT&CK T1557.001). The operator's 19-line copy of the capture output records six SMB negotiations, six challenges and six captures and no name-lookup answer, and Inveigh's full log is not held, so which route brought the six sign-ins is not shown.
+
+A short script then read that log back and printed only the NTLMv2, Basic, cleartext and SMB lines, which is the operator checking what the capture caught. Cracking is not shown. A separate poller on the operator server kept counting the captures every 2 minutes until 16 November, and the count stayed at 19 lines from 5 November on.
 
 The hive work used two methods on one server. A first script ran `reg save` of SAM, SYSTEM and SECURITY into `C:\Users\Public\hives`; a second copied the same three hives with `esentutl /y /vss`; a third listed the folder; and a fourth downloaded the hives to the operator console. The corpus holds the full set from that server, and a SYSTEM and SAM hive from a second server and a SAM from a third (the last by file name, MODERATE). Together they hold 11 local-account entries. Acquiring the SECURITY hive is shown; extracting LSA secrets from it is not, and whether its cached-logon slots hold domain logons is NOT CHECKED.
 
@@ -445,7 +463,7 @@ No technique is mapped for initial access, which is not identified, for persiste
 | Defense Impairment / T1553 | Subvert Trust Controls | INFERRED | MODERATE | `certutil -addstore` TrustedPublisher; no result |
 | Credential Access / T1003.002 | Security Account Manager | OBSERVED | HIGH | SAM hives from three servers |
 | Credential Access / T1003.004 | LSA Secrets | INFERRED | MODERATE | SECURITY hive held; extraction not shown |
-| Credential Access / T1557.001 | Name Resolution Poisoning and SMB Relay | OBSERVED | HIGH | Inveigh: six NTLMv2 captures |
+| Credential Access / T1557.001 | Name Resolution Poisoning and SMB Relay | OBSERVED | MODERATE | Inveigh: six NTLMv2 captures over SMB held; whether a poisoned lookup, a relay or a credentialed connection brought them is not shown |
 | Credential Access / T1557.002 | ARP Cache Poisoning | INFERRED | MODERATE | bettercap `arp.spoof` launchers; no output |
 | Credential Access / T1040 | Network Sniffing | INFERRED | MODERATE | bettercap `net.sniff`; Npcap set staged |
 | Credential Access / T1555.004 | Windows Credential Manager | OBSERVED | HIGH | `cmdkey /list` output from four servers |
@@ -574,8 +592,8 @@ Each of these follows from something this operator did or relied on in this case
 
 - Watch for one account reading the whole directory. An ordinary account with no privileged membership shown pulled the user, group and computer objects here, and that read is what the rest of the intrusion was built on.
 - Find hypervisors whose SLP service is reachable from the internal network. The operator staged a public exploit for CVE-2021-21974 with scanners set to look for that port across the local range. No ESXi host is identified in this case, so I cannot say which hosts were exposed; any reachable SLP service is the exposure the staged exploit targets.
-- Turn off LLMNR and NBT-NS where nothing depends on them. The operator ran Inveigh, a capture tool built on answering those lookups, and collected six NTLMv2 responses from a server's local Administrator in 1 h 33 m 54 s.
-- Disable the Guest account on domain controllers. It was enabled here with no password required, and a guest-session mapping is my best explanation, at MODERATE, for 3,804 spray names coming back marked accepted. The mechanism is probable rather than proven, and the control is cheap to apply.
+- Turn off LLMNR and NBT-NS where nothing depends on them. The operator ran Inveigh, a capture tool that can answer those lookups to steer sign-ins to itself, and collected six NTLMv2 responses from a server's local Administrator in 1 h 33 m 54 s. Which route brought those sign-ins is not shown, so this closes the common route rather than one observed here.
+- Disable the Guest account on domain controllers. It was enabled here and flagged as needing no password, and a guest-session mapping is my best explanation, at MODERATE, for 3,804 spray names coming back marked accepted. The mechanism is probable rather than proven, and the control is cheap to apply.
 - Alert on `certutil -urlcache` fetching from an outside address followed by `pnputil` installing a driver from a user-writable folder, and on certificates added to the TrustedPublisher store from such a folder. That is how this operator delivered its packet-capture driver.
 - Hunt for internal hosts that reached `169[.]58[.]165[.]63`, for internal listeners on TCP 9898, and for the folders `C:\Users\Public\hives`, `C:\Users\Public\inveigh` and `C:\Users\Public\npcap131`.
 - Block the operator server and the `cytomate[.]xyz` names, never the shared Cloudflare addresses in front of the domain.
@@ -629,12 +647,16 @@ The most credible alternative to my working judgment is an authorised engagement
 {: .hl-tier-2}
 {: .hl-tab-confidence}
 
-- BishopFox, Sliver source and documentation: [github.com/BishopFox/sliver](https://github.com/BishopFox/sliver). The module-root rewrite for non-debug builds, certificate backdating and the pivot examples discussed above were read from the source on the default branch, not the operator's version.
-- burrowers, garble: [github.com/burrowers/garble](https://github.com/burrowers/garble), the Go obfuscator whose literal encryption the five garbled builds use.
+- BishopFox, Sliver source and documentation: [github.com/BishopFox/sliver](https://github.com/BishopFox/sliver). The module-root rewrite for non-debug builds, certificate backdating and the pivot examples discussed above were read from the source on the default branch, not the operator's version; the CA and minisign handling in Section 9.1 from `server/certs/ca.go` and `server/generate/binaries.go` at commit `cfc3f588`.
+- burrowers, garble: [github.com/burrowers/garble](https://github.com/burrowers/garble), the Go obfuscator whose literal encryption the five garbled builds use; its README describes the `-literals` replacement quoted in Section 9.1.
 - chvancooten, NimPlant: [github.com/chvancooten/NimPlant](https://github.com/chvancooten/NimPlant), whose stock listener returns the 23-byte 404 body and server banner seen on port 8445.
 - jpillora, Chisel: [github.com/jpillora/chisel](https://github.com/jpillora/chisel), the upstream source of the three stock tunnel builds.
 - Kevin Robertson, Inveigh: [github.com/Kevin-Robertson/Inveigh](https://github.com/Kevin-Robertson/Inveigh), the LLMNR, NBNS and SMB capture tool.
 - bettercap: [github.com/bettercap/bettercap](https://github.com/bettercap/bettercap), the network attack framework staged with the launcher scripts.
+- Microsoft, [MS-NLMP] NTLM Authentication Protocol: [section 3.2.5.1.2, Server Receives an AUTHENTICATE_MESSAGE from the Client](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/f9e6fbc4-a953-4f24-b229-ccdcc213b9ec), where an unknown name is logged in as Guest; [section 5.1, Security Considerations for Implementers](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/1e846608-4c5f-41f4-8454-1b91af8a755b), on the guest fallback; [section 3.3.2, NTLM v2 Authentication](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/5e550938-91d4-459f-b67d-75d70009e3f3), on how the NTLMv2 response is computed from the password.
+- Microsoft, [MS-SMB2]: [section 2.2.6, SMB2 SESSION_SETUP Response](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-smb2/0324190f-a31b-4666-9fa9-5c624273a694), the guest flag a server sets on a guest session.
+- Microsoft Learn: [Active Directory security groups](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups) (Pre-Windows 2000 Compatible Access) and [Special identity groups](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-special-identities-groups) (Authenticated Users); [MS-ADSC] classes [group](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adsc/2d27d2b1-8820-475b-85fd-c528b6e12a5d) and [computer](https://learn.microsoft.com/en-us/windows/win32/adschema/c-computer), their default security descriptors.
+- MITRE ATT&CK, [T1557.001 Name Resolution Poisoning and SMB Relay](https://attack.mitre.org/techniques/T1557/001/), on how LLMNR and NBT-NS answers steer a host into signing in, and on offline cracking of the captured responses.
 - LOLDrivers: [loldrivers.io](https://www.loldrivers.io/), the community catalogue four of the six listed drivers match by hash.
 - TechTarget, Alexander Culafi (8 February 2023): [CISA battles ESXiArgs ransomware campaign with recovery tool](https://www.techtarget.com/cybersecurity/news/365530874/CISA-battles-ESXiArgs-ransomware-campaign-with-recovery-tool), reporting CERT-FR's updated advisory that the ESXiArgs attackers appeared to have targeted ESXi's SLP service through flaws including CVE-2021-21974.
 - NIST NVD, CVE-2021-21974: [nvd.nist.gov/vuln/detail/CVE-2021-21974](https://nvd.nist.gov/vuln/detail/CVE-2021-21974), the OpenSLP heap overflow in VMware ESXi that the staged exploit targets.

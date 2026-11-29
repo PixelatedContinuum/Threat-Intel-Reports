@@ -16,3 +16,6 @@ www.helpnetsecurity.com  # cited news reference page, not infrastructure of the 
 www.techtarget.com  # cited news reference page, not infrastructure of the actor
 www.loldrivers.io  # LOLDrivers catalogue host as the report's reference link spells it (www form of loldrivers.io, exact host only), not infrastructure of the actor
 www.comparitech.com  # cited research reference page linked in the text (www form of comparitech.com, exact host only), not infrastructure of the actor
+spray.py  # file name (.py) of the operator's spray script the report cites by line, not a host
+admbrute.py  # file name (.py) of the operator's brute-force script the report cites by line, not a host
+learn.microsoft.com  # Microsoft protocol and Active Directory documentation cited as references, not infrastructure of the actor
