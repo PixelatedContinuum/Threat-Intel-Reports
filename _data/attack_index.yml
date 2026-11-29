@@ -2,7 +2,7 @@
 # ATT&CK tables, _data/detection_attack.yml, _data/actors_index.yml and the
 # catalog. Do NOT edit by hand; re-run the generator. Published sources only.
 attack_version: '19.2'
-max_score: 135
+max_score: 144
 tactics:
   - name: Reconnaissance
     slug: reconnaissance
@@ -49,10 +49,11 @@ tactics:
       - T1588.005
       - T1588.007
       - T1608.001
+      - T1608.002
       - T1608.003
       - T1608.005
-    technique_count: 24
-    report_count: 73
+    technique_count: 25
+    report_count: 75
     rule_count: 37
   - name: Initial Access
     slug: initial-access
@@ -74,7 +75,7 @@ tactics:
       - T1566.003
       - T1566.004
     technique_count: 16
-    report_count: 54
+    report_count: 55
     rule_count: 67
   - name: Execution
     slug: execution
@@ -105,8 +106,8 @@ tactics:
       - T1610
       - T1651
     technique_count: 25
-    report_count: 140
-    rule_count: 177
+    report_count: 142
+    rule_count: 179
   - name: Persistence
     slug: persistence
     techniques:
@@ -143,8 +144,8 @@ tactics:
       - T1554
       - T1653
     technique_count: 32
-    report_count: 118
-    rule_count: 159
+    report_count: 119
+    rule_count: 160
   - name: Privilege Escalation
     slug: privilege-escalation
     techniques:
@@ -186,8 +187,8 @@ tactics:
       - T1548.002
       - T1611
     technique_count: 37
-    report_count: 157
-    rule_count: 186
+    report_count: 158
+    rule_count: 187
   - name: Stealth
     slug: stealth
     techniques:
@@ -255,8 +256,8 @@ tactics:
       - T1622
       - T1684.001
     technique_count: 63
-    report_count: 279
-    rule_count: 267
+    report_count: 284
+    rule_count: 268
   - name: Defense Impairment
     slug: defense-impairment
     techniques:
@@ -264,6 +265,7 @@ tactics:
       - T1207
       - T1222
       - T1222.002
+      - T1553
       - T1553.002
       - T1553.004
       - T1553.005
@@ -272,9 +274,9 @@ tactics:
       - T1685.001
       - T1686
       - T1686.003
-    technique_count: 12
-    report_count: 42
-    rule_count: 56
+    technique_count: 13
+    report_count: 43
+    rule_count: 57
   - name: Credential Access
     slug: credential-access
     techniques:
@@ -285,6 +287,7 @@ tactics:
       - T1003.004
       - T1003.006
       - T1003.008
+      - T1040
       - T1056
       - T1056.001
       - T1056.002
@@ -300,6 +303,7 @@ tactics:
       - T1539
       - T1552
       - T1552.001
+      - T1552.002
       - T1552.003
       - T1552.004
       - T1552.005
@@ -310,15 +314,16 @@ tactics:
       - T1555.005
       - T1557
       - T1557.001
+      - T1557.002
       - T1558.001
       - T1558.003
       - T1558.004
       - T1606
       - T1606.001
       - T1649
-    technique_count: 38
-    report_count: 114
-    rule_count: 67
+    technique_count: 41
+    report_count: 127
+    rule_count: 73
   - name: Discovery
     slug: discovery
     techniques:
@@ -329,9 +334,11 @@ tactics:
       - T1016.001
       - T1018
       - T1033
+      - T1040
       - T1046
       - T1049
       - T1057
+      - T1069.001
       - T1069.002
       - T1082
       - T1083
@@ -353,9 +360,9 @@ tactics:
       - T1613
       - T1614
       - T1622
-    technique_count: 31
-    report_count: 186
-    rule_count: 54
+    technique_count: 33
+    report_count: 196
+    rule_count: 59
   - name: Lateral Movement
     slug: lateral-movement
     techniques:
@@ -375,7 +382,7 @@ tactics:
       - T1563.002
       - T1570
     technique_count: 15
-    report_count: 36
+    report_count: 38
     rule_count: 21
   - name: Collection
     slug: collection
@@ -399,12 +406,13 @@ tactics:
       - T1530
       - T1557
       - T1557.001
+      - T1557.002
       - T1560
       - T1602.001
       - T1602.002
-    technique_count: 22
-    report_count: 93
-    rule_count: 41
+    technique_count: 23
+    report_count: 96
+    rule_count: 44
   - name: Command and Control
     slug: command-and-control
     techniques:
@@ -441,8 +449,8 @@ tactics:
       - T1573.002
       - T1665
     technique_count: 32
-    report_count: 185
-    rule_count: 280
+    report_count: 193
+    rule_count: 295
   - name: Exfiltration
     slug: exfiltration
     techniques:
@@ -452,7 +460,7 @@ tactics:
       - T1567
       - T1567.002
     technique_count: 5
-    report_count: 36
+    report_count: 37
     rule_count: 23
   - name: Impact
     slug: impact
@@ -640,6 +648,11 @@ techniques:
     tactics:
       - Credential Access
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Credential Access
+        confidence: HIGH
       - url: /reports/inv-2026-083-federal-ad-credential-access-rig/
         title: A Credential-Access Rig Aimed at a US Federal Agriculture Department
         date: '2026-11-15'
@@ -666,6 +679,13 @@ techniques:
         tactic: Credential Access
         confidence: HIGH
     detections:
+      - url: >-
+          /hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        report_url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        rules: Registry Hive Copies Written To A Public Profile Hives Folder (SIGMA, Hunting)
+        count: 1
       - url: /hunting-detections/sliver-c2-windows-postex-staging-193-233-202-17-detections
         title: Sliver C2 Windows Post-Exploitation Staging, 193.233.202.17
         date: '2026-09-07'
@@ -688,10 +708,10 @@ techniques:
       - UTA-2026-025
     url: /techniques/T1003.002/
     mitre_url: https://attack.mitre.org/techniques/T1003/002/
-    report_count: 5
-    rule_count: 3
+    report_count: 6
+    rule_count: 4
     actor_count: 4
-    score: 8
+    score: 10
   - id: T1003.003
     name: NTDS
     tactic: Credential Access
@@ -718,6 +738,11 @@ techniques:
     tactics:
       - Credential Access
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Credential Access
+        confidence: MODERATE
       - url: /reports/inv-2026-080-cyberstrike-ad-workbench/
         title: An AI Pentest Platform Drives Commodity Tooling Against Portuguese Government Targets
         date: '2026-11-12'
@@ -739,10 +764,10 @@ techniques:
       - UTA-2026-024
     url: /techniques/T1003.004/
     mitre_url: https://attack.mitre.org/techniques/T1003/004/
-    report_count: 2
+    report_count: 3
     rule_count: 1
     actor_count: 1
-    score: 3
+    score: 4
   - id: T1003.006
     name: DCSync
     tactic: Credential Access
@@ -889,6 +914,13 @@ techniques:
         tactic: Collection
         confidence: HIGH
     detections:
+      - url: >-
+          /hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        report_url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        rules: Operator Recon Output Files Created In Windows Temp (SIGMA, Hunting)
+        count: 1
       - url: /hunting-detections/multivector-ecommerce-rce-toolkit-192-3-1-116-detections
         title: 'Enough to Be Dangerous: The Mechanics of an LLM-Assisted Intrusion Campaign'
         date: '2026-07-21'
@@ -925,9 +957,9 @@ techniques:
     url: /techniques/T1005/
     mitre_url: https://attack.mitre.org/techniques/T1005/
     report_count: 20
-    rule_count: 3
+    rule_count: 4
     actor_count: 12
-    score: 23
+    score: 24
   - id: T1007
     name: System Service Discovery
     tactic: Discovery
@@ -1220,6 +1252,11 @@ techniques:
     tactics:
       - Discovery
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Discovery
+        confidence: HIGH
       - url: /reports/inv-2026-082-agent-platform-command-channel/
         title: A Threat Actor Configured an Enterprise AI-Agent Platform as a Command and Relay Channel
         date: '2026-11-15'
@@ -1273,10 +1310,10 @@ techniques:
       - vova75rus
     url: /techniques/T1018/
     mitre_url: https://attack.mitre.org/techniques/T1018/
-    report_count: 6
+    report_count: 7
     rule_count: 2
     actor_count: 6
-    score: 8
+    score: 9
   - id: T1020
     name: Automated Exfiltration
     tactic: Exfiltration
@@ -1406,6 +1443,11 @@ techniques:
     tactics:
       - Lateral Movement
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Lateral Movement
+        confidence: MODERATE
       - url: /reports/inv-2026-083-federal-ad-credential-access-rig/
         title: A Credential-Access Rig Aimed at a US Federal Agriculture Department
         date: '2026-11-15'
@@ -1463,10 +1505,10 @@ techniques:
       - UTA-2026-025
     url: /techniques/T1021.002/
     mitre_url: https://attack.mitre.org/techniques/T1021/002/
-    report_count: 6
+    report_count: 7
     rule_count: 4
     actor_count: 5
-    score: 10
+    score: 11
   - id: T1021.004
     name: SSH
     tactic: Lateral Movement
@@ -1582,6 +1624,11 @@ techniques:
     tactics:
       - Stealth
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Stealth
+        confidence: HIGH
       - url: /reports/sliver-c2-windows-postex-staging-193-233-202-17/
         title: Sliver C2 Windows Post-Exploitation Staging, 193.233.202.17
         date: '2026-09-07'
@@ -1822,10 +1869,10 @@ techniques:
       - vova75rus
     url: /techniques/T1027/
     mitre_url: https://attack.mitre.org/techniques/T1027/
-    report_count: 24
+    report_count: 25
     rule_count: 23
     actor_count: 19
-    score: 47
+    score: 48
   - id: T1027.001
     name: Binary Padding
     tactic: Stealth
@@ -2034,6 +2081,11 @@ techniques:
     tactics:
       - Stealth
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Stealth
+        confidence: HIGH
       - url: /reports/inv-2026-082-agent-platform-command-channel/
         title: A Threat Actor Configured an Enterprise AI-Agent Platform as a Command and Relay Channel
         date: '2026-11-15'
@@ -2077,10 +2129,10 @@ techniques:
       - UTA-2026-020
     url: /techniques/T1027.010/
     mitre_url: https://attack.mitre.org/techniques/T1027/010/
-    report_count: 6
+    report_count: 7
     rule_count: 2
     actor_count: 1
-    score: 8
+    score: 9
   - id: T1027.011
     name: Fileless Storage
     tactic: Stealth
@@ -2199,6 +2251,11 @@ techniques:
     tactics:
       - Discovery
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Discovery
+        confidence: HIGH
       - url: /reports/inv-2026-083-federal-ad-credential-access-rig/
         title: A Credential-Access Rig Aimed at a US Federal Agriculture Department
         date: '2026-11-15'
@@ -2280,10 +2337,10 @@ techniques:
       - UTA-2026-025
     url: /techniques/T1033/
     mitre_url: https://attack.mitre.org/techniques/T1033/
-    report_count: 12
+    report_count: 13
     rule_count: 2
     actor_count: 5
-    score: 14
+    score: 15
   - id: T1036
     name: Masquerading
     tactic: Stealth
@@ -2798,12 +2855,44 @@ techniques:
     rule_count: 3
     actor_count: 1
     score: 3
+  - id: T1040
+    name: Network Sniffing
+    tactic: Credential Access
+    tactics:
+      - Credential Access
+      - Discovery
+    reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Credential Access
+        confidence: MODERATE
+    detections:
+      - url: >-
+          /hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        report_url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        rules: Bettercap Man-In-The-Middle Modules Started From The Command Line (SIGMA, Detection)
+        count: 1
+    actors: []
+    url: /techniques/T1040/
+    mitre_url: https://attack.mitre.org/techniques/T1040/
+    report_count: 1
+    rule_count: 1
+    actor_count: 0
+    score: 2
   - id: T1041
     name: Exfiltration Over C2 Channel
     tactic: Exfiltration
     tactics:
       - Exfiltration
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Exfiltration
+        confidence: HIGH
       - url: /reports/inv-2026-082-agent-platform-command-channel/
         title: A Threat Actor Configured an Enterprise AI-Agent Platform as a Command and Relay Channel
         date: '2026-11-15'
@@ -3037,16 +3126,21 @@ techniques:
       - n-3-xl
     url: /techniques/T1041/
     mitre_url: https://attack.mitre.org/techniques/T1041/
-    report_count: 26
+    report_count: 27
     rule_count: 15
     actor_count: 15
-    score: 41
+    score: 42
   - id: T1046
     name: Network Service Discovery
     tactic: Discovery
     tactics:
       - Discovery
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Discovery
+        confidence: MODERATE
       - url: /reports/inv-2026-082-agent-platform-command-channel/
         title: A Threat Actor Configured an Enterprise AI-Agent Platform as a Command and Relay Channel
         date: '2026-11-15'
@@ -3143,10 +3237,10 @@ techniques:
       - UTA-2026-025
     url: /techniques/T1046/
     mitre_url: https://attack.mitre.org/techniques/T1046/
-    report_count: 12
+    report_count: 13
     rule_count: 4
     actor_count: 9
-    score: 16
+    score: 17
   - id: T1047
     name: Windows Management Instrumentation
     tactic: Execution
@@ -3238,6 +3332,11 @@ techniques:
     tactics:
       - Discovery
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Discovery
+        confidence: MODERATE
       - url: /reports/opendirectory-38-180-16-98-brazil-public-sector-toolkit-20261015/
         title: Help Desks to Host Shells Across Brazil's Public Sector
         date: '2026-10-15'
@@ -3259,10 +3358,10 @@ techniques:
       - UTA-2026-023
     url: /techniques/T1049/
     mitre_url: https://attack.mitre.org/techniques/T1049/
-    report_count: 3
+    report_count: 4
     rule_count: 0
     actor_count: 2
-    score: 3
+    score: 4
   - id: T1053
     name: Scheduled Task/Job
     tactic: Execution
@@ -4120,6 +4219,11 @@ techniques:
     tactics:
       - Discovery
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Discovery
+        confidence: MODERATE
       - url: /reports/inv-2026-083-federal-ad-credential-access-rig/
         title: A Credential-Access Rig Aimed at a US Federal Agriculture Department
         date: '2026-11-15'
@@ -4250,10 +4354,10 @@ techniques:
       - UTA-2026-025
     url: /techniques/T1057/
     mitre_url: https://attack.mitre.org/techniques/T1057/
-    report_count: 20
+    report_count: 21
     rule_count: 4
     actor_count: 11
-    score: 24
+    score: 25
   - id: T1059
     name: Command and Scripting Interpreter
     tactic: Execution
@@ -4317,6 +4421,11 @@ techniques:
     tactics:
       - Execution
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Execution
+        confidence: HIGH
       - url: /reports/inv-2026-080-cyberstrike-ad-workbench/
         title: An AI Pentest Platform Drives Commodity Tooling Against Portuguese Government Targets
         date: '2026-11-12'
@@ -4435,6 +4544,16 @@ techniques:
         tactic: Execution
         confidence: HIGH
     detections:
+      - url: >-
+          /hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        report_url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        rules: >-
+          PowerShell Script Block Opens A Raw TCP Stream And Runs Each Received Command With Iex
+          (SIGMA, Detection); PowerShell Script Block Polls An HTTP Endpoint For Commands Runs Them
+          And Posts The Base64 Output (SIGMA, Hunting)
+        count: 2
       - url: /hunting-detections/inv-2026-080-cyberstrike-ad-workbench-detections
         title: An AI Pentest Platform Drives Commodity Tooling Against Portuguese Government Targets
         date: '2026-11-12'
@@ -4618,16 +4737,21 @@ techniques:
       - n-3-xl
     url: /techniques/T1059.001/
     mitre_url: https://attack.mitre.org/techniques/T1059/001/
-    report_count: 23
-    rule_count: 37
+    report_count: 24
+    rule_count: 39
     actor_count: 13
-    score: 60
+    score: 63
   - id: T1059.003
     name: Windows Command Shell
     tactic: Execution
     tactics:
       - Execution
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Execution
+        confidence: MODERATE
       - url: /reports/inv-2026-083-federal-ad-credential-access-rig/
         title: A Credential-Access Rig Aimed at a US Federal Agriculture Department
         date: '2026-11-15'
@@ -4758,10 +4882,10 @@ techniques:
       - n-3-xl
     url: /techniques/T1059.003/
     mitre_url: https://attack.mitre.org/techniques/T1059/003/
-    report_count: 17
+    report_count: 18
     rule_count: 6
     actor_count: 11
-    score: 23
+    score: 24
   - id: T1059.004
     name: Unix Shell
     tactic: Execution
@@ -5328,12 +5452,36 @@ techniques:
     rule_count: 22
     actor_count: 6
     score: 34
+  - id: T1069.001
+    name: Local Groups
+    tactic: Discovery
+    tactics:
+      - Discovery
+    reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Discovery
+        confidence: MODERATE
+    detections: []
+    actors: []
+    url: /techniques/T1069.001/
+    mitre_url: https://attack.mitre.org/techniques/T1069/001/
+    report_count: 1
+    rule_count: 0
+    actor_count: 0
+    score: 1
   - id: T1069.002
     name: Domain Groups
     tactic: Discovery
     tactics:
       - Discovery
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Discovery
+        confidence: HIGH
       - url: /reports/inv-2026-083-federal-ad-credential-access-rig/
         title: A Credential-Access Rig Aimed at a US Federal Agriculture Department
         date: '2026-11-15'
@@ -5355,6 +5503,16 @@ techniques:
         tactic: Discovery
         confidence: HIGH
     detections:
+      - url: >-
+          /hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        report_url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        rules: >-
+          PowerShell Script Block Enumerates Admin Accounts SPN Accounts And Privileged Groups Over
+          LDAP (SIGMA, Hunting); PowerShell Script Block Audits DACLs For Write And Control Rights
+          On Domain Objects (SIGMA, Hunting)
+        count: 2
       - url: /hunting-detections/opendirectory-45-130-148-125-20260430-detections
         title: AdaptixC2 Open Directory Exposure (45.130.148.125)
         date: '2026-04-30'
@@ -5367,10 +5525,10 @@ techniques:
       - UTA-2026-025
     url: /techniques/T1069.002/
     mitre_url: https://attack.mitre.org/techniques/T1069/002/
-    report_count: 4
-    rule_count: 1
+    report_count: 5
+    rule_count: 3
     actor_count: 3
-    score: 5
+    score: 8
   - id: T1070
     name: Indicator Removal
     tactic: Stealth
@@ -5429,6 +5587,11 @@ techniques:
     tactics:
       - Stealth
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Stealth
+        confidence: MODERATE
       - url: /reports/inv-2026-083-federal-ad-credential-access-rig/
         title: A Credential-Access Rig Aimed at a US Federal Agriculture Department
         date: '2026-11-15'
@@ -5566,10 +5729,10 @@ techniques:
       - UTA-2026-025
     url: /techniques/T1070.004/
     mitre_url: https://attack.mitre.org/techniques/T1070/004/
-    report_count: 17
+    report_count: 18
     rule_count: 8
     actor_count: 9
-    score: 25
+    score: 26
   - id: T1070.005
     name: Network Share Connection Removal
     tactic: Stealth
@@ -5656,6 +5819,11 @@ techniques:
     tactics:
       - Command and Control
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Command and Control
+        confidence: HIGH
       - url: /reports/inv-2026-083-federal-ad-credential-access-rig/
         title: A Credential-Access Rig Aimed at a US Federal Agriculture Department
         date: '2026-11-15'
@@ -5837,6 +6005,23 @@ techniques:
         tactic: Command and Control
         confidence: HIGH
     detections:
+      - url: >-
+          /hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        report_url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        rules: >-
+          MAL_WIN_INV2026084_Sliver_ProtobufReflectionNames_GoImplant (YARA, Detection);
+          MAL_WIN_INV2026084_Sliver_MasqueradedGvisorModuleRoot_PlainBuild (YARA, Hunting);
+          PowerShell Script Block Polls An HTTP Endpoint For Commands Runs Them And Posts The Base64
+          Output (SIGMA, Hunting); THL DETECT INV-2026-084 NimPlant C2 Server Banner In HTTP
+          Response Header (C2 Server Indicator) (SURICATA, Detection); THL HUNT INV-2026-084
+          PowerShell HTTP Tasking Loop Command Poll (Operator Beacon Indicator) (SURICATA, Hunting);
+          THL HUNT INV-2026-084 PowerShell HTTP Tasking Loop Base64 Result Post (Operator Beacon
+          Indicator) (SURICATA, Hunting); THL HUNT INV-2026-084 Operator Front Domain cytomate.xyz
+          DNS Query (C2 Front Indicator) (SURICATA, Hunting); THL HUNT INV-2026-084 Operator Front
+          Domain cytomate.xyz TLS SNI (C2 Front Indicator) (SURICATA, Hunting)
+        count: 8
       - url: /hunting-detections/inv-2026-082-detections
         title: A Threat Actor Configured an Enterprise AI-Agent Platform as a Command and Relay Channel
         date: '2026-11-15'
@@ -6140,10 +6325,10 @@ techniques:
       - n-3-xl
     url: /techniques/T1071.001/
     mitre_url: https://attack.mitre.org/techniques/T1071/001/
-    report_count: 36
-    rule_count: 99
+    report_count: 37
+    rule_count: 107
     actor_count: 20
-    score: 135
+    score: 144
   - id: T1071.002
     name: File Transfer Protocols
     tactic: Command and Control
@@ -6231,6 +6416,11 @@ techniques:
     tactics:
       - Collection
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Collection
+        confidence: HIGH
       - url: /reports/inv-2026-080-cyberstrike-ad-workbench/
         title: An AI Pentest Platform Drives Commodity Tooling Against Portuguese Government Targets
         date: '2026-11-12'
@@ -6252,10 +6442,10 @@ techniques:
       - UTA-2026-024
     url: /techniques/T1074.001/
     mitre_url: https://attack.mitre.org/techniques/T1074/001/
-    report_count: 3
+    report_count: 4
     rule_count: 0
     actor_count: 2
-    score: 3
+    score: 4
   - id: T1074.002
     name: Remote Data Staging
     tactic: Collection
@@ -6396,6 +6586,11 @@ techniques:
       - Privilege Escalation
       - Initial Access
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Stealth
+        confidence: HIGH
       - url: /reports/inv-2026-080-cyberstrike-ad-workbench/
         title: An AI Pentest Platform Drives Commodity Tooling Against Portuguese Government Targets
         date: '2026-11-12'
@@ -6422,10 +6617,10 @@ techniques:
       - UTA-2026-024
     url: /techniques/T1078.002/
     mitre_url: https://attack.mitre.org/techniques/T1078/002/
-    report_count: 4
+    report_count: 5
     rule_count: 0
     actor_count: 2
-    score: 4
+    score: 5
   - id: T1078.003
     name: Local Accounts
     tactic: Stealth
@@ -6696,6 +6891,11 @@ techniques:
     tactics:
       - Discovery
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Discovery
+        confidence: MODERATE
       - url: /reports/inv-2026-083-federal-ad-credential-access-rig/
         title: A Credential-Access Rig Aimed at a US Federal Agriculture Department
         date: '2026-11-15'
@@ -6799,10 +6999,10 @@ techniques:
       - n-3-xl
     url: /techniques/T1083/
     mitre_url: https://attack.mitre.org/techniques/T1083/
-    report_count: 17
+    report_count: 18
     rule_count: 2
     actor_count: 6
-    score: 19
+    score: 20
   - id: T1087
     name: Account Discovery
     tactic: Discovery
@@ -6860,6 +7060,11 @@ techniques:
     tactics:
       - Discovery
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Discovery
+        confidence: HIGH
       - url: /reports/inv-2026-083-federal-ad-credential-access-rig/
         title: A Credential-Access Rig Aimed at a US Federal Agriculture Department
         date: '2026-11-15'
@@ -6886,6 +7091,16 @@ techniques:
         tactic: Discovery
         confidence: HIGH
     detections:
+      - url: >-
+          /hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        report_url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        rules: >-
+          PowerShell Script Block Enumerates Admin Accounts SPN Accounts And Privileged Groups Over
+          LDAP (SIGMA, Hunting); Operator Recon Output Files Created In Windows Temp (SIGMA,
+          Hunting)
+        count: 2
       - url: /hunting-detections/inv-2026-083-federal-ad-credential-access-rig-detections
         title: A Credential-Access Rig Aimed at a US Federal Agriculture Department
         date: '2026-11-15'
@@ -6910,10 +7125,10 @@ techniques:
       - UTA-2026-025
     url: /techniques/T1087.002/
     mitre_url: https://attack.mitre.org/techniques/T1087/002/
-    report_count: 5
-    rule_count: 3
+    report_count: 6
+    rule_count: 5
     actor_count: 3
-    score: 8
+    score: 11
   - id: T1087.004
     name: Cloud Account
     tactic: Discovery
@@ -6939,6 +7154,11 @@ techniques:
     tactics:
       - Command and Control
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Command and Control
+        confidence: MODERATE
       - url: /reports/inv-2026-082-agent-platform-command-channel/
         title: A Threat Actor Configured an Enterprise AI-Agent Platform as a Command and Relay Channel
         date: '2026-11-15'
@@ -6998,16 +7218,21 @@ techniques:
       - UTA-2026-024
     url: /techniques/T1090/
     mitre_url: https://attack.mitre.org/techniques/T1090/
-    report_count: 5
+    report_count: 6
     rule_count: 6
     actor_count: 3
-    score: 11
+    score: 12
   - id: T1090.001
     name: Internal Proxy
     tactic: Command and Control
     tactics:
       - Command and Control
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Command and Control
+        confidence: MODERATE
       - url: /reports/inv-2026-083-federal-ad-credential-access-rig/
         title: A Credential-Access Rig Aimed at a US Federal Agriculture Department
         date: '2026-11-15'
@@ -7106,10 +7331,10 @@ techniques:
       - UTA-2026-025
     url: /techniques/T1090.001/
     mitre_url: https://attack.mitre.org/techniques/T1090/001/
-    report_count: 9
+    report_count: 10
     rule_count: 13
     actor_count: 6
-    score: 22
+    score: 23
   - id: T1090.002
     name: External Proxy
     tactic: Command and Control
@@ -7332,6 +7557,11 @@ techniques:
     tactics:
       - Command and Control
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Command and Control
+        confidence: HIGH
       - url: /reports/inv-2026-083-federal-ad-credential-access-rig/
         title: A Credential-Access Rig Aimed at a US Federal Agriculture Department
         date: '2026-11-15'
@@ -7363,6 +7593,15 @@ techniques:
         tactic: Command and Control
         confidence: HIGH
     detections:
+      - url: >-
+          /hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        report_url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        rules: >-
+          PowerShell Script Block Opens A Raw TCP Stream And Runs Each Received Command With Iex
+          (SIGMA, Detection)
+        count: 1
       - url: >-
           /hunting-detections/opendirectory-38-180-16-98-brazil-public-sector-toolkit-20261015-detections
         title: Help Desks to Host Shells Across Brazil's Public Sector
@@ -7435,10 +7674,10 @@ techniques:
       - n-3-xl
     url: /techniques/T1095/
     mitre_url: https://attack.mitre.org/techniques/T1095/
-    report_count: 6
-    rule_count: 18
+    report_count: 7
+    rule_count: 19
     actor_count: 4
-    score: 24
+    score: 26
   - id: T1098
     name: Account Manipulation
     tactic: Persistence
@@ -7820,6 +8059,11 @@ techniques:
     tactics:
       - Command and Control
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Command and Control
+        confidence: HIGH
       - url: /reports/inv-2026-082-agent-platform-command-channel/
         title: A Threat Actor Configured an Enterprise AI-Agent Platform as a Command and Relay Channel
         date: '2026-11-15'
@@ -7941,6 +8185,17 @@ techniques:
         tactic: Command and Control
         confidence: HIGH
     detections:
+      - url: >-
+          /hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        report_url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        rules: >-
+          HKTL_WIN_INV2026084_Meterpreter_MsfTemplateStager_PayloadMarker (YARA, Hunting); Driver
+          Package Files Created In The Public Profile (SIGMA, Hunting); THL HUNT INV-2026-084 Npcap
+          Driver Package Fetch From Operator Staging Path (Tool Staging Indicator) (SURICATA,
+          Hunting)
+        count: 3
       - url: /hunting-detections/inv-2026-082-detections
         title: A Threat Actor Configured an Enterprise AI-Agent Platform as a Command and Relay Channel
         date: '2026-11-15'
@@ -8120,10 +8375,10 @@ techniques:
       - vova75rus
     url: /techniques/T1105/
     mitre_url: https://attack.mitre.org/techniques/T1105/
-    report_count: 24
-    rule_count: 34
+    report_count: 25
+    rule_count: 37
     actor_count: 18
-    score: 58
+    score: 62
   - id: T1106
     name: Native API
     tactic: Execution
@@ -8260,6 +8515,11 @@ techniques:
     tactics:
       - Credential Access
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Credential Access
+        confidence: MODERATE
       - url: /reports/inv-2026-080-cyberstrike-ad-workbench/
         title: An AI Pentest Platform Drives Commodity Tooling Against Portuguese Government Targets
         date: '2026-11-12'
@@ -8312,10 +8572,10 @@ techniques:
       - UTA-2026-019
     url: /techniques/T1110.001/
     mitre_url: https://attack.mitre.org/techniques/T1110/001/
-    report_count: 4
+    report_count: 5
     rule_count: 6
     actor_count: 2
-    score: 10
+    score: 11
   - id: T1110.002
     name: Password Cracking
     tactic: Credential Access
@@ -8346,6 +8606,11 @@ techniques:
     tactics:
       - Credential Access
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Credential Access
+        confidence: HIGH
       - url: /reports/inv-2026-083-federal-ad-credential-access-rig/
         title: A Credential-Access Rig Aimed at a US Federal Agriculture Department
         date: '2026-11-15'
@@ -8411,10 +8676,10 @@ techniques:
       - UTA-2026-025
     url: /techniques/T1110.003/
     mitre_url: https://attack.mitre.org/techniques/T1110/003/
-    report_count: 7
+    report_count: 8
     rule_count: 4
     actor_count: 6
-    score: 11
+    score: 12
   - id: T1110.004
     name: Credential Stuffing
     tactic: Credential Access
@@ -9018,6 +9283,11 @@ techniques:
     tactics:
       - Command and Control
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Command and Control
+        confidence: MODERATE
       - url: /reports/inv-2026-083-federal-ad-credential-access-rig/
         title: A Credential-Access Rig Aimed at a US Federal Agriculture Department
         date: '2026-11-15'
@@ -9134,10 +9404,10 @@ techniques:
       - UTA-2026-025
     url: /techniques/T1132.001/
     mitre_url: https://attack.mitre.org/techniques/T1132/001/
-    report_count: 12
+    report_count: 13
     rule_count: 10
     actor_count: 7
-    score: 22
+    score: 23
   - id: T1132.002
     name: Non-Standard Encoding
     tactic: Command and Control
@@ -10289,6 +10559,11 @@ techniques:
     tactics:
       - Lateral Movement
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Lateral Movement
+        confidence: MODERATE
       - url: /reports/inv-2026-083-federal-ad-credential-access-rig/
         title: A Credential-Access Rig Aimed at a US Federal Agriculture Department
         date: '2026-11-15'
@@ -10315,10 +10590,10 @@ techniques:
       - UTA-2026-025
     url: /techniques/T1210/
     mitre_url: https://attack.mitre.org/techniques/T1210/
-    report_count: 4
+    report_count: 5
     rule_count: 0
     actor_count: 2
-    score: 4
+    score: 5
   - id: T1212
     name: Exploitation for Credential Access
     tactic: Credential Access
@@ -12445,6 +12720,13 @@ techniques:
         tactic: Persistence
         confidence: MODERATE
     detections:
+      - url: >-
+          /hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        report_url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        rules: Pnputil Installs A Driver Package From A User-Writable Path (SIGMA, Hunting)
+        count: 1
       - url: /hunting-detections/cloudsync-assembler-toolkit-91-197-98-188-detections
         title: 'CloudSync: An Assembler''s Intrusion Toolkit'
         date: '2026-08-03'
@@ -12479,9 +12761,9 @@ techniques:
     url: /techniques/T1543.003/
     mitre_url: https://attack.mitre.org/techniques/T1543/003/
     report_count: 11
-    rule_count: 6
+    rule_count: 7
     actor_count: 3
-    score: 17
+    score: 18
   - id: T1547
     name: Boot or Logon Autostart Execution
     tactic: Persistence
@@ -13048,6 +13330,11 @@ techniques:
     tactics:
       - Credential Access
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Credential Access
+        confidence: MODERATE
       - url: /reports/inv-2026-083-federal-ad-credential-access-rig/
         title: A Credential-Access Rig Aimed at a US Federal Agriculture Department
         date: '2026-11-15'
@@ -13079,6 +13366,15 @@ techniques:
         tactic: Credential Access
         confidence: HIGH
     detections:
+      - url: >-
+          /hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        report_url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        rules: >-
+          PowerShell Script Block Surveys Autologon Cmdkey And Windows Vault Credentials Together
+          (SIGMA, Hunting)
+        count: 1
       - url: /hunting-detections/multivector-ecommerce-rce-toolkit-192-3-1-116-detections
         title: 'Enough to Be Dangerous: The Mechanics of an LLM-Assisted Intrusion Campaign'
         date: '2026-07-21'
@@ -13119,16 +13415,40 @@ techniques:
       - n-3-xl
     url: /techniques/T1552.001/
     mitre_url: https://attack.mitre.org/techniques/T1552/001/
-    report_count: 6
-    rule_count: 7
+    report_count: 7
+    rule_count: 8
     actor_count: 6
-    score: 13
+    score: 15
+  - id: T1552.002
+    name: Credentials in Registry
+    tactic: Credential Access
+    tactics:
+      - Credential Access
+    reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Credential Access
+        confidence: MODERATE
+    detections: []
+    actors: []
+    url: /techniques/T1552.002/
+    mitre_url: https://attack.mitre.org/techniques/T1552/002/
+    report_count: 1
+    rule_count: 0
+    actor_count: 0
+    score: 1
   - id: T1552.003
     name: Shell History
     tactic: Credential Access
     tactics:
       - Credential Access
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Credential Access
+        confidence: MODERATE
       - url: /reports/opendirectory-38-180-16-98-brazil-public-sector-toolkit-20261015/
         title: Help Desks to Host Shells Across Brazil's Public Sector
         date: '2026-10-15'
@@ -13138,10 +13458,10 @@ techniques:
     actors: []
     url: /techniques/T1552.003/
     mitre_url: https://attack.mitre.org/techniques/T1552/003/
-    report_count: 1
+    report_count: 2
     rule_count: 0
     actor_count: 0
-    score: 1
+    score: 2
   - id: T1552.004
     name: Private Keys
     tactic: Credential Access
@@ -13256,6 +13576,25 @@ techniques:
     rule_count: 0
     actor_count: 0
     score: 1
+  - id: T1553
+    name: Subvert Trust Controls
+    tactic: Defense Impairment
+    tactics:
+      - Defense Impairment
+    reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Defense Impairment
+        confidence: MODERATE
+    detections: []
+    actors: []
+    url: /techniques/T1553/
+    mitre_url: https://attack.mitre.org/techniques/T1553/
+    report_count: 1
+    rule_count: 0
+    actor_count: 0
+    score: 1
   - id: T1553.002
     name: Code Signing
     tactic: Defense Impairment
@@ -13310,6 +13649,15 @@ techniques:
         tactic: Stealth
         confidence: HIGH
     detections:
+      - url: >-
+          /hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        report_url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        rules: >-
+          Certutil Adds A Certificate To The TrustedPublisher Store From A User-Writable Path
+          (SIGMA, Detection)
+        count: 1
       - url: /hunting-detections/newdouble-clickfix-detections
         title: >-
           FACEIT ClickFix Pages Point CS2 Players to a Script URL That VirusTotal Ties to a
@@ -13325,9 +13673,9 @@ techniques:
     url: /techniques/T1553.004/
     mitre_url: https://attack.mitre.org/techniques/T1553/004/
     report_count: 1
-    rule_count: 1
+    rule_count: 2
     actor_count: 1
-    score: 2
+    score: 3
   - id: T1553.005
     name: Mark-of-the-Web Bypass
     tactic: Defense Impairment
@@ -13437,6 +13785,15 @@ techniques:
         confidence: HIGH
     detections:
       - url: >-
+          /hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        report_url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        rules: >-
+          PowerShell Script Block Surveys Autologon Cmdkey And Windows Vault Credentials Together
+          (SIGMA, Hunting)
+        count: 1
+      - url: >-
           /hunting-detections/opendirectory-13-140-145-210-weblogic-deserialization-telecom-harvester-20260817-detections
         title: Carrier Credential Harvesting Through a Customer's Router
         date: '2026-08-18'
@@ -13449,9 +13806,9 @@ techniques:
     url: /techniques/T1555/
     mitre_url: https://attack.mitre.org/techniques/T1555/
     report_count: 4
-    rule_count: 1
+    rule_count: 2
     actor_count: 2
-    score: 5
+    score: 6
   - id: T1555.003
     name: Credentials from Web Browsers
     tactic: Credential Access
@@ -13568,6 +13925,11 @@ techniques:
     tactics:
       - Credential Access
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Credential Access
+        confidence: HIGH
       - url: /reports/opendirectory-45-130-148-125-20260430/
         title: AdaptixC2 Open Directory Exposure (45.130.148.125)
         date: '2026-04-30'
@@ -13578,10 +13940,10 @@ techniques:
       - UTA-2026-006
     url: /techniques/T1555.004/
     mitre_url: https://attack.mitre.org/techniques/T1555/004/
-    report_count: 1
+    report_count: 2
     rule_count: 0
     actor_count: 1
-    score: 1
+    score: 2
   - id: T1555.005
     name: Password Managers
     tactic: Credential Access
@@ -13646,12 +14008,24 @@ techniques:
       - Credential Access
       - Collection
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Credential Access
+        confidence: MODERATE
       - url: /reports/inv-2026-083-federal-ad-credential-access-rig/
         title: A Credential-Access Rig Aimed at a US Federal Agriculture Department
         date: '2026-11-15'
         tactic: Credential Access
         confidence: HIGH
     detections:
+      - url: >-
+          /hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        report_url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        rules: Inveigh Capture Files Created In A Public Profile Folder (SIGMA, Hunting)
+        count: 1
       - url: /hunting-detections/inv-2026-083-federal-ad-credential-access-rig-detections
         title: A Credential-Access Rig Aimed at a US Federal Agriculture Department
         date: '2026-11-15'
@@ -13662,9 +14036,36 @@ techniques:
       - UTA-2026-025
     url: /techniques/T1557.001/
     mitre_url: https://attack.mitre.org/techniques/T1557/001/
+    report_count: 2
+    rule_count: 2
+    actor_count: 1
+    score: 4
+  - id: T1557.002
+    name: ARP Cache Poisoning
+    tactic: Credential Access
+    tactics:
+      - Credential Access
+      - Collection
+    reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Credential Access
+        confidence: MODERATE
+    detections:
+      - url: >-
+          /hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        report_url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        rules: Bettercap Man-In-The-Middle Modules Started From The Command Line (SIGMA, Detection)
+        count: 1
+    actors: []
+    url: /techniques/T1557.002/
+    mitre_url: https://attack.mitre.org/techniques/T1557/002/
     report_count: 1
     rule_count: 1
-    actor_count: 1
+    actor_count: 0
     score: 2
   - id: T1558.001
     name: Golden Ticket
@@ -13691,6 +14092,11 @@ techniques:
     tactics:
       - Credential Access
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Credential Access
+        confidence: MODERATE
       - url: /reports/inv-2026-083-federal-ad-credential-access-rig/
         title: A Credential-Access Rig Aimed at a US Federal Agriculture Department
         date: '2026-11-15'
@@ -13729,16 +14135,21 @@ techniques:
       - UTA-2026-025
     url: /techniques/T1558.003/
     mitre_url: https://attack.mitre.org/techniques/T1558/003/
-    report_count: 4
+    report_count: 5
     rule_count: 2
     actor_count: 2
-    score: 6
+    score: 7
   - id: T1558.004
     name: AS-REP Roasting
     tactic: Credential Access
     tactics:
       - Credential Access
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Credential Access
+        confidence: HIGH
       - url: /reports/opendirectory-45-130-148-125-20260430/
         title: AdaptixC2 Open Directory Exposure (45.130.148.125)
         date: '2026-04-30'
@@ -13749,10 +14160,10 @@ techniques:
       - UTA-2026-006
     url: /techniques/T1558.004/
     mitre_url: https://attack.mitre.org/techniques/T1558/004/
-    report_count: 1
+    report_count: 2
     rule_count: 0
     actor_count: 1
-    score: 1
+    score: 2
   - id: T1559
     name: Inter-Process Communication
     tactic: Execution
@@ -14542,6 +14953,11 @@ techniques:
     tactics:
       - Command and Control
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Command and Control
+        confidence: MODERATE
       - url: /reports/inv-2026-082-agent-platform-command-channel/
         title: A Threat Actor Configured an Enterprise AI-Agent Platform as a Command and Relay Channel
         date: '2026-11-15'
@@ -14613,6 +15029,13 @@ techniques:
         tactic: Command and Control
         confidence: HIGH
     detections:
+      - url: >-
+          /hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        report_url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        rules: HKTL_GEN_INV2026084_Chisel_GoTunnel_UpstreamBuild (YARA, Hunting)
+        count: 1
       - url: /hunting-detections/inv-2026-082-detections
         title: A Threat Actor Configured an Enterprise AI-Agent Platform as a Command and Relay Channel
         date: '2026-11-15'
@@ -14722,10 +15145,10 @@ techniques:
       - vova75rus
     url: /techniques/T1572/
     mitre_url: https://attack.mitre.org/techniques/T1572/
-    report_count: 14
-    rule_count: 27
+    report_count: 15
+    rule_count: 28
     actor_count: 16
-    score: 41
+    score: 43
   - id: T1573
     name: Encrypted Channel
     tactic: Command and Control
@@ -14918,6 +15341,11 @@ techniques:
     tactics:
       - Command and Control
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Command and Control
+        confidence: HIGH
       - url: /reports/inv-2026-083-federal-ad-credential-access-rig/
         title: A Credential-Access Rig Aimed at a US Federal Agriculture Department
         date: '2026-11-15'
@@ -14954,6 +15382,15 @@ techniques:
         tactic: Command and Control
         confidence: HIGH
     detections:
+      - url: >-
+          /hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        report_url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        rules: >-
+          MAL_WIN_INV2026084_Sliver_ProtobufReflectionNames_GoImplant (YARA, Detection);
+          MAL_WIN_INV2026084_Sliver_MasqueradedGvisorModuleRoot_PlainBuild (YARA, Hunting)
+        count: 2
       - url: /hunting-detections/new-files-found-20260408-detections
         title: OpenStrike Expanded Toolkit — 106 New Files (2026-04-08)
         date: '2026-04-08'
@@ -14977,10 +15414,10 @@ techniques:
       - UTA-2026-025
     url: /techniques/T1573.002/
     mitre_url: https://attack.mitre.org/techniques/T1573/002/
-    report_count: 7
-    rule_count: 2
+    report_count: 8
+    rule_count: 4
     actor_count: 8
-    score: 9
+    score: 12
   - id: T1574.001
     name: DLL
     tactic: Stealth
@@ -15703,6 +16140,11 @@ techniques:
     tactics:
       - Resource Development
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Resource Development
+        confidence: HIGH
       - url: /reports/inv-2026-080-cyberstrike-ad-workbench/
         title: An AI Pentest Platform Drives Commodity Tooling Against Portuguese Government Targets
         date: '2026-11-12'
@@ -15780,10 +16222,10 @@ techniques:
       - n-3-xl
     url: /techniques/T1588.002/
     mitre_url: https://attack.mitre.org/techniques/T1588/002/
-    report_count: 10
+    report_count: 11
     rule_count: 2
     actor_count: 9
-    score: 12
+    score: 13
   - id: T1588.003
     name: Code Signing Certificates
     tactic: Resource Development
@@ -16431,6 +16873,25 @@ techniques:
     rule_count: 0
     actor_count: 5
     score: 6
+  - id: T1608.002
+    name: Upload Tool
+    tactic: Resource Development
+    tactics:
+      - Resource Development
+    reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Resource Development
+        confidence: HIGH
+    detections: []
+    actors: []
+    url: /techniques/T1608.002/
+    mitre_url: https://attack.mitre.org/techniques/T1608/002/
+    report_count: 1
+    rule_count: 0
+    actor_count: 0
+    score: 1
   - id: T1608.003
     name: Install Digital Certificate
     tactic: Resource Development
@@ -16613,6 +17074,11 @@ techniques:
     tactics:
       - Stealth
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        tactic: Stealth
+        confidence: MODERATE
       - url: /reports/inv-2026-083-federal-ad-credential-access-rig/
         title: A Credential-Access Rig Aimed at a US Federal Agriculture Department
         date: '2026-11-15'
@@ -16684,6 +17150,13 @@ techniques:
         tactic: Stealth
         confidence: HIGH
     detections:
+      - url: >-
+          /hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        report_url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        rules: SUSP_WIN_INV2026084_Meterpreter_ReflectiveStub_EmbeddedDll (YARA, Hunting)
+        count: 1
       - url: /hunting-detections/inv-2026-083-federal-ad-credential-access-rig-detections
         title: A Credential-Access Rig Aimed at a US Federal Agriculture Department
         date: '2026-11-15'
@@ -16799,10 +17272,10 @@ techniques:
       - vova75rus
     url: /techniques/T1620/
     mitre_url: https://attack.mitre.org/techniques/T1620/
-    report_count: 14
-    rule_count: 23
+    report_count: 15
+    rule_count: 24
     actor_count: 13
-    score: 37
+    score: 39
   - id: T1622
     name: Debugger Evasion
     tactic: Stealth

@@ -11,6 +11,14 @@ families:
       BishopFox's open-source adversary emulation framework, found deployed as a live C2 by more
       than one operator.
     reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        detection_url: >-
+          /hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections
+        ioc_url: >-
+          /ioc-feeds/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-iocs.json
+        stix_url: /stix/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116.json
       - url: /reports/sliver-c2-windows-postex-staging-193-233-202-17/
         title: Sliver C2 Windows Post-Exploitation Staging, 193.233.202.17
         date: '2026-09-07'
@@ -24,6 +32,15 @@ families:
         ioc_url: /ioc-feeds/sliver-open-directory-iocs.json
         stix_url: /stix/sliver-open-directory.json
     detections:
+      - url: >-
+          /hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        report_url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        label: Sliver
+        rules:
+          - MAL_WIN_INV2026084_Sliver_ProtobufReflectionNames_GoImplant
+          - MAL_WIN_INV2026084_Sliver_MasqueradedGvisorModuleRoot_PlainBuild
       - url: /hunting-detections/sliver-c2-windows-postex-staging-193-233-202-17-detections
         title: Sliver C2 Windows Post-Exploitation Staging, 193.233.202.17
         date: '2026-09-07'
@@ -48,8 +65,8 @@ families:
       - UTA-2026-024
     tooling_labels:
       - Sliver
-    report_count: 2
-    rule_count: 6
+    report_count: 3
+    rule_count: 8
     feed_count: 0
     actor_count: 2
   - name: Cobalt Strike
@@ -1587,8 +1604,24 @@ families:
     summary: >-
       The open-source TCP/UDP tunnel, the single most shared piece of tooling across the actors
       tracked here.
-    reports: []
-    detections: []
+    reports:
+      - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        detection_url: >-
+          /hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections
+        ioc_url: >-
+          /ioc-feeds/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-iocs.json
+        stix_url: /stix/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116.json
+    detections:
+      - url: >-
+          /hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections
+        title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
+        date: '2026-11-17'
+        report_url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+        label: Chisel
+        rules:
+          - HKTL_GEN_INV2026084_Chisel_GoTunnel_UpstreamBuild
     feeds: []
     actors:
       - UTA-2026-006
@@ -1598,8 +1631,8 @@ families:
       - UTA-2026-025
     tooling_labels:
       - chisel
-    report_count: 0
-    rule_count: 0
+    report_count: 1
+    rule_count: 1
     feed_count: 0
     actor_count: 5
   - name: revsocks
@@ -2086,6 +2119,11 @@ unmapped:
       (Potato suite / Rubeus / SharpSuccessor / webshells) + bespoke Flask C2
     where:
       - feed flaskc2-postex-toolkit-67-215-232-25-iocs.json
+  - label: Metasploit
+    where:
+      - >-
+        detection
+        opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections
   - label: Multi-family (8 active operator cases)
     where:
       - feed ai-agent-frameworks-2026-05-23-iocs.json
@@ -2155,6 +2193,11 @@ unmapped:
   - label: Sliver (BishopFox) beacon, plus an EtherRAT-class Node.js bot with Ethereum-resolved C2
     where:
       - feed sliver-c2-windows-postex-staging-193-233-202-17-iocs.json
+  - label: >-
+      Sliver implants (8 builds, 7 dial the case host, 1 internal TCP pivot), Metasploit Meterpreter
+      stagers (6), PowerShell C2 scripts
+    where:
+      - feed opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-iocs.json
   - label: SnakeYAML Deserialization Gadget (CVE-2022-1471 family)
     where:
       - detection multivector-ecommerce-rce-toolkit-192-3-1-116-detections

@@ -5,9 +5,9 @@
     "report_date": "2026-11-16",
     "analyst": "The Hunters Ledger",
     "confidence": "HIGH",
-    "tlp": "AMBER+STRICT",
+    "tlp": "CLEAR",
     "slug": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
-    "notes": "Pre-publication. Operator-side indicators only. No victim address, host name, account, credential, organisation name or abbreviation is in this feed. Network values are not defanged (machine-readable). Hash-only rows are marked as listed, not computed. Not checked: operator reuse of any hash, key or UUID on other hosts; full values of the age keys of the garbled builds; the Npcap vendor-style certificate files."
+    "notes": "Operator-side indicators only. No victim address, host name, account, credential, organisation name or abbreviation is in this feed. Network values are not defanged (machine-readable). Hash-only rows are marked as listed, not computed. Not checked: the configuration and certificate chain of the Sliver build first listed on 2026-11-28 (s.exe, 17,812,480 bytes), which is listed here but not analysed; operator reuse of any hash, key or UUID on other hosts; full values of the age keys of the garbled builds; the Npcap vendor-style certificate files."
   },
   "file_hashes": {
     "sha256": [
@@ -57,6 +57,12 @@
         "value": "0d65479e7522efaa1ee8c83b87e86298f70305b0ae10d5f3865f1366ef683be6",
         "filename": "esxi_implant",
         "type": "Sliver HTTPS implant, garbled Linux ELF",
+        "confidence": "HIGH"
+      },
+      {
+        "value": "70fd4acaa0b1ffa3513979e1e4ad6824e9d8c46819302281e2c17d288add9946",
+        "filename": "s.exe",
+        "type": "Sliver implant, Windows build (Go PE); first listed 2026-11-28, not analysed",
         "confidence": "HIGH"
       },
       {

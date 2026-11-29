@@ -1,17 +1,18 @@
 ---
 title: "A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged"
 date: '2026-11-17'
+last_updated: '2026-12-02'
+revisions:
+  - date: '2026-12-02'
+    note: "I reworded the basis for the same-label domain being distinct from the vendor's domain: the registration-date gap and the separate Cloudflare name-server pairs carry it, and registrar, privacy service and mail setup are not counted."
 layout: post
 permalink: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+thumbnail: /assets/images/cards/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116.png
 hide: true
-unlisted: true
-sitemap: false
-preview_cover_label: "AD Intrusion"   # preview only: header cover while the catalog entry is parked; drop at go-live
-preview_severity: high
 category: "Active Directory Intrusion"
 description: "An operator ran Sliver and Metasploit sessions on four servers of a Pakistani university, read its whole directory through one valid account, held 328,942 rows of the university's records and staged a public VMware ESXi exploit with scanners aimed at the university's own range."
 detection_page: /hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/
-ioc_feed: /ioc-feeds/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-iocs.json
+ioc_feed: /ioc-feeds/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
 detection_sections:
   - label: "YARA Rules"
     anchor: "#yara-rules"
@@ -47,10 +48,11 @@ figure_nav:
         anchor: "#7-working-from-inside-the-perimeter"
       - label: "ESXi path"
         anchor: "#6-the-esxi-path-staged-and-aimed-not-shown-used"
+stix_bundle: /stix/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116.json
 ---
 
 **Campaign Identifier:** OpenDirectory-Sliver-AD-Intrusion-169[.]58[.]165[.]63<br>
-**Last Updated:** November 29, 2026<br>
+**Last Updated:** December 2, 2026<br>
 **Threat Level:** HIGH
 
 > **Risk vs. Campaign Threat Level:** The toolkit itself scores MEDIUM, 6.1 out of 10, because almost all of it is public tooling that existing detections already see (Section 2). The campaign is HIGH because of where it sat: authenticated access inside a university's network, its whole directory read, 328,942 rows of the university's records on the operator's server, and an ESXi attack path staged against the university's own address range while the server was still running on 16 November 2026.
@@ -67,7 +69,7 @@ An operator I cannot name worked inside a Pakistani university's Windows estate 
 - The operator worked from inside the perimeter. Tools were requested from the operator's server by an address registered to the university's own research network, and one implant was built to call a parent inside the university rather than the internet. Most monitoring watches the edge for outside threats, and this operator was positioned not to look like one.
 - The university's records were in the operator's hands. The server held 328,942 rows from five university tables (rows, not people), covering admissions, alumni, degrees and staff records. When and by what route those rows reached the server is not shown.
 - The virtualisation layer looks like the next target. The operator staged a public exploit for an ESXi flaw from 2021, with scanners aimed at the university's range, but nothing I hold shows it fired at any host. My own read, set out with what leaves it open in Section 14, is that this has the shape of the extortion operations hitting universities this year.
-- The operator's side was still running at the latest observation, on 16 November 2026: new listeners opened, new files were served the day before, and a poller kept writing its log.
+- The operator's side was still running when the server was collected on 16 November 2026: new listeners opened, new files were served the day before, and a poller kept writing its log. At the latest observation, on 28 November, the server was serving a new Sliver build that calls the same address, so the operator was still building implants twelve days later.
 - The first move for any organisation is to look inside the network: for internal hosts that reached the operator's server, for one ordinary account reading the whole directory, and for hypervisors whose SLP service is reachable from the internal network.
 
 From here I grade how far the operator got on each part of the university's estate, walk the attack chain, take the toolkit apart, and give the indicators and 23 detection rules a defender can use now. No named actor is tied to this operator, and I hold no victim-side telemetry, so everything here comes from the operator's own files and server.
@@ -125,7 +127,7 @@ A log can say "accepted" for names that do not exist because two parts work toge
 
 I read the acceptances as a guest-session mapping at MODERATE, because the guest flag on these sessions was not observed. A university resetting 3,804 accounts on the strength of that log would be acting on the operator's mistake.
 
-Whether access continues is unknown. The latest host output is from 2026-11-05. The latest event tied to the university's network is the run of tool requests on 2026-11-07 and 11-08 from the address registered to its research network (Section 7), which shows delivery to that address and not execution. The operator's server was still running on 2026-11-16, and nothing I hold says whether any implant was beaconing from inside V-01 then.
+Whether access continues is unknown. The latest host output is from 2026-11-05. The latest event tied to the university's network is the run of tool requests on 2026-11-07 and 11-08 from the address registered to its research network (Section 7), which shows delivery to that address and not execution. The operator's server was still running on 2026-11-16 and was serving a new implant build on 2026-11-28, and nothing I hold says whether any implant was beaconing from inside V-01 at either date.
 
 A second directory on the same server, on port 8091, listed 157 further file names in October whose bytes were never obtainable. A few of those names hint at other organisations. Their relation to V-01, to this operator and to any other victim is unresolved, and I hold that reading at LOW, so there is no second victim row.
 
@@ -203,7 +205,7 @@ My read is that both fit an operator trying to look like part of the inside. I h
 {: .hl-tier-2}
 {: .hl-tab-timeline}
 
-The operator ran Sliver on its server for about eleven weeks before the university activity of early November, and the hands-on window that followed is short. What the server was used for before November is not shown. The university-side commands all date to 5 November 2026; the tool staging runs from 7 to 15 November; and the server was still changing on 16 November.
+The operator ran Sliver on its server for about eleven weeks before the university activity of early November, and the hands-on window that followed is short. What the server was used for before November is not shown. The university-side commands all date to 5 November 2026; the tool staging runs from 7 to 15 November; the server was still changing on 16 November; and a new implant build was on it on 28 November.
 
 Three clocks are in play. Times from the operator server's own logs are on its clock, about UTC+1 (measured once, on 16 November). Capture times are on the capture host's clock, about UTC+5. Times marked UTC come from registries, certificates and public scanners. First-served times are the earliest a file is shown on the server, not when it was created or uploaded.
 
@@ -241,6 +243,8 @@ Three clocks are in play. Times from the operator server's own logs are on its c
 | 2026-11-16 08:15:38 UTC | A public scanner records a NimPlant C2 server banner on port 8445 |
 | 2026-11-16 18:42:02 UTC | The poller's log is last modified, at 404,334 bytes |
 | 2026-11-16 20:58:45 UTC | A full-port sweep finds 35 ports open, six of them new since 14 November (including 4446, 8091 and 8445); port 8091 no longer serves its old listing |
+| 2026-11-25 | A public malware repository first sees a new Windows Sliver build of 17,812,480 bytes, the same size as `sp.exe`; its sandbox runs record it contacting the operator server |
+| 2026-11-28 | An open-directory monitor first lists that build on port 8080, the one file added to that directory since 16 November and the latest observation of the server |
 
 ## 9. Technical Teardown: The Operator's Toolkit
 {: .hl-tier-3}
@@ -408,7 +412,7 @@ Two full-port sweeps, on 14 and 16 November, found 36 distinct ports open betwee
 
 The server fronts a domain, `cytomate[.]xyz`, with one subdomain, `breach[.]cytomate[.]xyz`. The domain was registered on 12 September 2026 at Namecheap behind a privacy service, sits behind Cloudflare name servers, and gained an apex-and-wildcard public certificate 40 minutes after registration and a second on 28 September. The operator server itself presented the domain's Cloudflare Origin Certificate (SHA-256 `8c7500fae71e868abbb1c9d545419535b4ad6b4c1c9b7d20ab32ac270a89f047`) on port 443 from 14 September to 27 October 2026. An origin certificate is installed by whoever controls the origin, so together with the decoy page on the same host it makes the domain operator-controlled infrastructure, at HIGH.
 
-The name matches a real offensive-security vendor based in Qatar, whose publicly associated domain is a different one, `cytomate[.]net`, registered in 2020. I hold at HIGH that the .xyz domain is a same-label name distinct from that domain: the age, registrar, mail setup and history all differ. Who owns the .xyz name is not established. Whether the vendor has any role in it I could not establish, and that judgment is INSUFFICIENT. Nothing collected separates impersonation by the operator, a secondary or demonstration domain of the vendor's, or borrowed branding by an independent team.
+The name matches a real offensive-security vendor based in Qatar, whose publicly associated domain is a different one, `cytomate[.]net`, registered in 2020. I hold at HIGH that the .xyz domain is a same-label name distinct from that domain: it was registered in September 2026 against 2020, and the two sit in different Cloudflare name-server pairs, so no shared control artifact joins them. The registrar, the privacy service and the mail setup differ as well, but those are provider facts and I do not count them. Who owns the .xyz name is not established. Whether the vendor has any role in it I could not establish, and that judgment is INSUFFICIENT. Nothing collected separates impersonation by the operator, a secondary or demonstration domain of the vendor's, or borrowed branding by an independent team.
 
 The domain's own history names no one. Its WHOIS record has been privacy-withheld without a break since creation, one record in all, and the masked registrant email sits on about one domain, so it pivots nowhere; no registrant or person can be named. In DNS it sat on the registrar's parking for about an hour on 12 September, then on Cloudflare alone through 16 November, and passive DNS never shows an origin address. The scanning platform's certificate history is therefore the only source that places the origin certificate on the operator server. `breach[.]cytomate[.]xyz` resolved to Cloudflare 28 times between 30 September and 2 November.
 
@@ -419,6 +423,10 @@ Four Linux Sliver samples in public sandboxes, first submitted from 29 September
 ### Liveness on 16 November
 
 The operator's side of the server was still current on 16 November 2026. Its Inveigh poller was still writing its log, which had grown from 6,811 lines on 14 November to 8,105 lines on 16 November and was last modified at 18:42:02 UTC, at 404,334 bytes. The day before, two new stagers had been served. Between the two sweeps six ports opened (1086, 4446, 8081, 8091, 8445 and 8446) and one closed (9443). A running poller and changing listeners show a live server, not a person at the keyboard or a live channel into the university. No traffic was sent to any C2 port, so whether any implant was beaconing then is NOT CHECKED.
+
+### Liveness on 28 November
+
+The server was still in use twelve days after collection. On 28 November an open-directory monitor listed one new file on port 8080, the only file added to that directory since 16 November: a Windows Sliver build of 17,812,480 bytes (SHA-256 `70fd4acaa0b1ffa3513979e1e4ad6824e9d8c46819302281e2c17d288add9946`). A public malware repository first saw it on 25 November, 37 of 71 engines flag it, two Sliver YARA rules match it, and its sandbox runs record it contacting the operator server. It is the same size as `sp.exe`, the plain mTLS build. I did not analyse it, so whether it carries the same certificate authority, the same configuration or a new implant name is NOT CHECKED, and it is not counted among the eight builds in Section 9. It shows the operator still building and staging Sliver implants on this server at the end of November; it does not show a new victim, a new capability or that the build ran anywhere.
 
 ### What the pivots found, and what is not checked
 
@@ -502,9 +510,9 @@ No technique is mapped for initial access, which is not identified, for persiste
 {: .hl-tier-2}
 {: .hl-tab-indicators}
 
-The indicators for this case are operator-side only: the operator's server and front, the files they built or staged, and the certificates and keys inside their builds. No university value is in the feed, since I name no victim. The full machine-readable set is the IOC feed, [`opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-iocs.json`](/ioc-feeds/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-iocs.json). It carries 59 operator-side indicator entries: 28 SHA-256 file hashes, 1 IPv4 address, 2 domains, 6 URLs, 13 host-and-port endpoints and 9 certificate values.
+The indicators for this case are operator-side only: the operator's server and front, the files they built or staged, and the certificates and keys inside their builds. No university value is in the feed, since I name no victim. The full machine-readable set is the IOC feed, [`opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-iocs.json`](/ioc-feeds/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-iocs.json). It carries 60 operator-side indicator entries: 29 SHA-256 file hashes, 1 IPv4 address, 2 domains, 6 URLs, 13 host-and-port endpoints and 9 certificate values.
 
-Nine of the 28 hashes are files the directory listed but no one could obtain, so those hashes come from the listing and are marked LOW. A separate hunt-only bucket in the feed holds 22 values that must never be blocked or that only make sense as hunting keys: the two shared Cloudflare addresses, the host's TLS fingerprint, the Sliver signing and age keys, the Meterpreter payload UUID and XOR key, the six listed driver hashes and the operator's working folders on victim hosts. The stock Chisel builds are left out of the block set, because their hashes match anyone using the public tool. A short set worth acting on first:
+Nine of the 29 hashes are files the directory listed but no one could obtain, so those hashes come from the listing and are marked LOW. A separate hunt-only bucket in the feed holds 22 values that must never be blocked or that only make sense as hunting keys: the two shared Cloudflare addresses, the host's TLS fingerprint, the Sliver signing and age keys, the Meterpreter payload UUID and XOR key, the six listed driver hashes and the operator's working folders on victim hosts. The stock Chisel builds are left out of the block set, because their hashes match anyone using the public tool. A short set worth acting on first:
 
 | Indicator | What it is | Confidence | Action |
 |---|---|---|---|
@@ -624,7 +632,7 @@ The case rests on the operator's own files and server: its builds, scripts, logs
 | The 157 names once listed on port 8091 suggest further tooling whose relation to the university, this operator and other victims is unresolved | LOW | The file bytes, or an administrator or tenancy record for the server |
 | No prior public reporting on this host, front or campaign in the search forms whose controls passed | MODERATE | A report on the host found in the IP-string, page-title or certificate forms, which are NOT CHECKED |
 | Motive: financial gain leads, with collection for a sponsor also live | LOW | A ransom demand, leak listing or sale tied to the university's tables; or a tasking record for a sponsor |
-| My assessment, not a finding: an extortion-type operation that may have been stopped before an ESXi objective | No confidence label: an unsettled read, held as my own | A ransom demand, leak listing or sale tied to the university's tables would raise it; an engagement record would end it |
+| My assessment, not a finding: an extortion-type operation that may have been stopped before an ESXi objective | LOW, resting on the same evidence as the motive call; held as my own read | A ransom demand, leak listing or sale tied to the university's tables would raise it; an engagement record would end it |
 
 ### The alternative I could not kill
 
@@ -641,6 +649,7 @@ The most credible alternative to my working judgment is an authorised engagement
 - The bytes of the 157 port-8091 names and of 25 further listed files are not obtainable.
 - Beacon intervals, jitter and proxy settings of every Sliver build, `vmupd.exe`'s HTTP profile and any WireGuard configuration are not recovered; the garbled builds' C2 has no second-method confirmation.
 - The two `Insecure-EV` certificate files were never parsed.
+- The Sliver build first listed on 28 November was not analysed (Section 10).
 - The comparison with reported university intrusions did not cover local-language news or national advisories in Pakistan, and reporting on the 2026 wave names almost no tradecraft.
 
 ## 17. References

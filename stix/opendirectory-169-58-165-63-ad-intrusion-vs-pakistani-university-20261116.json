@@ -1,0 +1,2775 @@
+{
+    "type": "bundle",
+    "id": "bundle--8ef24d6f-ffbd-4dd6-b199-913e5c18f675",
+    "objects": [
+        {
+            "type": "identity",
+            "spec_version": "2.1",
+            "id": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.236978Z",
+            "modified": "2026-11-17T13:58:43.236978Z",
+            "name": "The Hunters Ledger",
+            "identity_class": "organization"
+        },
+        {
+            "type": "marking-definition",
+            "spec_version": "2.1",
+            "id": "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9",
+            "created": "2017-01-20T00:00:00.000Z",
+            "definition_type": "tlp",
+            "name": "TLP:WHITE",
+            "definition": {
+                "tlp": "white"
+            }
+        },
+        {
+            "type": "ipv4-addr",
+            "spec_version": "2.1",
+            "id": "ipv4-addr--14428350-4501-540a-82d0-88d1b6d6f45e",
+            "value": "169.58.165.63"
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--94814bee-751f-5043-ba10-70dc69bcd256",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.237601Z",
+            "modified": "2026-11-17T13:58:43.237601Z",
+            "name": "ipv4: 169.58.165.63",
+            "description": "Operator host: Sliver C2 (mTLS 31337, HTTPS 8000), Meterpreter stager and stageless callbacks, PowerShell loop C2, open-directory file server (8080, 8444, 9002). VT: AS51167 Contabo GmbH. | LOW: single dedicated address. Do not block the hosting provider AS or the /16.",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "[ipv4-addr:value = '169.58.165.63']",
+            "pattern_type": "stix",
+            "pattern_version": "2.1",
+            "valid_from": "2026-11-17T00:00:00Z",
+            "confidence": 95,
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_opencti_detection": true,
+            "x_opencti_main_observable_type": "IPv4-Addr",
+            "x_opencti_score": 95
+        },
+        {
+            "type": "domain-name",
+            "spec_version": "2.1",
+            "id": "domain-name--2c9bd497-286e-5ed2-a272-f0f05b8ad12c",
+            "value": "breach.cytomate.xyz"
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--9d056971-9c28-5592-b74f-d3f2d7400994",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.241035Z",
+            "modified": "2026-11-17T13:58:43.241035Z",
+            "name": "domain: breach.cytomate.xyz",
+            "description": "w2-infra-report.md section 2 row 7 and section 3 | LOW: operator-controlled zone, resolves behind Cloudflare; block the name, never the Cloudflare addresses",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "[domain-name:value = 'breach.cytomate.xyz']",
+            "pattern_type": "stix",
+            "pattern_version": "2.1",
+            "valid_from": "2026-11-17T00:00:00Z",
+            "confidence": 60,
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_opencti_detection": true,
+            "x_opencti_main_observable_type": "Domain-Name",
+            "x_opencti_score": 60
+        },
+        {
+            "type": "domain-name",
+            "spec_version": "2.1",
+            "id": "domain-name--f641319c-287f-5b42-8500-4fcf73329c6c",
+            "value": "cytomate.xyz"
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--2c846890-83ff-58c7-995e-02fbff9dd4c2",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.242197Z",
+            "modified": "2026-11-17T13:58:43.242197Z",
+            "name": "domain: cytomate.xyz",
+            "description": "w2-infra-report.md section 3 and section 2 rows 1, 3, 5, 6 | LOW: operator-controlled zone, resolves behind Cloudflare; block the name, never the Cloudflare addresses",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "[domain-name:value = 'cytomate.xyz']",
+            "pattern_type": "stix",
+            "pattern_version": "2.1",
+            "valid_from": "2026-11-17T00:00:00Z",
+            "confidence": 80,
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_opencti_detection": true,
+            "x_opencti_main_observable_type": "Domain-Name",
+            "x_opencti_score": 80
+        },
+        {
+            "type": "url",
+            "spec_version": "2.1",
+            "id": "url--30163b6e-2f0c-5d6e-807a-6bd2dd32415e",
+            "value": "http://169.58.165.63/o/out"
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--da41a079-d5b9-5069-978a-d111d01b4973",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.242622Z",
+            "modified": "2026-11-17T13:58:43.242622Z",
+            "name": "url: http://169.58.165.63/o/out",
+            "description": "w1-actions.jsonl row loop.ps1",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "[url:value = 'http://169.58.165.63/o/out']",
+            "pattern_type": "stix",
+            "pattern_version": "2.1",
+            "valid_from": "2026-11-17T00:00:00Z",
+            "confidence": 80,
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_opencti_detection": true,
+            "x_opencti_main_observable_type": "Url",
+            "x_opencti_score": 80
+        },
+        {
+            "type": "url",
+            "spec_version": "2.1",
+            "id": "url--3448c8f5-1590-5bfb-bf74-30e1935a8dda",
+            "value": "http://169.58.165.63/t/cmd"
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--094aa6c5-e5da-5fe6-a226-08db98346b8c",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.243265Z",
+            "modified": "2026-11-17T13:58:43.243265Z",
+            "name": "url: http://169.58.165.63/t/cmd",
+            "description": "w1-actions.jsonl row loop.ps1",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "[url:value = 'http://169.58.165.63/t/cmd']",
+            "pattern_type": "stix",
+            "pattern_version": "2.1",
+            "valid_from": "2026-11-17T00:00:00Z",
+            "confidence": 80,
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_opencti_detection": true,
+            "x_opencti_main_observable_type": "Url",
+            "x_opencti_score": 80
+        },
+        {
+            "type": "url",
+            "spec_version": "2.1",
+            "id": "url--0c1187d2-b045-5794-b991-94664c389cc1",
+            "value": "http://169.58.165.63:8444/npcap131/"
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--d6fb6655-ffec-5282-8def-6fb5629c144b",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.243675Z",
+            "modified": "2026-11-17T13:58:43.243675Z",
+            "name": "url: http://169.58.165.63:8444/npcap131/",
+            "description": "w1-actions.jsonl rows npcap_install.bat, npcap_cert.bat",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "[url:value = 'http://169.58.165.63:8444/npcap131/']",
+            "pattern_type": "stix",
+            "pattern_version": "2.1",
+            "valid_from": "2026-11-17T00:00:00Z",
+            "confidence": 80,
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_opencti_detection": true,
+            "x_opencti_main_observable_type": "Url",
+            "x_opencti_score": 80
+        },
+        {
+            "type": "url",
+            "spec_version": "2.1",
+            "id": "url--8b75a55a-1e37-50fb-be06-1833ec4ccef8",
+            "value": "https://169.58.165.63:8000"
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--df0eff89-7256-53b3-8ef0-2a665e5756a3",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.244132Z",
+            "modified": "2026-11-17T13:58:43.244132Z",
+            "name": "url: https://169.58.165.63:8000",
+            "description": "Sliver HTTPS C2 string (vmupd.exe plaintext, re-read on FlareVM 2026-11-16)",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "[url:value = 'https://169.58.165.63:8000']",
+            "pattern_type": "stix",
+            "pattern_version": "2.1",
+            "valid_from": "2026-11-17T00:00:00Z",
+            "confidence": 80,
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_opencti_detection": true,
+            "x_opencti_main_observable_type": "Url",
+            "x_opencti_score": 80
+        },
+        {
+            "type": "url",
+            "spec_version": "2.1",
+            "id": "url--aa22a1e5-1685-5e63-839f-102371648525",
+            "value": "mtls://169.58.165.63:31337"
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--b8cf8bdc-7d81-58f5-9153-502937f017dc",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.244735Z",
+            "modified": "2026-11-17T13:58:43.244735Z",
+            "name": "url: mtls://169.58.165.63:31337",
+            "description": "Plaintext string in sp.exe, re-read on FlareVM 2026-11-16",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "[url:value = 'mtls://169.58.165.63:31337']",
+            "pattern_type": "stix",
+            "pattern_version": "2.1",
+            "valid_from": "2026-11-17T00:00:00Z",
+            "confidence": 80,
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_opencti_detection": true,
+            "x_opencti_main_observable_type": "Url",
+            "x_opencti_score": 80
+        },
+        {
+            "type": "url",
+            "spec_version": "2.1",
+            "id": "url--009414cd-8a8b-5a08-803d-0dabfde5362c",
+            "value": "tcp://169.58.165.63:5555"
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--51536d3c-df2d-5bcb-90d0-ba5d4cba18b9",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.245222Z",
+            "modified": "2026-11-17T13:58:43.245222Z",
+            "name": "url: tcp://169.58.165.63:5555",
+            "description": "Config URL decoded from the stageless config TLV",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "[url:value = 'tcp://169.58.165.63:5555']",
+            "pattern_type": "stix",
+            "pattern_version": "2.1",
+            "valid_from": "2026-11-17T00:00:00Z",
+            "confidence": 80,
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_opencti_detection": true,
+            "x_opencti_main_observable_type": "Url",
+            "x_opencti_score": 80
+        },
+        {
+            "type": "file",
+            "spec_version": "2.1",
+            "id": "file--19909455-8100-56d1-9881-4f65f841b348",
+            "hashes": {
+                "SHA-256": "0763f31dd87c8466bc26695b1d4a075b1e64a6dec006720f98dcbb6245057cfc"
+            }
+        },
+        {
+            "type": "file",
+            "spec_version": "2.1",
+            "id": "file--cdda0bd3-500f-5f72-89ce-3daae57d0fe2",
+            "hashes": {
+                "SHA-256": "0d3415e8d45de96f426e77d388097b4af86f70572ac4bf5f010c3e29d7bede24"
+            }
+        },
+        {
+            "type": "file",
+            "spec_version": "2.1",
+            "id": "file--3c894421-1da6-59bf-8d44-d919bdc98a74",
+            "hashes": {
+                "SHA-256": "0d65479e7522efaa1ee8c83b87e86298f70305b0ae10d5f3865f1366ef683be6"
+            }
+        },
+        {
+            "type": "file",
+            "spec_version": "2.1",
+            "id": "file--15819ac9-7729-5938-a540-d2cc9399966c",
+            "hashes": {
+                "SHA-256": "101a72aaa594be6f848f3a91d99eeba19f7a1fdaeb4d30811558c71bb0cbbd7b"
+            }
+        },
+        {
+            "type": "file",
+            "spec_version": "2.1",
+            "id": "file--43747ed1-1a0b-533e-b2c1-3c8c3bd09702",
+            "hashes": {
+                "SHA-256": "13a692be6e3950a26850cf4041278eedfba5d345911878e69390582cb52089b4"
+            }
+        },
+        {
+            "type": "file",
+            "spec_version": "2.1",
+            "id": "file--2351d247-b004-50f5-9a03-7714cbe5fe16",
+            "hashes": {
+                "SHA-256": "239aba3d8e91cf551dfbd2f73fe66eb70b89a55becac2d6aa4a5844af9364232"
+            }
+        },
+        {
+            "type": "file",
+            "spec_version": "2.1",
+            "id": "file--e743963d-59ac-55a0-a548-d515aa02fbff",
+            "hashes": {
+                "SHA-256": "2580520109e9f5592df059115fe559e632aa91e71fb9b8af71c28dfc30248e90"
+            }
+        },
+        {
+            "type": "file",
+            "spec_version": "2.1",
+            "id": "file--2a3742e3-ee78-5ff3-85fd-8ca91e446482",
+            "hashes": {
+                "SHA-256": "2f380acae889b78719aad5054e898e9f5e6f1882931a81617f96b92c57a0f76d"
+            }
+        },
+        {
+            "type": "file",
+            "spec_version": "2.1",
+            "id": "file--84c3b025-ba2a-5faa-9a75-cee61a071ab8",
+            "hashes": {
+                "SHA-256": "312e58ca243a2089e5df14e1a655090ca71bdcc5cb6efade2fb7da721557ae95"
+            }
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--90fc2000-1e44-5bd0-9ca7-f565d9ef1105",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.246562Z",
+            "modified": "2026-11-17T13:58:43.246562Z",
+            "name": "sha256: 312e58ca243a2089e5df14e1a655090ca71bdcc5cb6efade2fb7da721557ae95",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "[file:hashes.'SHA-256' = '312e58ca243a2089e5df14e1a655090ca71bdcc5cb6efade2fb7da721557ae95']",
+            "pattern_type": "stix",
+            "pattern_version": "2.1",
+            "valid_from": "2026-11-17T00:00:00Z",
+            "confidence": 95,
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_opencti_detection": false,
+            "x_opencti_main_observable_type": "StixFile",
+            "x_opencti_score": 95
+        },
+        {
+            "type": "file",
+            "spec_version": "2.1",
+            "id": "file--6e155baf-1494-50cb-940a-3cac061c8bfb",
+            "hashes": {
+                "SHA-256": "3399297d500ff200311f4a3fa711bc3b22e9aa80672c379267a9317e5f90e7da"
+            }
+        },
+        {
+            "type": "file",
+            "spec_version": "2.1",
+            "id": "file--c9bec940-9b96-5127-b531-00babb8778df",
+            "hashes": {
+                "SHA-256": "40691f99312114d0918f2ca12fe5c60c1a21166d98fb6c8ebdd8a2a6589c7e5f"
+            }
+        },
+        {
+            "type": "file",
+            "spec_version": "2.1",
+            "id": "file--3bd18630-1fba-50b9-9348-afd8c5cc22c7",
+            "hashes": {
+                "SHA-256": "557ab7f9b87e08ef28ccc6e6210b617c1a99d35199865584b2a262e0e87eaea0"
+            }
+        },
+        {
+            "type": "file",
+            "spec_version": "2.1",
+            "id": "file--e919cffc-6105-5a43-9ab5-8c23f9ce1c5f",
+            "hashes": {
+                "SHA-256": "5a082262d27f130a1bc5c19032641274d9f99246911bb98f1d099b8b25cc1912"
+            }
+        },
+        {
+            "type": "file",
+            "spec_version": "2.1",
+            "id": "file--e16d20d1-f09f-53cd-9983-85977489b549",
+            "hashes": {
+                "SHA-256": "6272bbc5093faa1f13532ed67d1259162b62c19b62c54d8514d756bb91ee9cf4"
+            }
+        },
+        {
+            "type": "file",
+            "spec_version": "2.1",
+            "id": "file--63b08b0c-727e-56bc-8e03-2dc578b54698",
+            "hashes": {
+                "SHA-256": "70fd4acaa0b1ffa3513979e1e4ad6824e9d8c46819302281e2c17d288add9946"
+            }
+        },
+        {
+            "type": "file",
+            "spec_version": "2.1",
+            "id": "file--faffe430-6a49-59e5-9158-e7a2b98271d2",
+            "hashes": {
+                "SHA-256": "7195cb0a0186834ed7c92ff4e9604274b912bf0529cdca62893b8b2d97d456b0"
+            }
+        },
+        {
+            "type": "file",
+            "spec_version": "2.1",
+            "id": "file--b88fd9b5-2f02-5f33-a403-8eed2779646d",
+            "hashes": {
+                "SHA-256": "7b14d6d41aeb2108ba8e47a915d5316b678e091f03b80673eb5a17f2f5e7a035"
+            }
+        },
+        {
+            "type": "file",
+            "spec_version": "2.1",
+            "id": "file--3df572af-cd6c-5a9a-8c11-c0e1db2a58ad",
+            "hashes": {
+                "SHA-256": "81e26fd186c0f53425e54a39b1a1cbe7eb7487d35f7e6cdec2c9850e2f88d346"
+            }
+        },
+        {
+            "type": "file",
+            "spec_version": "2.1",
+            "id": "file--330f2980-1e81-59de-a49c-7ea4838b0b8d",
+            "hashes": {
+                "SHA-256": "a5111c366fad5fdbbc7407419427bf3eacdaedebcaeb590eb79412e3605a304f"
+            }
+        },
+        {
+            "type": "file",
+            "spec_version": "2.1",
+            "id": "file--91d079e9-b99e-5d0d-9290-c021a2141c63",
+            "hashes": {
+                "SHA-256": "a5f0f1532af8c8009d660edaa7b8813468e4188afcac2007f7800f24e893cc80"
+            }
+        },
+        {
+            "type": "file",
+            "spec_version": "2.1",
+            "id": "file--d3b7a265-845c-5fff-97eb-4f8e17a439ca",
+            "hashes": {
+                "SHA-256": "a9316c74803028e504d91786c1b1bdd28313ec1978eede3bf9c50c9f4e4afdd6"
+            }
+        },
+        {
+            "type": "file",
+            "spec_version": "2.1",
+            "id": "file--73b85fc1-6368-5dae-b8fd-06cf107652a3",
+            "hashes": {
+                "SHA-256": "bd1a14378f3b067f36808098b4571bede03e40545e4eb237f9cfdef345a5b01d"
+            }
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--63427436-a08d-5d55-bcc2-b88b6616ca93",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.249066Z",
+            "modified": "2026-11-17T13:58:43.249066Z",
+            "name": "sha256: bd1a14378f3b067f36808098b4571bede03e40545e4eb237f9cfdef345a5b01d",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "[file:hashes.'SHA-256' = 'bd1a14378f3b067f36808098b4571bede03e40545e4eb237f9cfdef345a5b01d']",
+            "pattern_type": "stix",
+            "pattern_version": "2.1",
+            "valid_from": "2026-11-17T00:00:00Z",
+            "confidence": 95,
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_opencti_detection": false,
+            "x_opencti_main_observable_type": "StixFile",
+            "x_opencti_score": 95
+        },
+        {
+            "type": "file",
+            "spec_version": "2.1",
+            "id": "file--4213a990-8666-5f10-85b9-8a31ad0c7c46",
+            "hashes": {
+                "SHA-256": "bec9fef34d35226f2558bf0aea16717c92d444342add598b50743dea5b0b0dfb"
+            }
+        },
+        {
+            "type": "file",
+            "spec_version": "2.1",
+            "id": "file--6c6bc8c6-82ee-5a5f-a68b-a0c967b20e93",
+            "hashes": {
+                "SHA-256": "c408c0a2fa94b442072215dc547372e37d45b574c81b7a24f99662e706a7b1e9"
+            }
+        },
+        {
+            "type": "file",
+            "spec_version": "2.1",
+            "id": "file--915f63fd-38c6-5272-a29d-c036b8cda606",
+            "hashes": {
+                "SHA-256": "da4172c7816d9ec15801c46dacb077dd883f7629c3f101c1e7e2928bba7e8659"
+            }
+        },
+        {
+            "type": "file",
+            "spec_version": "2.1",
+            "id": "file--117828e7-4363-5e57-942b-d4cc0f4b8926",
+            "hashes": {
+                "SHA-256": "e11ba63ff2ee839dda183984cd667b118bb892533008f229ebed227c3841c9be"
+            }
+        },
+        {
+            "type": "file",
+            "spec_version": "2.1",
+            "id": "file--e2dff604-6e5c-5515-9adc-5b69cd8956f7",
+            "hashes": {
+                "SHA-256": "f45d4f191cb981468c143a80c52fd43a6bf63339ea7ce8ae506d12526538bff9"
+            }
+        },
+        {
+            "type": "file",
+            "spec_version": "2.1",
+            "id": "file--b560f2a6-e144-57fd-9080-165c7caf0568",
+            "hashes": {
+                "SHA-256": "f5f3f432a4f4a6296916fa96bd3eaf41e50a27e764bea417143d355bdc2c6570"
+            }
+        },
+        {
+            "type": "file",
+            "spec_version": "2.1",
+            "id": "file--23a7e281-3969-5571-9611-bba173ccbd70",
+            "hashes": {
+                "SHA-256": "fbb340af03b610156ae37db33ee4596749c2f1df943a6546edb0df52fdcefbdd"
+            }
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--3f7cac68-285f-5304-9751-e26ab68b4d84",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.250055Z",
+            "modified": "2026-11-17T13:58:43.250055Z",
+            "name": "sha256: fbb340af03b610156ae37db33ee4596749c2f1df943a6546edb0df52fdcefbdd",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "[file:hashes.'SHA-256' = 'fbb340af03b610156ae37db33ee4596749c2f1df943a6546edb0df52fdcefbdd']",
+            "pattern_type": "stix",
+            "pattern_version": "2.1",
+            "valid_from": "2026-11-17T00:00:00Z",
+            "confidence": 95,
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_opencti_detection": false,
+            "x_opencti_main_observable_type": "StixFile",
+            "x_opencti_score": 95
+        },
+        {
+            "type": "ipv4-addr",
+            "spec_version": "2.1",
+            "id": "ipv4-addr--bff8a4e0-852d-5b20-b1a4-e9bb654c56e8",
+            "value": "104.21.93.95"
+        },
+        {
+            "type": "ipv4-addr",
+            "spec_version": "2.1",
+            "id": "ipv4-addr--ee3ddb5c-ae52-5f17-af42-25a5f9111a0b",
+            "value": "172.67.208.128"
+        },
+        {
+            "type": "domain-name",
+            "spec_version": "2.1",
+            "id": "domain-name--14ce42d1-05f3-5291-8c76-83d8be1477d6",
+            "value": "3fd3fd20d00000021c43d43d00043d204204071741c36579e355f830d285a5"
+        },
+        {
+            "type": "domain-name",
+            "spec_version": "2.1",
+            "id": "domain-name--23b8c7f8-6859-5747-9c53-d6fd870ce260",
+            "value": "20F1D34CD5D8E2ED"
+        },
+        {
+            "type": "domain-name",
+            "spec_version": "2.1",
+            "id": "domain-name--098c7021-b646-569d-8492-f1105a9878c9",
+            "value": "RWTt4tjVTNPxIImsIePlROPU1308LbkJ/Q7Q/zpk2sI/MrIemKQY+jtY"
+        },
+        {
+            "type": "domain-name",
+            "spec_version": "2.1",
+            "id": "domain-name--b0e3b394-10e7-5e5b-bca1-351db292d157",
+            "value": "age10gwcxev8afaj3chvqtlxa2m2jvjew32svcwel7ttxfel753cncqsnp9cxe"
+        },
+        {
+            "type": "domain-name",
+            "spec_version": "2.1",
+            "id": "domain-name--925cc745-ec6e-5d80-8890-0b96a28fb7f9",
+            "value": "age1hynzchzjt38argqddev94w08k7v0ha50wj34maqs7urgzecztq2qy0ha02"
+        },
+        {
+            "type": "domain-name",
+            "spec_version": "2.1",
+            "id": "domain-name--d88efa21-a85f-5b0f-a17e-ca5ac14acfde",
+            "value": "age1vs0h2c8qmdz5p5676arvukvdefppqdxuep0957ze2c0ayj9lpvdqh0tfey"
+        },
+        {
+            "type": "domain-name",
+            "spec_version": "2.1",
+            "id": "domain-name--f2812b66-6f2f-57e0-a431-c80cff599279",
+            "value": "age1vk6gej66y9kmw8pq3vkmz278v93jcplukzgskcnkuejsrql5pugsg3x8k6"
+        },
+        {
+            "type": "domain-name",
+            "spec_version": "2.1",
+            "id": "domain-name--ee5a2a2a-e8e9-50c7-977c-18121fa54acc",
+            "value": "3ae7126587cf73f3cef0cff2a41a799c"
+        },
+        {
+            "type": "domain-name",
+            "spec_version": "2.1",
+            "id": "domain-name--53092bbf-5943-5359-b50b-84fb6c310682",
+            "value": "a15cb566"
+        },
+        {
+            "type": "domain-name",
+            "spec_version": "2.1",
+            "id": "domain-name--cd6f6635-2de2-558d-a176-82c93b7df7c2",
+            "value": "2fdfdd13a0c548bb68c9d5aa8599a9265d4659da3e237fe7a42ac6ac06b9a06a"
+        },
+        {
+            "type": "domain-name",
+            "spec_version": "2.1",
+            "id": "domain-name--5c7c3f42-4c34-5327-8fcc-ace9b590cc9c",
+            "value": "ebcb856723bd023c7ecb40fc71b3ff2ed3795fa08313f397569866167655dadf"
+        },
+        {
+            "type": "domain-name",
+            "spec_version": "2.1",
+            "id": "domain-name--3f4530f8-ff37-5924-83dc-392c3c0d74e7",
+            "value": "8a8652604f7789a6259ae05266652580b18729e1f1c05612b9d338eb8379ecee"
+        },
+        {
+            "type": "domain-name",
+            "spec_version": "2.1",
+            "id": "domain-name--49f115d7-e25d-5654-8520-a7a61a51b571",
+            "value": "72d0b5615b996cbb01b1ca139e627079094f734da48a0435ffd8480a25d0a258"
+        },
+        {
+            "type": "domain-name",
+            "spec_version": "2.1",
+            "id": "domain-name--32cdfd84-e47d-558d-87ce-3b79b7429618",
+            "value": "cdfbe62ef515546f1728189260d0bdf77167063b6dbb77f1db6ed8b61145a2bc"
+        },
+        {
+            "type": "domain-name",
+            "spec_version": "2.1",
+            "id": "domain-name--5d727c08-238c-56ef-8c93-e190f551fbaf",
+            "value": "28c5bb735f9fc38e0ebd366978898f0cfcd455e4ff8bf1a321768b09e01ee84d"
+        },
+        {
+            "type": "domain-name",
+            "spec_version": "2.1",
+            "id": "domain-name--52a8d0bf-0be2-5b67-a4b0-e9535508b2c5",
+            "value": "C:\\Users\\Public\\hives\\"
+        },
+        {
+            "type": "domain-name",
+            "spec_version": "2.1",
+            "id": "domain-name--87d41162-fd0f-5292-b96e-94ab81f8f4f1",
+            "value": "C:\\Users\\Public\\npcap131\\"
+        },
+        {
+            "type": "domain-name",
+            "spec_version": "2.1",
+            "id": "domain-name--f9229c47-f1d9-5442-9d00-e8177b8fea67",
+            "value": "C:\\Users\\Public\\inveigh\\Microsoft-Log.txt"
+        },
+        {
+            "type": "domain-name",
+            "spec_version": "2.1",
+            "id": "domain-name--e5962369-6c58-5939-bb42-86085f00a015",
+            "value": "C:\\Users\\Public\\bc_mitm_long.txt"
+        },
+        {
+            "type": "domain-name",
+            "spec_version": "2.1",
+            "id": "domain-name--6d45c409-4245-5871-aa9a-96b04e4a10a5",
+            "value": "C:\\Windows\\Temp\\hunt_out.txt"
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--72e96e64-3a86-543d-98dd-697e215762c0",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.264591Z",
+            "modified": "2026-11-17T13:58:43.264591Z",
+            "name": "MAL_WIN_INV2026084_Sliver_ProtobufReflectionNames_GoImplant",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "rule MAL_WIN_INV2026084_Sliver_ProtobufReflectionNames_GoImplant {\n   meta:\n      description = \"Detects a Sliver Go implant, including builds compiled with garble that hide the package names and every string literal, by the protobuf accessor names that reflection forces garble to leave in clear (GetBeaconInterval, GetReconnectInterval, GetActiveC2, GetPeerID and the rest) together with the mTLS transport scheme and the yamux multiplexer preamble\"\n      license = \"CC BY 4.0 - https://creativecommons.org/licenses/by/4.0/\"\n      author = \"The Hunters Ledger\"\n      reference = \"https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/\"\n      date = \"2026-11-16\"\n      hash1 = \"0d3415e8d45de96f426e77d388097b4af86f70572ac4bf5f010c3e29d7bede24\"\n      hash2 = \"9ba72a851aef02f07edc4eb7a28e785edf226924\"\n      hash3 = \"2848164d54edd740f054c071ec1776f7\"\n      family = \"Sliver\"\n      id = \"42d49095-8ec0-5009-9c01-5bbb7503303f\"\n   strings:\n      $g1 = \"GetBeaconInterval\" ascii\n      $g2 = \"GetReconnectInterval\" ascii\n      $g3 = \"GetActiveC2\" ascii\n      $g4 = \"GetPeerID\" ascii\n      $g5 = \"GetBeaconID\" ascii\n      $g6 = \"GetConfigID\" ascii\n      $g7 = \"GetPollInterval\" ascii\n      $g8 = \"GetBeaconJitter\" ascii\n      $r1 = \"BeaconRegister\" ascii\n   condition:\n      (uint16(0) == 0x5A4D or uint32(0) == 0x464c457f) and\n      filesize < 60MB and\n      7 of ($g*) and\n      $r1\n}",
+            "pattern_type": "yara",
+            "valid_from": "2026-11-17T00:00:00Z",
+            "labels": [
+                "detection-rule"
+            ],
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--f90645f4-82be-5c4d-85db-a3759d90ca9c",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.264766Z",
+            "modified": "2026-11-17T13:58:43.264766Z",
+            "name": "MAL_WIN_INV2026084_Sliver_MasqueradedGvisorModuleRoot_PlainBuild",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "rule MAL_WIN_INV2026084_Sliver_MasqueradedGvisorModuleRoot_PlainBuild {\n   meta:\n      description = \"Detects a plain (non-garbled) Sliver implant built for Windows whose Go module root was rewritten to look like the gVisor container library: the implant sub-packages sit under github.com/google/gvisor/runc/cgroup and the protobuf package is github.com/google/gvisor/protobuf/sliverpb, neither of which exists in gVisor\"\n      license = \"CC BY 4.0 - https://creativecommons.org/licenses/by/4.0/\"\n      author = \"The Hunters Ledger\"\n      reference = \"https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/\"\n      date = \"2026-11-16\"\n      hash1 = \"bd1a14378f3b067f36808098b4571bede03e40545e4eb237f9cfdef345a5b01d\"\n      hash2 = \"bd5856cf4aa87f8deed09139b4980782aa62cffe\"\n      hash3 = \"be931f64c13c0df8de1d89200cf467de\"\n      family = \"Sliver\"\n      id = \"aeb347df-2cf5-5b73-9e57-efb8aa5f8d3e\"\n   strings:\n      $m1 = \"github.com/google/gvisor/runc/cgroup/\" ascii\n      $m2 = \"github.com/google/gvisor/protobuf/sliverpb\" ascii\n      $m3 = \"github.com/google/gvisor/protobuf/commonpb\" ascii\n   condition:\n      uint16(0) == 0x5A4D and\n      filesize < 60MB and\n      $m2 and\n      $m1 and\n      $m3\n}",
+            "pattern_type": "yara",
+            "valid_from": "2026-11-17T00:00:00Z",
+            "labels": [
+                "detection-rule"
+            ],
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--961fe8d6-c55b-51b1-8a71-1618ad46ebc2",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.264872Z",
+            "modified": "2026-11-17T13:58:43.264872Z",
+            "name": "HKTL_WIN_INV2026084_Meterpreter_MsfTemplateStager_PayloadMarker",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "rule HKTL_WIN_INV2026084_Meterpreter_MsfTemplateStager_PayloadMarker {\n   meta:\n      description = \"Detects the small Windows (x64 or x86) reverse_tcp stager the operator built from the Metasploit executable template: a single KERNEL32 import (VirtualProtect), the shellcode block_api prologue stored in the last section (64-bit, or the 32-bit form without the ws2_32 string), and the unreplaced PAYLOAD: placeholder of the template's data section\"\n      license = \"CC BY 4.0 - https://creativecommons.org/licenses/by/4.0/\"\n      author = \"The Hunters Ledger\"\n      reference = \"https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/\"\n      date = \"2026-11-16\"\n      hash1 = \"da4172c7816d9ec15801c46dacb077dd883f7629c3f101c1e7e2928bba7e8659\"\n      hash2 = \"94d97fa0aa3cc61907c666543806870d7e57cb87\"\n      hash3 = \"dd597a4dbdf9338814ebe71bca7b4883\"\n      family = \"Metasploit\"\n      id = \"f616e70b-b465-58f8-8c17-7119b04bcd73\"\n   strings:\n      $stub64 = { FC 48 83 E4 F0 E8 CC 00 00 00 41 51 41 50 52 }\n      $stub32 = { FC E8 ?? 00 00 00 60 89 E5 31 D2 64 8B 52 30 }\n      $ws2 = \"ws2_32\" ascii\n      $marker = \"PAYLOAD:\" ascii\n      $vp = \"VirtualProtect\" ascii\n   condition:\n      uint16(0) == 0x5A4D and\n      filesize < 20KB and\n      $marker and\n      $vp and\n      (($stub64 and $ws2) or $stub32)\n}",
+            "pattern_type": "yara",
+            "valid_from": "2026-11-17T00:00:00Z",
+            "labels": [
+                "detection-rule"
+            ],
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--c0f8ac2c-f986-5895-9650-680f6a2764d1",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.265019Z",
+            "modified": "2026-11-17T13:58:43.265019Z",
+            "name": "SUSP_WIN_INV2026084_Meterpreter_ReflectiveStub_EmbeddedDll",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "rule SUSP_WIN_INV2026084_Meterpreter_ReflectiveStub_EmbeddedDll {\n   meta:\n      description = \"Detects a small Windows loader that carries a Metasploit-style stageless server DLL: a reflective bootstrap that starts with the MZARUH header trick (MZ, push r10, push rbp, mov rbp, rsp) and calls into the embedded image, inside a PE no larger than a few hundred kilobytes\"\n      license = \"CC BY 4.0 - https://creativecommons.org/licenses/by/4.0/\"\n      author = \"The Hunters Ledger\"\n      reference = \"https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/\"\n      date = \"2026-11-16\"\n      hash1 = \"a5111c366fad5fdbbc7407419427bf3eacdaedebcaeb590eb79412e3605a304f\"\n      hash2 = \"27dad366952cdd0ebb323bdf66c14dea31f4d42a\"\n      hash3 = \"01bb88716813dd152326b0c978ca6f93\"\n      family = \"Metasploit\"\n      id = \"bdc866e2-78ad-5421-b25b-e0a53753de30\"\n   strings:\n      $boot = { 4D 5A 41 52 55 48 89 E5 48 83 EC 20 48 83 E4 F0 E8 00 00 00 00 5B 48 81 C3 ?? ?? 00 00 FF D3 }\n   condition:\n      uint16(0) == 0x5A4D and\n      filesize < 1MB and\n      $boot\n}",
+            "pattern_type": "yara",
+            "valid_from": "2026-11-17T00:00:00Z",
+            "labels": [
+                "detection-rule"
+            ],
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--b8542e93-ff3f-57ea-aac5-63804d9c1fd4",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.265112Z",
+            "modified": "2026-11-17T13:58:43.265112Z",
+            "name": "HKTL_GEN_INV2026084_Chisel_GoTunnel_UpstreamBuild",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "rule HKTL_GEN_INV2026084_Chisel_GoTunnel_UpstreamBuild {\n   meta:\n      description = \"Detects an unmodified upstream build of the chisel TCP-over-HTTP tunnel (jpillora/chisel), for Windows or Linux, by its module path, its WebSocket sub-protocol string and its command-line help text\"\n      license = \"CC BY 4.0 - https://creativecommons.org/licenses/by/4.0/\"\n      author = \"The Hunters Ledger\"\n      reference = \"https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/\"\n      date = \"2026-11-16\"\n      hash1 = \"ca5f8e5247f1a044b8be45ef03187726b9af3ac30fd93fb5bb54144e34ed3738\"\n      hash2 = \"fd4e45f26bbaa0a2fc904fd9e6cb4e5fcfca9f25\"\n      hash3 = \"af70e9375b692630768294b98e272a37\"\n      family = \"Chisel\"\n      id = \"65297bea-5445-5467-8b18-bea4ac5b1e72\"\n   strings:\n      $mod = \"github.com/jpillora/chisel\" ascii\n      $proto = \"chisel-v3\" ascii\n      $help = \"--fingerprint\" ascii\n      $h2 = \"chisel server\" ascii\n   condition:\n      (uint16(0) == 0x5A4D or uint32(0) == 0x464c457f) and\n      filesize < 30MB and\n      $mod and\n      $proto and\n      ($help or $h2)\n}",
+            "pattern_type": "yara",
+            "valid_from": "2026-11-17T00:00:00Z",
+            "labels": [
+                "detection-rule"
+            ],
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--7ff6f0a2-3678-5f73-8985-8d27b9583bf8",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.265212Z",
+            "modified": "2026-11-17T13:58:43.265212Z",
+            "name": "Certutil Adds A Certificate To The TrustedPublisher Store From A User-Writable Path",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "title: Certutil Adds A Certificate To The TrustedPublisher Store From A User-Writable Path\nid: 545a26c4-8407-46eb-8796-b5cb9311cc0a\nstatus: experimental\ndescription: >-\n    Detects certutil adding a certificate file to the TrustedPublisher store when the file sits in a folder any user can write, such as the Public profile, AppData, Temp or ProgramData.\n    An operator did this before installing an unsigned-chain packet-capture driver on a victim host, so that the driver install would not prompt.\n    The certificate files had just been fetched from the operator's server with certutil.\nreferences:\n    - https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/\nauthor: The Hunters Ledger\ndate: 2026-11-16\ntags:\n    - attack.defense-impairment\n    - attack.t1553.004\n    - stp.3\nlogsource:\n    category: process_creation\n    product: windows\n    definition: 'Requires process creation logging that populates CommandLine, for example Sysmon Event ID 1 or Security Event ID 4688 with command line auditing enabled.'\ndetection:\n    selection_img:\n        - Image|endswith: '\\certutil.exe'\n        - OriginalFileName: 'CertUtil.exe'\n    selection_add:\n        CommandLine|contains|windash: '-addstore'\n    selection_store:\n        CommandLine|contains: 'TrustedPublisher'\n    selection_path:\n        CommandLine|contains:\n            - '\\Users\\Public\\'\n            - '\\AppData\\'\n            - '\\Temp\\'\n            - '\\ProgramData\\'\n            - '\\Downloads\\'\n    condition: all of selection_*\nfalsepositives:\n    - An administrator importing a vendor code-signing certificate from a Downloads folder\n    - A software deployment package that stages a publisher certificate in Temp before installing a driver\nlevel: high",
+            "pattern_type": "sigma",
+            "valid_from": "2026-11-17T00:00:00Z",
+            "labels": [
+                "detection-rule"
+            ],
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--e9aecaf0-c7a3-5b97-87b7-226caed24eaa",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.265356Z",
+            "modified": "2026-11-17T13:58:43.265356Z",
+            "name": "Bettercap Man-In-The-Middle Modules Started From The Command Line",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "title: Bettercap Man-In-The-Middle Modules Started From The Command Line\nid: c5662194-b2f4-4b65-b0f7-7c85dac521d3\nstatus: experimental\ndescription: >-\n    Detects the bettercap network attack tool, either by its executable name or by an eval string on the command line that switches on its ARP spoofing, packet sniffing or HTTP and HTTPS proxy modules.\n    An operator ran bettercap from the Public profile folder on a victim host with ARP spoofing against a fixed host list, then looped the same sniffing and proxy modules for hours.\nreferences:\n    - https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/\n    - https://www.bettercap.org/\nauthor: The Hunters Ledger\ndate: 2026-11-16\ntags:\n    - attack.credential-access\n    - attack.collection\n    - attack.t1557.002\n    - attack.discovery\n    - attack.t1040\n    - stp.3\nlogsource:\n    category: process_creation\n    product: windows\n    definition: 'Requires process creation logging that populates Image and CommandLine, for example Sysmon Event ID 1 or Security Event ID 4688 with command line auditing enabled.'\ndetection:\n    selection_img:\n        Image|endswith: '\\bettercap.exe'\n    selection_eval:\n        CommandLine|contains: ' -eval '\n    selection_module:\n        CommandLine|contains:\n            - 'arp.spoof on'\n            - 'net.sniff on'\n            - 'http.proxy on'\n            - 'https.proxy on'\n    condition: selection_img or (selection_eval and selection_module)\nfalsepositives:\n    - Authorized red-team or lab use of bettercap on a managed host\nlevel: high",
+            "pattern_type": "sigma",
+            "valid_from": "2026-11-17T00:00:00Z",
+            "labels": [
+                "detection-rule"
+            ],
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--9ec89a92-d155-5432-aa68-783b75199bb9",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.265451Z",
+            "modified": "2026-11-17T13:58:43.265451Z",
+            "name": "PowerShell Script Block Opens A Raw TCP Stream And Runs Each Received Command With Iex",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "title: PowerShell Script Block Opens A Raw TCP Stream And Runs Each Received Command With Iex\nid: 5e004b76-d0b4-4626-a14b-1f0bf589a881\nstatus: experimental\ndescription: >-\n    Detects a PowerShell script block that opens a TCPClient, reads from its stream and runs what it reads with iex or Invoke-Expression, returning the output through Out-String.\n    This is the shape of a hand-written reverse shell. An operator served one from its open directory that connected out to the operator's server on a fixed port and retried every three seconds.\n    SigmaHQ already matches the same pattern in a process command line; this rule matches the script block, which covers a script run from a file.\nreferences:\n    - https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/\nauthor: The Hunters Ledger\ndate: 2026-11-16\ntags:\n    - attack.execution\n    - attack.command-and-control\n    - attack.t1059.001\n    - attack.t1095\n    - stp.3\nlogsource:\n    category: ps_script\n    product: windows\n    definition: 'Requires PowerShell script block logging (Event ID 4104) to be enabled.'\ndetection:\n    selection_tcp:\n        ScriptBlockText|contains|all:\n            - 'Net.Sockets.TCPClient'\n            - '.GetStream('\n            - '.Read('\n            - 'Out-String'\n    selection_exec:\n        ScriptBlockText|contains:\n            - 'iex '\n            - 'Invoke-Expression'\n    condition: all of selection_*\nfalsepositives:\n    - A hand-written network diagnostic script that evaluates what a trusted internal service returns\nlevel: high",
+            "pattern_type": "sigma",
+            "valid_from": "2026-11-17T00:00:00Z",
+            "labels": [
+                "detection-rule"
+            ],
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--a3bd5aa3-29e3-53ac-86d5-a81c76fe48ed",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.265549Z",
+            "modified": "2026-11-17T13:58:43.265549Z",
+            "name": "Registry Hive Copies Written To A Public Profile Hives Folder",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "title: Registry Hive Copies Written To A Public Profile Hives Folder\nid: 95d37ac2-b5be-4ac2-93f6-380da21ec2f2\nstatus: experimental\ndescription: >-\n    Detects a SAM, SYSTEM or SECURITY registry hive copy written to a folder named hives under the Public profile, or a file with one of the sam.save, system.save or security.save names the operator's script used.\n    An operator saved the three hives on a victim server with reg save and again with esentutl from a volume shadow copy, then downloaded them over its Meterpreter session.\n    The folder name and the .save names are operator choices, so a renamed folder passes; process-creation rules for reg save and esentutl cover the command itself.\nreferences:\n    - https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/\nauthor: The Hunters Ledger\ndate: 2026-11-16\ntags:\n    - attack.credential-access\n    - attack.t1003.002\n    - stp.1\nlogsource:\n    category: file_event\n    product: windows\n    definition: 'Requires file creation logging, for example Sysmon Event ID 11.'\ndetection:\n    selection_folder:\n        TargetFilename|contains: '\\Users\\Public\\hives\\'\n        TargetFilename|endswith:\n            - '\\SAM'\n            - '\\SYSTEM'\n            - '\\SECURITY'\n            - '.save'\n    selection_names:\n        TargetFilename|endswith:\n            - '\\sam.save'\n            - '\\system.save'\n            - '\\security.save'\n    condition: 1 of selection_*\nfalsepositives:\n    - A forensic or backup job that saves registry hives to a folder with these names\nlevel: medium",
+            "pattern_type": "sigma",
+            "valid_from": "2026-11-17T00:00:00Z",
+            "labels": [
+                "detection-rule"
+            ],
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--90262544-99ed-5f0d-8044-a9a5d2bd2cf9",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.265654Z",
+            "modified": "2026-11-17T13:58:43.265654Z",
+            "name": "Inveigh Capture Files Created In A Public Profile Folder",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "title: Inveigh Capture Files Created In A Public Profile Folder\nid: 467a380b-fdde-4dc2-b3a5-4f9db7b0893a\nstatus: experimental\ndescription: >-\n    Detects files created in a folder named inveigh under the Public profile, including the log file the operator renamed to Microsoft-Log.txt.\n    An operator ran the Inveigh LLMNR, NBNS and SMB capture tool from that folder on a victim host and kept a poller on its own server watching the hash file for new captures.\n    The folder and file names are operator choices.\nreferences:\n    - https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/\n    - https://github.com/Kevin-Robertson/Inveigh\nauthor: The Hunters Ledger\ndate: 2026-11-16\ntags:\n    - attack.credential-access\n    - attack.collection\n    - attack.t1557.001\n    - stp.1\nlogsource:\n    category: file_event\n    product: windows\n    definition: 'Requires file creation logging, for example Sysmon Event ID 11.'\ndetection:\n    selection:\n        TargetFilename|contains: '\\Users\\Public\\inveigh\\'\n    condition: selection\nfalsepositives:\n    - A security assessment run from the Public profile with the tool in a folder of this name\nlevel: medium",
+            "pattern_type": "sigma",
+            "valid_from": "2026-11-17T00:00:00Z",
+            "labels": [
+                "detection-rule"
+            ],
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--95b639c0-3676-5edc-a37b-f05d2410d8a2",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.265751Z",
+            "modified": "2026-11-17T13:58:43.265751Z",
+            "name": "PowerShell Script Block Enumerates Admin Accounts SPN Accounts And Privileged Groups Over LDAP",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "title: PowerShell Script Block Enumerates Admin Accounts SPN Accounts And Privileged Groups Over LDAP\nid: ec8aa95d-1e65-4d16-ad23-76932ee39223\nstatus: experimental\ndescription: >-\n    Detects a PowerShell script block that uses DirectorySearcher to list accounts with adminCount=1 and accounts that carry a servicePrincipalName, the two lists a Kerberoasting and privilege-mapping pass starts from.\n    An operator ran a script of this shape against a victim domain controller to dump the members of Domain Admins, Enterprise Admins and the built-in Administrators group, the adminCount accounts, the SPN accounts and the domain controller computer accounts.\nreferences:\n    - https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/\nauthor: The Hunters Ledger\ndate: 2026-11-16\ntags:\n    - attack.discovery\n    - attack.t1087.002\n    - attack.t1069.002\n    - stp.2\nlogsource:\n    category: ps_script\n    product: windows\n    definition: 'Requires PowerShell script block logging (Event ID 4104) to be enabled.'\ndetection:\n    selection:\n        ScriptBlockText|contains|all:\n            - 'DirectorySearcher'\n            - 'adminCount=1'\n            - 'servicePrincipalName=*'\n    condition: selection\nfalsepositives:\n    - A directory hygiene or audit script run by the identity team\nlevel: medium",
+            "pattern_type": "sigma",
+            "valid_from": "2026-11-17T00:00:00Z",
+            "labels": [
+                "detection-rule"
+            ],
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--ba1a1809-5147-5a9d-9d92-5a324056d346",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.265871Z",
+            "modified": "2026-11-17T13:58:43.265871Z",
+            "name": "PowerShell Script Block Audits DACLs For Write And Control Rights On Domain Objects",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "title: PowerShell Script Block Audits DACLs For Write And Control Rights On Domain Objects\nid: 14f00548-0029-4192-ad72-91b79017f6ef\nstatus: experimental\ndescription: >-\n    Detects a PowerShell script block that reads the access rules of directory objects and filters them for dangerous Active Directory rights such as GenericAll, WriteDacl and WriteOwner.\n    An operator ran a script of this shape against a victim domain controller for 13 objects, among them the domain root, Domain Admins, Enterprise Admins, krbtgt and Backup Operators, looking for an account that could change them.\nreferences:\n    - https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/\nauthor: The Hunters Ledger\ndate: 2026-11-16\ntags:\n    - attack.discovery\n    - attack.t1069.002\n    - stp.2\nlogsource:\n    category: ps_script\n    product: windows\n    definition: 'Requires PowerShell script block logging (Event ID 4104) to be enabled.'\ndetection:\n    selection:\n        ScriptBlockText|contains|all:\n            - 'GetAccessRules'\n            - 'ActiveDirectoryRights]::GenericAll'\n            - 'ActiveDirectoryRights]::WriteDacl'\n            - 'ActiveDirectoryRights]::WriteOwner'\n    condition: selection\nfalsepositives:\n    - An identity or security team script that reviews delegated permissions on privileged objects\nlevel: medium",
+            "pattern_type": "sigma",
+            "valid_from": "2026-11-17T00:00:00Z",
+            "labels": [
+                "detection-rule"
+            ],
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--53e14e90-3c63-5a2a-aaa1-76666a09c97b",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.266014Z",
+            "modified": "2026-11-17T13:58:43.266014Z",
+            "name": "PowerShell Script Block Surveys Autologon Cmdkey And Windows Vault Credentials Together",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "title: PowerShell Script Block Surveys Autologon Cmdkey And Windows Vault Credentials Together\nid: e8ade874-68cc-499f-a987-267aaf9180bf\nstatus: experimental\ndescription: >-\n    Detects a PowerShell script block that reads the Winlogon DefaultPassword value, lists saved credentials with cmdkey /list and lists the Windows Vault with vaultcmd /list in one script.\n    An operator ran a host survey of this shape on victim servers, then widened it to web-root configuration files, PowerShell history and browser Login Data paths.\n    Script block logging splits a long script into several events, so the three parts can land in different events.\nreferences:\n    - https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/\nauthor: The Hunters Ledger\ndate: 2026-11-16\ntags:\n    - attack.credential-access\n    - attack.t1552.001\n    - attack.t1555\n    - stp.2\nlogsource:\n    category: ps_script\n    product: windows\n    definition: 'Requires PowerShell script block logging (Event ID 4104) to be enabled.'\ndetection:\n    selection:\n        ScriptBlockText|contains|all:\n            - 'DefaultPassword'\n            - 'cmdkey /list'\n            - 'vaultcmd /list'\n    condition: selection\nfalsepositives:\n    - A support or migration script that inventories saved credentials on a workstation\nlevel: medium",
+            "pattern_type": "sigma",
+            "valid_from": "2026-11-17T00:00:00Z",
+            "labels": [
+                "detection-rule"
+            ],
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--39ce804e-2203-5d37-b945-89e46d004e1b",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.266131Z",
+            "modified": "2026-11-17T13:58:43.266131Z",
+            "name": "PowerShell Script Block Polls An HTTP Endpoint For Commands Runs Them And Posts The Base64 Output",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "title: PowerShell Script Block Polls An HTTP Endpoint For Commands Runs Them And Posts The Base64 Output\nid: a9f23659-1ed8-4c0a-a605-ef34d846f32e\nstatus: experimental\ndescription: >-\n    Detects a PowerShell script block that fetches text with Invoke-RestMethod, runs it with Invoke-Expression, base64-encodes the result and sends it back with an Invoke-WebRequest POST.\n    An operator served a loop of this shape from its open directory: it polled a path on the operator's server every five seconds and posted the result to a second path.\nreferences:\n    - https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/\nauthor: The Hunters Ledger\ndate: 2026-11-16\ntags:\n    - attack.execution\n    - attack.command-and-control\n    - attack.t1059.001\n    - attack.t1071.001\n    - stp.3\nlogsource:\n    category: ps_script\n    product: windows\n    definition: 'Requires PowerShell script block logging (Event ID 4104) to be enabled.'\ndetection:\n    selection:\n        ScriptBlockText|contains|all:\n            - 'Invoke-RestMethod'\n            - 'Invoke-Expression'\n            - 'ToBase64String'\n            - 'Invoke-WebRequest'\n            - '-Method POST'\n    condition: selection\nfalsepositives:\n    - A hand-written monitoring script that runs a command supplied by an internal management endpoint\nlevel: medium",
+            "pattern_type": "sigma",
+            "valid_from": "2026-11-17T00:00:00Z",
+            "labels": [
+                "detection-rule"
+            ],
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--bd61ed29-dbc0-58dc-b73c-9d984cfd687a",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.266223Z",
+            "modified": "2026-11-17T13:58:43.266223Z",
+            "name": "Operator Recon Output Files Created In Windows Temp",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "title: Operator Recon Output Files Created In Windows Temp\nid: a4775446-948c-4ebc-83b9-f9d21ce69310\nstatus: experimental\ndescription: >-\n    Detects creation of the output files the operator's recon scripts wrote under the Windows Temp folder on victim hosts: adenum.txt, acl.txt, acldone.txt, hunt_out.txt and hunt2.txt.\n    The names are operator choices and a renamed script passes; the rule is a lead for scoping, not a durable signal.\nreferences:\n    - https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/\nauthor: The Hunters Ledger\ndate: 2026-11-16\ntags:\n    - attack.discovery\n    - attack.collection\n    - attack.t1087.002\n    - attack.t1005\n    - stp.1\nlogsource:\n    category: file_event\n    product: windows\n    definition: 'Requires file creation logging, for example Sysmon Event ID 11.'\ndetection:\n    selection:\n        TargetFilename|endswith:\n            - '\\Windows\\Temp\\adenum.txt'\n            - '\\Windows\\Temp\\acl.txt'\n            - '\\Windows\\Temp\\acldone.txt'\n            - '\\Windows\\Temp\\hunt_out.txt'\n            - '\\Windows\\Temp\\hunt2.txt'\n    condition: selection\nfalsepositives:\n    - A local script that happens to write one of these file names to Windows Temp\nlevel: medium",
+            "pattern_type": "sigma",
+            "valid_from": "2026-11-17T00:00:00Z",
+            "labels": [
+                "detection-rule"
+            ],
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--996c001e-db79-57da-be93-09a265e9dbd2",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.266314Z",
+            "modified": "2026-11-17T13:58:43.266314Z",
+            "name": "Pnputil Installs A Driver Package From A User-Writable Path",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "title: Pnputil Installs A Driver Package From A User-Writable Path\nid: 7f1f3656-d54b-4f1e-9959-77bb89bc2aba\nstatus: experimental\ndescription: >-\n    Detects pnputil adding or installing a driver package whose INF sits in a folder any user can write, such as the Public profile, AppData, Temp or ProgramData.\n    An operator staged a packet-capture driver package in a folder under the Public profile on a victim host and installed it with pnputil -i -a, so that bettercap could capture on the host's network card.\n    SigmaHQ already matches pnputil driver installs in general at medium; this rule narrows to a staging path.\nreferences:\n    - https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/\nauthor: The Hunters Ledger\ndate: 2026-11-16\ntags:\n    - attack.persistence\n    - attack.privilege-escalation\n    - attack.t1543.003\n    - stp.2\nlogsource:\n    category: process_creation\n    product: windows\n    definition: 'Requires process creation logging that populates Image and CommandLine, for example Sysmon Event ID 1 or Security Event ID 4688 with command line auditing enabled.'\ndetection:\n    selection_img:\n        - Image|endswith: '\\pnputil.exe'\n        - OriginalFileName: 'pnputil.exe'\n    selection_install:\n        CommandLine|contains:\n            - ' -i '\n            - ' /install '\n            - ' -a '\n            - ' /add-driver '\n    selection_path:\n        CommandLine|contains:\n            - '\\Users\\Public\\'\n            - '\\AppData\\'\n            - '\\Temp\\'\n            - '\\ProgramData\\'\n            - '\\Downloads\\'\n    condition: all of selection_*\nfalsepositives:\n    - A vendor driver installer that unpacks its package to Temp and installs it with pnputil\nlevel: medium",
+            "pattern_type": "sigma",
+            "valid_from": "2026-11-17T00:00:00Z",
+            "labels": [
+                "detection-rule"
+            ],
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--8760cf25-87b9-5191-9236-e80d02d4463c",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.266405Z",
+            "modified": "2026-11-17T13:58:43.266405Z",
+            "name": "Driver Package Files Created In The Public Profile",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "title: Driver Package Files Created In The Public Profile\nid: 87fa8058-2a19-4bd0-b60b-a15dbd651756\nstatus: experimental\ndescription: >-\n    Detects creation of a .sys, .inf or .cat file under the Public profile, where an operator staged a downloaded packet-capture driver package (npcap.sys, npcap.inf, npcap.cat) before installing it on a victim host.\n    Ordinary driver installs write to the system driver folders and the driver store, not to the Public profile.\nreferences:\n    - https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/\nauthor: The Hunters Ledger\ndate: 2026-11-16\ntags:\n    - attack.command-and-control\n    - attack.t1105\n    - stp.2\nlogsource:\n    category: file_event\n    product: windows\n    definition: 'Requires file creation logging, for example Sysmon Event ID 11.'\ndetection:\n    selection:\n        TargetFilename|contains: '\\Users\\Public\\'\n        TargetFilename|endswith:\n            - '.sys'\n            - '.inf'\n            - '.cat'\n    condition: selection\nfalsepositives:\n    - A vendor support tool that unpacks a driver package to the Public profile before an install\nlevel: medium",
+            "pattern_type": "sigma",
+            "valid_from": "2026-11-17T00:00:00Z",
+            "labels": [
+                "detection-rule"
+            ],
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--4103e02e-e1bc-5046-a9af-3ffe3390a210",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.266496Z",
+            "modified": "2026-11-17T13:58:43.266496Z",
+            "name": "THL DETECT INV-2026-084 NimPlant C2 Server Banner In HTTP Response Header (C2 Server Indicator)",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "alert http $EXTERNAL_NET any -> $HOME_NET any (msg:\"THL DETECT INV-2026-084 NimPlant C2 Server Banner In HTTP Response Header (C2 Server Indicator)\"; flow:established,to_client; http.header; content:\"Server|3a 20|NimPlant C2 Server\"; nocase; threshold:type limit,track by_src,count 1,seconds 3600; reference:url,the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/; classtype:trojan-activity; sid:1000005; rev:1; metadata:author The_Hunters_Ledger, date 2026-11-16;)",
+            "pattern_type": "suricata",
+            "valid_from": "2026-11-17T00:00:00Z",
+            "labels": [
+                "detection-rule"
+            ],
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--1aa848c1-c793-58b0-90e5-9d5cbb7227cd",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.266588Z",
+            "modified": "2026-11-17T13:58:43.266588Z",
+            "name": "THL HUNT INV-2026-084 PowerShell HTTP Tasking Loop Command Poll (Operator Beacon Indicator)",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "alert http $HOME_NET any -> $EXTERNAL_NET any (msg:\"THL HUNT INV-2026-084 PowerShell HTTP Tasking Loop Command Poll (Operator Beacon Indicator)\"; flow:established,to_server; http.method; content:\"GET\"; http.uri; content:\"/t/cmd\"; isdataat:!1,relative; threshold:type limit,track by_src,count 1,seconds 3600; reference:url,the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/; classtype:trojan-activity; sid:1000001; rev:1; metadata:author The_Hunters_Ledger, date 2026-11-16;)",
+            "pattern_type": "suricata",
+            "valid_from": "2026-11-17T00:00:00Z",
+            "labels": [
+                "detection-rule"
+            ],
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--ef6b0d45-ec7c-53e1-8e64-4076399808c3",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.266679Z",
+            "modified": "2026-11-17T13:58:43.266679Z",
+            "name": "THL HUNT INV-2026-084 PowerShell HTTP Tasking Loop Base64 Result Post (Operator Beacon Indicator)",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "alert http $HOME_NET any -> $EXTERNAL_NET any (msg:\"THL HUNT INV-2026-084 PowerShell HTTP Tasking Loop Base64 Result Post (Operator Beacon Indicator)\"; flow:established,to_server; http.method; content:\"POST\"; http.uri; content:\"/o/out\"; isdataat:!1,relative; threshold:type limit,track by_src,count 1,seconds 3600; reference:url,the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/; classtype:trojan-activity; sid:1000002; rev:1; metadata:author The_Hunters_Ledger, date 2026-11-16;)",
+            "pattern_type": "suricata",
+            "valid_from": "2026-11-17T00:00:00Z",
+            "labels": [
+                "detection-rule"
+            ],
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--4281e760-90f8-511e-8012-34df592aac8e",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.266769Z",
+            "modified": "2026-11-17T13:58:43.266769Z",
+            "name": "THL HUNT INV-2026-084 Operator Front Domain cytomate.xyz DNS Query (C2 Front Indicator)",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "alert dns $HOME_NET any -> any any (msg:\"THL HUNT INV-2026-084 Operator Front Domain cytomate.xyz DNS Query (C2 Front Indicator)\"; dns.query; content:\"cytomate.xyz\"; nocase; endswith; threshold:type limit,track by_src,count 1,seconds 3600; reference:url,the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/; classtype:trojan-activity; sid:1000003; rev:1; metadata:author The_Hunters_Ledger, date 2026-11-16;)",
+            "pattern_type": "suricata",
+            "valid_from": "2026-11-17T00:00:00Z",
+            "labels": [
+                "detection-rule"
+            ],
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--db1edffb-f6f5-583c-a90f-2e36b9fb7597",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.266858Z",
+            "modified": "2026-11-17T13:58:43.266858Z",
+            "name": "THL HUNT INV-2026-084 Operator Front Domain cytomate.xyz TLS SNI (C2 Front Indicator)",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "alert tls $HOME_NET any -> $EXTERNAL_NET any (msg:\"THL HUNT INV-2026-084 Operator Front Domain cytomate.xyz TLS SNI (C2 Front Indicator)\"; flow:established,to_server; tls.sni; content:\"cytomate.xyz\"; nocase; endswith; threshold:type limit,track by_src,count 1,seconds 3600; reference:url,the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/; classtype:trojan-activity; sid:1000004; rev:1; metadata:author The_Hunters_Ledger, date 2026-11-16;)",
+            "pattern_type": "suricata",
+            "valid_from": "2026-11-17T00:00:00Z",
+            "labels": [
+                "detection-rule"
+            ],
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "indicator",
+            "spec_version": "2.1",
+            "id": "indicator--f73a8bc2-e57b-535d-b856-c5166384c1f7",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.266955Z",
+            "modified": "2026-11-17T13:58:43.266955Z",
+            "name": "THL HUNT INV-2026-084 Npcap Driver Package Fetch From Operator Staging Path (Tool Staging Indicator)",
+            "indicator_types": [
+                "malicious-activity"
+            ],
+            "pattern": "alert http $HOME_NET any -> $EXTERNAL_NET any (msg:\"THL HUNT INV-2026-084 Npcap Driver Package Fetch From Operator Staging Path (Tool Staging Indicator)\"; flow:established,to_server; http.method; content:\"GET\"; http.uri; content:\"/npcap131/\"; startswith; threshold:type limit,track by_src,count 1,seconds 3600; reference:url,the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/; classtype:trojan-activity; sid:1000006; rev:1; metadata:author The_Hunters_Ledger, date 2026-11-16;)",
+            "pattern_type": "suricata",
+            "valid_from": "2026-11-17T00:00:00Z",
+            "labels": [
+                "detection-rule"
+            ],
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "tool",
+            "spec_version": "2.1",
+            "id": "tool--ca62cb7d-63ec-50a8-89bc-61e20840246e",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.267257Z",
+            "modified": "2026-11-17T13:58:43.267257Z",
+            "name": "npcap_cert.bat",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "tool",
+            "spec_version": "2.1",
+            "id": "tool--0a5fbfa7-4dac-5423-8669-4454bc6dbfe8",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.267358Z",
+            "modified": "2026-11-17T13:58:43.267358Z",
+            "name": "sliver.exe",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "tool",
+            "spec_version": "2.1",
+            "id": "tool--fe6078f9-7665-5300-966a-ca8f6cf989ad",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.267439Z",
+            "modified": "2026-11-17T13:58:43.267439Z",
+            "name": "esxi_implant",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "tool",
+            "spec_version": "2.1",
+            "id": "tool--ced97c7f-38ae-577f-959b-0b466b4b44e8",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.267515Z",
+            "modified": "2026-11-17T13:58:43.267515Z",
+            "name": "u131.exe",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "tool",
+            "spec_version": "2.1",
+            "id": "tool--357971c2-9ecc-5f15-b0f3-d5554196ef3a",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.267595Z",
+            "modified": "2026-11-17T13:58:43.267595Z",
+            "name": "Listed by the open directory (13a692be)",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "tool",
+            "spec_version": "2.1",
+            "id": "tool--3188536a-6322-5476-912d-49ec044e4e9b",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.267667Z",
+            "modified": "2026-11-17T13:58:43.267667Z",
+            "name": "meter4446.exe",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "tool",
+            "spec_version": "2.1",
+            "id": "tool--44cc2202-78d4-5d86-ae1a-3a01d38a04eb",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.267748Z",
+            "modified": "2026-11-17T13:58:43.267748Z",
+            "name": "Listed by the open directory (25805201)",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "tool",
+            "spec_version": "2.1",
+            "id": "tool--f8585654-2d80-5ffb-bb63-3fa6d7404234",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.267819Z",
+            "modified": "2026-11-17T13:58:43.267819Z",
+            "name": "sliver.exe.gz",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "malware",
+            "spec_version": "2.1",
+            "id": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.267894Z",
+            "modified": "2026-11-17T13:58:43.267894Z",
+            "name": "vmupd.exe",
+            "description": "",
+            "malware_types": [
+                "backdoor"
+            ],
+            "is_family": false,
+            "confidence": 95,
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "tool",
+            "spec_version": "2.1",
+            "id": "tool--f3ed111c-0b94-54fa-916e-f09c31cc6c5f",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.268034Z",
+            "modified": "2026-11-17T13:58:43.268034Z",
+            "name": "u237.exe",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "tool",
+            "spec_version": "2.1",
+            "id": "tool--2267c4f1-813d-52ee-9e65-4d2b5351fdcb",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.268112Z",
+            "modified": "2026-11-17T13:58:43.268112Z",
+            "name": "r.ps1",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "tool",
+            "spec_version": "2.1",
+            "id": "tool--26081a38-94de-5fa8-8f7c-6817b6c464bc",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.268195Z",
+            "modified": "2026-11-17T13:58:43.268195Z",
+            "name": "Listed by the open directory (557ab7f9)",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "tool",
+            "spec_version": "2.1",
+            "id": "tool--150fdfdd-d112-5513-b4b7-4120511b4c61",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.26827Z",
+            "modified": "2026-11-17T13:58:43.26827Z",
+            "name": "meter86.exe",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "tool",
+            "spec_version": "2.1",
+            "id": "tool--1418477d-3345-5ed4-a8ea-4840b7dbfcb5",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.268348Z",
+            "modified": "2026-11-17T13:58:43.268348Z",
+            "name": "Listed by the open directory (6272bbc5)",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "tool",
+            "spec_version": "2.1",
+            "id": "tool--c6eb08b6-15b4-513c-95be-9357dcb80814",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-30T14:31:04.888609Z",
+            "modified": "2026-11-30T14:31:04.888609Z",
+            "name": "s.exe",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "tool",
+            "spec_version": "2.1",
+            "id": "tool--95133c96-e4cc-57f6-9a48-7b080b301db3",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.268428Z",
+            "modified": "2026-11-17T13:58:43.268428Z",
+            "name": "Listed by the open directory (7195cb0a)",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "tool",
+            "spec_version": "2.1",
+            "id": "tool--8da570b8-1323-51c1-aa5f-a12e70dbb0e7",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.268501Z",
+            "modified": "2026-11-17T13:58:43.268501Z",
+            "name": "meter64.exe",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "tool",
+            "spec_version": "2.1",
+            "id": "tool--38f38810-36b6-5f2d-bc1a-85a98b78a510",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.26858Z",
+            "modified": "2026-11-17T13:58:43.26858Z",
+            "name": "Listed by the open directory (81e26fd1)",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "tool",
+            "spec_version": "2.1",
+            "id": "tool--ab198632-5665-5ae6-b119-bf3ad02ecbb0",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.268653Z",
+            "modified": "2026-11-17T13:58:43.268653Z",
+            "name": "meter5555_183.exe",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "tool",
+            "spec_version": "2.1",
+            "id": "tool--7853da5c-d8b3-5a6d-a2db-45250c2c8548",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.268727Z",
+            "modified": "2026-11-17T13:58:43.268727Z",
+            "name": "u218.exe",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "tool",
+            "spec_version": "2.1",
+            "id": "tool--0dff04a4-a8cd-5bde-959c-2b861667fe9c",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.268808Z",
+            "modified": "2026-11-17T13:58:43.268808Z",
+            "name": "Listed by the open directory (a9316c74)",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "malware",
+            "spec_version": "2.1",
+            "id": "malware--08108671-232d-504b-a80b-de37b0923965",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.268883Z",
+            "modified": "2026-11-17T13:58:43.268883Z",
+            "name": "sp.exe",
+            "description": "",
+            "malware_types": [
+                "backdoor"
+            ],
+            "is_family": false,
+            "confidence": 95,
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "tool",
+            "spec_version": "2.1",
+            "id": "tool--47b47101-8bc2-5d91-9f85-0fe3bd45d5bb",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.268981Z",
+            "modified": "2026-11-17T13:58:43.268981Z",
+            "name": "loop.ps1",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "tool",
+            "spec_version": "2.1",
+            "id": "tool--3d25473d-d5f2-5d29-b970-d5d0aef2f04d",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.269064Z",
+            "modified": "2026-11-17T13:58:43.269064Z",
+            "name": "Listed by the open directory (c408c0a2)",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "tool",
+            "spec_version": "2.1",
+            "id": "tool--c5b8a386-83ad-5047-8339-4f67154935c1",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.26914Z",
+            "modified": "2026-11-17T13:58:43.26914Z",
+            "name": "meter4444.exe",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "tool",
+            "spec_version": "2.1",
+            "id": "tool--8f8190bb-4239-5d78-8322-7f488086f9e8",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.269215Z",
+            "modified": "2026-11-17T13:58:43.269215Z",
+            "name": "met183.exe",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "tool",
+            "spec_version": "2.1",
+            "id": "tool--4a24ba47-f512-5e03-9a65-a3b14c8ab4bd",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.26929Z",
+            "modified": "2026-11-17T13:58:43.26929Z",
+            "name": "npcap_install.bat",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "tool",
+            "spec_version": "2.1",
+            "id": "tool--5743a5ac-898f-540f-bb64-72073fcaeba1",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.269372Z",
+            "modified": "2026-11-17T13:58:43.269372Z",
+            "name": "Listed by the open directory (f5f3f432)",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "malware",
+            "spec_version": "2.1",
+            "id": "malware--062bfdce-5f40-54d7-9ac9-7228c3c52bb4",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.269446Z",
+            "modified": "2026-11-17T13:58:43.269446Z",
+            "name": "spadc1.exe",
+            "description": "",
+            "malware_types": [
+                "backdoor"
+            ],
+            "is_family": false,
+            "confidence": 95,
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "infrastructure",
+            "spec_version": "2.1",
+            "id": "infrastructure--0c70e741-9e98-5d4b-9090-7a6ae05558ce",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.269544Z",
+            "modified": "2026-11-17T13:58:43.269544Z",
+            "name": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116 infrastructure",
+            "infrastructure_types": [
+                "command-and-control",
+                "hosting"
+            ],
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "vulnerability",
+            "spec_version": "2.1",
+            "id": "vulnerability--a6f720ba-d069-5fb5-abfe-4303e2b7bbe4",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.269978Z",
+            "modified": "2026-11-17T13:58:43.269978Z",
+            "name": "CVE-2021-21974",
+            "external_references": [
+                {
+                    "source_name": "cve",
+                    "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-21974",
+                    "external_id": "CVE-2021-21974"
+                }
+            ],
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--2c936ce7-e249-5da5-8aae-a7fb4a224fdb",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.270386Z",
+            "modified": "2026-11-17T13:58:43.270386Z",
+            "relationship_type": "indicates",
+            "source_ref": "indicator--94814bee-751f-5043-ba10-70dc69bcd256",
+            "target_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--255c2e6e-b8f5-5ece-8813-788c79cb5de7",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.270526Z",
+            "modified": "2026-11-17T13:58:43.270526Z",
+            "relationship_type": "indicates",
+            "source_ref": "indicator--9d056971-9c28-5592-b74f-d3f2d7400994",
+            "target_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--e54bb93c-342f-5582-92bc-a90a2e6aae0c",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.270612Z",
+            "modified": "2026-11-17T13:58:43.270612Z",
+            "relationship_type": "indicates",
+            "source_ref": "indicator--2c846890-83ff-58c7-995e-02fbff9dd4c2",
+            "target_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--5be1b7df-7812-5422-b9cc-4ce52f252c52",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.270697Z",
+            "modified": "2026-11-17T13:58:43.270697Z",
+            "relationship_type": "indicates",
+            "source_ref": "indicator--da41a079-d5b9-5069-978a-d111d01b4973",
+            "target_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--659a575a-445b-54ed-bc27-1d9341a531bd",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.270784Z",
+            "modified": "2026-11-17T13:58:43.270784Z",
+            "relationship_type": "indicates",
+            "source_ref": "indicator--094aa6c5-e5da-5fe6-a226-08db98346b8c",
+            "target_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--d72b31f8-f171-53a3-867e-4def3d1ef047",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.270858Z",
+            "modified": "2026-11-17T13:58:43.270858Z",
+            "relationship_type": "indicates",
+            "source_ref": "indicator--d6fb6655-ffec-5282-8def-6fb5629c144b",
+            "target_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--5615c01b-264b-5bb5-bcfc-8a9b2c45e4b1",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.270937Z",
+            "modified": "2026-11-17T13:58:43.270937Z",
+            "relationship_type": "indicates",
+            "source_ref": "indicator--df0eff89-7256-53b3-8ef0-2a665e5756a3",
+            "target_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--d2e03119-b032-5e92-ab0f-514d3bbef2a9",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.271012Z",
+            "modified": "2026-11-17T13:58:43.271012Z",
+            "relationship_type": "indicates",
+            "source_ref": "indicator--b8cf8bdc-7d81-58f5-9153-502937f017dc",
+            "target_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--2eb75c36-6266-5ab9-bd8c-cc74ccf5f339",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.271084Z",
+            "modified": "2026-11-17T13:58:43.271084Z",
+            "relationship_type": "indicates",
+            "source_ref": "indicator--51536d3c-df2d-5bcb-90d0-ba5d4cba18b9",
+            "target_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--49016605-e20a-5047-8c8b-f4aa30a6e3f5",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.271157Z",
+            "modified": "2026-11-17T13:58:43.271157Z",
+            "relationship_type": "indicates",
+            "source_ref": "indicator--90fc2000-1e44-5bd0-9ca7-f565d9ef1105",
+            "target_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--c3f7b4c8-a97c-5cc2-94de-79d4d587dd8c",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.271229Z",
+            "modified": "2026-11-17T13:58:43.271229Z",
+            "relationship_type": "indicates",
+            "source_ref": "indicator--63427436-a08d-5d55-bcc2-b88b6616ca93",
+            "target_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--c617d4e2-e8d1-5b7e-a0cd-1aaa05c5d3c2",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.271302Z",
+            "modified": "2026-11-17T13:58:43.271302Z",
+            "relationship_type": "indicates",
+            "source_ref": "indicator--3f7cac68-285f-5304-9751-e26ab68b4d84",
+            "target_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--507e4e94-8fd7-5615-8f81-bd6b4583d164",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.271374Z",
+            "modified": "2026-11-17T13:58:43.271374Z",
+            "relationship_type": "indicates",
+            "source_ref": "indicator--72e96e64-3a86-543d-98dd-697e215762c0",
+            "target_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--2803d45e-e467-58a3-9372-1f654fa18bd3",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.271445Z",
+            "modified": "2026-11-17T13:58:43.271445Z",
+            "relationship_type": "indicates",
+            "source_ref": "indicator--f90645f4-82be-5c4d-85db-a3759d90ca9c",
+            "target_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--c4954e5f-b643-5764-911d-827fbaf8fdf3",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.271517Z",
+            "modified": "2026-11-17T13:58:43.271517Z",
+            "relationship_type": "indicates",
+            "source_ref": "indicator--961fe8d6-c55b-51b1-8a71-1618ad46ebc2",
+            "target_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--6f8e9c2e-7c39-513e-8803-65a53224574f",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.271588Z",
+            "modified": "2026-11-17T13:58:43.271588Z",
+            "relationship_type": "indicates",
+            "source_ref": "indicator--c0f8ac2c-f986-5895-9650-680f6a2764d1",
+            "target_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--f5b19894-a584-564a-b40d-5cabcef6c8f3",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.271659Z",
+            "modified": "2026-11-17T13:58:43.271659Z",
+            "relationship_type": "indicates",
+            "source_ref": "indicator--b8542e93-ff3f-57ea-aac5-63804d9c1fd4",
+            "target_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--b0dfa08e-ba3a-50ff-af1d-fa36bee45165",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.27173Z",
+            "modified": "2026-11-17T13:58:43.27173Z",
+            "relationship_type": "indicates",
+            "source_ref": "indicator--7ff6f0a2-3678-5f73-8985-8d27b9583bf8",
+            "target_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--9e907276-a9f2-5be2-9e99-1c7c78dc23e6",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.271803Z",
+            "modified": "2026-11-17T13:58:43.271803Z",
+            "relationship_type": "indicates",
+            "source_ref": "indicator--e9aecaf0-c7a3-5b97-87b7-226caed24eaa",
+            "target_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--62ffcacd-e99f-5f60-a5f5-09d52b39ee6b",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.271875Z",
+            "modified": "2026-11-17T13:58:43.271875Z",
+            "relationship_type": "indicates",
+            "source_ref": "indicator--9ec89a92-d155-5432-aa68-783b75199bb9",
+            "target_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--7ecd082e-af82-56fd-8f29-e58b4f8f9429",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.271951Z",
+            "modified": "2026-11-17T13:58:43.271951Z",
+            "relationship_type": "indicates",
+            "source_ref": "indicator--a3bd5aa3-29e3-53ac-86d5-a81c76fe48ed",
+            "target_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--4c7d889c-3589-5001-a166-130cc5cbf7ca",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.272023Z",
+            "modified": "2026-11-17T13:58:43.272023Z",
+            "relationship_type": "indicates",
+            "source_ref": "indicator--90262544-99ed-5f0d-8044-a9a5d2bd2cf9",
+            "target_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--8ed0925d-926d-512a-9009-fb16d2e678cc",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.272094Z",
+            "modified": "2026-11-17T13:58:43.272094Z",
+            "relationship_type": "indicates",
+            "source_ref": "indicator--95b639c0-3676-5edc-a37b-f05d2410d8a2",
+            "target_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--dbed3f36-d203-5970-ba2e-4168f47b8ab7",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.272164Z",
+            "modified": "2026-11-17T13:58:43.272164Z",
+            "relationship_type": "indicates",
+            "source_ref": "indicator--ba1a1809-5147-5a9d-9d92-5a324056d346",
+            "target_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--7051a8b5-c47e-5925-a8d5-6de6c6a81d47",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.272234Z",
+            "modified": "2026-11-17T13:58:43.272234Z",
+            "relationship_type": "indicates",
+            "source_ref": "indicator--53e14e90-3c63-5a2a-aaa1-76666a09c97b",
+            "target_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--e36f763b-94d1-51b9-954b-2e72ccc4fbb0",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.272305Z",
+            "modified": "2026-11-17T13:58:43.272305Z",
+            "relationship_type": "indicates",
+            "source_ref": "indicator--39ce804e-2203-5d37-b945-89e46d004e1b",
+            "target_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--a659f22c-871a-5716-a2dd-3cec1a511804",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.272376Z",
+            "modified": "2026-11-17T13:58:43.272376Z",
+            "relationship_type": "indicates",
+            "source_ref": "indicator--bd61ed29-dbc0-58dc-b73c-9d984cfd687a",
+            "target_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--8b770813-9048-50b2-a1d7-b690cc0e0e34",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.272446Z",
+            "modified": "2026-11-17T13:58:43.272446Z",
+            "relationship_type": "indicates",
+            "source_ref": "indicator--996c001e-db79-57da-be93-09a265e9dbd2",
+            "target_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--06def86e-9744-56b3-9967-ea5170abc405",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.272517Z",
+            "modified": "2026-11-17T13:58:43.272517Z",
+            "relationship_type": "indicates",
+            "source_ref": "indicator--8760cf25-87b9-5191-9236-e80d02d4463c",
+            "target_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--a48e3ff8-4cf6-5a9d-940d-54fea8933f15",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.272588Z",
+            "modified": "2026-11-17T13:58:43.272588Z",
+            "relationship_type": "indicates",
+            "source_ref": "indicator--4103e02e-e1bc-5046-a9af-3ffe3390a210",
+            "target_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--49833b58-fee8-59bc-aba0-e4c70b5185f2",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.272659Z",
+            "modified": "2026-11-17T13:58:43.272659Z",
+            "relationship_type": "indicates",
+            "source_ref": "indicator--1aa848c1-c793-58b0-90e5-9d5cbb7227cd",
+            "target_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--c7c0c3d2-7815-5dc1-b7bd-fe0ccfffbbc4",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.27273Z",
+            "modified": "2026-11-17T13:58:43.27273Z",
+            "relationship_type": "indicates",
+            "source_ref": "indicator--ef6b0d45-ec7c-53e1-8e64-4076399808c3",
+            "target_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--179b71bf-6195-55d1-8580-b3b0c00529f8",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.272801Z",
+            "modified": "2026-11-17T13:58:43.272801Z",
+            "relationship_type": "indicates",
+            "source_ref": "indicator--4281e760-90f8-511e-8012-34df592aac8e",
+            "target_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--c7503af3-6843-576b-936b-9647c3fd998a",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.272871Z",
+            "modified": "2026-11-17T13:58:43.272871Z",
+            "relationship_type": "indicates",
+            "source_ref": "indicator--db1edffb-f6f5-583c-a90f-2e36b9fb7597",
+            "target_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--450be5c1-e3ab-5587-b6d7-8a48162ae6e8",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.272945Z",
+            "modified": "2026-11-17T13:58:43.272945Z",
+            "relationship_type": "indicates",
+            "source_ref": "indicator--f73a8bc2-e57b-535d-b856-c5166384c1f7",
+            "target_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--9981395e-3022-5e2a-85e5-55c83f631c79",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.273016Z",
+            "modified": "2026-11-17T13:58:43.273016Z",
+            "relationship_type": "uses",
+            "source_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "target_ref": "infrastructure--0c70e741-9e98-5d4b-9090-7a6ae05558ce",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--b10de106-8d84-5c58-a139-950af26a8aee",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.273087Z",
+            "modified": "2026-11-17T13:58:43.273087Z",
+            "relationship_type": "exploits",
+            "source_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "target_ref": "vulnerability--a6f720ba-d069-5fb5-abfe-4303e2b7bbe4",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--c5c2b7e4-44e7-5d70-a37c-9faedab993e3",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.273159Z",
+            "modified": "2026-11-17T13:58:43.273159Z",
+            "relationship_type": "uses",
+            "source_ref": "malware--08108671-232d-504b-a80b-de37b0923965",
+            "target_ref": "infrastructure--0c70e741-9e98-5d4b-9090-7a6ae05558ce",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--87dc374a-78b1-521f-abea-411f34d6f6e1",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.273231Z",
+            "modified": "2026-11-17T13:58:43.273231Z",
+            "relationship_type": "exploits",
+            "source_ref": "malware--08108671-232d-504b-a80b-de37b0923965",
+            "target_ref": "vulnerability--a6f720ba-d069-5fb5-abfe-4303e2b7bbe4",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--6a83432f-7a0b-5351-bb4e-a9b77392777f",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.273303Z",
+            "modified": "2026-11-17T13:58:43.273303Z",
+            "relationship_type": "uses",
+            "source_ref": "malware--062bfdce-5f40-54d7-9ac9-7228c3c52bb4",
+            "target_ref": "infrastructure--0c70e741-9e98-5d4b-9090-7a6ae05558ce",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--c574c17e-8290-5f0e-b6de-75263dc7d9c3",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.273375Z",
+            "modified": "2026-11-17T13:58:43.273375Z",
+            "relationship_type": "exploits",
+            "source_ref": "malware--062bfdce-5f40-54d7-9ac9-7228c3c52bb4",
+            "target_ref": "vulnerability--a6f720ba-d069-5fb5-abfe-4303e2b7bbe4",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--5049853e-d03a-5221-a682-24c85f41aee9",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.273445Z",
+            "modified": "2026-11-17T13:58:43.273445Z",
+            "relationship_type": "related-to",
+            "source_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "target_ref": "tool--ca62cb7d-63ec-50a8-89bc-61e20840246e",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--073f9a55-1f11-576d-9b20-ff1617c6f3c0",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.273515Z",
+            "modified": "2026-11-17T13:58:43.273515Z",
+            "relationship_type": "related-to",
+            "source_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "target_ref": "tool--0a5fbfa7-4dac-5423-8669-4454bc6dbfe8",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--ef06e07f-d5ab-566b-b7fa-b9e714c47efd",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.273586Z",
+            "modified": "2026-11-17T13:58:43.273586Z",
+            "relationship_type": "related-to",
+            "source_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "target_ref": "tool--fe6078f9-7665-5300-966a-ca8f6cf989ad",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--f701719f-a4e5-5fba-805f-8078eb79499b",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.273657Z",
+            "modified": "2026-11-17T13:58:43.273657Z",
+            "relationship_type": "related-to",
+            "source_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "target_ref": "tool--ced97c7f-38ae-577f-959b-0b466b4b44e8",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--3125a5c4-1019-5e08-adb4-1174a8a99016",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.273727Z",
+            "modified": "2026-11-17T13:58:43.273727Z",
+            "relationship_type": "related-to",
+            "source_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "target_ref": "tool--357971c2-9ecc-5f15-b0f3-d5554196ef3a",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--2a74fb7c-1f46-5f2b-b51e-bc0846974897",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.273796Z",
+            "modified": "2026-11-17T13:58:43.273796Z",
+            "relationship_type": "related-to",
+            "source_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "target_ref": "tool--3188536a-6322-5476-912d-49ec044e4e9b",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--7d6a5396-3f28-5e09-9263-2cf44ca77acf",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.273867Z",
+            "modified": "2026-11-17T13:58:43.273867Z",
+            "relationship_type": "related-to",
+            "source_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "target_ref": "tool--44cc2202-78d4-5d86-ae1a-3a01d38a04eb",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--1a2b1155-5158-5c5c-a323-86ee6e61ea5c",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.273942Z",
+            "modified": "2026-11-17T13:58:43.273942Z",
+            "relationship_type": "related-to",
+            "source_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "target_ref": "tool--f8585654-2d80-5ffb-bb63-3fa6d7404234",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--91ca0242-f7b0-5497-b17f-617ce17e79d0",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.274014Z",
+            "modified": "2026-11-17T13:58:43.274014Z",
+            "relationship_type": "related-to",
+            "source_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "target_ref": "tool--f3ed111c-0b94-54fa-916e-f09c31cc6c5f",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--5c6c45bd-a259-548e-9455-d62270bd53da",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.2741Z",
+            "modified": "2026-11-17T13:58:43.2741Z",
+            "relationship_type": "related-to",
+            "source_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "target_ref": "tool--2267c4f1-813d-52ee-9e65-4d2b5351fdcb",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--1004b201-76d2-5cdf-a1c6-d463136f8713",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.274183Z",
+            "modified": "2026-11-17T13:58:43.274183Z",
+            "relationship_type": "related-to",
+            "source_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "target_ref": "tool--26081a38-94de-5fa8-8f7c-6817b6c464bc",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--82a562f6-018d-5574-8996-3a5ffd41eb8d",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.274254Z",
+            "modified": "2026-11-17T13:58:43.274254Z",
+            "relationship_type": "related-to",
+            "source_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "target_ref": "tool--150fdfdd-d112-5513-b4b7-4120511b4c61",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--34b24960-69c7-5ec1-909e-2d137bd2665a",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.274324Z",
+            "modified": "2026-11-17T13:58:43.274324Z",
+            "relationship_type": "related-to",
+            "source_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "target_ref": "tool--1418477d-3345-5ed4-a8ea-4840b7dbfcb5",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--169bdd1d-63f4-5e0b-896f-a31db1c9dd73",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-30T14:31:04.895458Z",
+            "modified": "2026-11-30T14:31:04.895458Z",
+            "relationship_type": "related-to",
+            "source_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "target_ref": "tool--c6eb08b6-15b4-513c-95be-9357dcb80814",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--8f84c93a-bf05-501f-be7c-6beb4825138c",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.274395Z",
+            "modified": "2026-11-17T13:58:43.274395Z",
+            "relationship_type": "related-to",
+            "source_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "target_ref": "tool--95133c96-e4cc-57f6-9a48-7b080b301db3",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--7002a0e0-ea7f-5a95-9683-c6d799a43a17",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.274465Z",
+            "modified": "2026-11-17T13:58:43.274465Z",
+            "relationship_type": "related-to",
+            "source_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "target_ref": "tool--8da570b8-1323-51c1-aa5f-a12e70dbb0e7",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--e772a142-6849-5181-a77d-4f68b6a6666e",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.274535Z",
+            "modified": "2026-11-17T13:58:43.274535Z",
+            "relationship_type": "related-to",
+            "source_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "target_ref": "tool--38f38810-36b6-5f2d-bc1a-85a98b78a510",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--7640ed8a-54f7-5ef6-9f08-52e7ac7e65a1",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.274606Z",
+            "modified": "2026-11-17T13:58:43.274606Z",
+            "relationship_type": "related-to",
+            "source_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "target_ref": "tool--ab198632-5665-5ae6-b119-bf3ad02ecbb0",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--1b006983-6426-5a3f-919a-2fabdfb266fa",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.274676Z",
+            "modified": "2026-11-17T13:58:43.274676Z",
+            "relationship_type": "related-to",
+            "source_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "target_ref": "tool--7853da5c-d8b3-5a6d-a2db-45250c2c8548",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--7e371992-2c7e-5277-b429-2f2f75b07129",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.274746Z",
+            "modified": "2026-11-17T13:58:43.274746Z",
+            "relationship_type": "related-to",
+            "source_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "target_ref": "tool--0dff04a4-a8cd-5bde-959c-2b861667fe9c",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--a44db74d-010e-51aa-8bb7-20b8e403953c",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.274816Z",
+            "modified": "2026-11-17T13:58:43.274816Z",
+            "relationship_type": "related-to",
+            "source_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "target_ref": "tool--47b47101-8bc2-5d91-9f85-0fe3bd45d5bb",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--a1ebc2f1-f91c-5c50-8005-2f188775c24f",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.274886Z",
+            "modified": "2026-11-17T13:58:43.274886Z",
+            "relationship_type": "related-to",
+            "source_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "target_ref": "tool--3d25473d-d5f2-5d29-b970-d5d0aef2f04d",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--7e32dde6-3cbb-5d5d-9647-00561883f6a5",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.274961Z",
+            "modified": "2026-11-17T13:58:43.274961Z",
+            "relationship_type": "related-to",
+            "source_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "target_ref": "tool--c5b8a386-83ad-5047-8339-4f67154935c1",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--f06bc483-0d7a-570e-8a4b-7f8f8c71909a",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.275032Z",
+            "modified": "2026-11-17T13:58:43.275032Z",
+            "relationship_type": "related-to",
+            "source_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "target_ref": "tool--8f8190bb-4239-5d78-8322-7f488086f9e8",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--e0286916-3d95-58aa-bd25-fee92c119cff",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.275103Z",
+            "modified": "2026-11-17T13:58:43.275103Z",
+            "relationship_type": "related-to",
+            "source_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "target_ref": "tool--4a24ba47-f512-5e03-9a65-a3b14c8ab4bd",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "relationship",
+            "spec_version": "2.1",
+            "id": "relationship--7d77ec5a-c2b7-5195-8178-27e11c35ba47",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.275175Z",
+            "modified": "2026-11-17T13:58:43.275175Z",
+            "relationship_type": "related-to",
+            "source_ref": "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+            "target_ref": "tool--5743a5ac-898f-540f-bb64-72073fcaeba1",
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        },
+        {
+            "type": "report",
+            "spec_version": "2.1",
+            "id": "report--fc76902c-1502-5ee8-a233-b3bf42b07d95",
+            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
+            "created": "2026-11-17T13:58:43.275281Z",
+            "modified": "2026-11-30T14:31:04.896553Z",
+            "name": "A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged",
+            "description": "Operator-side indicators only. No victim address, host name, account, credential, organisation name or abbreviation is in this feed. Network values are not defanged (machine-readable). Hash-only rows are marked as listed, not computed. Not checked: the configuration and certificate chain of the Sliver build first listed on 2026-11-28 (s.exe, 17,812,480 bytes), which is listed here but not analysed; operator reuse of any hash, key or UUID on other hosts; full values of the age keys of the garbled builds; the Npcap vendor-style certificate files.",
+            "report_types": [
+                "threat-report"
+            ],
+            "published": "2026-11-17T00:00:00Z",
+            "object_refs": [
+                "ipv4-addr--14428350-4501-540a-82d0-88d1b6d6f45e",
+                "indicator--94814bee-751f-5043-ba10-70dc69bcd256",
+                "domain-name--2c9bd497-286e-5ed2-a272-f0f05b8ad12c",
+                "indicator--9d056971-9c28-5592-b74f-d3f2d7400994",
+                "domain-name--f641319c-287f-5b42-8500-4fcf73329c6c",
+                "indicator--2c846890-83ff-58c7-995e-02fbff9dd4c2",
+                "url--30163b6e-2f0c-5d6e-807a-6bd2dd32415e",
+                "indicator--da41a079-d5b9-5069-978a-d111d01b4973",
+                "url--3448c8f5-1590-5bfb-bf74-30e1935a8dda",
+                "indicator--094aa6c5-e5da-5fe6-a226-08db98346b8c",
+                "url--0c1187d2-b045-5794-b991-94664c389cc1",
+                "indicator--d6fb6655-ffec-5282-8def-6fb5629c144b",
+                "url--8b75a55a-1e37-50fb-be06-1833ec4ccef8",
+                "indicator--df0eff89-7256-53b3-8ef0-2a665e5756a3",
+                "url--aa22a1e5-1685-5e63-839f-102371648525",
+                "indicator--b8cf8bdc-7d81-58f5-9153-502937f017dc",
+                "url--009414cd-8a8b-5a08-803d-0dabfde5362c",
+                "indicator--51536d3c-df2d-5bcb-90d0-ba5d4cba18b9",
+                "file--19909455-8100-56d1-9881-4f65f841b348",
+                "file--cdda0bd3-500f-5f72-89ce-3daae57d0fe2",
+                "file--3c894421-1da6-59bf-8d44-d919bdc98a74",
+                "file--15819ac9-7729-5938-a540-d2cc9399966c",
+                "file--43747ed1-1a0b-533e-b2c1-3c8c3bd09702",
+                "file--2351d247-b004-50f5-9a03-7714cbe5fe16",
+                "file--e743963d-59ac-55a0-a548-d515aa02fbff",
+                "file--2a3742e3-ee78-5ff3-85fd-8ca91e446482",
+                "file--84c3b025-ba2a-5faa-9a75-cee61a071ab8",
+                "indicator--90fc2000-1e44-5bd0-9ca7-f565d9ef1105",
+                "file--6e155baf-1494-50cb-940a-3cac061c8bfb",
+                "file--c9bec940-9b96-5127-b531-00babb8778df",
+                "file--3bd18630-1fba-50b9-9348-afd8c5cc22c7",
+                "file--e919cffc-6105-5a43-9ab5-8c23f9ce1c5f",
+                "file--e16d20d1-f09f-53cd-9983-85977489b549",
+                "file--63b08b0c-727e-56bc-8e03-2dc578b54698",
+                "file--faffe430-6a49-59e5-9158-e7a2b98271d2",
+                "file--b88fd9b5-2f02-5f33-a403-8eed2779646d",
+                "file--3df572af-cd6c-5a9a-8c11-c0e1db2a58ad",
+                "file--330f2980-1e81-59de-a49c-7ea4838b0b8d",
+                "file--91d079e9-b99e-5d0d-9290-c021a2141c63",
+                "file--d3b7a265-845c-5fff-97eb-4f8e17a439ca",
+                "file--73b85fc1-6368-5dae-b8fd-06cf107652a3",
+                "indicator--63427436-a08d-5d55-bcc2-b88b6616ca93",
+                "file--4213a990-8666-5f10-85b9-8a31ad0c7c46",
+                "file--6c6bc8c6-82ee-5a5f-a68b-a0c967b20e93",
+                "file--915f63fd-38c6-5272-a29d-c036b8cda606",
+                "file--117828e7-4363-5e57-942b-d4cc0f4b8926",
+                "file--e2dff604-6e5c-5515-9adc-5b69cd8956f7",
+                "file--b560f2a6-e144-57fd-9080-165c7caf0568",
+                "file--23a7e281-3969-5571-9611-bba173ccbd70",
+                "indicator--3f7cac68-285f-5304-9751-e26ab68b4d84",
+                "ipv4-addr--bff8a4e0-852d-5b20-b1a4-e9bb654c56e8",
+                "ipv4-addr--ee3ddb5c-ae52-5f17-af42-25a5f9111a0b",
+                "domain-name--14ce42d1-05f3-5291-8c76-83d8be1477d6",
+                "domain-name--23b8c7f8-6859-5747-9c53-d6fd870ce260",
+                "domain-name--098c7021-b646-569d-8492-f1105a9878c9",
+                "domain-name--b0e3b394-10e7-5e5b-bca1-351db292d157",
+                "domain-name--925cc745-ec6e-5d80-8890-0b96a28fb7f9",
+                "domain-name--d88efa21-a85f-5b0f-a17e-ca5ac14acfde",
+                "domain-name--f2812b66-6f2f-57e0-a431-c80cff599279",
+                "domain-name--ee5a2a2a-e8e9-50c7-977c-18121fa54acc",
+                "domain-name--53092bbf-5943-5359-b50b-84fb6c310682",
+                "domain-name--cd6f6635-2de2-558d-a176-82c93b7df7c2",
+                "domain-name--5c7c3f42-4c34-5327-8fcc-ace9b590cc9c",
+                "domain-name--3f4530f8-ff37-5924-83dc-392c3c0d74e7",
+                "domain-name--49f115d7-e25d-5654-8520-a7a61a51b571",
+                "domain-name--32cdfd84-e47d-558d-87ce-3b79b7429618",
+                "domain-name--5d727c08-238c-56ef-8c93-e190f551fbaf",
+                "domain-name--52a8d0bf-0be2-5b67-a4b0-e9535508b2c5",
+                "domain-name--87d41162-fd0f-5292-b96e-94ab81f8f4f1",
+                "domain-name--f9229c47-f1d9-5442-9d00-e8177b8fea67",
+                "domain-name--e5962369-6c58-5939-bb42-86085f00a015",
+                "domain-name--6d45c409-4245-5871-aa9a-96b04e4a10a5",
+                "indicator--72e96e64-3a86-543d-98dd-697e215762c0",
+                "indicator--f90645f4-82be-5c4d-85db-a3759d90ca9c",
+                "indicator--961fe8d6-c55b-51b1-8a71-1618ad46ebc2",
+                "indicator--c0f8ac2c-f986-5895-9650-680f6a2764d1",
+                "indicator--b8542e93-ff3f-57ea-aac5-63804d9c1fd4",
+                "indicator--7ff6f0a2-3678-5f73-8985-8d27b9583bf8",
+                "indicator--e9aecaf0-c7a3-5b97-87b7-226caed24eaa",
+                "indicator--9ec89a92-d155-5432-aa68-783b75199bb9",
+                "indicator--a3bd5aa3-29e3-53ac-86d5-a81c76fe48ed",
+                "indicator--90262544-99ed-5f0d-8044-a9a5d2bd2cf9",
+                "indicator--95b639c0-3676-5edc-a37b-f05d2410d8a2",
+                "indicator--ba1a1809-5147-5a9d-9d92-5a324056d346",
+                "indicator--53e14e90-3c63-5a2a-aaa1-76666a09c97b",
+                "indicator--39ce804e-2203-5d37-b945-89e46d004e1b",
+                "indicator--bd61ed29-dbc0-58dc-b73c-9d984cfd687a",
+                "indicator--996c001e-db79-57da-be93-09a265e9dbd2",
+                "indicator--8760cf25-87b9-5191-9236-e80d02d4463c",
+                "indicator--4103e02e-e1bc-5046-a9af-3ffe3390a210",
+                "indicator--1aa848c1-c793-58b0-90e5-9d5cbb7227cd",
+                "indicator--ef6b0d45-ec7c-53e1-8e64-4076399808c3",
+                "indicator--4281e760-90f8-511e-8012-34df592aac8e",
+                "indicator--db1edffb-f6f5-583c-a90f-2e36b9fb7597",
+                "indicator--f73a8bc2-e57b-535d-b856-c5166384c1f7",
+                "tool--ca62cb7d-63ec-50a8-89bc-61e20840246e",
+                "tool--0a5fbfa7-4dac-5423-8669-4454bc6dbfe8",
+                "tool--fe6078f9-7665-5300-966a-ca8f6cf989ad",
+                "tool--ced97c7f-38ae-577f-959b-0b466b4b44e8",
+                "tool--357971c2-9ecc-5f15-b0f3-d5554196ef3a",
+                "tool--3188536a-6322-5476-912d-49ec044e4e9b",
+                "tool--44cc2202-78d4-5d86-ae1a-3a01d38a04eb",
+                "tool--f8585654-2d80-5ffb-bb63-3fa6d7404234",
+                "malware--fe6efdb2-f9cb-55a6-badc-b9209f363910",
+                "tool--f3ed111c-0b94-54fa-916e-f09c31cc6c5f",
+                "tool--2267c4f1-813d-52ee-9e65-4d2b5351fdcb",
+                "tool--26081a38-94de-5fa8-8f7c-6817b6c464bc",
+                "tool--150fdfdd-d112-5513-b4b7-4120511b4c61",
+                "tool--1418477d-3345-5ed4-a8ea-4840b7dbfcb5",
+                "tool--c6eb08b6-15b4-513c-95be-9357dcb80814",
+                "tool--95133c96-e4cc-57f6-9a48-7b080b301db3",
+                "tool--8da570b8-1323-51c1-aa5f-a12e70dbb0e7",
+                "tool--38f38810-36b6-5f2d-bc1a-85a98b78a510",
+                "tool--ab198632-5665-5ae6-b119-bf3ad02ecbb0",
+                "tool--7853da5c-d8b3-5a6d-a2db-45250c2c8548",
+                "tool--0dff04a4-a8cd-5bde-959c-2b861667fe9c",
+                "malware--08108671-232d-504b-a80b-de37b0923965",
+                "tool--47b47101-8bc2-5d91-9f85-0fe3bd45d5bb",
+                "tool--3d25473d-d5f2-5d29-b970-d5d0aef2f04d",
+                "tool--c5b8a386-83ad-5047-8339-4f67154935c1",
+                "tool--8f8190bb-4239-5d78-8322-7f488086f9e8",
+                "tool--4a24ba47-f512-5e03-9a65-a3b14c8ab4bd",
+                "tool--5743a5ac-898f-540f-bb64-72073fcaeba1",
+                "malware--062bfdce-5f40-54d7-9ac9-7228c3c52bb4",
+                "infrastructure--0c70e741-9e98-5d4b-9090-7a6ae05558ce",
+                "vulnerability--a6f720ba-d069-5fb5-abfe-4303e2b7bbe4",
+                "relationship--2c936ce7-e249-5da5-8aae-a7fb4a224fdb",
+                "relationship--255c2e6e-b8f5-5ece-8813-788c79cb5de7",
+                "relationship--e54bb93c-342f-5582-92bc-a90a2e6aae0c",
+                "relationship--5be1b7df-7812-5422-b9cc-4ce52f252c52",
+                "relationship--659a575a-445b-54ed-bc27-1d9341a531bd",
+                "relationship--d72b31f8-f171-53a3-867e-4def3d1ef047",
+                "relationship--5615c01b-264b-5bb5-bcfc-8a9b2c45e4b1",
+                "relationship--d2e03119-b032-5e92-ab0f-514d3bbef2a9",
+                "relationship--2eb75c36-6266-5ab9-bd8c-cc74ccf5f339",
+                "relationship--49016605-e20a-5047-8c8b-f4aa30a6e3f5",
+                "relationship--c3f7b4c8-a97c-5cc2-94de-79d4d587dd8c",
+                "relationship--c617d4e2-e8d1-5b7e-a0cd-1aaa05c5d3c2",
+                "relationship--507e4e94-8fd7-5615-8f81-bd6b4583d164",
+                "relationship--2803d45e-e467-58a3-9372-1f654fa18bd3",
+                "relationship--c4954e5f-b643-5764-911d-827fbaf8fdf3",
+                "relationship--6f8e9c2e-7c39-513e-8803-65a53224574f",
+                "relationship--f5b19894-a584-564a-b40d-5cabcef6c8f3",
+                "relationship--b0dfa08e-ba3a-50ff-af1d-fa36bee45165",
+                "relationship--9e907276-a9f2-5be2-9e99-1c7c78dc23e6",
+                "relationship--62ffcacd-e99f-5f60-a5f5-09d52b39ee6b",
+                "relationship--7ecd082e-af82-56fd-8f29-e58b4f8f9429",
+                "relationship--4c7d889c-3589-5001-a166-130cc5cbf7ca",
+                "relationship--8ed0925d-926d-512a-9009-fb16d2e678cc",
+                "relationship--dbed3f36-d203-5970-ba2e-4168f47b8ab7",
+                "relationship--7051a8b5-c47e-5925-a8d5-6de6c6a81d47",
+                "relationship--e36f763b-94d1-51b9-954b-2e72ccc4fbb0",
+                "relationship--a659f22c-871a-5716-a2dd-3cec1a511804",
+                "relationship--8b770813-9048-50b2-a1d7-b690cc0e0e34",
+                "relationship--06def86e-9744-56b3-9967-ea5170abc405",
+                "relationship--a48e3ff8-4cf6-5a9d-940d-54fea8933f15",
+                "relationship--49833b58-fee8-59bc-aba0-e4c70b5185f2",
+                "relationship--c7c0c3d2-7815-5dc1-b7bd-fe0ccfffbbc4",
+                "relationship--179b71bf-6195-55d1-8580-b3b0c00529f8",
+                "relationship--c7503af3-6843-576b-936b-9647c3fd998a",
+                "relationship--450be5c1-e3ab-5587-b6d7-8a48162ae6e8",
+                "relationship--9981395e-3022-5e2a-85e5-55c83f631c79",
+                "relationship--b10de106-8d84-5c58-a139-950af26a8aee",
+                "relationship--c5c2b7e4-44e7-5d70-a37c-9faedab993e3",
+                "relationship--87dc374a-78b1-521f-abea-411f34d6f6e1",
+                "relationship--6a83432f-7a0b-5351-bb4e-a9b77392777f",
+                "relationship--c574c17e-8290-5f0e-b6de-75263dc7d9c3",
+                "relationship--5049853e-d03a-5221-a682-24c85f41aee9",
+                "relationship--073f9a55-1f11-576d-9b20-ff1617c6f3c0",
+                "relationship--ef06e07f-d5ab-566b-b7fa-b9e714c47efd",
+                "relationship--f701719f-a4e5-5fba-805f-8078eb79499b",
+                "relationship--3125a5c4-1019-5e08-adb4-1174a8a99016",
+                "relationship--2a74fb7c-1f46-5f2b-b51e-bc0846974897",
+                "relationship--7d6a5396-3f28-5e09-9263-2cf44ca77acf",
+                "relationship--1a2b1155-5158-5c5c-a323-86ee6e61ea5c",
+                "relationship--91ca0242-f7b0-5497-b17f-617ce17e79d0",
+                "relationship--5c6c45bd-a259-548e-9455-d62270bd53da",
+                "relationship--1004b201-76d2-5cdf-a1c6-d463136f8713",
+                "relationship--82a562f6-018d-5574-8996-3a5ffd41eb8d",
+                "relationship--34b24960-69c7-5ec1-909e-2d137bd2665a",
+                "relationship--169bdd1d-63f4-5e0b-896f-a31db1c9dd73",
+                "relationship--8f84c93a-bf05-501f-be7c-6beb4825138c",
+                "relationship--7002a0e0-ea7f-5a95-9683-c6d799a43a17",
+                "relationship--e772a142-6849-5181-a77d-4f68b6a6666e",
+                "relationship--7640ed8a-54f7-5ef6-9f08-52e7ac7e65a1",
+                "relationship--1b006983-6426-5a3f-919a-2fabdfb266fa",
+                "relationship--7e371992-2c7e-5277-b429-2f2f75b07129",
+                "relationship--a44db74d-010e-51aa-8bb7-20b8e403953c",
+                "relationship--a1ebc2f1-f91c-5c50-8005-2f188775c24f",
+                "relationship--7e32dde6-3cbb-5d5d-9647-00561883f6a5",
+                "relationship--f06bc483-0d7a-570e-8a4b-7f8f8c71909a",
+                "relationship--e0286916-3d95-58aa-bd25-fee92c119cff",
+                "relationship--7d77ec5a-c2b7-5195-8178-27e11c35ba47"
+            ],
+            "labels": [
+                "Open Dir",
+                "C2",
+                "Cred Theft",
+                "Toolkit"
+            ],
+            "external_references": [
+                {
+                    "source_name": "The Hunters Ledger",
+                    "url": "https://the-hunters-ledger.com/reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/"
+                }
+            ],
+            "object_marking_refs": [
+                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ]
+        }
+    ]
+}

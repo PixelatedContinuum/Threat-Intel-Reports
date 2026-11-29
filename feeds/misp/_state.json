@@ -5,6 +5,12 @@
     "uuid": "8bc8284b-deb5-546c-a233-57ea34b2ea0d"
   },
   "events": {
+    "cb7f6c2d-9ea5-5a87-9c05-dfd0c39655d1": {
+      "slug": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+      "hash": "b59fae084a65b73dfc4bc799b13011d0b4679b20c6a626f3c7fa382fe6105b7a",
+      "timestamp": 1795972273,
+      "first_published": "2026-11-29"
+    },
     "2b202cd7-0ff9-584c-a52c-fc38d4154e1f": {
       "slug": "inv-2026-083-federal-ad-credential-access-rig",
       "hash": "0f25d33930cf4971b31734a678f102fbfc8110bf63b0be0b6e771e2a2ca5499f",

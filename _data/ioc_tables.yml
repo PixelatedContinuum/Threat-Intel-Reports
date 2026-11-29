@@ -11336,6 +11336,588 @@
     - type: "domain"
       value: "peyton.ns.cloudflare.com"
       context: "Operator-owned domain"
+"opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116":
+  slug: "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116"
+  page_url: "/ioc-feeds/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/"
+  title: "A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged"
+  date: "2026-11-17"
+  severity: "high"
+  feed_url: "/ioc-feeds/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-iocs.json"
+  report_url: "/reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/"
+  detection_url: "/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections"
+  total: 86
+  untyped: 11
+  counts:
+    domain: 2
+    filename: 29
+    ipv4: 13
+    sha1: 2
+    sha256: 36
+    url: 4
+  has_confidence: true
+  has_action: true
+  has_fp_risk: true
+  rows:
+    - type: "ipv4"
+      value: "169.58.165.63"
+      context: "LOW: single dedicated address. Do not block the hosting provider AS or the /16."
+      confidence: "DEFINITE"
+      action: "BLOCK"
+      fp_risk: "LOW: single dedicated address. Do not block the hosting provider AS or the /16."
+    - type: "ipv4"
+      value: "169.58.165.63:31337"
+      context: null
+      confidence: "HIGH"
+      action: "BLOCK"
+      fp_risk: null
+    - type: "ipv4"
+      value: "169.58.165.63:4444"
+      context: "Meterpreter-style reverse_tcp stager callback of meter4444.exe (off 0x1AF4)"
+      confidence: "HIGH"
+      action: "BLOCK"
+      fp_risk: null
+    - type: "ipv4"
+      value: "169.58.165.63:4446"
+      context: null
+      confidence: "HIGH"
+      action: "BLOCK"
+      fp_risk: null
+    - type: "ipv4"
+      value: "169.58.165.63:4447"
+      context: "Meterpreter-style reverse_tcp stager callback of meter86.exe, x86 (push at 0x1ABD)"
+      confidence: "HIGH"
+      action: "BLOCK"
+      fp_risk: null
+    - type: "ipv4"
+      value: "169.58.165.63:5555"
+      context: null
+      confidence: "HIGH"
+      action: "BLOCK"
+      fp_risk: null
+    - type: "ipv4"
+      value: "169.58.165.63:8000"
+      context: null
+      confidence: "HIGH"
+      action: "BLOCK"
+      fp_risk: null
+    - type: "ipv4"
+      value: "169.58.165.63:8080"
+      context: "Open-directory file server (staged tools and the dumps); no access log held"
+      confidence: "HIGH"
+      action: "BLOCK"
+      fp_risk: null
+    - type: "ipv4"
+      value: "169.58.165.63:8444"
+      context: null
+      confidence: "HIGH"
+      action: "BLOCK"
+      fp_risk: null
+    - type: "ipv4"
+      value: "169.58.165.63:8445"
+      context: null
+      confidence: "HIGH"
+      action: "MONITOR"
+      fp_risk: null
+    - type: "ipv4"
+      value: "169.58.165.63:8888"
+      context: null
+      confidence: "MODERATE"
+      action: "MONITOR"
+      fp_risk: null
+    - type: "ipv4"
+      value: "169.58.165.63:9001"
+      context: "Raw TCP reverse shell target of r.ps1; port was open at sweep 2130, no HTTP response"
+      confidence: "MODERATE"
+      action: "MONITOR"
+      fp_risk: null
+    - type: "ipv4"
+      value: "169.58.165.63:9002"
+      context: null
+      confidence: "HIGH"
+      action: "BLOCK"
+      fp_risk: null
+    - type: "domain"
+      value: "breach.cytomate.xyz"
+      context: "w2-infra-report.md section 2 row 7 and section 3 | LOW: operator-controlled zone, resolves behind Cloudflare; block the name, never the Cloudflare addresses"
+      confidence: "MODERATE"
+      action: "BLOCK"
+      fp_risk: "LOW: operator-controlled zone, resolves behind Cloudflare; block the name, never the Cloudflare addresses"
+    - type: "domain"
+      value: "cytomate.xyz"
+      context: "w2-infra-report.md section 3 and section 2 rows 1, 3, 5, 6 | LOW: operator-controlled zone, resolves behind Cloudflare; block the name, never the Cloudflare addresses"
+      confidence: "HIGH"
+      action: "BLOCK"
+      fp_risk: "LOW: operator-controlled zone, resolves behind Cloudflare; block the name, never the Cloudflare addresses"
+    - type: "url"
+      value: "http://169.58.165.63/o/out"
+      context: "w1-actions.jsonl row loop.ps1"
+      confidence: "HIGH"
+      action: "BLOCK"
+      fp_risk: null
+    - type: "url"
+      value: "http://169.58.165.63/t/cmd"
+      context: "w1-actions.jsonl row loop.ps1"
+      confidence: "HIGH"
+      action: "BLOCK"
+      fp_risk: null
+    - type: "url"
+      value: "http://169.58.165.63:8444/npcap131/"
+      context: "w1-actions.jsonl rows npcap_install.bat, npcap_cert.bat"
+      confidence: "HIGH"
+      action: "BLOCK"
+      fp_risk: null
+    - type: "url"
+      value: "https://169.58.165.63:8000"
+      context: "Sliver HTTPS C2 string (vmupd.exe plaintext, re-read on FlareVM 2026-11-16)"
+      confidence: "HIGH"
+      action: "BLOCK"
+      fp_risk: null
+    - type: "sha256"
+      value: "0763f31dd87c8466bc26695b1d4a075b1e64a6dec006720f98dcbb6245057cfc"
+      context: "npcap_cert.bat"
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "sha256"
+      value: "0d3415e8d45de96f426e77d388097b4af86f70572ac4bf5f010c3e29d7bede24"
+      context: "sliver.exe"
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "sha256"
+      value: "0d65479e7522efaa1ee8c83b87e86298f70305b0ae10d5f3865f1366ef683be6"
+      context: "esxi_implant"
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "sha256"
+      value: "101a72aaa594be6f848f3a91d99eeba19f7a1fdaeb4d30811558c71bb0cbbd7b"
+      context: "u131.exe"
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "sha256"
+      value: "13a692be6e3950a26850cf4041278eedfba5d345911878e69390582cb52089b4"
+      context: "killav.exe"
+      confidence: "LOW"
+      action: null
+      fp_risk: null
+    - type: "sha256"
+      value: "239aba3d8e91cf551dfbd2f73fe66eb70b89a55becac2d6aa4a5844af9364232"
+      context: "meter4446.exe"
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "sha256"
+      value: "2580520109e9f5592df059115fe559e632aa91e71fb9b8af71c28dfc30248e90"
+      context: "kclean.exe"
+      confidence: "LOW"
+      action: null
+      fp_risk: null
+    - type: "sha256"
+      value: "2f380acae889b78719aad5054e898e9f5e6f1882931a81617f96b92c57a0f76d"
+      context: "sliver.exe.gz"
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "sha256"
+      value: "312e58ca243a2089e5df14e1a655090ca71bdcc5cb6efade2fb7da721557ae95"
+      context: "vmupd.exe"
+      confidence: "DEFINITE"
+      action: null
+      fp_risk: null
+    - type: "sha256"
+      value: "3229aa719390b37de74ec2894d14a4148e5b8d919371e267f08639ad2e469872"
+      context: "Sliver implant certificate of u237.exe, CN HAPPY_WEDGE Pivot key: specific to one implant"
+      confidence: "HIGH"
+      action: "MONITOR"
+      fp_risk: null
+    - type: "sha256"
+      value: "3399297d500ff200311f4a3fa711bc3b22e9aa80672c379267a9317e5f90e7da"
+      context: "u237.exe"
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "sha256"
+      value: "40691f99312114d0918f2ca12fe5c60c1a21166d98fb6c8ebdd8a2a6589c7e5f"
+      context: "r.ps1"
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "sha256"
+      value: "557ab7f9b87e08ef28ccc6e6210b617c1a99d35199865584b2a262e0e87eaea0"
+      context: "kk3.exe"
+      confidence: "LOW"
+      action: null
+      fp_risk: null
+    - type: "sha256"
+      value: "59eb3f044d9d2811c2664e9cd86bc7d1d39042978125bf043394647c7d343539"
+      context: null
+      confidence: "HIGH"
+      action: "MONITOR"
+      fp_risk: null
+    - type: "sha256"
+      value: "5a082262d27f130a1bc5c19032641274d9f99246911bb98f1d099b8b25cc1912"
+      context: "meter86.exe"
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "sha256"
+      value: "5daf3a3c38d198813ee5e11dc59983c576c990d3afcc22d5fadcba7f3d006eed"
+      context: "Sliver implant certificate of u218.exe, CN CRUDE_MINT Pivot key: specific to one implant"
+      confidence: "HIGH"
+      action: "MONITOR"
+      fp_risk: null
+    - type: "sha256"
+      value: "607f56406a157dc67079381a5dd5cb961a9559c1d3986c285b21c72e396c14c1"
+      context: null
+      confidence: "HIGH"
+      action: "MONITOR"
+      fp_risk: null
+    - type: "sha256"
+      value: "6272bbc5093faa1f13532ed67d1259162b62c19b62c54d8514d756bb91ee9cf4"
+      context: "kclean2.exe"
+      confidence: "LOW"
+      action: null
+      fp_risk: null
+    - type: "sha256"
+      value: "69bf77d6bf8b1a2eb0f069134d3623fe9e40e8213553462b071d86de01dd7b08"
+      context: null
+      confidence: "HIGH"
+      action: "MONITOR"
+      fp_risk: null
+    - type: "sha256"
+      value: "70fd4acaa0b1ffa3513979e1e4ad6824e9d8c46819302281e2c17d288add9946"
+      context: "s.exe"
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "sha256"
+      value: "7195cb0a0186834ed7c92ff4e9604274b912bf0529cdca62893b8b2d97d456b0"
+      context: "killav2.exe"
+      confidence: "LOW"
+      action: null
+      fp_risk: null
+    - type: "sha256"
+      value: "7b14d6d41aeb2108ba8e47a915d5316b678e091f03b80673eb5a17f2f5e7a035"
+      context: "meter64.exe"
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "sha256"
+      value: "81e26fd186c0f53425e54a39b1a1cbe7eb7487d35f7e6cdec2c9850e2f88d346"
+      context: "mtest.exe"
+      confidence: "LOW"
+      action: null
+      fp_risk: null
+    - type: "sha256"
+      value: "8c7500fae71e868abbb1c9d545419535b4ad6b4c1c9b7d20ab32ac270a89f047"
+      context: null
+      confidence: "HIGH"
+      action: "MONITOR"
+      fp_risk: null
+    - type: "sha256"
+      value: "a5111c366fad5fdbbc7407419427bf3eacdaedebcaeb590eb79412e3605a304f"
+      context: "meter5555_183.exe"
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "sha256"
+      value: "a5be98ffb34169ec0d5523b6110a755d39fb6823d6385a0d7fcd05540bbb0b10"
+      context: null
+      confidence: "HIGH"
+      action: "MONITOR"
+      fp_risk: null
+    - type: "sha256"
+      value: "a5f0f1532af8c8009d660edaa7b8813468e4188afcac2007f7800f24e893cc80"
+      context: "u218.exe"
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "sha256"
+      value: "a9316c74803028e504d91786c1b1bdd28313ec1978eede3bf9c50c9f4e4afdd6"
+      context: "meter5555.exe"
+      confidence: "LOW"
+      action: null
+      fp_risk: null
+    - type: "sha256"
+      value: "bd1a14378f3b067f36808098b4571bede03e40545e4eb237f9cfdef345a5b01d"
+      context: "sp.exe"
+      confidence: "DEFINITE"
+      action: null
+      fp_risk: null
+    - type: "sha256"
+      value: "bec9fef34d35226f2558bf0aea16717c92d444342add598b50743dea5b0b0dfb"
+      context: "loop.ps1"
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "sha256"
+      value: "c408c0a2fa94b442072215dc547372e37d45b574c81b7a24f99662e706a7b1e9"
+      context: "meter_tcp.exe"
+      confidence: "LOW"
+      action: null
+      fp_risk: null
+    - type: "sha256"
+      value: "da4172c7816d9ec15801c46dacb077dd883f7629c3f101c1e7e2928bba7e8659"
+      context: "meter4444.exe"
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "sha256"
+      value: "e11ba63ff2ee839dda183984cd667b118bb892533008f229ebed227c3841c9be"
+      context: "met183.exe"
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "sha256"
+      value: "f45d4f191cb981468c143a80c52fd43a6bf63339ea7ce8ae506d12526538bff9"
+      context: "npcap_install.bat"
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "sha256"
+      value: "f5f3f432a4f4a6296916fa96bd3eaf41e50a27e764bea417143d355bdc2c6570"
+      context: "killloop.exe"
+      confidence: "LOW"
+      action: null
+      fp_risk: null
+    - type: "sha256"
+      value: "fbb340af03b610156ae37db33ee4596749c2f1df943a6546edb0df52fdcefbdd"
+      context: "spadc1.exe"
+      confidence: "DEFINITE"
+      action: null
+      fp_risk: null
+    - type: "sha1"
+      value: "090610d16ffbff33c8a8360289cffaee261c99e8"
+      context: "SHA-1 of the same CA certificate (from sp.exe, certutil dump)"
+      confidence: "HIGH"
+      action: "MONITOR"
+      fp_risk: null
+    - type: "sha1"
+      value: "b8fdca9d56f76de964eca3a4d058abb0f4a7418f"
+      context: "Subject key identifier of the same CA"
+      confidence: "HIGH"
+      action: "MONITOR"
+      fp_risk: null
+    - type: "filename"
+      value: "esxi_implant"
+      context: null
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "filename"
+      value: "kclean.exe"
+      context: null
+      confidence: "LOW"
+      action: null
+      fp_risk: null
+    - type: "filename"
+      value: "kclean2.exe"
+      context: null
+      confidence: "LOW"
+      action: null
+      fp_risk: null
+    - type: "filename"
+      value: "killav.exe"
+      context: null
+      confidence: "LOW"
+      action: null
+      fp_risk: null
+    - type: "filename"
+      value: "killav2.exe"
+      context: null
+      confidence: "LOW"
+      action: null
+      fp_risk: null
+    - type: "filename"
+      value: "killloop.exe"
+      context: null
+      confidence: "LOW"
+      action: null
+      fp_risk: null
+    - type: "filename"
+      value: "kk3.exe"
+      context: null
+      confidence: "LOW"
+      action: null
+      fp_risk: null
+    - type: "filename"
+      value: "loop.ps1"
+      context: null
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "filename"
+      value: "met183.exe"
+      context: null
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "filename"
+      value: "meter4444.exe"
+      context: null
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "filename"
+      value: "meter4446.exe"
+      context: null
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "filename"
+      value: "meter5555.exe"
+      context: null
+      confidence: "LOW"
+      action: null
+      fp_risk: null
+    - type: "filename"
+      value: "meter5555_183.exe"
+      context: null
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "filename"
+      value: "meter64.exe"
+      context: null
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "filename"
+      value: "meter86.exe"
+      context: null
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "filename"
+      value: "meter_tcp.exe"
+      context: null
+      confidence: "LOW"
+      action: null
+      fp_risk: null
+    - type: "filename"
+      value: "mtest.exe"
+      context: null
+      confidence: "LOW"
+      action: null
+      fp_risk: null
+    - type: "filename"
+      value: "npcap_cert.bat"
+      context: null
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "filename"
+      value: "npcap_install.bat"
+      context: null
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "filename"
+      value: "r.ps1"
+      context: null
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "filename"
+      value: "s.exe"
+      context: null
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "filename"
+      value: "sliver.exe"
+      context: null
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "filename"
+      value: "sliver.exe.gz"
+      context: null
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "filename"
+      value: "sp.exe"
+      context: null
+      confidence: "DEFINITE"
+      action: null
+      fp_risk: null
+    - type: "filename"
+      value: "spadc1.exe"
+      context: null
+      confidence: "DEFINITE"
+      action: null
+      fp_risk: null
+    - type: "filename"
+      value: "u131.exe"
+      context: null
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "filename"
+      value: "u218.exe"
+      context: null
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "filename"
+      value: "u237.exe"
+      context: null
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "filename"
+      value: "vmupd.exe"
+      context: null
+      confidence: "DEFINITE"
+      action: null
+      fp_risk: null
+  never_block_total: 14
+  never_block_rows:
+    - type: "ipv4"
+      value: "104.21.93.95"
+      context: "Cloudflare address that cytomate.xyz resolves to"
+    - type: "ipv4"
+      value: "172.67.208.128"
+      context: "Cloudflare address that cytomate.xyz resolves to"
+    - type: "sha256"
+      value: "28c5bb735f9fc38e0ebd366978898f0cfcd455e4ff8bf1a321768b09e01ee84d"
+      context: "Driver listed by the open directory, bytes not held; VT 16/72 malicious (VT name xkpsm.sys); LOLDrivers: MATCH 767ed0a0-606b-4297-a858-e2af5b4a0400"
+    - type: "sha256"
+      value: "2fdfdd13a0c548bb68c9d5aa8599a9265d4659da3e237fe7a42ac6ac06b9a06a"
+      context: "Driver listed by the open directory, bytes not held; VT 21/67 malicious (VT name GoFly64.sys); LOLDrivers: MATCH c2ed6a76-95ad-45fd-97d4-b55deefb3e32"
+    - type: "sha256"
+      value: "72d0b5615b996cbb01b1ca139e627079094f734da48a0435ffd8480a25d0a258"
+      context: "Driver listed by the open directory, bytes not held; VT 25/72 malicious (VT name MonProcess.sys); LOLDrivers: MATCH c3c083d2-e9bd-4891-8582-46086de2b2b4"
+    - type: "sha256"
+      value: "8a8652604f7789a6259ae05266652580b18729e1f1c05612b9d338eb8379ecee"
+      context: "Driver listed by the open directory, bytes not held; VT 5/71 malicious (VT name MonProcess.sys); LOLDrivers: NO MATCH"
+    - type: "sha256"
+      value: "cdfbe62ef515546f1728189260d0bdf77167063b6dbb77f1db6ed8b61145a2bc"
+      context: "Driver listed by the open directory, bytes not held; VT 1/70 malicious (VT name procexp.Sys); LOLDrivers: MATCH 0567c6c4-282f-406f-9369-7f876b899c25"
+    - type: "sha256"
+      value: "ebcb856723bd023c7ecb40fc71b3ff2ed3795fa08313f397569866167655dadf"
+      context: "Driver listed by the open directory, bytes not held; VT 1/67 malicious (VT name HNOs2Ec.sys); LOLDrivers: NO MATCH"
+    - type: "md5"
+      value: "3ae7126587cf73f3cef0cff2a41a799c"
+      context: "Payload UUID TLV (0x401cd) of the stageless Meterpreter config in meter5555_183.exe; operator-generated, a reuse key if it recurs"
+    - type: "path"
+      value: "C:\\Users\\Public\\bc_mitm_long.txt"
+      context: "bettercap long-run log (also bc_mitm_test.txt, bc_passive.txt, bc_recon2_out.txt)"
+    - type: "path"
+      value: "C:\\Users\\Public\\hives\\"
+      context: "hive dump folder (SAM, SECURITY, SYSTEM, .save copies)"
+    - type: "path"
+      value: "C:\\Users\\Public\\inveigh\\Microsoft-Log.txt"
+      context: "Inveigh log read by check.rc"
+    - type: "path"
+      value: "C:\\Users\\Public\\npcap131\\"
+      context: "Npcap set and certificate staging folder, done.txt and done2.txt"
+    - type: "path"
+      value: "C:\\Windows\\Temp\\hunt_out.txt"
+      context: "host survey output (hunt2.txt, acl.txt, acldone.txt, adenum.txt, adenum.bat in the same folder)"
 "opendirectory-193-56-255-154-20260403":
   slug: "opendirectory-193-56-255-154-20260403"
   page_url: "/ioc-feeds/opendirectory-193-56-255-154-20260403/"

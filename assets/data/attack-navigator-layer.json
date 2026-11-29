@@ -46,8 +46,8 @@
     {
       "techniqueID": "T1003.002",
       "tactic": "credential-access",
-      "score": 8,
-      "comment": "5 report(s), 3 rule(s), actors UTA-2026-006 UTA-2026-023 UTA-2026-024 UTA-2026-025. https://the-hunters-ledger.com/techniques/T1003.002/",
+      "score": 10,
+      "comment": "6 report(s), 4 rule(s), actors UTA-2026-006 UTA-2026-023 UTA-2026-024 UTA-2026-025. https://the-hunters-ledger.com/techniques/T1003.002/",
       "enabled": true
     },
     {
@@ -60,8 +60,8 @@
     {
       "techniqueID": "T1003.004",
       "tactic": "credential-access",
-      "score": 3,
-      "comment": "2 report(s), 1 rule(s), actors UTA-2026-024. https://the-hunters-ledger.com/techniques/T1003.004/",
+      "score": 4,
+      "comment": "3 report(s), 1 rule(s), actors UTA-2026-024. https://the-hunters-ledger.com/techniques/T1003.004/",
       "enabled": true
     },
     {
@@ -81,8 +81,8 @@
     {
       "techniqueID": "T1005",
       "tactic": "collection",
-      "score": 23,
-      "comment": "20 report(s), 3 rule(s), actors UTA-2026-004 UTA-2026-008 UTA-2026-009 UTA-2026-010 UTA-2026-012 UTA-2026-013 UTA-2026-019 UTA-2026-021 UTA-2026-023 UTA-2026-024 UTA-2026-025 n-3-xl. https://the-hunters-ledger.com/techniques/T1005/",
+      "score": 24,
+      "comment": "20 report(s), 4 rule(s), actors UTA-2026-004 UTA-2026-008 UTA-2026-009 UTA-2026-010 UTA-2026-012 UTA-2026-013 UTA-2026-019 UTA-2026-021 UTA-2026-023 UTA-2026-024 UTA-2026-025 n-3-xl. https://the-hunters-ledger.com/techniques/T1005/",
       "enabled": true
     },
     {
@@ -137,8 +137,8 @@
     {
       "techniqueID": "T1018",
       "tactic": "discovery",
-      "score": 8,
-      "comment": "6 report(s), 2 rule(s), actors UTA-2026-006 UTA-2026-011 UTA-2026-016 UTA-2026-017 UTA-2026-023 vova75rus. https://the-hunters-ledger.com/techniques/T1018/",
+      "score": 9,
+      "comment": "7 report(s), 2 rule(s), actors UTA-2026-006 UTA-2026-011 UTA-2026-016 UTA-2026-017 UTA-2026-023 vova75rus. https://the-hunters-ledger.com/techniques/T1018/",
       "enabled": true
     },
     {
@@ -165,8 +165,8 @@
     {
       "techniqueID": "T1021.002",
       "tactic": "lateral-movement",
-      "score": 10,
-      "comment": "6 report(s), 4 rule(s), actors UTA-2026-020 UTA-2026-021 UTA-2026-023 UTA-2026-024 UTA-2026-025. https://the-hunters-ledger.com/techniques/T1021.002/",
+      "score": 11,
+      "comment": "7 report(s), 4 rule(s), actors UTA-2026-020 UTA-2026-021 UTA-2026-023 UTA-2026-024 UTA-2026-025. https://the-hunters-ledger.com/techniques/T1021.002/",
       "enabled": true
     },
     {
@@ -193,8 +193,8 @@
     {
       "techniqueID": "T1027",
       "tactic": "stealth",
-      "score": 47,
-      "comment": "24 report(s), 23 rule(s), actors UTA-2026-002 UTA-2026-003 UTA-2026-004 UTA-2026-005 UTA-2026-006 UTA-2026-007 UTA-2026-008 UTA-2026-009 UTA-2026-010 UTA-2026-011 UTA-2026-014 UTA-2026-016 UTA-2026-017 UTA-2026-018 UTA-2026-021 UTA-2026-023 UTA-2026-024 n-3-xl vova75rus. https://the-hunters-ledger.com/techniques/T1027/",
+      "score": 48,
+      "comment": "25 report(s), 23 rule(s), actors UTA-2026-002 UTA-2026-003 UTA-2026-004 UTA-2026-005 UTA-2026-006 UTA-2026-007 UTA-2026-008 UTA-2026-009 UTA-2026-010 UTA-2026-011 UTA-2026-014 UTA-2026-016 UTA-2026-017 UTA-2026-018 UTA-2026-021 UTA-2026-023 UTA-2026-024 n-3-xl vova75rus. https://the-hunters-ledger.com/techniques/T1027/",
       "enabled": true
     },
     {
@@ -235,8 +235,8 @@
     {
       "techniqueID": "T1027.010",
       "tactic": "stealth",
-      "score": 8,
-      "comment": "6 report(s), 2 rule(s), actors UTA-2026-020. https://the-hunters-ledger.com/techniques/T1027.010/",
+      "score": 9,
+      "comment": "7 report(s), 2 rule(s), actors UTA-2026-020. https://the-hunters-ledger.com/techniques/T1027.010/",
       "enabled": true
     },
     {
@@ -256,8 +256,8 @@
     {
       "techniqueID": "T1033",
       "tactic": "discovery",
-      "score": 14,
-      "comment": "12 report(s), 2 rule(s), actors UTA-2026-002 UTA-2026-003 UTA-2026-004 UTA-2026-024 UTA-2026-025. https://the-hunters-ledger.com/techniques/T1033/",
+      "score": 15,
+      "comment": "13 report(s), 2 rule(s), actors UTA-2026-002 UTA-2026-003 UTA-2026-004 UTA-2026-024 UTA-2026-025. https://the-hunters-ledger.com/techniques/T1033/",
       "enabled": true
     },
     {
@@ -324,17 +324,31 @@
       "enabled": true
     },
     {
+      "techniqueID": "T1040",
+      "tactic": "credential-access",
+      "score": 2,
+      "comment": "1 report(s), 1 rule(s). https://the-hunters-ledger.com/techniques/T1040/",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1040",
+      "tactic": "discovery",
+      "score": 2,
+      "comment": "1 report(s), 1 rule(s). https://the-hunters-ledger.com/techniques/T1040/",
+      "enabled": true
+    },
+    {
       "techniqueID": "T1041",
       "tactic": "exfiltration",
-      "score": 41,
-      "comment": "26 report(s), 15 rule(s), actors UTA-2026-002 UTA-2026-004 UTA-2026-008 UTA-2026-009 UTA-2026-010 UTA-2026-011 UTA-2026-012 UTA-2026-013 UTA-2026-018 UTA-2026-020 UTA-2026-021 UTA-2026-023 UTA-2026-024 UTA-2026-025 n-3-xl. https://the-hunters-ledger.com/techniques/T1041/",
+      "score": 42,
+      "comment": "27 report(s), 15 rule(s), actors UTA-2026-002 UTA-2026-004 UTA-2026-008 UTA-2026-009 UTA-2026-010 UTA-2026-011 UTA-2026-012 UTA-2026-013 UTA-2026-018 UTA-2026-020 UTA-2026-021 UTA-2026-023 UTA-2026-024 UTA-2026-025 n-3-xl. https://the-hunters-ledger.com/techniques/T1041/",
       "enabled": true
     },
     {
       "techniqueID": "T1046",
       "tactic": "discovery",
-      "score": 16,
-      "comment": "12 report(s), 4 rule(s), actors UTA-2026-005 UTA-2026-013 UTA-2026-018 UTA-2026-019 UTA-2026-020 UTA-2026-021 UTA-2026-023 UTA-2026-024 UTA-2026-025. https://the-hunters-ledger.com/techniques/T1046/",
+      "score": 17,
+      "comment": "13 report(s), 4 rule(s), actors UTA-2026-005 UTA-2026-013 UTA-2026-018 UTA-2026-019 UTA-2026-020 UTA-2026-021 UTA-2026-023 UTA-2026-024 UTA-2026-025. https://the-hunters-ledger.com/techniques/T1046/",
       "enabled": true
     },
     {
@@ -354,8 +368,8 @@
     {
       "techniqueID": "T1049",
       "tactic": "discovery",
-      "score": 3,
-      "comment": "3 report(s), 0 rule(s), actors UTA-2026-021 UTA-2026-023. https://the-hunters-ledger.com/techniques/T1049/",
+      "score": 4,
+      "comment": "4 report(s), 0 rule(s), actors UTA-2026-021 UTA-2026-023. https://the-hunters-ledger.com/techniques/T1049/",
       "enabled": true
     },
     {
@@ -578,8 +592,8 @@
     {
       "techniqueID": "T1057",
       "tactic": "discovery",
-      "score": 24,
-      "comment": "20 report(s), 4 rule(s), actors UTA-2026-001 UTA-2026-002 UTA-2026-004 UTA-2026-006 UTA-2026-007 UTA-2026-008 UTA-2026-009 UTA-2026-010 UTA-2026-020 UTA-2026-021 UTA-2026-025. https://the-hunters-ledger.com/techniques/T1057/",
+      "score": 25,
+      "comment": "21 report(s), 4 rule(s), actors UTA-2026-001 UTA-2026-002 UTA-2026-004 UTA-2026-006 UTA-2026-007 UTA-2026-008 UTA-2026-009 UTA-2026-010 UTA-2026-020 UTA-2026-021 UTA-2026-025. https://the-hunters-ledger.com/techniques/T1057/",
       "enabled": true
     },
     {
@@ -592,15 +606,15 @@
     {
       "techniqueID": "T1059.001",
       "tactic": "execution",
-      "score": 60,
-      "comment": "23 report(s), 37 rule(s), actors UTA-2026-001 UTA-2026-002 UTA-2026-004 UTA-2026-005 UTA-2026-006 UTA-2026-007 UTA-2026-012 UTA-2026-013 UTA-2026-020 UTA-2026-021 UTA-2026-023 UTA-2026-024 n-3-xl. https://the-hunters-ledger.com/techniques/T1059.001/",
+      "score": 63,
+      "comment": "24 report(s), 39 rule(s), actors UTA-2026-001 UTA-2026-002 UTA-2026-004 UTA-2026-005 UTA-2026-006 UTA-2026-007 UTA-2026-012 UTA-2026-013 UTA-2026-020 UTA-2026-021 UTA-2026-023 UTA-2026-024 n-3-xl. https://the-hunters-ledger.com/techniques/T1059.001/",
       "enabled": true
     },
     {
       "techniqueID": "T1059.003",
       "tactic": "execution",
-      "score": 23,
-      "comment": "17 report(s), 6 rule(s), actors UTA-2026-002 UTA-2026-003 UTA-2026-004 UTA-2026-005 UTA-2026-007 UTA-2026-020 UTA-2026-021 UTA-2026-023 UTA-2026-024 UTA-2026-025 n-3-xl. https://the-hunters-ledger.com/techniques/T1059.003/",
+      "score": 24,
+      "comment": "18 report(s), 6 rule(s), actors UTA-2026-002 UTA-2026-003 UTA-2026-004 UTA-2026-005 UTA-2026-007 UTA-2026-020 UTA-2026-021 UTA-2026-023 UTA-2026-024 UTA-2026-025 n-3-xl. https://the-hunters-ledger.com/techniques/T1059.003/",
       "enabled": true
     },
     {
@@ -639,10 +653,17 @@
       "enabled": true
     },
     {
+      "techniqueID": "T1069.001",
+      "tactic": "discovery",
+      "score": 1,
+      "comment": "1 report(s), 0 rule(s). https://the-hunters-ledger.com/techniques/T1069.001/",
+      "enabled": true
+    },
+    {
       "techniqueID": "T1069.002",
       "tactic": "discovery",
-      "score": 5,
-      "comment": "4 report(s), 1 rule(s), actors UTA-2026-006 UTA-2026-024 UTA-2026-025. https://the-hunters-ledger.com/techniques/T1069.002/",
+      "score": 8,
+      "comment": "5 report(s), 3 rule(s), actors UTA-2026-006 UTA-2026-024 UTA-2026-025. https://the-hunters-ledger.com/techniques/T1069.002/",
       "enabled": true
     },
     {
@@ -655,8 +676,8 @@
     {
       "techniqueID": "T1070.004",
       "tactic": "stealth",
-      "score": 25,
-      "comment": "17 report(s), 8 rule(s), actors UTA-2026-002 UTA-2026-008 UTA-2026-009 UTA-2026-010 UTA-2026-018 UTA-2026-020 UTA-2026-023 UTA-2026-024 UTA-2026-025. https://the-hunters-ledger.com/techniques/T1070.004/",
+      "score": 26,
+      "comment": "18 report(s), 8 rule(s), actors UTA-2026-002 UTA-2026-008 UTA-2026-009 UTA-2026-010 UTA-2026-018 UTA-2026-020 UTA-2026-023 UTA-2026-024 UTA-2026-025. https://the-hunters-ledger.com/techniques/T1070.004/",
       "enabled": true
     },
     {
@@ -683,8 +704,8 @@
     {
       "techniqueID": "T1071.001",
       "tactic": "command-and-control",
-      "score": 135,
-      "comment": "36 report(s), 99 rule(s), actors UTA-2026-001 UTA-2026-002 UTA-2026-003 UTA-2026-004 UTA-2026-005 UTA-2026-006 UTA-2026-007 UTA-2026-008 UTA-2026-009 UTA-2026-010 UTA-2026-011 UTA-2026-012 UTA-2026-013 UTA-2026-014 UTA-2026-019 UTA-2026-020 UTA-2026-023 UTA-2026-024 UTA-2026-025 n-3-xl. https://the-hunters-ledger.com/techniques/T1071.001/",
+      "score": 144,
+      "comment": "37 report(s), 107 rule(s), actors UTA-2026-001 UTA-2026-002 UTA-2026-003 UTA-2026-004 UTA-2026-005 UTA-2026-006 UTA-2026-007 UTA-2026-008 UTA-2026-009 UTA-2026-010 UTA-2026-011 UTA-2026-012 UTA-2026-013 UTA-2026-014 UTA-2026-019 UTA-2026-020 UTA-2026-023 UTA-2026-024 UTA-2026-025 n-3-xl. https://the-hunters-ledger.com/techniques/T1071.001/",
       "enabled": true
     },
     {
@@ -718,8 +739,8 @@
     {
       "techniqueID": "T1074.001",
       "tactic": "collection",
-      "score": 3,
-      "comment": "3 report(s), 0 rule(s), actors UTA-2026-023 UTA-2026-024. https://the-hunters-ledger.com/techniques/T1074.001/",
+      "score": 4,
+      "comment": "4 report(s), 0 rule(s), actors UTA-2026-023 UTA-2026-024. https://the-hunters-ledger.com/techniques/T1074.001/",
       "enabled": true
     },
     {
@@ -788,29 +809,29 @@
     {
       "techniqueID": "T1078.002",
       "tactic": "stealth",
-      "score": 4,
-      "comment": "4 report(s), 0 rule(s), actors UTA-2026-021 UTA-2026-024. https://the-hunters-ledger.com/techniques/T1078.002/",
+      "score": 5,
+      "comment": "5 report(s), 0 rule(s), actors UTA-2026-021 UTA-2026-024. https://the-hunters-ledger.com/techniques/T1078.002/",
       "enabled": true
     },
     {
       "techniqueID": "T1078.002",
       "tactic": "persistence",
-      "score": 4,
-      "comment": "4 report(s), 0 rule(s), actors UTA-2026-021 UTA-2026-024. https://the-hunters-ledger.com/techniques/T1078.002/",
+      "score": 5,
+      "comment": "5 report(s), 0 rule(s), actors UTA-2026-021 UTA-2026-024. https://the-hunters-ledger.com/techniques/T1078.002/",
       "enabled": true
     },
     {
       "techniqueID": "T1078.002",
       "tactic": "privilege-escalation",
-      "score": 4,
-      "comment": "4 report(s), 0 rule(s), actors UTA-2026-021 UTA-2026-024. https://the-hunters-ledger.com/techniques/T1078.002/",
+      "score": 5,
+      "comment": "5 report(s), 0 rule(s), actors UTA-2026-021 UTA-2026-024. https://the-hunters-ledger.com/techniques/T1078.002/",
       "enabled": true
     },
     {
       "techniqueID": "T1078.002",
       "tactic": "initial-access",
-      "score": 4,
-      "comment": "4 report(s), 0 rule(s), actors UTA-2026-021 UTA-2026-024. https://the-hunters-ledger.com/techniques/T1078.002/",
+      "score": 5,
+      "comment": "5 report(s), 0 rule(s), actors UTA-2026-021 UTA-2026-024. https://the-hunters-ledger.com/techniques/T1078.002/",
       "enabled": true
     },
     {
@@ -879,8 +900,8 @@
     {
       "techniqueID": "T1083",
       "tactic": "discovery",
-      "score": 19,
-      "comment": "17 report(s), 2 rule(s), actors UTA-2026-004 UTA-2026-006 UTA-2026-007 UTA-2026-011 UTA-2026-025 n-3-xl. https://the-hunters-ledger.com/techniques/T1083/",
+      "score": 20,
+      "comment": "18 report(s), 2 rule(s), actors UTA-2026-004 UTA-2026-006 UTA-2026-007 UTA-2026-011 UTA-2026-025 n-3-xl. https://the-hunters-ledger.com/techniques/T1083/",
       "enabled": true
     },
     {
@@ -900,8 +921,8 @@
     {
       "techniqueID": "T1087.002",
       "tactic": "discovery",
-      "score": 8,
-      "comment": "5 report(s), 3 rule(s), actors UTA-2026-006 UTA-2026-024 UTA-2026-025. https://the-hunters-ledger.com/techniques/T1087.002/",
+      "score": 11,
+      "comment": "6 report(s), 5 rule(s), actors UTA-2026-006 UTA-2026-024 UTA-2026-025. https://the-hunters-ledger.com/techniques/T1087.002/",
       "enabled": true
     },
     {
@@ -914,15 +935,15 @@
     {
       "techniqueID": "T1090",
       "tactic": "command-and-control",
-      "score": 11,
-      "comment": "5 report(s), 6 rule(s), actors UTA-2026-018 UTA-2026-021 UTA-2026-024. https://the-hunters-ledger.com/techniques/T1090/",
+      "score": 12,
+      "comment": "6 report(s), 6 rule(s), actors UTA-2026-018 UTA-2026-021 UTA-2026-024. https://the-hunters-ledger.com/techniques/T1090/",
       "enabled": true
     },
     {
       "techniqueID": "T1090.001",
       "tactic": "command-and-control",
-      "score": 22,
-      "comment": "9 report(s), 13 rule(s), actors UTA-2026-005 UTA-2026-006 UTA-2026-011 UTA-2026-015 UTA-2026-023 UTA-2026-025. https://the-hunters-ledger.com/techniques/T1090.001/",
+      "score": 23,
+      "comment": "10 report(s), 13 rule(s), actors UTA-2026-005 UTA-2026-006 UTA-2026-011 UTA-2026-015 UTA-2026-023 UTA-2026-025. https://the-hunters-ledger.com/techniques/T1090.001/",
       "enabled": true
     },
     {
@@ -963,8 +984,8 @@
     {
       "techniqueID": "T1095",
       "tactic": "command-and-control",
-      "score": 24,
-      "comment": "6 report(s), 18 rule(s), actors UTA-2026-004 UTA-2026-014 UTA-2026-025 n-3-xl. https://the-hunters-ledger.com/techniques/T1095/",
+      "score": 26,
+      "comment": "7 report(s), 19 rule(s), actors UTA-2026-004 UTA-2026-014 UTA-2026-025 n-3-xl. https://the-hunters-ledger.com/techniques/T1095/",
       "enabled": true
     },
     {
@@ -1054,8 +1075,8 @@
     {
       "techniqueID": "T1105",
       "tactic": "command-and-control",
-      "score": 58,
-      "comment": "24 report(s), 34 rule(s), actors UTA-2026-001 UTA-2026-002 UTA-2026-004 UTA-2026-006 UTA-2026-007 UTA-2026-012 UTA-2026-015 UTA-2026-016 UTA-2026-017 UTA-2026-018 UTA-2026-019 UTA-2026-020 UTA-2026-021 UTA-2026-023 UTA-2026-024 UTA-2026-025 n-3-xl vova75rus. https://the-hunters-ledger.com/techniques/T1105/",
+      "score": 62,
+      "comment": "25 report(s), 37 rule(s), actors UTA-2026-001 UTA-2026-002 UTA-2026-004 UTA-2026-006 UTA-2026-007 UTA-2026-012 UTA-2026-015 UTA-2026-016 UTA-2026-017 UTA-2026-018 UTA-2026-019 UTA-2026-020 UTA-2026-021 UTA-2026-023 UTA-2026-024 UTA-2026-025 n-3-xl vova75rus. https://the-hunters-ledger.com/techniques/T1105/",
       "enabled": true
     },
     {
@@ -1075,8 +1096,8 @@
     {
       "techniqueID": "T1110.001",
       "tactic": "credential-access",
-      "score": 10,
-      "comment": "4 report(s), 6 rule(s), actors UTA-2026-018 UTA-2026-019. https://the-hunters-ledger.com/techniques/T1110.001/",
+      "score": 11,
+      "comment": "5 report(s), 6 rule(s), actors UTA-2026-018 UTA-2026-019. https://the-hunters-ledger.com/techniques/T1110.001/",
       "enabled": true
     },
     {
@@ -1089,8 +1110,8 @@
     {
       "techniqueID": "T1110.003",
       "tactic": "credential-access",
-      "score": 11,
-      "comment": "7 report(s), 4 rule(s), actors UTA-2026-011 UTA-2026-012 UTA-2026-018 UTA-2026-019 UTA-2026-023 UTA-2026-025. https://the-hunters-ledger.com/techniques/T1110.003/",
+      "score": 12,
+      "comment": "8 report(s), 4 rule(s), actors UTA-2026-011 UTA-2026-012 UTA-2026-018 UTA-2026-019 UTA-2026-023 UTA-2026-025. https://the-hunters-ledger.com/techniques/T1110.003/",
       "enabled": true
     },
     {
@@ -1180,8 +1201,8 @@
     {
       "techniqueID": "T1132.001",
       "tactic": "command-and-control",
-      "score": 22,
-      "comment": "12 report(s), 10 rule(s), actors UTA-2026-004 UTA-2026-006 UTA-2026-012 UTA-2026-020 UTA-2026-023 UTA-2026-024 UTA-2026-025. https://the-hunters-ledger.com/techniques/T1132.001/",
+      "score": 23,
+      "comment": "13 report(s), 10 rule(s), actors UTA-2026-004 UTA-2026-006 UTA-2026-012 UTA-2026-020 UTA-2026-023 UTA-2026-024 UTA-2026-025. https://the-hunters-ledger.com/techniques/T1132.001/",
       "enabled": true
     },
     {
@@ -1383,8 +1404,8 @@
     {
       "techniqueID": "T1210",
       "tactic": "lateral-movement",
-      "score": 4,
-      "comment": "4 report(s), 0 rule(s), actors UTA-2026-023 UTA-2026-025. https://the-hunters-ledger.com/techniques/T1210/",
+      "score": 5,
+      "comment": "5 report(s), 0 rule(s), actors UTA-2026-023 UTA-2026-025. https://the-hunters-ledger.com/techniques/T1210/",
       "enabled": true
     },
     {
@@ -1796,15 +1817,15 @@
     {
       "techniqueID": "T1543.003",
       "tactic": "persistence",
-      "score": 17,
-      "comment": "11 report(s), 6 rule(s), actors UTA-2026-004 UTA-2026-021 n-3-xl. https://the-hunters-ledger.com/techniques/T1543.003/",
+      "score": 18,
+      "comment": "11 report(s), 7 rule(s), actors UTA-2026-004 UTA-2026-021 n-3-xl. https://the-hunters-ledger.com/techniques/T1543.003/",
       "enabled": true
     },
     {
       "techniqueID": "T1543.003",
       "tactic": "privilege-escalation",
-      "score": 17,
-      "comment": "11 report(s), 6 rule(s), actors UTA-2026-004 UTA-2026-021 n-3-xl. https://the-hunters-ledger.com/techniques/T1543.003/",
+      "score": 18,
+      "comment": "11 report(s), 7 rule(s), actors UTA-2026-004 UTA-2026-021 n-3-xl. https://the-hunters-ledger.com/techniques/T1543.003/",
       "enabled": true
     },
     {
@@ -1922,15 +1943,22 @@
     {
       "techniqueID": "T1552.001",
       "tactic": "credential-access",
-      "score": 13,
-      "comment": "6 report(s), 7 rule(s), actors UTA-2026-012 UTA-2026-013 UTA-2026-019 UTA-2026-023 UTA-2026-025 n-3-xl. https://the-hunters-ledger.com/techniques/T1552.001/",
+      "score": 15,
+      "comment": "7 report(s), 8 rule(s), actors UTA-2026-012 UTA-2026-013 UTA-2026-019 UTA-2026-023 UTA-2026-025 n-3-xl. https://the-hunters-ledger.com/techniques/T1552.001/",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1552.002",
+      "tactic": "credential-access",
+      "score": 1,
+      "comment": "1 report(s), 0 rule(s). https://the-hunters-ledger.com/techniques/T1552.002/",
       "enabled": true
     },
     {
       "techniqueID": "T1552.003",
       "tactic": "credential-access",
-      "score": 1,
-      "comment": "1 report(s), 0 rule(s). https://the-hunters-ledger.com/techniques/T1552.003/",
+      "score": 2,
+      "comment": "2 report(s), 0 rule(s). https://the-hunters-ledger.com/techniques/T1552.003/",
       "enabled": true
     },
     {
@@ -1955,6 +1983,13 @@
       "enabled": true
     },
     {
+      "techniqueID": "T1553",
+      "tactic": "defense-impairment",
+      "score": 1,
+      "comment": "1 report(s), 0 rule(s). https://the-hunters-ledger.com/techniques/T1553/",
+      "enabled": true
+    },
+    {
       "techniqueID": "T1553.002",
       "tactic": "defense-impairment",
       "score": 6,
@@ -1964,8 +1999,8 @@
     {
       "techniqueID": "T1553.004",
       "tactic": "defense-impairment",
-      "score": 2,
-      "comment": "1 report(s), 1 rule(s), actors UTA-2026-007. https://the-hunters-ledger.com/techniques/T1553.004/",
+      "score": 3,
+      "comment": "1 report(s), 2 rule(s), actors UTA-2026-007. https://the-hunters-ledger.com/techniques/T1553.004/",
       "enabled": true
     },
     {
@@ -1985,8 +2020,8 @@
     {
       "techniqueID": "T1555",
       "tactic": "credential-access",
-      "score": 5,
-      "comment": "4 report(s), 1 rule(s), actors UTA-2026-006 UTA-2026-023. https://the-hunters-ledger.com/techniques/T1555/",
+      "score": 6,
+      "comment": "4 report(s), 2 rule(s), actors UTA-2026-006 UTA-2026-023. https://the-hunters-ledger.com/techniques/T1555/",
       "enabled": true
     },
     {
@@ -1999,8 +2034,8 @@
     {
       "techniqueID": "T1555.004",
       "tactic": "credential-access",
-      "score": 1,
-      "comment": "1 report(s), 0 rule(s), actors UTA-2026-006. https://the-hunters-ledger.com/techniques/T1555.004/",
+      "score": 2,
+      "comment": "2 report(s), 0 rule(s), actors UTA-2026-006. https://the-hunters-ledger.com/techniques/T1555.004/",
       "enabled": true
     },
     {
@@ -2027,15 +2062,29 @@
     {
       "techniqueID": "T1557.001",
       "tactic": "credential-access",
-      "score": 2,
-      "comment": "1 report(s), 1 rule(s), actors UTA-2026-025. https://the-hunters-ledger.com/techniques/T1557.001/",
+      "score": 4,
+      "comment": "2 report(s), 2 rule(s), actors UTA-2026-025. https://the-hunters-ledger.com/techniques/T1557.001/",
       "enabled": true
     },
     {
       "techniqueID": "T1557.001",
       "tactic": "collection",
+      "score": 4,
+      "comment": "2 report(s), 2 rule(s), actors UTA-2026-025. https://the-hunters-ledger.com/techniques/T1557.001/",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1557.002",
+      "tactic": "credential-access",
       "score": 2,
-      "comment": "1 report(s), 1 rule(s), actors UTA-2026-025. https://the-hunters-ledger.com/techniques/T1557.001/",
+      "comment": "1 report(s), 1 rule(s). https://the-hunters-ledger.com/techniques/T1557.002/",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1557.002",
+      "tactic": "collection",
+      "score": 2,
+      "comment": "1 report(s), 1 rule(s). https://the-hunters-ledger.com/techniques/T1557.002/",
       "enabled": true
     },
     {
@@ -2048,15 +2097,15 @@
     {
       "techniqueID": "T1558.003",
       "tactic": "credential-access",
-      "score": 6,
-      "comment": "4 report(s), 2 rule(s), actors UTA-2026-006 UTA-2026-025. https://the-hunters-ledger.com/techniques/T1558.003/",
+      "score": 7,
+      "comment": "5 report(s), 2 rule(s), actors UTA-2026-006 UTA-2026-025. https://the-hunters-ledger.com/techniques/T1558.003/",
       "enabled": true
     },
     {
       "techniqueID": "T1558.004",
       "tactic": "credential-access",
-      "score": 1,
-      "comment": "1 report(s), 0 rule(s), actors UTA-2026-006. https://the-hunters-ledger.com/techniques/T1558.004/",
+      "score": 2,
+      "comment": "2 report(s), 0 rule(s), actors UTA-2026-006. https://the-hunters-ledger.com/techniques/T1558.004/",
       "enabled": true
     },
     {
@@ -2202,8 +2251,8 @@
     {
       "techniqueID": "T1572",
       "tactic": "command-and-control",
-      "score": 41,
-      "comment": "14 report(s), 27 rule(s), actors UTA-2026-002 UTA-2026-003 UTA-2026-004 UTA-2026-005 UTA-2026-006 UTA-2026-012 UTA-2026-013 UTA-2026-016 UTA-2026-017 UTA-2026-018 UTA-2026-019 UTA-2026-021 UTA-2026-023 UTA-2026-024 UTA-2026-025 vova75rus. https://the-hunters-ledger.com/techniques/T1572/",
+      "score": 43,
+      "comment": "15 report(s), 28 rule(s), actors UTA-2026-002 UTA-2026-003 UTA-2026-004 UTA-2026-005 UTA-2026-006 UTA-2026-012 UTA-2026-013 UTA-2026-016 UTA-2026-017 UTA-2026-018 UTA-2026-019 UTA-2026-021 UTA-2026-023 UTA-2026-024 UTA-2026-025 vova75rus. https://the-hunters-ledger.com/techniques/T1572/",
       "enabled": true
     },
     {
@@ -2223,8 +2272,8 @@
     {
       "techniqueID": "T1573.002",
       "tactic": "command-and-control",
-      "score": 9,
-      "comment": "7 report(s), 2 rule(s), actors UTA-2026-001 UTA-2026-002 UTA-2026-004 UTA-2026-008 UTA-2026-009 UTA-2026-010 UTA-2026-024 UTA-2026-025. https://the-hunters-ledger.com/techniques/T1573.002/",
+      "score": 12,
+      "comment": "8 report(s), 4 rule(s), actors UTA-2026-001 UTA-2026-002 UTA-2026-004 UTA-2026-008 UTA-2026-009 UTA-2026-010 UTA-2026-024 UTA-2026-025. https://the-hunters-ledger.com/techniques/T1573.002/",
       "enabled": true
     },
     {
@@ -2377,8 +2426,8 @@
     {
       "techniqueID": "T1588.002",
       "tactic": "resource-development",
-      "score": 12,
-      "comment": "10 report(s), 2 rule(s), actors UTA-2026-001 UTA-2026-004 UTA-2026-006 UTA-2026-018 UTA-2026-019 UTA-2026-020 UTA-2026-023 UTA-2026-024 n-3-xl. https://the-hunters-ledger.com/techniques/T1588.002/",
+      "score": 13,
+      "comment": "11 report(s), 2 rule(s), actors UTA-2026-001 UTA-2026-004 UTA-2026-006 UTA-2026-018 UTA-2026-019 UTA-2026-020 UTA-2026-023 UTA-2026-024 n-3-xl. https://the-hunters-ledger.com/techniques/T1588.002/",
       "enabled": true
     },
     {
@@ -2550,6 +2599,13 @@
       "enabled": true
     },
     {
+      "techniqueID": "T1608.002",
+      "tactic": "resource-development",
+      "score": 1,
+      "comment": "1 report(s), 0 rule(s). https://the-hunters-ledger.com/techniques/T1608.002/",
+      "enabled": true
+    },
+    {
       "techniqueID": "T1608.003",
       "tactic": "resource-development",
       "score": 1,
@@ -2594,8 +2650,8 @@
     {
       "techniqueID": "T1620",
       "tactic": "stealth",
-      "score": 37,
-      "comment": "14 report(s), 23 rule(s), actors UTA-2026-001 UTA-2026-002 UTA-2026-004 UTA-2026-005 UTA-2026-006 UTA-2026-007 UTA-2026-016 UTA-2026-017 UTA-2026-021 UTA-2026-024 UTA-2026-025 n-3-xl vova75rus. https://the-hunters-ledger.com/techniques/T1620/",
+      "score": 39,
+      "comment": "15 report(s), 24 rule(s), actors UTA-2026-001 UTA-2026-002 UTA-2026-004 UTA-2026-005 UTA-2026-006 UTA-2026-007 UTA-2026-016 UTA-2026-017 UTA-2026-021 UTA-2026-024 UTA-2026-025 n-3-xl vova75rus. https://the-hunters-ledger.com/techniques/T1620/",
       "enabled": true
     },
     {
@@ -2689,6 +2745,6 @@
       "#1f6feb"
     ],
     "minValue": 0,
-    "maxValue": 135
+    "maxValue": 144
   }
 }

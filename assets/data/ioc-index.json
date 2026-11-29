@@ -1,11 +1,11 @@
 {
- "generated_at": "2026-12-01T18:22:02Z",
+ "generated_at": "2026-12-02T14:26:54Z",
  "counts": {
-  "indicators": 2171,
-  "reports": 63,
+  "indicators": 2243,
+  "reports": 64,
   "multi_report": 149,
   "suppressed_benign": 113,
-  "never_block": 142
+  "never_block": 151
  },
  "coverage": {
   "indexed": [
@@ -52,6 +52,7 @@
    "open-directory-172-105-0-126-20260406-iocs.json",
    "open-directory-94-103-1-13-20260423-iocs.json",
    "opendirectory-13-140-145-210-weblogic-deserialization-telecom-harvester-20260817-iocs.json",
+   "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-iocs.json",
    "opendirectory-193-56-255-154-20260403-iocs.json",
    "opendirectory-216-126-227-49-cve-2026-41940-cpanel-harvester-20260517-iocs.json",
    "opendirectory-38-180-16-98-brazil-public-sector-toolkit-20261015-iocs.json",
@@ -73,9 +74,7 @@
    "webserver-compromise-kit-91-236-230-250-iocs.json",
    "webshells-to-the-cloud.json"
   ],
-  "embargoed": [
-   "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-iocs.json"
-  ],
+  "embargoed": [],
   "unknown": [],
   "empty": []
  },
@@ -424,6 +423,14 @@
    "report_url": "/reports/opendirectory-13-140-145-210-weblogic-deserialization-telecom-harvester-20260817/",
    "detection_url": "/hunting-detections/opendirectory-13-140-145-210-weblogic-deserialization-telecom-harvester-20260817-detections",
    "ioc_url": "/ioc-feeds/opendirectory-13-140-145-210-weblogic-deserialization-telecom-harvester-20260817-iocs.json"
+  },
+  "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116": {
+   "title": "A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged",
+   "date": "2026-11-17",
+   "severity": "high",
+   "report_url": "/reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/",
+   "detection_url": "/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections",
+   "ioc_url": "/ioc-feeds/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-iocs.json"
   },
   "opendirectory-193-56-255-154-20260403": {
    "title": "Open Directory at 193.56.255.154 — XiebroC2 v3.1 & Covenant C2",
@@ -2204,6 +2211,10 @@
    {
     "report": "cloudsync-assembler-toolkit-91-197-98-188",
     "role": "CloudSync config-only variant of client.exe; C2 91.92.43.221:5001"
+   },
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Sliver implant, Windows build (Go PE); first listed 2026-11-28, not analysed"
    },
    {
     "report": "sliver-c2-windows-postex-staging-193-233-202-17",
@@ -7582,6 +7593,433 @@
   "sha256:e788774dfe961c999953ef72a208f198c58c47f14d4b7777d50abee835d75fff": [
    {
     "report": "opendirectory-13-140-145-210-weblogic-deserialization-telecom-harvester-20260817"
+   }
+  ],
+  "sha256:bd1a14378f3b067f36808098b4571bede03e40545e4eb237f9cfdef345a5b01d": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Sliver mTLS implant, plain build (Go PE)"
+   }
+  ],
+  "filename:sp.exe": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Sliver mTLS implant, plain build (Go PE)"
+   }
+  ],
+  "sha256:312e58ca243a2089e5df14e1a655090ca71bdcc5cb6efade2fb7da721557ae95": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Sliver HTTPS implant, plain build (Go PE)"
+   }
+  ],
+  "filename:vmupd.exe": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Sliver HTTPS implant, plain build (Go PE)"
+   }
+  ],
+  "sha256:fbb340af03b610156ae37db33ee4596749c2f1df943a6546edb0df52fdcefbdd": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Sliver TCP pivot implant, plain build; does not dial the case host"
+   }
+  ],
+  "filename:spadc1.exe": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Sliver TCP pivot implant, plain build; does not dial the case host"
+   }
+  ],
+  "sha256:0d3415e8d45de96f426e77d388097b4af86f70572ac4bf5f010c3e29d7bede24": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Sliver mTLS implant, garbled build (Go PE)"
+   }
+  ],
+  "filename:sliver.exe": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Sliver mTLS implant, garbled build (Go PE)"
+   }
+  ],
+  "sha256:101a72aaa594be6f848f3a91d99eeba19f7a1fdaeb4d30811558c71bb0cbbd7b": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Sliver mTLS implant, garbled build"
+   }
+  ],
+  "filename:u131.exe": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Sliver mTLS implant, garbled build"
+   }
+  ],
+  "sha256:3399297d500ff200311f4a3fa711bc3b22e9aa80672c379267a9317e5f90e7da": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Sliver mTLS implant, garbled build"
+   }
+  ],
+  "filename:u237.exe": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Sliver mTLS implant, garbled build"
+   }
+  ],
+  "sha256:a5f0f1532af8c8009d660edaa7b8813468e4188afcac2007f7800f24e893cc80": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Sliver mTLS implant, garbled build"
+   }
+  ],
+  "filename:u218.exe": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Sliver mTLS implant, garbled build"
+   }
+  ],
+  "sha256:0d65479e7522efaa1ee8c83b87e86298f70305b0ae10d5f3865f1366ef683be6": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Sliver HTTPS implant, garbled Linux ELF"
+   }
+  ],
+  "sha256:70fd4acaa0b1ffa3513979e1e4ad6824e9d8c46819302281e2c17d288add9946": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Sliver implant, Windows build (Go PE); first listed 2026-11-28, not analysed"
+   }
+  ],
+  "sha256:2f380acae889b78719aad5054e898e9f5e6f1882931a81617f96b92c57a0f76d": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "gzip whose single member has the same md5 as sliver.exe"
+   }
+  ],
+  "filename:sliver.exe.gz": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "gzip whose single member has the same md5 as sliver.exe"
+   }
+  ],
+  "sha256:da4172c7816d9ec15801c46dacb077dd883f7629c3f101c1e7e2928bba7e8659": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Meterpreter-style reverse_tcp stager to :4444"
+   }
+  ],
+  "filename:meter4444.exe": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Meterpreter-style reverse_tcp stager to :4444"
+   }
+  ],
+  "sha256:239aba3d8e91cf551dfbd2f73fe66eb70b89a55becac2d6aa4a5844af9364232": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Meterpreter-style reverse_tcp stager to :4446"
+   }
+  ],
+  "filename:meter4446.exe": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Meterpreter-style reverse_tcp stager to :4446"
+   }
+  ],
+  "sha256:7b14d6d41aeb2108ba8e47a915d5316b678e091f03b80673eb5a17f2f5e7a035": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Meterpreter-style reverse_tcp stager to :4446"
+   }
+  ],
+  "filename:meter64.exe": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Meterpreter-style reverse_tcp stager to :4446"
+   }
+  ],
+  "sha256:5a082262d27f130a1bc5c19032641274d9f99246911bb98f1d099b8b25cc1912": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Meterpreter-style x86 reverse_tcp stager to :4447"
+   }
+  ],
+  "filename:meter86.exe": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Meterpreter-style x86 reverse_tcp stager to :4447"
+   }
+  ],
+  "sha256:e11ba63ff2ee839dda183984cd667b118bb892533008f229ebed227c3841c9be": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Meterpreter-style reverse_tcp stager to :8444"
+   }
+  ],
+  "filename:met183.exe": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Meterpreter-style reverse_tcp stager to :8444"
+   }
+  ],
+  "sha256:a5111c366fad5fdbbc7407419427bf3eacdaedebcaeb590eb79412e3605a304f": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Stageless Meterpreter reflective-DLL loader, reverse_tcp to :5555"
+   }
+  ],
+  "filename:meter5555_183.exe": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Stageless Meterpreter reflective-DLL loader, reverse_tcp to :5555"
+   }
+  ],
+  "sha256:bec9fef34d35226f2558bf0aea16717c92d444342add598b50743dea5b0b0dfb": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "PowerShell command-poll implant to the case host"
+   }
+  ],
+  "filename:loop.ps1": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "PowerShell command-poll implant to the case host"
+   }
+  ],
+  "sha256:40691f99312114d0918f2ca12fe5c60c1a21166d98fb6c8ebdd8a2a6589c7e5f": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "PowerShell raw TCP reverse shell to :9001"
+   }
+  ],
+  "filename:r.ps1": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "PowerShell raw TCP reverse shell to :9001"
+   }
+  ],
+  "sha256:f45d4f191cb981468c143a80c52fd43a6bf63339ea7ce8ae506d12526538bff9": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Fetches the Npcap set from the operator :8444 path"
+   }
+  ],
+  "filename:npcap_install.bat": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Fetches the Npcap set from the operator :8444 path"
+   }
+  ],
+  "sha256:0763f31dd87c8466bc26695b1d4a075b1e64a6dec006720f98dcbb6245057cfc": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Fetches two certificate files from the operator :8444 path and trusts them"
+   }
+  ],
+  "filename:npcap_cert.bat": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Fetches two certificate files from the operator :8444 path and trusts them"
+   }
+  ],
+  "sha256:2580520109e9f5592df059115fe559e632aa91e71fb9b8af71c28dfc30248e90": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "listed by the open directory, bytes not held"
+   }
+  ],
+  "filename:kclean.exe": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "listed by the open directory, bytes not held"
+   }
+  ],
+  "sha256:6272bbc5093faa1f13532ed67d1259162b62c19b62c54d8514d756bb91ee9cf4": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "listed by the open directory, bytes not held"
+   }
+  ],
+  "filename:kclean2.exe": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "listed by the open directory, bytes not held"
+   }
+  ],
+  "sha256:13a692be6e3950a26850cf4041278eedfba5d345911878e69390582cb52089b4": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "listed by the open directory, bytes not held"
+   }
+  ],
+  "filename:killav.exe": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "listed by the open directory, bytes not held"
+   }
+  ],
+  "sha256:7195cb0a0186834ed7c92ff4e9604274b912bf0529cdca62893b8b2d97d456b0": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "listed by the open directory, bytes not held"
+   }
+  ],
+  "filename:killav2.exe": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "listed by the open directory, bytes not held"
+   }
+  ],
+  "sha256:f5f3f432a4f4a6296916fa96bd3eaf41e50a27e764bea417143d355bdc2c6570": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "listed by the open directory, bytes not held"
+   }
+  ],
+  "filename:killloop.exe": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "listed by the open directory, bytes not held"
+   }
+  ],
+  "sha256:557ab7f9b87e08ef28ccc6e6210b617c1a99d35199865584b2a262e0e87eaea0": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "listed by the open directory, bytes not held"
+   }
+  ],
+  "filename:kk3.exe": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "listed by the open directory, bytes not held"
+   }
+  ],
+  "sha256:a9316c74803028e504d91786c1b1bdd28313ec1978eede3bf9c50c9f4e4afdd6": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "listed by the open directory, bytes not held"
+   }
+  ],
+  "filename:meter5555.exe": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "listed by the open directory, bytes not held"
+   }
+  ],
+  "sha256:c408c0a2fa94b442072215dc547372e37d45b574c81b7a24f99662e706a7b1e9": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "listed by the open directory, bytes not held"
+   }
+  ],
+  "filename:meter_tcp.exe": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "listed by the open directory, bytes not held"
+   }
+  ],
+  "sha256:81e26fd186c0f53425e54a39b1a1cbe7eb7487d35f7e6cdec2c9850e2f88d346": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "listed by the open directory, bytes not held"
+   }
+  ],
+  "filename:mtest.exe": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "listed by the open directory, bytes not held"
+   }
+  ],
+  "ipv4:169.58.165.63": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "LOW: single dedicated address. Do not block the hosting provider AS or the /16."
+   }
+  ],
+  "domain:cytomate.xyz": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "w2-infra-report.md section 3 and section 2 rows 1, 3, 5, 6 | LOW: operator-controlled zone, resolves behind Cloudflare; block the name, never the Cloudflare addresses"
+   }
+  ],
+  "domain:breach.cytomate.xyz": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "w2-infra-report.md section 2 row 7 and section 3 | LOW: operator-controlled zone, resolves behind Cloudflare; block the name, never the Cloudflare addresses"
+   }
+  ],
+  "url:https://169.58.165.63:8000": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Sliver HTTPS C2 string (vmupd.exe plaintext, re-read on FlareVM 2026-11-16)"
+   }
+  ],
+  "url:http://169.58.165.63/t/cmd": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "w1-actions.jsonl row loop.ps1"
+   }
+  ],
+  "url:http://169.58.165.63/o/out": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "w1-actions.jsonl row loop.ps1"
+   }
+  ],
+  "url:http://169.58.165.63:8444/npcap131/": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "w1-actions.jsonl rows npcap_install.bat, npcap_cert.bat"
+   }
+  ],
+  "sha256:8c7500fae71e868abbb1c9d545419535b4ad6b4c1c9b7d20ab32ac270a89f047": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116"
+   }
+  ],
+  "sha256:59eb3f044d9d2811c2664e9cd86bc7d1d39042978125bf043394647c7d343539": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116"
+   }
+  ],
+  "sha1:b8fdca9d56f76de964eca3a4d058abb0f4a7418f": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Subject key identifier of the same CA"
+   }
+  ],
+  "sha1:090610d16ffbff33c8a8360289cffaee261c99e8": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "SHA-1 of the same CA certificate (from sp.exe, certutil dump)"
+   }
+  ],
+  "sha256:69bf77d6bf8b1a2eb0f069134d3623fe9e40e8213553462b071d86de01dd7b08": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116"
+   }
+  ],
+  "sha256:a5be98ffb34169ec0d5523b6110a755d39fb6823d6385a0d7fcd05540bbb0b10": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116"
+   }
+  ],
+  "sha256:607f56406a157dc67079381a5dd5cb961a9559c1d3986c285b21c72e396c14c1": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116"
+   }
+  ],
+  "sha256:3229aa719390b37de74ec2894d14a4148e5b8d919371e267f08639ad2e469872": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Sliver implant certificate of u237.exe, CN HAPPY_WEDGE Pivot key: specific to one implant"
+   }
+  ],
+  "sha256:5daf3a3c38d198813ee5e11dc59983c576c990d3afcc22d5fadcba7f3d006eed": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Sliver implant certificate of u218.exe, CN CRUDE_MINT Pivot key: specific to one implant"
    }
   ],
   "sha256:3aa45ceff7070ae6d183c5aa5f0d771a79c7cf37fe21a3906df976bee497bf20": [
@@ -13779,6 +14217,60 @@
   "ipv4:2.57.91.91": [
    {
     "report": "opendirectory-13-140-145-210-weblogic-deserialization-telecom-harvester-20260817"
+   }
+  ],
+  "ipv4:104.21.93.95": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Cloudflare address that cytomate.xyz resolves to"
+   }
+  ],
+  "ipv4:172.67.208.128": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Cloudflare address that cytomate.xyz resolves to"
+   }
+  ],
+  "md5:3ae7126587cf73f3cef0cff2a41a799c": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Meterpreter payload UUID of meter5555_183.exe"
+   }
+  ],
+  "sha256:2fdfdd13a0c548bb68c9d5aa8599a9265d4659da3e237fe7a42ac6ac06b9a06a": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Driver listed by the open directory (GoFly64.sys), bytes not held; BYOVD candidate"
+   }
+  ],
+  "sha256:ebcb856723bd023c7ecb40fc71b3ff2ed3795fa08313f397569866167655dadf": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Driver listed by the open directory (HNOs2Ec.sys), bytes not held; BYOVD candidate"
+   }
+  ],
+  "sha256:8a8652604f7789a6259ae05266652580b18729e1f1c05612b9d338eb8379ecee": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Driver listed by the open directory (MonProcess.sys), bytes not held; BYOVD candidate"
+   }
+  ],
+  "sha256:72d0b5615b996cbb01b1ca139e627079094f734da48a0435ffd8480a25d0a258": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Driver listed by the open directory (MonProcessEX.sys), bytes not held; BYOVD candidate"
+   }
+  ],
+  "sha256:cdfbe62ef515546f1728189260d0bdf77167063b6dbb77f1db6ed8b61145a2bc": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Driver listed by the open directory (p152.sys), bytes not held; BYOVD candidate"
+   }
+  ],
+  "sha256:28c5bb735f9fc38e0ebd366978898f0cfcd455e4ff8bf1a321768b09e01ee84d": [
+   {
+    "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
+    "role": "Driver listed by the open directory (xkpsm.sys), bytes not held; BYOVD candidate"
    }
   ],
   "domain:rebel.com": [

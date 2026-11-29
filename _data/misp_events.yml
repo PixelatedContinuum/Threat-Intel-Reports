@@ -224,6 +224,12 @@ events:
     report_url: /reports/opendirectory-13-140-145-210-weblogic-deserialization-telecom-harvester-20260817/
     detection_url: >-
       /hunting-detections/opendirectory-13-140-145-210-weblogic-deserialization-telecom-harvester-20260817-detections/
+  - slug: opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116
+    uuid: cb7f6c2d-9ea5-5a87-9c05-dfd0c39655d1
+    event_url: /feeds/misp/cb7f6c2d-9ea5-5a87-9c05-dfd0c39655d1.json
+    report_url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
+    detection_url: >-
+      /hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/
   - slug: opendirectory-216-126-227-49-cve-2026-41940-cpanel-harvester-20260517
     uuid: 9cf6de91-da84-5074-bfca-e1f3961ed07c
     event_url: /feeds/misp/9cf6de91-da84-5074-bfca-e1f3961ed07c.json

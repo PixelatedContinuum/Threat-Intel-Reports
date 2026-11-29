@@ -1,6 +1,6 @@
 # Hunters Ledger - consolidated Suricata detection feed
 # https://the-hunters-ledger.com/  |  License: CC BY 4.0
-# 145 rules from 41 campaigns. SIDs are STABLE across rebuilds (persistent
+# 151 rules from 42 campaigns. SIDs are STABLE across rebuilds (persistent
 # sid-map.json; allocated block 3500000-3509999 via sidallocation.org).
 # Above each rule: '# <campaign> (orig sid:N)', then annotation lines:
 #   TIER: Detection|Hunting  |  robustness N  |  confidence X
@@ -477,6 +477,36 @@ alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"THL HUNT WebLogicTelecomHarv
 #   rate-limited
 #   FP: Legitimate WSMA fileCopy administrative usage carries the same three strings: a management platform or script copying a file to an internal server...
 alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"THL HUNT WebLogicTelecomHarvester Cisco WSMA fileCopy Request With a dstURL Parameter (Self-Exfiltration Lead)"; flow:established,to_server; content:"urn:cisco:wsma-filesystem"; http_client_body; content:"fileCopy"; http_client_body; content:"dstURL="; http_client_body; threshold:type limit,track by_src,count 1,seconds 3600; reference:url,the-hunters-ledger.com/hunting-detections/opendirectory-13-140-145-210-weblogic-deserialization-telecom-harvester-20260817-detections/; classtype:trojan-activity; sid:3500191; rev:4; metadata:author The_Hunters_Ledger, date 2026-08-17;)
+# opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116 (orig sid:1000005)
+#   TIER: Detection  |  robustness 2  |  confidence MODERATE
+#   rate-limited
+#   FP: A research honeypot or a defender's own NimPlant test server that answers with this header. I know of no legitimate service that names itself this...
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"THL DETECT INV-2026-084 NimPlant C2 Server Banner In HTTP Response Header (C2 Server Indicator)"; flow:established,to_client; http.header; content:"Server|3a 20|NimPlant C2 Server"; nocase; threshold:type limit,track by_src,count 1,seconds 3600; reference:url,the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/; classtype:trojan-activity; sid:3500235; rev:1; metadata:author The_Hunters_Ledger, date 2026-11-16;)
+# opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116 (orig sid:1000001)
+#   TIER: Hunting  |  robustness 1  |  confidence MODERATE  |  BROAD - triage before alerting
+#   rate-limited
+#   FP: An internal service that happens to expose a /t/cmd path and is polled by a client. The request carries no other anchor, so the false-positive rate...
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"THL HUNT INV-2026-084 PowerShell HTTP Tasking Loop Command Poll (Operator Beacon Indicator)"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/t/cmd"; isdataat:!1,relative; threshold:type limit,track by_src,count 1,seconds 3600; reference:url,the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/; classtype:trojan-activity; sid:3500236; rev:1; metadata:author The_Hunters_Ledger, date 2026-11-16;)
+# opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116 (orig sid:1000002)
+#   TIER: Hunting  |  robustness 1  |  confidence MODERATE  |  BROAD - triage before alerting
+#   rate-limited
+#   FP: An internal service with an /o/out upload path. Same limit as the poll rule.
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"THL HUNT INV-2026-084 PowerShell HTTP Tasking Loop Base64 Result Post (Operator Beacon Indicator)"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/o/out"; isdataat:!1,relative; threshold:type limit,track by_src,count 1,seconds 3600; reference:url,the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/; classtype:trojan-activity; sid:3500237; rev:1; metadata:author The_Hunters_Ledger, date 2026-11-16;)
+# opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116 (orig sid:1000003)
+#   TIER: Hunting  |  robustness 1  |  confidence HIGH  |  BROAD - triage before alerting
+#   rate-limited
+#   FP: A user who visits the domain out of curiosity, and a security researcher resolving it. A defender should not block the Cloudflare addresses it...
+alert dns $HOME_NET any -> any any (msg:"THL HUNT INV-2026-084 Operator Front Domain cytomate.xyz DNS Query (C2 Front Indicator)"; dns.query; content:"cytomate.xyz"; nocase; endswith; threshold:type limit,track by_src,count 1,seconds 3600; reference:url,the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/; classtype:trojan-activity; sid:3500238; rev:1; metadata:author The_Hunters_Ledger, date 2026-11-16;)
+# opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116 (orig sid:1000004)
+#   TIER: Hunting  |  robustness 1  |  confidence HIGH  |  BROAD - triage before alerting
+#   rate-limited
+#   FP: A user who visits the domain, and a researcher. The Cloudflare addresses are shared, so block by name and never by address.
+alert tls $HOME_NET any -> $EXTERNAL_NET any (msg:"THL HUNT INV-2026-084 Operator Front Domain cytomate.xyz TLS SNI (C2 Front Indicator)"; flow:established,to_server; tls.sni; content:"cytomate.xyz"; nocase; endswith; threshold:type limit,track by_src,count 1,seconds 3600; reference:url,the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/; classtype:trojan-activity; sid:3500239; rev:1; metadata:author The_Hunters_Ledger, date 2026-11-16;)
+# opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116 (orig sid:1000006)
+#   TIER: Hunting  |  robustness 1  |  confidence MODERATE  |  BROAD - triage before alerting
+#   rate-limited
+#   FP: A deployment that serves its own copy of Npcap from a path starting /npcap131/. The rule anchors on the start of the path.
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"THL HUNT INV-2026-084 Npcap Driver Package Fetch From Operator Staging Path (Tool Staging Indicator)"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/npcap131/"; startswith; threshold:type limit,track by_src,count 1,seconds 3600; reference:url,the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/; classtype:trojan-activity; sid:3500240; rev:1; metadata:author The_Hunters_Ledger, date 2026-11-16;)
 # opendirectory-216-126-227-49-cve-2026-41940-cpanel-harvester-20260517 (orig sid:9100101)
 #   TIER: Detection  |  robustness 3  |  confidence MODERATE
 #   FP: Authorized assessment tooling (Burp Suite, Nuclei, Metasploit) that sends a deliberately malformed Authorization: Basic header, or a client that...

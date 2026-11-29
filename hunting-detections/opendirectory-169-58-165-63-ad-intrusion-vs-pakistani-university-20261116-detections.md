@@ -4,8 +4,6 @@ date: '2026-11-16'
 layout: post
 permalink: /hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/
 hide: true
-unlisted: true
-sitemap: false
 ---
 
 **Campaign:** INV-2026-084
