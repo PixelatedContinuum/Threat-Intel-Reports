@@ -404,8 +404,8 @@ test('T-0851: a decided withdrawal declared by type and count (no values) excuse
   after[FEED] = { rows: [['domain', 'c2.example.test']] };
   var feeds = {};
   feeds[FEED] = { metadata: { withdrawn_rows: [
-    { type: 'ipv4', rows: 2, decision: 'T-0851 D2' },
-    { type: 'email', rows: 1, decision: 'T-0851 D2' }] } };
+    { type: 'ipv4', rows: 2, from_rows: 5, to_rows: 1, decision: 'T-0851 D2' },
+    { type: 'email', rows: 1, from_rows: 5, to_rows: 1, decision: 'T-0851 D2' }] } };
   var r = compare(before, after, feeds);
   // two ipv4 rows and the email row excused; the third ipv4 row exceeds the declared count
   assert.equal(r.counts['withdrawn-by-decision'], 3, JSON.stringify(r.removed));
@@ -413,7 +413,24 @@ test('T-0851: a decided withdrawal declared by type and count (no values) excuse
   assert.match(r.removed.filter(function (x) { return x.reason === 'withdrawn-by-decision'; })[0].detail,
                /T-0851 D2/);
   // a declaration without a decision excuses nothing
-  feeds[FEED].metadata.withdrawn_rows = [{ type: 'email', rows: 1, decision: ' ' }];
+  feeds[FEED].metadata.withdrawn_rows = [{ type: 'email', rows: 1, from_rows: 5, to_rows: 1, decision: ' ' }];
   r = compare(before, after, feeds);
   assert.equal(r.unexplained, 4);
+});
+
+test('T-0851 r2: a withdrawal is bound to its transition; from the corrected baseline an unrelated removal is UNEXPLAINED', function () {
+  var corrected = {};
+  corrected[FEED] = { rows: [['ipv4', '198.51.100.20', 'BLOCK'], ['domain', 'c2.example.test']] };
+  var later = {};
+  later[FEED] = { rows: [['domain', 'c2.example.test']] };
+  var feeds = {};
+  feeds[FEED] = { metadata: { withdrawn_rows: [
+    { type: 'ipv4', rows: 8, from_rows: 11, to_rows: 2, decision: 'T-0851 D2' }] } };
+  var r = compare(corrected, later, feeds);
+  assert.equal(r.unexplained, 1, JSON.stringify(r.removed));
+  assert.equal(r.counts['withdrawn-by-decision'], undefined);
+  // a declaration with no transition counts excuses nothing either
+  feeds[FEED].metadata.withdrawn_rows = [{ type: 'ipv4', rows: 8, decision: 'T-0851 D2' }];
+  r = compare(corrected, later, feeds);
+  assert.equal(r.unexplained, 1);
 });

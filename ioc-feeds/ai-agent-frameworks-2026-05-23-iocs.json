@@ -4,11 +4,15 @@
       {
         "type": "ipv4",
         "rows": 8,
+        "from_rows": 124,
+        "to_rows": 115,
         "decision": "T-0851 D2: four IPv4 entries of private individuals demoted as not threat actors, removed 2026-12-01 (4 address rows and their 4 host:port rows); values withheld on purpose"
       },
       {
         "type": "email",
         "rows": 1,
+        "from_rows": 124,
+        "to_rows": 115,
         "decision": "T-0851 D2, D3: an uninvolved person's email address, author-marked do not block, removed 2026-12-01; value withheld on purpose"
       }
     ],

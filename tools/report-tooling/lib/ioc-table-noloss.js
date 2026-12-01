@@ -393,7 +393,9 @@ function compare(beforeText, afterText, opts) {
           if (inSet(stringSet(meta), row.value)) {
             return record(key, row, 'metadata-reference', 'metadata.reference');
           }
-          var w = withdrawal(key, feed, row.type);
+          var w = withdrawal(key, feed, row.type,
+                             b.rows.length + b.never_block_rows.length,
+                             a.rows.length + a.never_block_rows.length);
           if (w) return record(key, row, 'withdrawn-by-decision', w);
         }
 
@@ -408,13 +410,16 @@ function compare(beforeText, afterText, opts) {
   /* A decided withdrawal of values that must not be republished anywhere, not even in
      an exclusion list (T-0851: a bystander's email address and four private
      individuals' addresses). The feed declares it WITHOUT the values:
-       metadata.withdrawn_rows: [{type: "ipv4", rows: 8, decision: "T-0851 D2"}, ...]
-     Each declaration excuses at most `rows` removed rows of that table type in that
-     feed, and only with a non-empty `decision`; every excused row is still printed with
-     the decision beside it, so the reviewer reads the count against the feed diff. A
-     removal beyond the declared count is UNEXPLAINED as before. `budgets` is declared
-     at the top of compare(), before the walk that calls this. */
-  function withdrawal(key, feed, type) {
+       metadata.withdrawn_rows: [{type: "ipv4", rows: 8, from_rows: 72, to_rows: 63,
+                                  decision: "T-0851 D2"}, ...]
+     A declaration is bound to the one reviewed table transition it describes: it applies
+     only when this feed's block held exactly `from_rows` rows before and holds exactly
+     `to_rows` after (rows plus never_block_rows), so once the withdrawal is the published
+     baseline the declaration matches nothing and a later loss is UNEXPLAINED again
+     (T-0851 review r2). Within that transition it excuses at most `rows` removed rows of
+     that table type, and only with a non-empty `decision`; every excused row is printed
+     with the decision beside it. `budgets` is declared at the top of compare(). */
+  function withdrawal(key, feed, type, fromN, toN) {
     var list = feed.metadata && Array.isArray(feed.metadata.withdrawn_rows)
       ? feed.metadata.withdrawn_rows : [];
     if (!budgets[key]) {
@@ -424,15 +429,16 @@ function compare(beforeText, afterText, opts) {
         if (typeof d.decision !== 'string' || !d.decision.trim()) return;
         var n = Number(d.rows);
         if (!(n > 0) || Math.floor(n) !== n) return;
+        if (d.from_rows !== fromN || d.to_rows !== toN) return;
         budgets[key][i] = { type: d.type, left: n, decision: d.decision.trim() };
       });
     }
     var ks = Object.keys(budgets[key]);
     for (var i = 0; i < ks.length; i++) {
-      var b = budgets[key][ks[i]];
-      if (b.type === type && b.left > 0) {
-        b.left--;
-        return 'metadata.withdrawn_rows: ' + b.decision;
+      var bd = budgets[key][ks[i]];
+      if (bd.type === type && bd.left > 0) {
+        bd.left--;
+        return 'metadata.withdrawn_rows: ' + bd.decision;
       }
     }
     return null;

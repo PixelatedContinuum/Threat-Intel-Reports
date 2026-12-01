@@ -173,10 +173,13 @@ bounded excuses applies:
   string items, and the `value`/`values`/`indicator`/`url`/hash-shaped keys of object
   items. `reason`, `note`, `description` and `warning` text never exempts a row.
 - **the feed records a decided withdrawal** in `metadata.withdrawn_rows`:
-  `[{"type": "ipv4", "rows": 8, "decision": "T-0851 D2 ..."}]`. It names the table type and
-  a count, never the values, for a value that must not be republished even in an exclusion
-  list (a bystander's address). Each declaration excuses at most `rows` removed rows of that
-  type in that feed and only with a non-empty `decision`; a removal past the count is
+  `[{"type": "ipv4", "rows": 8, "from_rows": 124, "to_rows": 115, "decision": "T-0851 D2 ..."}]`.
+  It names the table type and a count, never the values, for a value that must not be
+  republished even in an exclusion list (a bystander's address). A declaration is bound to
+  one reviewed transition: it applies only when the feed's block (rows plus never_block_rows)
+  held exactly `from_rows` before and holds exactly `to_rows` after, so once the withdrawal is
+  the published baseline it excuses nothing. Within that transition it excuses at most `rows`
+  removed rows of that type, only with a non-empty `decision`; a removal past the count is
   `UNEXPLAINED`, and every excused row is printed with its decision (T-0851).
 - **the whole feed is gone and that is legitimate**: its JSON is absent from `ioc-feeds/`,
   or the feed is embargoed by `lib/catalog-status.js` (the generator's own rule). A feed
