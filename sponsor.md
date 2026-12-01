@@ -110,7 +110,7 @@ hl_idx: single
     </ul>
     {% endif %}
     <div class="hl-tier-card__slots">
-      {% assign tier_sponsors = sponsors | where: "tier", tier.id %}
+      {% assign tier_sponsors = sponsors | where: "tier", tier.id | where: "active", true %}
       {% for sponsor in tier_sponsors %}
       <div class="hl-tier-card__sponsor">
         {% if sponsor.logo %}<img class="hl-tier-card__logo" src="{{ sponsor.logo }}" alt="{{ sponsor.name }}">{% endif %}
