@@ -170,10 +170,12 @@ function checkVictimNaming(slugs) {
         text: 'could not run the gate: ' + r.error.message };
     }
     var text = ((r.stdout || '') + (r.stderr || '')).trim();
-    // --publish is a decision: 0 allows, anything else does not. There is no third exit to
-    // fold in here, because "could not check" is precisely what it refuses to allow.
+    // --publish is a decision: 0 allows, anything else does not. An allow that says it verified
+    // nothing (NOT APPLICABLE, an empty declaration, LEGACY EXEMPT) is NOT CHECKED here, never
+    // PASS (T-0804 S8-01); the commit still goes through and the decision line is printed.
+    var VD = require(path.join(TOOLS, 'lib', 'victim-decision.js'));
     return { label: 'victim naming: ' + slug,
-      status: r.status === 0 ? 'PASS' : 'FAIL', text: text };
+      status: VD.statusFor(r.status, text), text: text };
   });
 }
 
