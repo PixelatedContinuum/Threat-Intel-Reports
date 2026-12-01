@@ -897,3 +897,18 @@ test('T-0851: a not-involved entry inside a loose bucket is removed, a never-blo
     assert.equal(r.moved.length, 1);
     assert.equal(r.moved[0].host, '93.184.216.61');
   });
+
+test('T-0851: an object-shaped hunt_only_never_block {note, entries} keeps its shape when a value is relocated', function () {
+  var f = {
+    metadata: { name: 'x' },
+    hunt_only_never_block: { note: 'hand-written', entries: [{ value: 'graph.microsoft.com', role: 'r' }] },
+    non_indicators: { entries: [{ value: 'aa'.repeat(32), description: 'genuine vendor binary; never block' }] }
+  };
+  var r = H.migrate(f);
+  var b = r.feed.hunt_only_never_block;
+  assert.ok(!Array.isArray(b), 'bucket must stay an object');
+  assert.strictEqual(b.note, 'hand-written');
+  assert.strictEqual(b.entries.length, 2);
+  assert.strictEqual(b.entries[1].value, 'aa'.repeat(32));
+  assert.strictEqual(H.scan(r.feed).length, 0);
+});

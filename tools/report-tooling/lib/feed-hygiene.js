@@ -823,8 +823,14 @@ function migrate(feed) {
   if (moved.length) {
     var existing = out[U.BUCKET];
     var entries = [];
-    // Preserve whatever an analyst already put there by hand.
-    if (Array.isArray(existing)) entries = existing.slice();
+    /* Preserve whatever an analyst already put there by hand. A bucket written as
+       {note, entries: [...]} keeps that shape: the new entries join its `entries`
+       list (T-0851: wrapping the object in an array turned 2 hand-written feeds'
+       bucket into [object, entry], a shape no generator reads). */
+    var keepShape = existing && typeof existing === 'object' && !Array.isArray(existing) &&
+      Array.isArray(existing.entries);
+    if (keepShape) entries = existing.entries.slice();
+    else if (Array.isArray(existing)) entries = existing.slice();
     else if (existing && typeof existing === 'object') entries = [existing];
     else if (typeof existing === 'string') entries = [existing];
 
@@ -844,7 +850,8 @@ function migrate(feed) {
       }
       entries.push(e);
     });
-    out[U.BUCKET] = entries;
+    if (keepShape) out[U.BUCKET] = Object.assign({}, existing, { entries: entries });
+    else out[U.BUCKET] = entries;
   }
 
   return { feed: out, moved: moved, removed: removed };
