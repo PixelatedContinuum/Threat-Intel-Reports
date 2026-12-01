@@ -297,12 +297,12 @@ test('the two real untyped victim identifiers that broke the marker design are s
     assert.equal(H.migrate(vault).removed.length, 1, 'and still removed');
   });
 
-test('the loose never-block tier is UNCHANGED: a non-network value stays invisible',
+test('an UNTYPED never-block value still stays invisible (T-0851 widened to classified types only)',
   function () {
-    // Same shape as the residual-feed-gaps findings (a hash, a registry path, an
-    // ASN): marked never-block, but not a domain/url/ipv4, so it correctly stays
-    // out of scope for a BLOCKLIST gate. This is the regression test that the fix
-    // did not widen the loose tier along with the strict one.
+    // A registry key, an ASN or a path does not classify, so the per-entry loose tier does
+    // not act on it: the 15-value untyped variant is out of scope for T-0851. Before T-0851
+    // this test stood for "a non-network value stays invisible"; hashes and emails are now
+    // acted on (see the T-0851 tests at the end of this file).
     // network_indicators is overridden (not just added to) so the base fixture's
     // own api.telegram.org bare-match cannot contaminate this assertion.
     var f = feed({ network_indicators: {}, host_indicators: { registry_keys: [
@@ -766,4 +766,134 @@ test('a per-entry VICTIM marking still outranks an action: BLOCK inside a loose 
     var hits = H.scan(f);
     assert.deepEqual(hits.map(function (x) { return x.host; }), ['93.184.216.37']);
     assert.equal(hits[0].category, 'author-marked target or victim');
+  });
+
+/* --- T-0851: the per-entry tier acts on every classified type; not-involved is REMOVED ---
+   Synthetic values only: example.org addresses and made-up digests. */
+
+var SYN_SHA = 'ab12cd34'.repeat(8);
+var SYN_VENDOR_SHA = '9f8e7d6c'.repeat(8);
+
+test('T-0851 (a): an email marked "Confirmed legitimate; do NOT block" fails and is REMOVED',
+  function () {
+    var f = feed({ network_indicators: { email_addresses: [
+      { value: 'someone@example.org', false_positive_risk: 'Confirmed legitimate; do NOT block' }
+    ] } });
+    var hits = H.scan(f);
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].host, 'someone@example.org');
+    assert.equal(hits[0].category, 'author-marked not involved');
+    var r = agrees(f);
+    assert.equal(r.removed.length, 1, 'not involved is removed');
+    assert.equal(r.moved.length, 0, 'and never relocated to hunt_only_never_block');
+    assert.equal(r.feed[U.BUCKET], undefined);
+    assert.ok(JSON.stringify(r.feed).indexOf('someone@example.org') === -1);
+  });
+
+test('T-0851 (b): an operator email with no marking passes', function () {
+  var f = feed({ network_indicators: { email_addresses: [
+    { value: 'operator@example.org', context: 'registrant email on the C2 panel' }
+  ] } });
+  assert.deepEqual(H.scan(f).filter(function (x) { return x.host === 'operator@example.org'; }), []);
+  assert.equal(H.migrate(f).removed.length, 0);
+});
+
+test('T-0851 (c): an IPv4 whose entry says "NOT a threat actor" is REMOVED', function () {
+  var f = feed({ network_indicators: { ipv4: [
+    { value: '93.184.216.50', context: 'Named private individual, NOT a threat actor' },
+    { value: '93.184.216.51', context: 'operator C2' }
+  ] } });
+  var hits = H.scan(f);
+  assert.deepEqual(hits.map(function (x) { return x.host; }), ['93.184.216.50']);
+  assert.equal(hits[0].category, 'author-marked not involved');
+  var r = agrees(f);
+  assert.equal(r.removed.length, 1);
+  assert.equal(r.moved.length, 0);
+  assert.equal(r.feed.network_indicators.ipv4.length, 1, 'the operator IP stays');
+});
+
+test('T-0851 (d): a sha256 of a genuine signed vendor binary marked never block is RELOCATED',
+  function () {
+    var f = feed({ network_indicators: {}, file_hashes: { sha256: [
+      { value: SYN_VENDOR_SHA, context: 'genuine signed vendor binary, camouflage in the bundle; never block' }
+    ] } });
+    var hits = H.scan(f);
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].host, SYN_VENDOR_SHA);
+    assert.equal(hits[0].category, 'author-marked never-block');
+    var r = agrees(f);
+    assert.equal(r.moved.length, 1);
+    assert.equal(r.removed.length, 0);
+    assert.equal(r.feed[U.BUCKET][r.feed[U.BUCKET].length - 1].value, SYN_VENDOR_SHA);
+  });
+
+test('T-0851 (e): a sha256 whose only marking is "victim-side" passes (D1)', function () {
+  var f = feed({ network_indicators: {}, file_hashes: { sha256: [
+    { value: SYN_SHA, context: 'operator rootkit source file found on the victim-side host' }
+  ] } });
+  assert.deepEqual(H.scan(f), []);
+  var r = H.migrate(f);
+  assert.equal(r.moved.length, 0);
+  assert.equal(r.removed.length, 0);
+});
+
+test('T-0851 (f): a domain with "victim-side" still fails as before', function () {
+  var f = feed({ network_indicators: { domains: [
+    { value: 'portal.example.org', context: 'victim-side endpoint, not operator infrastructure' }
+  ] } });
+  var hits = H.scan(f);
+  assert.equal(hits.length, 1);
+  assert.equal(hits[0].category, 'author-marked never-block');
+  assert.equal(agrees(f).moved.length, 1);
+});
+
+test('T-0851: every not-involved phrase removes; each never-block phrase on a non-network type moves',
+  function () {
+    ['not a threat actor', 'Confirmed legitimate', 'confirmed false positive',
+     'legitimate developer', 'legitimate user', 'legitimate researcher', 'legitimate owner'
+    ].forEach(function (phrase) {
+      var f = feed({ network_indicators: { email_addresses: [
+        { value: 'p@example.org', note: 'Reviewed: ' + phrase + '.' }
+      ] } });
+      var r = agrees(f);
+      assert.equal(r.removed.length, 1, phrase);
+    });
+    assert.equal(H.scan(feed({ network_indicators: { email_addresses: [
+      { value: 'p@example.org', note: 'a legitimate business, unrelated' }
+    ] } })).length, 0, '"legitimate" alone is not a marking');
+  });
+
+test('T-0851: action: BLOCK outranks not-involved and never-block on a hash or an email', function () {
+  var f = feed({ network_indicators: { email_addresses: [
+    { value: 'p@example.org', action: 'BLOCK', note: 'not a threat actor' }
+  ] }, file_hashes: { sha256: [
+    { value: SYN_SHA, action: 'BLOCK', context: 'do not block' }
+  ] } });
+  assert.deepEqual(H.scan(f), []);
+});
+
+test('T-0851: an entry with both never-block and not-involved prose is removed, not relocated',
+  function () {
+    var f = feed({ network_indicators: { ipv4: [
+      { value: '93.184.216.60', context: 'do not block; confirmed false positive' }
+    ] } });
+    var r = agrees(f);
+    assert.equal(r.removed.length, 1);
+    assert.equal(r.moved.length, 0);
+  });
+
+test('T-0851: a not-involved entry inside a loose bucket is removed, a never-block one moved',
+  function () {
+    var f = feed({ network_indicators: {}, excluded_indicators: {
+      note: 'Ruled out.',
+      entries: [
+        { value: 'gone@example.org', note: 'confirmed legitimate' },
+        { value: '93.184.216.61', note: 'unrelated host' }
+      ]
+    } });
+    var r = agrees(f);
+    assert.equal(r.removed.length, 1);
+    assert.equal(r.removed[0].host, 'gone@example.org');
+    assert.equal(r.moved.length, 1);
+    assert.equal(r.moved[0].host, '93.184.216.61');
   });

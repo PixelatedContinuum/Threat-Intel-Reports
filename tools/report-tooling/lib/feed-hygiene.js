@@ -68,12 +68,15 @@ function isExemptPath(path) {
       `context only`, `must not be blocked`, `do not ingest`, `not indicators of compromise`,
       `do not place in any block rule`.
 
-   WHY A BUCKET IS WIDER THAN AN ENTRY, 2026-10-16. Inside a loose bucket this module acts on
-   NETWORK_TYPES AND the hash types (`sha256`, `sha1`, `md5`), while a loose marking on a single
-   ENTRY still acts on NETWORK_TYPES only. The asymmetry is the author's intent, not ours: an
-   analyst who sets a value aside as "do not block" writes it on one value and is speaking to
-   the network consumer in front of them, but an analyst who fences off a WHOLE bucket is
-   speaking to every consumer of the feed, the hash blocklist included. The vendor-binary
+   WHY A BUCKET COVERS HASHES, 2026-10-16. Inside a loose bucket this module acts on
+   NETWORK_TYPES AND the hash types (`sha256`, `sha1`, `md5`). Until T-0851 a loose marking on a
+   single ENTRY acted on NETWORK_TYPES only; that asymmetry is GONE: a per-entry loose marking
+   now acts on every value classify() types (see authorMarkedHuntOnly), because the published
+   ai-agent-frameworks feed carried a bystander's email marked "do NOT block" by its author and
+   the gate passed it. What still differs is the bucket's own TYPE SET (network plus hash, not
+   email) and, for an entry, that "victim-side" alone does not mark a non-network type. An
+   analyst who fences off a WHOLE bucket is speaking to every consumer of the feed, the hash
+   blocklist included. The vendor-binary
    hashes in `ioc-feeds/opendirectory-62-60-237-100-20260506-iocs.json`
    `known_legitimate_DO_NOT_BLOCKLIST` are the worked case: 16 SHA-256 of genuine signed
    vendor binaries (Wondershare, Google Updater, Info-ZIP, Qihoo) co-located in the operator
@@ -108,7 +111,7 @@ var VICTIM_CATEGORY = 'bucket-marked target or victim';
 var LOOSE_CATEGORY = 'bucket-marked never-block';
 
 /* The types a LOOSE bucket covers: NETWORK_TYPES plus the hash types. The per-entry loose tier
-   still uses NETWORK_TYPES alone (see the header comment above and `authorMarkedHuntOnly`). */
+   (T-0851) is wider: every classify()-typed value (see `authorMarkedHuntOnly`). */
 var HASH_TYPES = { sha256: true, sha1: true, md5: true };
 function looseTypeActedOn(type) { return !!NETWORK_TYPES[type] || !!HASH_TYPES[type]; }
 
@@ -122,6 +125,23 @@ var BUCKET_MARKER_KEYS = ['warning', 'caution', 'note', 'notes', 'description', 
    left out of the container check. */
 var NEVER_BLOCK_RX =
   /\bnever block\b|\bdo not block\b|\bdon't block\b|\bvictim-side\b|\bnot for blocking\b|\bdo not use for blocking\b|\bdo not blocklist\b|\bdo not preemptively block\b|\bnotify victim before blocking\b|\bnot a malicious destination\b|\bcontext only\b|\bmust not be blocked\b|\bdo not ingest\b|\bnot indicators of compromise\b|\bdo not place in any block rule\b/;
+
+/* The per-ENTRY never-block phrases (T-0851). The same list `authorMarkedHuntOnly` has always
+   used for a domain, URL or IPv4. For any other classified type the phrase "victim-side" is
+   left out (D1): those entries describe operator files that ran on a victim, not a bystander's
+   value. Built from one source so the two cannot drift apart. */
+var ENTRY_PHRASES = ['never block', 'do not block', "don't block", 'not for blocking',
+  'do not use for blocking', 'do not blocklist', 'do not preemptively block',
+  'notify victim before blocking', 'not a malicious destination'];
+function phraseRx(list) { return new RegExp('\\b(?:' + list.join('|') + ')\\b'); }
+var NEVER_BLOCK_ENTRY_RX = phraseRx(ENTRY_PHRASES.slice(0, 3).concat(['victim-side'], ENTRY_PHRASES.slice(3)));
+var NEVER_BLOCK_ENTRY_RX_NO_VICTIM = phraseRx(ENTRY_PHRASES);
+
+/* The "not involved" phrases (T-0851 D3): the entry's own prose says the value is someone the
+   feed calls uninvolved. Applies to every classified type; `action: BLOCK` outranks it. */
+var NOT_INVOLVED_RX =
+  /\bnot a threat actor\b|\bconfirmed legitimate\b|\bconfirmed false positive\b|\blegitimate (?:developer|user|researcher|owner)\b/;
+var NOT_INVOLVED_CATEGORY = 'author-marked not involved';
 
 /* Stricter of two tiers: a victim marking outranks a loose one, because disclosure outranks
    blocklist hygiene (the same split scan() and migrate() already make between their tiers). */
@@ -362,9 +382,24 @@ function authorMarkedHuntOnly(obj, exemptions, path) {
                'notes', 'note', 'context', 'description']
     .map(function (k) { return typeof obj[k] === 'string' ? obj[k].toLowerCase() : ''; })
     .join(' ');
-  if (/\bnever block\b|\bdo not block\b|\bdon't block\b|\bvictim-side\b|\bnot for blocking\b|\bdo not use for blocking\b|\bdo not blocklist\b|\bdo not preemptively block\b|\bnotify victim before blocking\b|\bnot a malicious destination\b/.test(prose)) {
-    return 'author-marked never-block';
-  }
+  /* PRECEDENCE, in order: role TARGET|VICTIM (above) wins over everything; then
+     `action: BLOCK` (above) returns null and so wins over both categories below, the
+     not-involved one included; then not-involved; then never-block.
+
+     NOT INVOLVED outranks never-block (T-0851 D3). An entry whose own prose says the value
+     belongs to someone the feed itself calls uninvolved is not a thing to hold back from a
+     blocklist, it is a bystander's identifier that must not be in the feed at all, so the
+     category is REMOVED by migrate(), like a victim value, not relocated. `action: BLOCK`
+     returned above and so wins over this too. Read for every classified type. */
+  if (NOT_INVOLVED_RX.test(prose)) return NOT_INVOLVED_CATEGORY;
+
+  /* "victim-side" counts as a marking only for a domain, URL or IPv4 (D1). For every other
+     type it describes an operator file that ran on a victim (a rootkit source, an operator
+     log, a collector script), so it is dropped from the phrase list for them. Every other
+     never-block phrase counts for every type. */
+  var cand = firstIndicator(obj);
+  var rx = (cand && NETWORK_TYPES[cand.type]) ? NEVER_BLOCK_ENTRY_RX : NEVER_BLOCK_ENTRY_RX_NO_VICTIM;
+  if (rx.test(prose)) return 'author-marked never-block';
   return null;
 }
 
@@ -377,9 +412,9 @@ function authorMarkedHuntOnly(obj, exemptions, path) {
    for the strict target-or-victim tier below: a value marked as identifying a victim can
    still be a disclosure risk even when it is not shaped like a network indicator at all,
    for example a bare device string such as "cisco-IOS" lifted from a user agent. The
-   loose never-block tier does not use the fallback for its own decision, because it still
-   gates on `type` being a NETWORK_TYPES member, and `NETWORK_TYPES[null]` is always
-   false, so this change is inert for that tier. */
+   loose never-block tier and the not-involved category do not use the fallback for their own
+   decision, because they gate on `type` being set (any classified type, T-0851) and the
+   fallback's `type` is null, so the fallback is inert for those tiers. */
 function firstIndicator(obj) {
   var keys = Object.keys(obj);
   for (var i = 0; i < keys.length; i++) {
@@ -453,7 +488,7 @@ function scan(feed, exemptions) {
     if (marked) {
       var mv = firstIndicator(node);
       var mvIsVictim = marked === 'author-marked target or victim';
-      if (mv && (mvIsVictim || NETWORK_TYPES[mv.type])) {
+      if (mv && (mvIsVictim || mv.type)) {
         report(path, mv.raw, mv.value, marked);
         return;
       }
@@ -507,19 +542,23 @@ function scan(feed, exemptions) {
     /* An object the author marked hunt-only is reported whole, whatever its value
        is, because the judgement is about the entry rather than about the host.
 
-       The two tiers ask different questions and are gated differently on purpose.
-       The loose never-block tier is a BLOCKLIST question: a hash, a filename, a
-       registry path or an ASN cannot be blocked by a network control in a way that
-       harms a bystander, so that tier only ever fires for a NETWORK_TYPES value.
-       The strict target-or-victim tier is a DISCLOSURE question, and disclosure does
-       not care whether the value looks like a network indicator: a victim-marked
-       entry is reported regardless of type, which is what makes a value like
-       "cisco-IOS" under a `role: "VICTIM..."` marking visible at all. */
+       THE TIERS, AND WHAT EACH ACTS ON (T-0851 widened the loose one). The strict
+       target-or-victim tier is a DISCLOSURE question, and disclosure does not care
+       whether the value looks like a network indicator: a victim-marked entry is
+       reported regardless of type, which is what makes a value like "cisco-IOS" under a
+       `role: "VICTIM..."` marking visible at all. The loose never-block tier and the
+       "not involved" category act on every value classify() types (domain, URL, IPv4,
+       email, hash, ...), because an automated consumer ingests a hash or an address as
+       readily as a host, and the author's own "do not block" or "not a threat actor"
+       says the value is a bystander's. An UNTYPED value (type null: an ASN, a path, a
+       registry key) is still left to the strict tier alone: that is the 15-value
+       variant, out of scope for T-0851. For a non-network type the phrase
+       "victim-side" alone is not a marking (see authorMarkedHuntOnly). */
     var marked = authorMarkedHuntOnly(node, exemptions, path);
     if (marked && !isExemptPath(path)) {
       var v = firstIndicator(node);
       var isVictim = marked === 'author-marked target or victim';
-      if (v && (isVictim || NETWORK_TYPES[v.type])) {
+      if (v && (isVictim || v.type)) {
         report(path, v.raw, v.value, marked);
         return;
       }
@@ -582,14 +621,16 @@ function migrate(feed) {
     return null;
   }
 
-  function bucketRecord(path, raw, value, tier, ctx, full) {
+  /* `category`, when given, overrides the tier's default and marks a NOT-INVOLVED entry
+     (T-0851 D3): it is REMOVED like a victim value, not moved. */
+  function bucketRecord(path, raw, value, tier, ctx, full, category) {
     if (seen[value]) return;
     seen[value] = true;
     var rec = { value: raw, host: value,
-                category: tier === VICTIM_TIER ? VICTIM_CATEGORY : LOOSE_CATEGORY,
+                category: category || (tier === VICTIM_TIER ? VICTIM_CATEGORY : LOOSE_CATEGORY),
                 context: ctx || null, was: path };
     if (full) rec.full = full;
-    if (tier === VICTIM_TIER) removed.push(rec);
+    if (tier === VICTIM_TIER || category === NOT_INVOLVED_CATEGORY) removed.push(rec);
     else moved.push(rec);
   }
 
@@ -630,9 +671,10 @@ function migrate(feed) {
     if (marked) {
       var mv = firstIndicator(node);
       var mvIsVictim = marked === 'author-marked target or victim';
-      if (mv && (mvIsVictim || NETWORK_TYPES[mv.type])) {
+      if (mv && (mvIsVictim || mv.type)) {
         bucketRecord(path, mv.raw, mv.value, mvIsVictim ? VICTIM_TIER : LOOSE_TIER,
-                     contextOf(node) || bucketCtx, node);
+                     contextOf(node) || bucketCtx, node,
+                     marked === NOT_INVOLVED_CATEGORY ? NOT_INVOLVED_CATEGORY : null);
         return undefined;
       }
     }
@@ -712,9 +754,10 @@ function migrate(feed) {
       var mv = firstIndicator(node);
       // Same split as scan(): the strict target-or-victim tier runs regardless of
       // type, because it is a disclosure question rather than a blocklist one; the
-      // loose never-block tier stays gated on NETWORK_TYPES exactly as before.
+      // loose never-block tier and the not-involved category act on every classified
+      // type (T-0851), and untyped values stay with the strict tier alone.
       var mvIsVictim = marked === 'author-marked target or victim';
-      if (mv && (mvIsVictim || NETWORK_TYPES[mv.type])) {
+      if (mv && (mvIsVictim || mv.type)) {
         if (!seen[mv.value]) {
           seen[mv.value] = true;
           /* A victim's own address space is not intelligence about the actor, it is
@@ -738,8 +781,9 @@ function migrate(feed) {
              `return undefined` below. */
           var rec = { value: mv.raw, host: mv.value, category: marked,
                       context: contextOf(node), was: path, full: node };
-          if (marked === 'author-marked target or victim') removed.push(rec);
-          else moved.push(rec);
+          if (marked === 'author-marked target or victim' || marked === NOT_INVOLVED_CATEGORY) {
+            removed.push(rec);
+          } else moved.push(rec);
         }
         return undefined;
       }
