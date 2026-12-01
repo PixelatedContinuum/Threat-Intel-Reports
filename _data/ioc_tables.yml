@@ -526,13 +526,12 @@
   feed_url: "/ioc-feeds/ai-agent-frameworks-2026-05-23-iocs.json"
   report_url: "/reports/ai-agent-frameworks-2026-05-23/"
   detection_url: "/hunting-detections/ai-agent-frameworks-2026-05-23-detections"
-  total: 121
-  untyped: 210
+  total: 112
+  untyped: 205
   counts:
     domain: 20
-    email: 1
     filename: 19
-    ipv4: 36
+    ipv4: 28
     md5: 1
     path: 16
     sha256: 20
@@ -548,18 +547,6 @@
       action: "BLOCK"
       fp_risk: null
     - type: "ipv4"
-      value: "158.178.214.94"
-      context: null
-      confidence: "LOW"
-      action: "MONITOR"
-      fp_risk: "Confirmed legitimate developer (elyasbetter@gmail.com owns alumni platform); NOT a threat actor"
-    - type: "ipv4"
-      value: "158.178.214.94:8080"
-      context: null
-      confidence: "LOW"
-      action: "MONITOR"
-      fp_risk: "Confirmed legitimate developer (elyasbetter@gmail.com owns alumni platform); NOT a threat actor"
-    - type: "ipv4"
       value: "165.227.175.161"
       context: "Underlying VPS host belongs to GetYourGroup GmbH legitimate tourism platform - notify victim before blocking"
       confidence: "DEFINITE"
@@ -571,18 +558,6 @@
       confidence: "DEFINITE"
       action: "BLOCK"
       fp_risk: "Underlying VPS host belongs to GetYourGroup GmbH legitimate tourism platform - notify victim before blocking"
-    - type: "ipv4"
-      value: "173.249.2.23"
-      context: null
-      confidence: "LOW"
-      action: "MONITOR"
-      fp_risk: "Confirmed false positive per Phase 11 review (979 source files, 226 grep hits all FP); NOT a threat actor - notify Anthropic on exposed credentials only"
-    - type: "ipv4"
-      value: "173.249.2.23:8888"
-      context: null
-      confidence: "LOW"
-      action: "MONITOR"
-      fp_risk: "Confirmed false positive per Phase 11 review (979 source files, 226 grep hits all FP); NOT a threat actor - notify Anthropic on exposed credentials only"
     - type: "ipv4"
       value: "188.166.194.243"
       context: null
@@ -644,35 +619,11 @@
       action: "BLOCK"
       fp_risk: null
     - type: "ipv4"
-      value: "47.110.83.41"
-      context: null
-      confidence: "LOW"
-      action: "MONITOR"
-      fp_risk: "Confirmed legitimate Chinese AI developer; port 666 is symbolic choice, not malicious; NOT a threat actor"
-    - type: "ipv4"
-      value: "47.110.83.41:666"
-      context: null
-      confidence: "LOW"
-      action: "MONITOR"
-      fp_risk: "Confirmed legitimate Chinese AI developer; port 666 is symbolic choice, not malicious; NOT a threat actor"
-    - type: "ipv4"
       value: "5.230.201.54"
       context: null
       confidence: "DEFINITE"
       action: "BLOCK"
       fp_risk: null
-    - type: "ipv4"
-      value: "66.94.120.32"
-      context: null
-      confidence: "LOW"
-      action: "MONITOR"
-      fp_risk: "Confirmed false positive per Phase 11 review (213 triage reports, 0 real offensive hits); NOT a threat actor - notify HF + Anthropic + OpenAI + Google T&S on exposed credentials only"
-    - type: "ipv4"
-      value: "66.94.120.32:8080"
-      context: null
-      confidence: "LOW"
-      action: "MONITOR"
-      fp_risk: "Confirmed false positive per Phase 11 review (213 triage reports, 0 real offensive hits); NOT a threat actor - notify HF + Anthropic + OpenAI + Google T&S on exposed credentials only"
     - type: "ipv4"
       value: "68.183.92.28"
       context: "60-second AI-orchestrated payment API attack origin (6 timestamped stages)"
@@ -1051,12 +1002,6 @@
       confidence: "DEFINITE"
       action: "BLOCK"
       fp_risk: null
-    - type: "email"
-      value: "elyasbetter@gmail.com"
-      context: null
-      confidence: "LOW"
-      action: null
-      fp_risk: "Confirmed legitimate; do NOT block"
     - type: "path"
       value: "%TEMP%\\svchost_upd.exe"
       context: null
@@ -7749,7 +7694,7 @@
       confidence: "HIGH"
       action: null
       fp_risk: null
-  never_block_total: 4
+  never_block_total: 5
   never_block_rows:
     - type: "domain"
       value: "graph.microsoft.com"
@@ -7757,6 +7702,9 @@
     - type: "domain"
       value: "login.microsoftonline.com"
       context: "Microsoft identity platform used for the beacon token grant"
+    - type: "sha256"
+      value: "47b956eeb628b9f00327c2a45cbae6b07e317ccad7df83dbe7d30b72fb5ca7e9"
+      context: "edge.exe: genuine Microsoft cookie_exporter.exe 134.0.3124.51, validly signed. The side-load carrier, not malicious; never block."
     - type: "sha1"
       value: "c9793f4a2e629d88f2213622d7a0c170d9c7cbc6"
       context: "SHA-1 thumbprint of the Authenticode certificate on msedge.dll (subject Rockstar Games, Inc., Entrust OVCS1, valid 2016-03-04 to 2017-03-20)"

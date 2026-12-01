@@ -31,13 +31,13 @@
       "file": "inv-2026-083-federal-ad-credential-access-rig.json",
       "url": "https://the-hunters-ledger.com/stix/inv-2026-083-federal-ad-credential-access-rig.json",
       "report_url": "https://the-hunters-ledger.com/reports/inv-2026-083-federal-ad-credential-access-rig/",
-      "bundle_id": "bundle--a890ac18-bddd-40be-aeb5-cd3b9f0a6549",
+      "bundle_id": "bundle--aa5d77bb-39dc-44f1-9559-6a330ae01aed",
       "report_id": "report--df5506f9-4b61-5069-a863-2ae0168d4c1c",
-      "sha256": "b4cc3a5414f07d1c49f9ea689a91c0131b9d5532eb21833efa3aca983cbde947",
-      "bytes": 417139,
-      "objects": 505,
+      "sha256": "21fc431d8a5be85e28b3ce16338ce3cd24e8a354b4fba841de711a0304bd63b2",
+      "bytes": 417457,
+      "objects": 506,
       "indicators": 44,
-      "modified": "2026-11-24T13:55:32.643507Z"
+      "modified": "2026-12-01T18:23:33.50648Z"
     },
     {
       "slug": "inv-2026-080-cyberstrike-ad-workbench",
@@ -226,13 +226,13 @@
       "file": "ai-agent-frameworks-2026-05-23.json",
       "url": "https://the-hunters-ledger.com/stix/ai-agent-frameworks-2026-05-23.json",
       "report_url": "https://the-hunters-ledger.com/reports/ai-agent-frameworks-2026-05-23/",
-      "bundle_id": "bundle--e705203a-bb4f-4478-b48e-62a8ad4950cf",
+      "bundle_id": "bundle--952c7e01-bc1c-4b7c-973d-fb36da25cd4d",
       "report_id": "report--b0d9cd2f-d73f-5e19-a193-66cc1aa0e090",
-      "sha256": "a3407e21461244cc786166f968b92d5c67aaa79b3521b7f8858ada73e11c4270",
-      "bytes": 1682494,
-      "objects": 2189,
-      "indicators": 92,
-      "modified": "2026-11-08T12:15:47.908878Z"
+      "sha256": "89cdebbbb6278768fd18612a412562593e29c3e1b4b8bcd6e117e585a09b1dc6",
+      "bytes": 1672986,
+      "objects": 2177,
+      "indicators": 88,
+      "modified": "2026-12-01T18:22:21.641657Z"
     },
     {
       "slug": "flaskc2-postex-toolkit-67-215-232-25",

@@ -304,16 +304,6 @@
         "action": "BLOCK"
       },
       {
-        "value": "173.249.2.23",
-        "case": "5",
-        "port": 8888,
-        "protocol": "TCP",
-        "context": "DEMOTED Phase 11 - Hunt-labeled 'Cloud-Credentialed AI Attacker' but actually defensive SaaS-security consultant; Contabo France; surfaced only for false-positive disambiguation",
-        "confidence": "LOW",
-        "action": "MONITOR",
-        "false_positive_risk": "Confirmed false positive per Phase 11 review (979 source files, 226 grep hits all FP); NOT a threat actor - notify Anthropic on exposed credentials only"
-      },
-      {
         "value": "77.110.96.200",
         "case": "9",
         "context": "AEZA Germany GPU cryptojacking platform (operator-A); GHOST kit customer; self-hosted XMR pool proxy on :3333; CFX pool proxy on :4444; Hysteria v2 panel on :3301; libpam_cache.so + ghost.sh + hyst.sh + min1.sh deployed",
@@ -343,42 +333,12 @@
         "action": "BLOCK"
       },
       {
-        "value": "66.94.120.32",
-        "case": "6",
-        "port": 8080,
-        "protocol": "TCP",
-        "context": "DEMOTED Phase 11 - Hunt-labeled 'Multi-AI Offensive Workstation' but actually HuggingFace researcher mtr7x doing Sarvam-30B quantization; Contabo US; surfaced only for false-positive disambiguation",
-        "confidence": "LOW",
-        "action": "MONITOR",
-        "false_positive_risk": "Confirmed false positive per Phase 11 review (213 triage reports, 0 real offensive hits); NOT a threat actor - notify HF + Anthropic + OpenAI + Google T&S on exposed credentials only"
-      },
-      {
         "value": "5.230.201.54",
         "case": "10",
         "context": "Sliver-derivative C2 platform; Netherlands (RIPE NCC), AS200051 'Rizki Abdul Azis'; v30-v39 loader iterations in 1 day; staging/learning phase (empty Sliver DB)",
         "first_seen": "2026-05-20",
         "confidence": "DEFINITE",
         "action": "BLOCK"
-      },
-      {
-        "value": "158.178.214.94",
-        "case": "DEMOTED-1",
-        "port": 8080,
-        "protocol": "TCP",
-        "context": "DEMOTED - Hunt-labeled 'Dual-AI Attacker Infrastructure' but actually French entrepreneur running wikiprepa.fr alumni platform; surfaced only for false-positive disambiguation",
-        "confidence": "LOW",
-        "action": "MONITOR",
-        "false_positive_risk": "Confirmed legitimate developer (elyasbetter@gmail.com owns alumni platform); NOT a threat actor"
-      },
-      {
-        "value": "47.110.83.41",
-        "case": "DEMOTED-2",
-        "port": 666,
-        "protocol": "TCP",
-        "context": "DEMOTED - Hunt-labeled 'Sophisticated Chinese-speaking Threat Actor' but actually Chinese AI/multimedia developer using dmxapi-claude-code for ai-comic-video project; surfaced only for false-positive disambiguation",
-        "confidence": "LOW",
-        "action": "MONITOR",
-        "false_positive_risk": "Confirmed legitimate Chinese AI developer; port 666 is symbolic choice, not malicious; NOT a threat actor"
       }
     ],
     "ipv6": [],
@@ -598,15 +558,7 @@
         "action": "HISTORICAL"
       }
     ],
-    "email_addresses": [
-      {
-        "value": "elyasbetter@gmail.com",
-        "case": "DEMOTED-1",
-        "context": "DEMOTED - French entrepreneur owner of wikiprepa.fr alumni platform; NOT a threat actor; surfaced only for false-positive disambiguation",
-        "confidence": "LOW",
-        "false_positive_risk": "Confirmed legitimate; do NOT block"
-      }
-    ],
+    "email_addresses": [],
     "user_agents": [
       {
         "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",

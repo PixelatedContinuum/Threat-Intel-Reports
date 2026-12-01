@@ -1,11 +1,11 @@
 {
- "generated_at": "2026-11-24T13:57:22Z",
+ "generated_at": "2026-12-01T18:22:02Z",
  "counts": {
-  "indicators": 2177,
+  "indicators": 2171,
   "reports": 63,
   "multi_report": 149,
   "suppressed_benign": 113,
-  "never_block": 141
+  "never_block": 142
  },
  "coverage": {
   "indexed": [
@@ -1234,11 +1234,6 @@
     "role": "operator_host"
    }
   ],
-  "ipv4:173.249.2.23": [
-   {
-    "report": "ai-agent-frameworks-2026-05-23"
-   }
-  ],
   "ipv4:77.110.96.200": [
    {
     "report": "ai-agent-frameworks-2026-05-23"
@@ -1269,22 +1264,7 @@
     "role": "Weevely + Claude AI compromised DigitalOcean VPS"
    }
   ],
-  "ipv4:66.94.120.32": [
-   {
-    "report": "ai-agent-frameworks-2026-05-23"
-   }
-  ],
   "ipv4:5.230.201.54": [
-   {
-    "report": "ai-agent-frameworks-2026-05-23"
-   }
-  ],
-  "ipv4:158.178.214.94": [
-   {
-    "report": "ai-agent-frameworks-2026-05-23"
-   }
-  ],
-  "ipv4:47.110.83.41": [
    {
     "report": "ai-agent-frameworks-2026-05-23"
    }
@@ -1515,11 +1495,6 @@
    {
     "report": "korean-claude-openclaw-221.150.15.104",
     "role": "installer_url"
-   }
-  ],
-  "email:elyasbetter@gmail.com": [
-   {
-    "report": "ai-agent-frameworks-2026-05-23"
    }
   ],
   "domain:arpa-autolearn.service": [
@@ -5591,11 +5566,6 @@
    {
     "report": "inv-2026-083-federal-ad-credential-access-rig",
     "role": "Delivery URL for the pivot binary, HTTP 200 at 01:50:06 UTC"
-   }
-  ],
-  "sha256:47b956eeb628b9f00327c2a45cbae6b07e317ccad7df83dbe7d30b72fb5ca7e9": [
-   {
-    "report": "inv-2026-083-federal-ad-credential-access-rig"
    }
   ],
   "sha256:642fedfa569003ed5427715a9b6a8ea6365f8e10edc935758e0017aeb17aa0d0": [
@@ -13631,6 +13601,11 @@
    {
     "report": "inv-2026-083-federal-ad-credential-access-rig",
     "role": "Serial of the same certificate"
+   }
+  ],
+  "sha256:47b956eeb628b9f00327c2a45cbae6b07e317ccad7df83dbe7d30b72fb5ca7e9": [
+   {
+    "report": "inv-2026-083-federal-ad-credential-access-rig"
    }
   ],
   "domain:open.oppomobile.com": [
