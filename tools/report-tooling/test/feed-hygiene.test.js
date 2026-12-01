@@ -912,3 +912,19 @@ test('T-0851: an object-shaped hunt_only_never_block {note, entries} keeps its s
   assert.strictEqual(b.entries[1].value, 'aa'.repeat(32));
   assert.strictEqual(H.scan(r.feed).length, 0);
 });
+
+test('T-0851 r1: an email or hash entry marked "do not block" inside a victim bucket is REMOVED, not relocated', function () {
+  [{ value: 'someone@example.org' }, { value: 'bb'.repeat(32) }].forEach(function (base) {
+    var plain = { metadata: {}, victim_inventory: [Object.assign({}, base)] };
+    var marked = { metadata: {}, victim_inventory: [Object.assign({ note: 'do not block' }, base)] };
+    [plain, marked].forEach(function (f) {
+      var r = H.migrate(f);
+      assert.strictEqual(r.removed.length, 1, 'removed for ' + JSON.stringify(f.victim_inventory[0]));
+      assert.strictEqual(r.moved.length, 0);
+      assert.strictEqual(r.feed.hunt_only_never_block, undefined);
+      var hits = H.scan(f);
+      assert.strictEqual(hits.length, 1);
+      assert.match(hits[0].category, /victim/);
+    });
+  });
+});

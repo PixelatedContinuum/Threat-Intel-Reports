@@ -172,6 +172,12 @@ bounded excuses applies:
   `explicitly_excluded` or `metadata.reference`. Only the indicator VALUE fields count:
   string items, and the `value`/`values`/`indicator`/`url`/hash-shaped keys of object
   items. `reason`, `note`, `description` and `warning` text never exempts a row.
+- **the feed records a decided withdrawal** in `metadata.withdrawn_rows`:
+  `[{"type": "ipv4", "rows": 8, "decision": "T-0851 D2 ..."}]`. It names the table type and
+  a count, never the values, for a value that must not be republished even in an exclusion
+  list (a bystander's address). Each declaration excuses at most `rows` removed rows of that
+  type in that feed and only with a non-empty `decision`; a removal past the count is
+  `UNEXPLAINED`, and every excused row is printed with its decision (T-0851).
 - **the whole feed is gone and that is legitimate**: its JSON is absent from `ioc-feeds/`,
   or the feed is embargoed by `lib/catalog-status.js` (the generator's own rule). A feed
   whose JSON is present and published (or whose status is `unknown`) that produces no

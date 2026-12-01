@@ -394,3 +394,26 @@ test('CONTROL (end to end): the CLI exits 1 on the deleted copy and 0 on the int
 
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+test('T-0851: a decided withdrawal declared by type and count (no values) excuses at most that many rows', function () {
+  var before = {};
+  before[FEED] = { rows: [['ipv4', '198.51.100.7'], ['ipv4', '198.51.100.7:8080'],
+                          ['ipv4', '198.51.100.9'], ['email', 'someone@example.org'],
+                          ['domain', 'c2.example.test']] };
+  var after = {};
+  after[FEED] = { rows: [['domain', 'c2.example.test']] };
+  var feeds = {};
+  feeds[FEED] = { metadata: { withdrawn_rows: [
+    { type: 'ipv4', rows: 2, decision: 'T-0851 D2' },
+    { type: 'email', rows: 1, decision: 'T-0851 D2' }] } };
+  var r = compare(before, after, feeds);
+  // two ipv4 rows and the email row excused; the third ipv4 row exceeds the declared count
+  assert.equal(r.counts['withdrawn-by-decision'], 3, JSON.stringify(r.removed));
+  assert.equal(r.unexplained, 1);
+  assert.match(r.removed.filter(function (x) { return x.reason === 'withdrawn-by-decision'; })[0].detail,
+               /T-0851 D2/);
+  // a declaration without a decision excuses nothing
+  feeds[FEED].metadata.withdrawn_rows = [{ type: 'email', rows: 1, decision: ' ' }];
+  r = compare(before, after, feeds);
+  assert.equal(r.unexplained, 4);
+});

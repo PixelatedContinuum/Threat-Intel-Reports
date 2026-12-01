@@ -196,6 +196,7 @@ var REASONS = {
   'non-indicators': 'the feed marks it non-indicator',
   'explicitly-excluded': 'the feed lists it in explicitly_excluded',
   'metadata-reference': 'the feed records it under metadata.reference',
+  'withdrawn-by-decision': 'the feed records a decided withdrawal (metadata.withdrawn_rows)',
   'feed-withdrawn': 'the feed is no longer published',
   'feed-dropped-while-published': 'the feed was dropped while still published',
   'unexplained': 'UNEXPLAINED'
@@ -206,6 +207,7 @@ function compare(beforeText, afterText, opts) {
   var readFeed = opts.readFeed || function () { return null; };
   var before = parse(beforeText);
   var after = parse(afterText);
+  var budgets = {};                     // withdrawal(): per feed, per declaration
 
   var result = {
     before_feeds: Object.keys(before).length,
@@ -391,6 +393,8 @@ function compare(beforeText, afterText, opts) {
           if (inSet(stringSet(meta), row.value)) {
             return record(key, row, 'metadata-reference', 'metadata.reference');
           }
+          var w = withdrawal(key, feed, row.type);
+          if (w) return record(key, row, 'withdrawn-by-decision', w);
         }
 
         record(key, row, 'unexplained', feed
@@ -400,6 +404,39 @@ function compare(beforeText, afterText, opts) {
       });
     });
   });
+
+  /* A decided withdrawal of values that must not be republished anywhere, not even in
+     an exclusion list (T-0851: a bystander's email address and four private
+     individuals' addresses). The feed declares it WITHOUT the values:
+       metadata.withdrawn_rows: [{type: "ipv4", rows: 8, decision: "T-0851 D2"}, ...]
+     Each declaration excuses at most `rows` removed rows of that table type in that
+     feed, and only with a non-empty `decision`; every excused row is still printed with
+     the decision beside it, so the reviewer reads the count against the feed diff. A
+     removal beyond the declared count is UNEXPLAINED as before. `budgets` is declared
+     at the top of compare(), before the walk that calls this. */
+  function withdrawal(key, feed, type) {
+    var list = feed.metadata && Array.isArray(feed.metadata.withdrawn_rows)
+      ? feed.metadata.withdrawn_rows : [];
+    if (!budgets[key]) {
+      budgets[key] = {};
+      list.forEach(function (d, i) {
+        if (!d || typeof d !== 'object' || typeof d.type !== 'string') return;
+        if (typeof d.decision !== 'string' || !d.decision.trim()) return;
+        var n = Number(d.rows);
+        if (!(n > 0) || Math.floor(n) !== n) return;
+        budgets[key][i] = { type: d.type, left: n, decision: d.decision.trim() };
+      });
+    }
+    var ks = Object.keys(budgets[key]);
+    for (var i = 0; i < ks.length; i++) {
+      var b = budgets[key][ks[i]];
+      if (b.type === type && b.left > 0) {
+        b.left--;
+        return 'metadata.withdrawn_rows: ' + b.decision;
+      }
+    }
+    return null;
+  }
 
   function record(key, row, reason, detail) {
     result.removed.push({ feed: key, type: row.type, value: row.value,

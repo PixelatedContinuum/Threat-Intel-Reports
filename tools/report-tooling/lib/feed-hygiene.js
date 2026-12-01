@@ -489,7 +489,11 @@ function scan(feed, exemptions) {
       var mv = firstIndicator(node);
       var mvIsVictim = marked === 'author-marked target or victim';
       if (mv && (mvIsVictim || mv.type)) {
-        report(path, mv.raw, mv.value, marked);
+        /* Inside a victim bucket the inherited victim tier is the stricter one: an
+           entry's own "do not block" must not turn a victim value into a relocation
+           (T-0851 review r1). */
+        report(path, mv.raw, mv.value,
+               tier === VICTIM_TIER && !mvIsVictim ? VICTIM_CATEGORY : marked);
         return;
       }
     }
@@ -672,9 +676,15 @@ function migrate(feed) {
       var mv = firstIndicator(node);
       var mvIsVictim = marked === 'author-marked target or victim';
       if (mv && (mvIsVictim || mv.type)) {
-        bucketRecord(path, mv.raw, mv.value, mvIsVictim ? VICTIM_TIER : LOOSE_TIER,
+        /* The stricter tier wins: a victim bucket keeps its victim tier whatever the
+           entry's own marking says, so the value is REMOVED, never relocated (T-0851
+           review r1; verification-steps.md, "A value marked TARGET or VICTIM is
+           REMOVED"). */
+        var inVictim = mvIsVictim || tier === VICTIM_TIER;
+        bucketRecord(path, mv.raw, mv.value, inVictim ? VICTIM_TIER : LOOSE_TIER,
                      contextOf(node) || bucketCtx, node,
-                     marked === NOT_INVOLVED_CATEGORY ? NOT_INVOLVED_CATEGORY : null);
+                     inVictim && !mvIsVictim ? null :
+                       (marked === NOT_INVOLVED_CATEGORY ? NOT_INVOLVED_CATEGORY : null));
         return undefined;
       }
     }
