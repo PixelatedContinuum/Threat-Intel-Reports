@@ -947,7 +947,10 @@ function main() {
   var total = s.fmLines + s.bodyLines + s.blockLines;
   if (total === 0) { console.log('NOT CHECKED  no line was scanned (zero denominator): ' + target); process.exit(2); }
   var F = R.findings, limit = all ? F.length : 200;
-  F.slice(0, limit).forEach(function (f) { console.log('  FINDING     ' + f.file + ':' + f.line + '  ' + f.kind + '  [' + f.ctx + ']  ' + (f.kind === 'ATTACKER-COMMAND-BLOCK' ? f.token : defangForPrint(f.token))); });
+  /* R2-06 (T-0842): ATTACKER-COMMAND-LINE tokens are defanged at construction (the finding's
+     own defangForPrint), so the print must not defang them again: the @-bracketing is not
+     idempotent and a second pass printed ops[[@]]evil. Same exemption as ATTACKER-COMMAND-BLOCK. */
+  F.slice(0, limit).forEach(function (f) { console.log('  FINDING     ' + f.file + ':' + f.line + '  ' + f.kind + '  [' + f.ctx + ']  ' + ((f.kind === 'ATTACKER-COMMAND-BLOCK' || f.kind === 'ATTACKER-COMMAND-LINE') ? f.token : defangForPrint(f.token))); });
   if (F.length > limit) console.log('  (' + (F.length - limit) + ' more findings not printed; --all prints them)');
   var kinds = {};
   F.forEach(function (f) { kinds[f.kind] = (kinds[f.kind] || 0) + 1; });
