@@ -108,22 +108,36 @@ edits that are *not* a publish: a detection-tiering backfill, a redaction sweep,
 correction across published feeds. Those invalidate a generated artifact without
 regenerating it, and until the next campaign ships nobody finds out.
 
-It routes on staged paths, so a commit touching only prose runs nothing and says so:
+It routes on staged paths, so a commit touching only prose runs nothing and says so. The
+first thirteen rows are the `CHECKS` map in `lib/staged-gate.js`; the rows after them are
+routed in `precommit.js` itself (the report checker and the two cross-repo Python gates,
+which `runCheck()` cannot spawn); the glossary is owed, not runnable.
 
 | Staged | Runs | Catches |
 |---|---|---|
 | `hunting-detections/*.md`, `_data/detection_manifests.yml` | `check-detection-manifest.js` | manifest stale against source |
 | `ioc-feeds/*.json`, `_data/catalog.yml`, `assets/data/ioc-index.json` | `check-ioc-index.js` | index stale, embargoed feed leaking |
-| `ioc-feeds/*.json`, `_data/catalog.yml`, `_data/ioc_tables.yml`, `reports/*/index.md`, the stubs | `check-ioc-tables.js` | viewer tables stale, a stub surviving after re-embargo, a regenerated table that silently drops a previously published row |
-| `_data/wire.yml` | `check-wire.js` | malformed or description-bearing wire data |
+| `ioc-feeds/*.json` | `check-ioc-feeds.js` | an unblockable value (`api.telegram.org` and the like) sitting in an indicator bucket |
+| `ioc-feeds/*.json` | `check-ioc-feeds-attack.js` | a bare ATT&CK ID in a feed the catalog no longer knows (WARN, never FAIL) |
+| `ioc-feeds/*.json`, `reports/*/index.md` | `check-embargo-artifacts.js` | an embargoed campaign's IOC feed or STIX bundle left in the repo |
+| `ioc-feeds/*.json`, `_data/catalog.yml`, `_data/ioc_tables.yml`, `reports/*/index.md`, the viewer stubs | `check-ioc-tables.js` | viewer tables stale, a stub surviving after re-embargo, a regenerated table that silently drops a previously published row |
+| `_data/wire.yml`, `wire/index.md` | `check-wire.js` | malformed or description-bearing wire data |
+| `hunting-detections/*.md`, `_data/detection_manifests.yml`, `_data/detection_attack.yml`, `tools/report-tooling/data/attack-techniques.tsv` | `check-detection-attack.js` | the generated detection ATT&CK tables stale against the manifest or the technique catalog |
+| `_data/actors.yml`, `_data/actors_index.yml`, `actors/*/index.md`, `actors/*/attack-navigator-layer.json`, `_data/catalog.yml`, `reports/*/index.md`, `hunting-detections/*.md`, the ATT&CK TSV | `check-actors.js` | index, a page or a layer stale, a bare designation unlinked, a designation with no entry |
+| `_data/catalog.yml`, `_data/tags.yml` | `check-tags.js` | a retired tag spelling, case drift, a tag the vocabulary does not know (an unknown tag only WARNS) |
+| `feeds/misp/*`, `stix/*.json`, `_data/catalog.yml`, `reports/*/index.md`, `hunting-detections/*.md`, the ATT&CK TSV | `check-misp-feed.js` | an event, the manifest or hashes.csv stale; content changed without its timestamp moving; a withdrawn event the changelog does not itemise |
+| `stix/*.json`, `stix/*.zip`, `stix/manifest.json`, `_data/catalog.yml` | `check-stix-manifest.js` | the manifest stale against a bundle, the zip or the catalog |
+| `_data/families.yml`, `_data/attack_index.yml`, `_data/family_index.yml`, `_data/detection_attack.yml`, `_data/actors.yml`, `_data/actors_index.yml`, `assets/data/attack-navigator-layer.json`, `techniques/*/index.md`, `families/*/index.md`, `_data/catalog.yml`, `reports/*/index.md`, `hunting-detections/*.md`, `ioc-feeds/*.json`, the ATT&CK TSV | `check-xref.js` | an index, the layer or a page stale, a vocabulary entry nothing published matches |
+| `reports/*/index.md` | `check-report.js` on the changed reports only | orphaned figure-nav anchors, partly-marked tiers, broken strip |
+| `reports/*.md` | `check-companions.js --root` | a report's `detection_page`, `ioc_feed` or `stix_bundle` naming something that does not exist |
+| `reports/<slug>/index.md`, `hunting-detections/<slug>-detections.md`, `ioc-feeds/<slug>-iocs.json`, `stix/<slug>.json`, a resolved `assets/images/<slug>/` | `check_victim_naming.py` (`--publish`; cross-repo Python, `/usr/bin/python3`), per campaign | a published name the campaign declared a victim |
+| `ioc-feeds/*.json`, `stix/*.json` | `check_bundle_safety.py` (cross-repo Python, `/usr/bin/python3`) | a value a feed marks unblockable sitting in a live Indicator SDO of a published bundle |
+| `_data/glossary.yml` | nothing runnable | prints the post-push sweep as owed |
 
 `_data/wire.yml` is no longer committed (it lives on the `wire-data` branch and the Pages
 workflow copies it in at build time), so the wire gate and a local Jekyll preview both need
 `npm run wire:pull` first; without it the gate reports NOT CHECKED and the page renders as
 unavailable, neither of which is a defect.
-| `_data/catalog.yml`, `_data/tags.yml` | `check-tags.js` | a retired tag spelling, case drift, a tag the vocabulary does not know |
-| `reports/*/index.md` | `check-report.js` on the changed reports only | orphaned figure-nav anchors, partly-marked tiers, broken strip |
-| `_data/glossary.yml` | nothing runnable | prints the post-push sweep as owed |
 
 **FAIL blocks the commit. NOT CHECKED warns and allows.** Blocking on NOT CHECKED would
 make an absent `node_modules` un-committable, and the answer to that is a permanent
@@ -259,10 +273,5 @@ PyMISP (the Actions `gates` job runs it; locally `pip install pymisp` first).
 `node generate-stix-manifest.js` writes `stix/manifest.json`: every published bundle with its
 URL, SHA-256, size, object and indicator counts and modified time, plus the zip, so a platform
 can poll one file and fetch only what changed. `node check-stix-manifest.js` gates it.
-
-| `_data/actors.yml`, `_data/actors_index.yml`, `actors/*/index.md`, `actors/*/attack-navigator-layer.json`, `_data/catalog.yml`, `reports/*/index.md`, `hunting-detections/*.md` | `check-actors.js` | index, a page or a layer stale, a bare designation unlinked, a designation with no entry |
-| `_data/families.yml`, `_data/attack_index.yml`, `_data/family_index.yml`, `techniques/*/index.md`, `families/*/index.md`, `assets/data/attack-navigator-layer.json`, plus every input above and `ioc-feeds/*.json` | `check-xref.js` | an index, the layer or a page stale, a vocabulary entry nothing published matches |
-| `feeds/misp/*`, `stix/*.json`, `hunting-detections/*.md`, `reports/*/index.md`, `_data/catalog.yml`, the ATT&CK TSV | `check-misp-feed.js` | an event, the manifest or hashes.csv stale; content changed without its timestamp moving; a withdrawn event the changelog does not itemise |
-| `stix/*.json`, `stix/*.zip`, `stix/manifest.json`, `_data/catalog.yml` | `check-stix-manifest.js` | the manifest stale against a bundle, the zip or the catalog |
 
 Nothing here is published: `_config.yml` excludes `tools/*` from the Jekyll build.
