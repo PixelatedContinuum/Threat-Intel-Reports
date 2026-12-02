@@ -1768,6 +1768,12 @@ function checkTabCss(scss) {
    NOT CHECKED, said in a problem line, never a pass. */
 var DETAILS_TOGGLE = /<button type="button" class="hl-dt" aria-expanded="false" hidden title="Show details"><span class="hl-dt__sr">Details<\/span><\/button>/;
 var TOGGLE_FIRST = /<button type="button" class="hl-dt"[^>]*>[\s\S]*?<\/button><a class="hl-vuln__cve"/;
+/* T-0842 (card R8-08): checkDetailsScript scans the RAW file, comments included, by
+   design. Every Liquid-side check strips {% comment %} blocks first; this one does not,
+   because the obvious fix - stripping JS comments before matching - would eat `//`
+   inside URL strings, and a sink check must stay fail-closed: a prose mention such as
+   "we deliberately never use innerHTML here" FAILs on purpose, never a false PASS. Do
+   not "fix" this into a comment strip. */
 var DETAILS_SINK = /innerHTML|outerHTML|insertAdjacentHTML|document\.write|(?:^|[^A-Za-z$_.])eval\s*\(/;
 function lineWith(src, needle) {
   var lines = src.split('\n');
