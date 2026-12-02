@@ -93,6 +93,74 @@ test('a missing --site is NOT CHECKED (exit 2), never a pass', () => {
   assert.match(r.stdout, /NOT CHECKED/);
 });
 
+/* ---- T-0842 R7-09: navigate()'s poll swallows cdp's notChecked rejections and records the page as LOAD-FAILED.
+   The file's own comment (T-0500.1.7.6 finding 4) promises those errors "go up to the final catch, which reports
+   NOT CHECKED", but the poll's catch ate them, so a browser death during the poll burned the full 15 s window and
+   came back as a page finding: the site blamed for the gate losing its browser. With the outage stub failing every
+   Runtime.evaluate the poll can never complete: today the run reports FAIL with a LOAD-FAILED finding; after the
+   rethrow it is NOT CHECKED at once. The control keeps a plain error at the same point FAIL. ---- */
+test('T-0842 R7-09: a debugging connection lost during the load poll is NOT CHECKED, not a page-reported LOAD-FAILED', () => {
+  const d = site({ 'index.html': PAGE('<p>Host 198[.]51[.]100[.]17</p>') });
+  const r = gateWithStub({ HL_STUB_CDP_FAIL_ON: 'Runtime.evaluate' }, d);
+  assert.strictEqual(r.status, 2, 'exit 2, not 1: ' + r.stdout + r.stderr);
+  assert.match(r.stdout, /NOT CHECKED/);
+  assert.doesNotMatch(r.stdout, /LOAD-FAILED/, 'the page is not blamed for the gate losing its browser');
+  assert.doesNotMatch(r.stdout, /^FAIL/m);
+});
+test('T-0842 R7-09 control: an untagged error in the same poll is still FAIL (exit 1), so the rethrow is not a blanket give-up', () => {
+  const d = site({ 'index.html': PAGE('<p>Host 198[.]51[.]100[.]17</p>') });
+  const r = gateWithStub({ HL_STUB_CDP_FAIL_ON: 'Runtime.evaluate', HL_STUB_CDP_HARD: '1' }, d);
+  assert.strictEqual(r.status, 1, 'a real error is still FAIL: ' + r.stdout + r.stderr);
+  assert.match(r.stdout, /^FAIL/m);
+});
+
+/* ---- T-0842 R7-13: the blob capture was a floating promise and the driver cut the press record 140 ms after the
+   click, so a blob whose text read outlasted the window never landed in the record: unjudged, uncounted, and the
+   summary's "downloads (blob text) N" silently under. The gate's own stub (CAPTURE_SRC) and driver (DRIVE_FN) are
+   extracted from its source and run for real in jsdom: a page whose button hands the blob API a blob-like object
+   whose text resolves only after 400 ms, and one whose text is instant. Today the slow press holds no blob text;
+   after, both land in the record. ---- */
+const { JSDOM } = require('jsdom');
+function pullGateParts() {
+  const src = fs.readFileSync(GATE, 'utf8');
+  const capDecl = "var CAPTURE_SRC = '(' + function () {";
+  const a = src.indexOf(capDecl);
+  assert.ok(a > -1, 'cannot find CAPTURE_SRC in the gate source');
+  const capEnd = src.indexOf("} + ')();';", a);
+  assert.ok(capEnd > a, 'cannot find the end of the CAPTURE_SRC function');
+  const CAPTURE_SRC = '(' + 'function () {' + src.slice(a + capDecl.length, capEnd) + '}' + ')();';
+  const drvDecl = 'var DRIVE_FN = async function (opts) {';
+  const b = src.indexOf(drvDecl);
+  assert.ok(b > -1, 'cannot find DRIVE_FN in the gate source');
+  const drvSrcAt = src.indexOf('var DRIVE_SRC', b);
+  assert.ok(drvSrcAt > b, 'cannot find DRIVE_SRC after DRIVE_FN');
+  const drvEnd = src.lastIndexOf('};', drvSrcAt);
+  assert.ok(drvEnd > b, 'cannot find the end of the DRIVE_FN function');
+  const DRIVE_SRC = '(' + 'async function (opts) {' + src.slice(b + drvDecl.length, drvEnd) + '}' + ')';
+  return { CAPTURE_SRC, DRIVE_SRC };
+}
+test('T-0842 R7-13: a blob whose text read outlasts the 140 ms press window still lands in the press record', async () => {
+  const { CAPTURE_SRC, DRIVE_SRC } = pullGateParts();
+  const dom = new JSDOM('<body><button id="slow" class="dl">Download bundle</button><button id="fast" class="dl">Copy fast</button></body>',
+    { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://example.test/x/' });
+  const w = dom.window;
+  try {
+    w.URL.createObjectURL = function () { return 'blob:fake'; };
+    w.eval(CAPTURE_SRC);
+    const blob = (ms, text) => ({ text: () => new Promise((res) => setTimeout(() => res(text), ms)) });
+    w.document.getElementById('slow').addEventListener('click', () => { w.URL.createObjectURL(blob(400, 'evil-host.example.xyz bundle')); });
+    w.document.getElementById('fast').addEventListener('click', () => { w.URL.createObjectURL(blob(0, 'fast.example.net bundle')); });
+    const out = await w.eval(DRIVE_SRC + '({ expand: false, chips: false })');
+    const slow = out.presses.find((p) => /Download bundle/.test(p.label));
+    const fast = out.presses.find((p) => /Copy fast/.test(p.label));
+    assert.ok(slow && fast, 'both buttons were pressed: ' + JSON.stringify(out.presses));
+    assert.ok(slow.blobs && slow.blobs.length === 1 && /evil-host\.example\.xyz/.test(slow.blobs[0]),
+      'the slow blob text is judged, not dropped: ' + JSON.stringify(slow));
+    assert.ok(fast.blobs && fast.blobs.length === 1 && /fast\.example\.net/.test(fast.blobs[0]),
+      'control: an instant blob still lands: ' + JSON.stringify(fast));
+  } finally { w.close(); }
+});
+
 test('makeScanner: the DOM a page has after its scripts ran is judged like a built page (planted raw text, tooltip and link fail; the clean twin passes)', () => {
   const sc = S.makeScanner(ALLOW);
   const bad = sc.scan('actors/UTA-1/index.html', PAGE('<p>Planted: C2 at 198.51.100.17 and evil-host.example.xyz</p><p title="198.51.100.77">tip</p><a href="http://198.51.100.17/x">go</a>'));

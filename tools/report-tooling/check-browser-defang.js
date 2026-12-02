@@ -85,7 +85,7 @@ if (!sel.pages.length) { console.log('NOT CHECKED  no page selected (' + sel.tot
 
 /* The stubs, installed before the page's own scripts. They record and return, they never write the real clipboard or leave the page. */
 var CAPTURE_SRC = '(' + function () {
-  var cap = window.__hlcap = { clip: [], share: [], blobs: [], exec: [], errors: [] };
+  var cap = window.__hlcap = { clip: [], share: [], blobs: [], blobPending: [], exec: [], errors: [] };
   try {
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
       writeText: function (t) { cap.clip.push(String(t)); return Promise.resolve(); },
@@ -96,7 +96,9 @@ var CAPTURE_SRC = '(' + function () {
     Object.defineProperty(navigator, 'canShare', { configurable: true, writable: true, value: function () { return true; } });
   } catch (e) { cap.errors.push('share stub: ' + e.message); }
   var orig = URL.createObjectURL;
-  URL.createObjectURL = function (b) { try { if (b && b.text) b.text().then(function (t) { cap.blobs.push(t); }); } catch (e) { /* counted below as zero blobs */ } return orig.apply(URL, arguments); };
+  /* T-0842 R7-13: the read promise is kept so the driver can await this press's blob texts before it slices the record;
+     a rejection is handled here too, so a read that fails is a missing blob, never an unhandled rejection. */
+  URL.createObjectURL = function (b) { try { if (b && b.text) cap.blobPending.push(b.text().then(function (t) { cap.blobs.push(t); }, function () {})); } catch (e) { /* counted below as zero blobs */ } return orig.apply(URL, arguments); };
   var ex = document.execCommand;
   document.execCommand = function (c) {
     if (c === 'copy') {
@@ -135,11 +137,15 @@ var DRIVE_FN = async function (opts) {
   for (var i = 0; i < cands.length; i++) {
     var b = cands[i];
     var before = [cap.clip.length, cap.share.length, cap.blobs.length, cap.exec.length];
+    var pendBefore = cap.blobPending.length;
     var label = String(b.getAttribute('data-act') || b.getAttribute('aria-label') || b.textContent || '').trim().slice(0, 48);
     var cls = String(b.className || '').split(/\s+/).filter(Boolean).slice(0, 2).join('.');
     var inPre = !!b.closest('pre'), inPicker = !!b.closest('.hl-picker');
     try { b.click(); } catch (e) { out.presses.push({ label: label, cls: cls, error: String(e.message) }); continue; }
     await sleep(140);
+    /* T-0842 R7-13: the blob stub's text read is asynchronous; await this press's reads before slicing the record, so a
+       large bundle whose read outlasts the fixed 140 ms window is still judged (the sleep above stays the bound). */
+    if (cap.blobPending.length > pendBefore) await Promise.all(cap.blobPending.slice(pendBefore));
     out.presses.push({ label: label, cls: cls, inPre: inPre, inPicker: inPicker, clip: cap.clip.slice(before[0]), share: cap.share.slice(before[1]), blobs: cap.blobs.slice(before[2]), exec: cap.exec.slice(before[3]) });
   }
   out.here = location.pathname + location.search;
@@ -171,7 +177,10 @@ function sleep(ms) { return CDP.sleep(ms); }
     var end = Date.now() + 15000, ok = false;
     for (;;) {
       await sleep(150);
-      try { if ((await ev('document.readyState')) === 'complete' && (await ev('location.href')).indexOf(srv.origin) === 0) { ok = true; break; } } catch (e) { /* navigating */ }
+      /* T-0842 R7-09: a notChecked-tagged error here is the browser dying mid-poll; rethrow it to the final catch (NOT CHECKED)
+         as the comment below already promises, instead of swallowing it and recording the page as LOAD-FAILED after the window.
+         A transient error while genuinely navigating is still swallowed. */
+      try { if ((await ev('document.readyState')) === 'complete' && (await ev('location.href')).indexOf(srv.origin) === 0) { ok = true; break; } } catch (e) { if (e && e.notChecked) throw e; }
       if (Date.now() > end) break;
     }
     if (ok) await sleep(450);   // the scripts that build views after load
