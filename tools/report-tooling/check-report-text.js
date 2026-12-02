@@ -563,6 +563,15 @@ function compare(base, page, opts) {
   var seqProblems = checkSequence(base.idSeq, page.idSeq);
   var visProblems = hiddenProblems(page.hidden);
 
+  /* R2-05 (T-0842): an unmeasured visibility is NOT CHECKED, never a problem
+     against the report. It used to be pushed into `problems`, which decide the
+     status, so a page whose visibility was never measured came out FAIL: a
+     caller reading the exit code called the report's completeness a FAIL when
+     the truth was "the browser did not measure visibility". The sentence still
+     travels in visProblems (the VISIBLE row prints it), and a page with a REAL
+     loss still FAILs with the unmeasured state carried as that sub-verdict. */
+  var visNotMeasured = !page.hidden;
+
   var problems = [];
   if (seq.missing || seq.added) {
     problems.push(seq.missing + ' words missing and ' + seq.added + ' added, in report order');
@@ -572,15 +581,18 @@ function compare(base, page, opts) {
       'a paragraph or section sits where the report does not put it');
   }
   if (floorProblem) problems.push(floorProblem);
-  visProblems.forEach(function (p) { problems.push(p); });
+  if (!visNotMeasured) visProblems.forEach(function (p) { problems.push(p); });
   countProblems.forEach(function (p) { problems.push('count: ' + p); });
   idProblems.forEach(function (p) { problems.push('id: ' + p); });
   seqProblems.forEach(function (p) { problems.push(p); });
 
-  var pass = problems.length === 0;
+  var status = problems.length ? 'FAIL' : visNotMeasured ? 'NOT CHECKED' : 'PASS';
 
   return {
-    status: pass ? 'PASS' : 'FAIL',
+    status: status,
+    reason: visNotMeasured
+      ? 'visibility was not measured on the page, so text hidden from the reader is NOT CHECKED'
+      : null,
     problems: problems,
     missing: seq.missing,
     added: seq.added,
@@ -871,9 +883,14 @@ async function main() {
     all.push({ width: width, r: r });
   }
 
-  var failed = all.filter(function (a) { return a.r.status !== 'PASS'; });
+  /* R2-05 (T-0842): NOT CHECKED is its own answer and its own exit code (2),
+     which new-report-gates.sh already labels NOT CHECKED. It used to be folded
+     into the `status !== 'PASS'` bucket that exits 1, so an unmeasured
+     visibility read as a completeness FAIL. */
+  var failed = all.filter(function (a) { return a.r.status === 'FAIL'; });
+  var notChecked = all.filter(function (a) { return a.r.status === 'NOT CHECKED'; });
   console.log('');
-  console.log((failed.length ? 'FAIL' : 'PASS') + '  ' +
+  console.log((failed.length ? 'FAIL' : notChecked.length ? 'NOT CHECKED' : 'PASS') + '  ' +
     (failed.length
       ? failed.map(function (a) { return a.width + 'px: ' + a.r.missing + ' missing, ' +
           a.r.added + ' added' +
@@ -883,9 +900,11 @@ async function main() {
           (a.r.controls ? ' (control: ' + a.r.controls.map(function (c) {
             return c.kind + ' ' + c.deleted + ' words';
           }).join(', ') + ')' : ''); }).join('; ')
-      : 'every word, in order and rendered, every count, every id and the h2/h3 sequence ' +
-        'matches at ' + all.map(function (a) { return a.width + 'px'; }).join(' and ')));
-  process.exit(failed.length ? 1 : 0);
+      : notChecked.length
+        ? notChecked.map(function (a) { return a.width + 'px: ' + a.r.reason; }).join('; ')
+        : 'every word, in order and rendered, every count, every id and the h2/h3 sequence ' +
+          'matches at ' + all.map(function (a) { return a.width + 'px'; }).join(' and ')));
+  process.exit(failed.length ? 1 : notChecked.length ? 2 : 0);
 }
 
 module.exports = {

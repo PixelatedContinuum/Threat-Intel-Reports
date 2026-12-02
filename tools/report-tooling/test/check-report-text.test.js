@@ -237,12 +237,17 @@ test('words inside a CLOSED details body are exempt by design and do not FAIL', 
   assert.strictEqual(r.status, 'PASS', JSON.stringify(r.problems));
 });
 
-test('a page whose visibility was never measured FAILs rather than passing silently', function () {
+/* R2-05 (T-0842): this case pinned the old folding, where the unmeasured state
+   was pushed into `problems` and so read as a FAIL against the report. FAIL was
+   chosen over PASS to avoid a silent pass; NOT CHECKED is the honest third
+   answer, which neither clears the report nor accuses it. */
+test('a page whose visibility was never measured is NOT CHECKED, never a silent PASS', function () {
   var p = page({});
   delete p.hidden;
   var r = C.compare(page({}), p);
-  assert.strictEqual(r.status, 'FAIL');
-  assert.match(r.problems.join(' '), /visibility was not measured/);
+  assert.strictEqual(r.status, 'NOT CHECKED');
+  assert.match(r.reason, /visibility was not measured/);
+  assert.match(r.visProblems.join(' '), /visibility was not measured/);
 });
 
 test('the extraction script measures visibility per text node and exempts closed teardowns', function () {
@@ -323,4 +328,36 @@ test('the widget controls delete one real word / hide one real sentence INSIDE a
   var none = extract('<p>A plain paragraph with no widget in it at all, however long it is made.</p>');
   assert.strictEqual(JSON.parse(none.win.eval(C.DELETE_WIDGET_WORD_JS)).words, 0);
   assert.strictEqual(JSON.parse(none.win.eval(C.HIDE_WIDGET_SENTENCE_JS)).words, 0);
+});
+
+/* R2-05 (T-0842): a page whose visibility was never measured folds that state
+   into FAIL: hiddenProblems(null) returns a sentence that says "NOT CHECKED",
+   and compare pushed it into `problems`, which decide the status. So a caller
+   reading the exit code (new-report-gates.sh labels exit 1 "FAIL completeness")
+   called the report's completeness a FAIL when the truth was "the browser did
+   not measure visibility". The shipped EXTRACT_JS always returns a `hidden`
+   object, so the path is unreachable with the bundled extractor; the defect is
+   the folding itself. compare now answers NOT CHECKED with a top-level reason,
+   and the CLI exits 2 for it, which new-report-gates.sh already labels NOT
+   CHECKED. A page with a REAL loss still FAILs, with visibility carried as the
+   VISIBLE row rather than swallowed. */
+test('a page whose visibility was not measured is NOT CHECKED, never FAIL', function () {
+  var r = C.compare(page({ text: 'a b c' }), page({ text: 'a b c', hidden: null }));
+  assert.strictEqual(r.status, 'NOT CHECKED',
+    'identical text with unmeasured visibility: the words were checked, hidden text was not');
+  assert.match(r.reason, /visibility was not measured/,
+    'the NOT CHECKED carries its reason at the top level');
+  assert.deepStrictEqual(r.problems, [],
+    'the unmeasured state must not be worded as a problem against the report');
+  assert.strictEqual(r.visProblems.length, 1,
+    'the sentence still travels in visProblems, so the VISIBLE row names what was skipped');
+});
+
+test('a real loss is still a FAIL when visibility was not measured', function () {
+  var f = C.compare(page({ text: 'a b c' }), page({ text: 'a x c', hidden: null }));
+  assert.strictEqual(f.status, 'FAIL', 'the measured word diff still decides the verdict');
+  assert.match(f.problems.join(' '), /missing/, 'the problem is the real loss');
+  assert.doesNotMatch(f.problems.join(' '), /visibility was not measured/,
+    'the unmeasured visibility is a sub-state, not a second accusation');
+  assert.strictEqual(f.visProblems.length, 1);
 });
