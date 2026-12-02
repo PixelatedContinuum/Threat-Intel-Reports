@@ -716,16 +716,6 @@
         "context": "Free subdomain resolving to 185.49.126.140; appeared 2025-09-03; MODERATE confidence PureRAT C2 fallback during adminxyzhosting.com downtime gap"
       },
       {
-        "domain": "ziadxyzhosting.com",
-        "confidence": "MODERATE",
-        "context": "Co-hosted on 74.0.42.162 since 2026-02-08; identical xyz+hosting naming pattern as adminxyzhosting.com"
-      },
-      {
-        "domain": "ziadverisontwo.com",
-        "confidence": "MODERATE",
-        "context": "Co-hosted on 74.0.42.162 since 2026-02-08; 2573 passive DNS queries; possible Verizon typosquat; active at discovery"
-      },
-      {
         "domain": "ledno.net",
         "confidence": "MODERATE",
         "context": "Resolves to 74.0.42.25 open directory IP; appeared 2026-03-02 (10 days before discovery)"
@@ -964,5 +954,23 @@
       "source": "Direct OSINT access, Tier 2 verified",
       "note": "Display name 'ZDev'; Telegram link @ZeroTraceDevOfficial; hosts Raven-RAT repository"
     }
-  }
+  },
+  "hunt_only_never_block": [
+    {
+      "domain": "ziadxyzhosting.com",
+      "confidence": "LOW",
+      "context": "Co-hosted on 74.0.42.162 since 2026-02-08; identical xyz+hosting naming pattern as adminxyzhosting.com",
+      "action": "HUNT",
+      "notes": "naming pattern only; not confirmed operator-controlled; never block",
+      "category": "author-marked never-block"
+    },
+    {
+      "domain": "ziadverisontwo.com",
+      "confidence": "LOW",
+      "context": "Co-hosted on 74.0.42.162 since 2026-02-08; 2573 passive DNS queries; possible Verizon typosquat; active at discovery",
+      "action": "HUNT",
+      "notes": "naming pattern only; not confirmed operator-controlled; never block",
+      "category": "author-marked never-block"
+    }
+  ]
 }

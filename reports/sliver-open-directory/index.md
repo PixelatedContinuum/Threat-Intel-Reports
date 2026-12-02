@@ -4,7 +4,7 @@ date: '2026-03-01'
 last_updated: '2026-12-02'
 revisions:
   - date: '2026-12-02'
-    note: "I recalibrated the cybercrime threat-category confidence in the summary, the threat actor assessment and the confidence summary from HIGH 80 percent to MODERATE 75 percent: where the toolkit was hosted and which dynamic-DNS service it used no longer count as evidence, and the competing-hypothesis shares are rebalanced. The distinct-actor judgment is set to 70 percent to sit inside the MODERATE band."
+    note: "I recalibrated the cybercrime threat-category confidence in the summary, the threat actor assessment and the confidence summary from HIGH 80 percent to MODERATE 75 percent: where the toolkit was hosted and which dynamic-DNS service it used no longer count as evidence, and the competing-hypothesis shares are rebalanced. The distinct-actor judgment is set to 70 percent to sit inside the MODERATE band. I dropped the commodity-C2 row from the cybercrime indicator table, since using a widely available tool is not evidence for the category."
 detection_page: /hunting-detections/sliver-open-directory-detections/
 ioc_feed: /ioc-feeds/sliver-open-directory/
 detection_sections:
@@ -839,7 +839,6 @@ The toolchain and operational behaviour are most consistent with a cybercrime op
 
 | Indicator                          | Assessment                                                                                                             |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Sliver C2 (open-source)            | Commodity C2 widely used by cybercrime operators; consistent with post-Operation Morpheus migration from Cobalt Strike |
 | 2027 killswitch                    | Planned multi-year campaign consistent with ransomware affiliate or access broker                                      |
 | stager.ps1 skill gap               | Basic delivery against custom-built payload, consistent with access broker supplying stages to a toolkit builder     |
 | No targeting indicators            | No victim sector, geography, or specific target evidence in artifacts                                                  |

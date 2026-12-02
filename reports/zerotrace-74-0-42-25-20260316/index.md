@@ -6,7 +6,7 @@ revisions:
   - date: '2026-10-17'
     note: "I corrected the XWorm detection anchors in sections 14 and 15. The mutex is set per build and shows up in the triage strings of only one of the seven stubs, so it is not a family anchor, and the stub rule I published, which depended on the panel typo strings, matched none of them. The detection page now carries a rule built on four plaintext status messages that all seven stubs contain. The other findings are unchanged."
   - date: '2026-12-02'
-    note: "I lowered the two-person operation reading in the alternative explanations from MODERATE to LOW likelihood and moved it to the LOW list of the confidence summary: a domain-name prefix is a naming pattern and not control evidence."
+    note: "I lowered the two-person operation reading in the alternative explanations from MODERATE to LOW likelihood and moved it to the LOW list of the confidence summary: a domain-name prefix is a naming pattern and not control evidence. ziadxyzhosting[.]com and ziadverisontwo[.]com are now LOW, hunt only, and off the block list."
 detection_page: /hunting-detections/opendirectory-74-0-42-25-20260316-detections/
 ioc_feed: /ioc-feeds/opendirectory-74-0-42-25-20260316/
 ioc_highlights:
@@ -863,7 +863,7 @@ Isolating affected systems prevents lateral movement to other network resources 
 
 Blocking the confirmed C2 infrastructure means immediate network blocks for `185[.]49[.]126[.]140` on all ports, `74[.]0[.]42[.]25`, `74[.]0[.]42[.]162`, `74[.]0[.]42[.]44`, and `185[.]49[.]126[.]97`. Any connection to `185[.]49[.]126[.]140` on ports 5000, 8000, 8041, 443, 56001, 56002, or 56003 is confirmed malicious.
 
-The operator domains to block are `adminxyzhosting[.]com`, `chainconnects[.]net`, and MODERATE-confidence domains `ziadxyzhosting[.]com`, `ziadverisontwo[.]com`, `wireon[.]work[.]gd`, `ledno[.]net`.
+The operator domains to block are `adminxyzhosting[.]com`, `chainconnects[.]net`, and MODERATE-confidence domains `wireon[.]work[.]gd` and `ledno[.]net`. `ziadxyzhosting[.]com` and `ziadverisontwo[.]com` are LOW, hunt only: I hold them on a naming pattern alone, so do not block them.
 
 A ScreenConnect audit enumerates all sessions relaying through `adminxyzhosting[.]com:8041`. Any session connected to this relay represents confirmed attacker access. All 500 operator-generated session links share the same static RSA public key (2048-bit). Matching this key in ScreenConnect configuration identifies attacker-established sessions.
 
@@ -966,7 +966,6 @@ On threat hunting coverage, the MITRE ATT&CK techniques in this campaign (see Ap
 - AS834/IPXO as C2 hosting provider: IPinfo + BGP.he.net agreement; AS199654 discrepancy noted and explained
 - Bulletproof hosting characterization for AS834: 3 of 6 indicators present; not definitive
 - wireon[.]work[.]gd as PureRAT fallback domain: DNS timeline correlation
-- ziadxyzhosting[.]com and ziadverisontwo[.]com as actor-controlled: naming pattern match; WHOIS unavailable
 - puf.ps1/sync.ps1 payloads as Aspdkzb-family: size correlation; inner PE not extracted
 - Infrastructure attribution to ZeroTrace (72%): digital identity artifacts + 1 Tier 2 source; ZeroTrace components confirmed, broader campaign scope inferred
 
@@ -975,6 +974,7 @@ On threat hunting coverage, the MITRE ATT&CK techniques in this campaign (see Ap
 - Stefan Yosifov as real-world identity: single source (XMP metadata), no corroboration
 - ledno[.]net as actor-controlled domain: PTR function confirmed; direct C2 role unconfirmed
 - Raven RAT C2 IP as 185[.]49[.]126[.]140 (port 8777): inferred from infrastructure pattern; unconfirmed
+- ziadxyzhosting[.]com and ziadverisontwo[.]com as actor-controlled: naming pattern only; WHOIS unavailable; hunt only, never block
 - "Two-person operation" (Steffz + Ziad) hypothesis: naming pattern evidence; an open possibility, not a finding
 
 ### INSUFFICIENT (Cannot assess with available evidence)
@@ -1051,7 +1051,8 @@ The complete machine-readable IOC feed is available in the structured JSON forma
 
 - File hashes (SHA256): 34 samples across all families
 - Network IOCs (confirmed DEFINITE): C2 IP `185[.]49[.]126[.]140` (7 ports), staging IPs `74[.]0[.]42[.]25`, `74[.]0[.]42[.]162`, `74[.]0[.]42[.]44`, `185[.]49[.]126[.]97`, domains `adminxyzhosting[.]com`, `chainconnects[.]net`
-- Network IOCs (MODERATE confidence): `wireon[.]work[.]gd`, `ziadxyzhosting[.]com`, `ziadverisontwo[.]com`, `ledno[.]net`
+- Network IOCs (MODERATE confidence): `wireon[.]work[.]gd`, `ledno[.]net`
+- Network IOCs (LOW, hunt only, never block): `ziadxyzhosting[.]com`, `ziadverisontwo[.]com` (naming pattern only; not confirmed operator-controlled)
 - Host IOCs: Mutexes `5tK099W0Z6AMZVxQ` (XWorm) and `x` (Raven RAT); Registry keys (3 confirmed); PureRAT TLS CN `Ayzyqztcoa`
 - Behavioral indicators: TCP preamble `\x04\x00\x00\x00` (PureRAT); XWorm protocol separator `<Xwormmm>` in memory/traffic
 - Protocol strings: `<Xwormmm>`, `USB.exe`, `New Clinet :`  (XWorm Telegram notification typo)

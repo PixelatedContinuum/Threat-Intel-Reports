@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--15323a2f-3d7d-4210-b30d-d90fcf3bcdd9",
+    "id": "bundle--ab8847ec-8154-4fe8-89c4-bf83cc69086d",
     "objects": [
         {
             "type": "identity",
@@ -761,36 +761,6 @@
                 "malicious-activity"
             ],
             "pattern": "[domain-name:value = 'fi1.inklens.co.uk']",
-            "pattern_type": "stix",
-            "pattern_version": "2.1",
-            "valid_from": "2026-05-16T00:00:00Z",
-            "confidence": 80,
-            "object_marking_refs": [
-                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
-            ],
-            "x_opencti_detection": true,
-            "x_opencti_main_observable_type": "Domain-Name",
-            "x_opencti_score": 80
-        },
-        {
-            "type": "domain-name",
-            "spec_version": "2.1",
-            "id": "domain-name--f5a429e5-c60d-52a2-8648-0383f4f285c6",
-            "value": "ger.bigass.monster"
-        },
-        {
-            "type": "indicator",
-            "spec_version": "2.1",
-            "id": "indicator--01ad80a5-47b5-50a7-9477-89859e4ff1a3",
-            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
-            "created": "2026-09-19T20:27:56.876365Z",
-            "modified": "2026-10-17T16:27:47.00364Z",
-            "name": "domain: ger.bigass.monster",
-            "description": "German VPN node on Aeza 79.137.203.87.",
-            "indicator_types": [
-                "malicious-activity"
-            ],
-            "pattern": "[domain-name:value = 'ger.bigass.monster']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
             "valid_from": "2026-05-16T00:00:00Z",
@@ -1581,6 +1551,12 @@
             "spec_version": "2.1",
             "id": "domain-name--16c79d9b-c40e-5671-830e-a72db367c2c1",
             "value": "bigass.monster"
+        },
+        {
+            "type": "domain-name",
+            "spec_version": "2.1",
+            "id": "domain-name--f5a429e5-c60d-52a2-8648-0383f4f285c6",
+            "value": "ger.bigass.monster"
         },
         {
             "type": "indicator",
@@ -2597,7 +2573,7 @@
             "id": "report--65f0c20d-2226-5d96-a2ae-82136af527b6",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:56.900084Z",
-            "modified": "2026-12-02T15:19:20.117687Z",
+            "modified": "2026-12-02T17:13:14.295099Z",
             "name": "Inkognito — Russian-Speaking Multi-Product Fraud Operator (INK VPN, INK Lens 467+ Brand-Impersonation Phishing Library, BEC Burn Domains, CryptOne Fake Exchange)",
             "report_types": [
                 "threat-report"
@@ -2654,8 +2630,6 @@
                 "indicator--ad7126bf-a3d8-52cc-bef2-ebd1f25912ae",
                 "domain-name--c3f8e83e-82b9-5e27-b895-4e85887863da",
                 "indicator--58e66ada-6709-5ba0-bfd9-c800d3b9d601",
-                "domain-name--f5a429e5-c60d-52a2-8648-0383f4f285c6",
-                "indicator--01ad80a5-47b5-50a7-9477-89859e4ff1a3",
                 "domain-name--ea6b7d41-1501-54c1-84d7-267c69267e80",
                 "indicator--3ca38c5a-ae18-5ea0-9d21-4747ee3ed1f6",
                 "domain-name--de90a39f-9b96-5ab7-b952-5e709b32a1b1",
@@ -2710,6 +2684,7 @@
                 "file--64f30a94-1abe-5057-967f-6f728e54e4f0",
                 "file--1c84bef1-cf10-52b3-afe3-7c42dbef0aac",
                 "domain-name--16c79d9b-c40e-5671-830e-a72db367c2c1",
+                "domain-name--f5a429e5-c60d-52a2-8648-0383f4f285c6",
                 "indicator--0041d26f-d917-57ff-b07b-4e98a7ea3c10",
                 "indicator--f20dc337-162d-5207-8ed7-cf61ee6d2955",
                 "indicator--694886d6-f410-5d77-848a-6f12a9132c89",

@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--e4913eab-1525-4d4f-9221-b165f802ee3c",
+    "id": "bundle--b2bd7e9b-de3b-420b-b8e1-451a7e87c646",
     "objects": [
         {
             "type": "identity",
@@ -11672,7 +11672,7 @@
             "id": "report--11bf7544-c216-50a4-bf64-e2aa27a28014",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:00.971717Z",
-            "modified": "2026-12-02T15:19:20.51801Z",
+            "modified": "2026-12-02T17:13:57.702269Z",
             "name": "Multi-Cluster Open-Directory Tenancy on 79.137.192.3 — Rhadamanthys MaaS Customer Loader, BellaMain Turkish PhaaS, and Inkognito VPN/Phishing",
             "report_types": [
                 "threat-report"

@@ -4,7 +4,7 @@ date: '2026-05-27'
 last_updated: '2026-12-02'
 revisions:
   - date: '2026-12-02'
-    note: "Recalibrated language wording in the summary, the language section and the confidence lists: the Korean-speaking claim now rests on the Hunt.io curator label alone at LOW confidence, and the residential Korea Telecom address is described as a location fact, not a language signal."
+    note: "Recalibrated language wording in the summary, the language section and the confidence lists: the Korean-speaking claim now rests on the Hunt.io curator label alone at LOW confidence, and the residential Korea Telecom address is described as a location fact, not a language signal. Body text now says an operator on a Korean residential host, not a Korean operator."
 layout: post
 permalink: /reports/korean-claude-openclaw-221.150.15.104/
 thumbnail: /assets/images/cards/korean-claude-openclaw-221.150.15.104.png
@@ -43,7 +43,7 @@ stix_bundle: /stix/korean-claude-openclaw-221.150.15.104.json
 {: .hl-tier-1}
 {: .hl-tab-overview}
 
-A Korean operator pre-approved an `openclaw.ai` installer in Claude Code's permission allowlist (`~/.claude/settings.local.json`), silencing every safety prompt for the full OpenClaw install-and-run chain. Seven pre-authorized entries, recovered from the operator's own open-directory exposure (`221[.]150[.]15[.]104`, Korea Telecom), describe that chain end to end. This is the parent investigation's first DEFINITE artifact-level evidence of an operator deliberately customizing an AI-agent CLI's safety-prompt mechanism to streamline toolkit deployment.
+An operator on a Korean residential host pre-approved an `openclaw.ai` installer in Claude Code's permission allowlist (`~/.claude/settings.local.json`), silencing every safety prompt for the full OpenClaw install-and-run chain. Seven pre-authorized entries, recovered from the operator's own open-directory exposure (`221[.]150[.]15[.]104`, Korea Telecom), describe that chain end to end. This is the parent investigation's first DEFINITE artifact-level evidence of an operator deliberately customizing an AI-agent CLI's safety-prompt mechanism to streamline toolkit deployment.
 
 No malware binary was extracted and no victims were observed; the captured artifact is the operator's tradecraft footprint. The defender-relevant finding is the **hunt anchor**: any `~/.claude/settings.local.json` whose `permissions.allow` array pre-approves `curl ... | bash`, a global npm install of an unfamiliar package, or a local-listener bring-up is a high-priority finding regardless of the specific tooling named (Section 4.2).
 
@@ -108,7 +108,7 @@ SOC and threat-hunting priorities:
 {: .hl-tier-2}
 {: .hl-tab-overview}
 
-Case 4 captured a Korean operator's residential open-directory exposure, one of several cases in the parent investigation on how AI-augmented operators pair mainstream AI-agent CLIs (Claude Code, Gemini CLI) with side-loaded dual-use frameworks (OpenClaw). This **capsule sub-report** expands that case to the artifact level, deepening what umbrella Section 4.4 covers at capsule depth. The parent owns the cross-case framing; this sub-report does not restate it (see the [parent report](/reports/ai-agent-frameworks-2026-05-23/)).
+Case 4 captured the residential open-directory exposure of an operator on a Korean host, one of several cases in the parent investigation on how AI-augmented operators pair mainstream AI-agent CLIs (Claude Code, Gemini CLI) with side-loaded dual-use frameworks (OpenClaw). This **capsule sub-report** expands that case to the artifact level, deepening what umbrella Section 4.4 covers at capsule depth. The parent owns the cross-case framing; this sub-report does not restate it (see the [parent report](/reports/ai-agent-frameworks-2026-05-23/)).
 
 ### Discovery Method
 

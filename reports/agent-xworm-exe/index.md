@@ -4,7 +4,7 @@ date: '2026-01-09'
 last_updated: '2026-12-02'
 revisions:
   - date: '2026-12-02'
-    note: "I rewrote the sentence in the open directory note about other malware on the same address: co-location shows the families are served from one address and does not show whether one operator or several placed them there."
+    note: "I rewrote the sentence in the open directory note about other malware on the same address: co-location shows the families are served from one address and does not show whether one operator or several placed them there. The same wording now replaces the infrastructure-reuse sentence in the sample section."
 detection_page: /hunting-detections/agent-xworm-exe-detections/
 ioc_feed: /ioc-feeds/agent-xworm-exe/
 detection_sections:
@@ -137,7 +137,7 @@ The threat landscape for XWorm has evolved significantly in 2025, with Version 6
 - **Version**: Likely v5.x or early v6.x
 - **Distribution Source**: IP 109[.]230[.]231[.]37 (CONFIRMED - Open Directory)
 
-This sample was found on an open directory at 109[.]230[.]231[.]37, an active malware distribution point serving several RAT variants. Having "agent_xworm.exe" sit alongside "agent.exe" (PoetRAT) points to infrastructure reuse by an organized actor.
+This sample was found on an open directory at 109[.]230[.]231[.]37, an active malware distribution point serving several RAT variants. Having "agent_xworm.exe" sit alongside "agent.exe" (PoetRAT) shows co-location at one address, which does not tell me whether one operator or several put them there.
 
 ---
 

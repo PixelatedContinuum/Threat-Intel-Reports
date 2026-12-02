@@ -432,7 +432,7 @@
       {
         "value": "docs.openclaw.ai",
         "case": "4",
-        "context": "OpenClaw documentation (pre-whitelisted for Claude Code WebFetch in Korean operator allowlist)",
+        "context": "OpenClaw documentation (pre-whitelisted for Claude Code WebFetch in the allowlist of an operator on a Korean residential host)",
         "confidence": "HIGH",
         "action": "MONITOR"
       },
@@ -548,7 +548,7 @@
       {
         "value": "https://openclaw.ai/install.sh",
         "case": "4",
-        "context": "OpenClaw curl-bash installer (pre-whitelisted in Korean operator's Claude Code allowlist)",
+        "context": "OpenClaw curl-bash installer (pre-whitelisted in the Claude Code allowlist of an operator on a Korean residential host)",
         "confidence": "HIGH",
         "action": "MONITOR"
       },

@@ -1252,7 +1252,7 @@ description: >-
   decision, not a test in the rule): AEZA International Group (Case 1
   + Case 9), Contabo GmbH (Cases 5/6 demoted but infra tracked), DigitalOcean Frankfurt/
   Singapore (Case 2 Turkish ARPA), 1&1 IONOS (Case 3 Pandora botnet), Korea Telecom
-  (Case 4 Korean operator). High FP rate as a standalone rule — combine with destination
+  (Case 4, an operator on a Korean residential host). High FP rate as a standalone rule — combine with destination
   port specificity to raise confidence.
 references:
   - https://the-hunters-ledger.com/reports/ai-agent-frameworks-2026-05-23/
@@ -1527,7 +1527,7 @@ Case 10's Sliver deployment was in a staging/learning phase at capture time (zer
 
 ### Korean Operator Case 4: Single Artifact, Limited Coverage
 
-The Korean operator Case 4 smoking-gun artifact (`settings.local.json` with OpenClaw pre-authorization) is covered by the Hunting-tier Sigma rule in this file. Beyond this, the operator's broader toolchain (OpenClaw platform internals, port 18789 beacon, OpenClaw gateway traffic) was not deeply analyzed; only the Claude Code configuration artifact was extracted. A full Case 4 detection file would require OpenClaw binary reverse engineering and network traffic capture.
+The Case 4 smoking-gun artifact (an operator on a Korean residential host) (`settings.local.json` with OpenClaw pre-authorization) is covered by the Hunting-tier Sigma rule in this file. Beyond this, the operator's broader toolchain (OpenClaw platform internals, port 18789 beacon, OpenClaw gateway traffic) was not deeply analyzed; only the Claude Code configuration artifact was extracted. A full Case 4 detection file would require OpenClaw binary reverse engineering and network traffic capture.
 
 ---
 

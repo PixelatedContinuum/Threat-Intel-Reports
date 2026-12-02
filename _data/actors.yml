@@ -648,7 +648,7 @@ actors:
   last_updated: 2026-05-27
   type: Operator running Claude Code and OpenClaw side by side, observed at capsule depth only
   motivation: Unresolved; a benign-developer reading is retained as a minority hypothesis
-  language: Korean-speaking (weak indicators only)
+  language: Korean-speaking, LOW (a Hunt.io curator label only)
   targeting:
     note: Observed at capsule depth; no targeting or victim evidence was recovered.
   confidence:

@@ -4,7 +4,7 @@ date: '2026-04-04'
 last_updated: '2026-12-02'
 revisions:
   - date: '2026-12-02'
-    note: "Recalibrated attribution confidence in sections 1, 4, 8 and 12: single-operator control of both malware families is held at HIGH, around 90 percent, not DEFINITE (only the shared C2 address is DEFINITE), and the named-actor overlap check is recorded as not checked, not as a zero."
+    note: "Recalibrated attribution confidence in sections 1, 4, 8 and 12: single-operator control of both malware families is held at HIGH, around 90 percent, not DEFINITE (only the shared C2 address is DEFINITE), and the named-actor overlap check is recorded as not checked, not as a zero. The breakingsecurity[.]online purpose is now held at LOW in section 12."
 detection_page: /hunting-detections/shadow-xworm-opendirectory-detections/
 ioc_feed: /ioc-feeds/shadow-xworm-opendirectory/
 detection_sections:
@@ -783,7 +783,7 @@ The operator used a systematic domain rotation strategy, maintaining approximate
 
 DomainTools scored both `harrismanlieb[.]ink` and `epgoldsecurity[.]com` at 100/100 risk. Both were weaponized immediately on registration, a zero-day gap between registration and malicious use, which fits purpose-registered attack infrastructure rather than repurposed legitimate domains.
 
-**breakingsecurity[.]online, Remcos brand impersonation:** This domain was active for only three days in January 2026, immediately before the operator's infrastructure stabilized. Its name deliberately mimics BreakingSecurity (breakingsecurity[.]net), the legitimate developer and seller of Remcos RAT. The operator may have used this domain to attract aspiring cybercriminals seeking Remcos access, delivering Shadow RAT or XWorm instead under the guise of a "free" or "cracked" Remcos tool. The specific purpose remains MODERATE confidence, plausible but not confirmed.
+**breakingsecurity[.]online, Remcos brand impersonation:** This domain was active for only three days in January 2026, immediately before the operator's infrastructure stabilized. Its name deliberately mimics BreakingSecurity (breakingsecurity[.]net), the legitimate developer and seller of Remcos RAT. The operator may have used this domain to attract aspiring cybercriminals seeking Remcos access, delivering Shadow RAT or XWorm instead under the guise of a "free" or "cracked" Remcos tool. I hold the specific purpose at LOW confidence: plausible but not confirmed, because what I have is name mimicry of a vendor brand.
 
 ---
 
@@ -1396,9 +1396,9 @@ If an endpoint compromise is confirmed, the following response phases apply:
 - Ngrok tunneling (config fields present; operator-initiated)
 - Process hollowing/RunPE (config fields present; trigger conditions not confirmed)
 - XWorm USB spread (USB.exe config field; propagation code not independently confirmed)
-- breakingsecurity[.]online purpose (Remcos impersonation consistent; specific use unconfirmed)
 
 ### LOW (Weak/circumstantial evidence)
+- breakingsecurity[.]online purpose (name mimicry of a vendor brand; specific use unconfirmed)
 - <a href="/actors/UTA-2026-003/">UTA-2026-003</a> attribution as independent operator vs. known group (no named-actor overlap found; searches not recorded, so not checked)
 - XWorm exact version (range 3.0-5.0 inferred from feature set; version field obfuscated)
 

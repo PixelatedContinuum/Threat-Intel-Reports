@@ -302,12 +302,6 @@
         "action": "BLOCK"
       },
       {
-        "value": "ger.bigass.monster",
-        "purpose": "German VPN node on Aeza 79.137.203.87.",
-        "confidence": "HIGH",
-        "action": "BLOCK"
-      },
-      {
         "value": "divar-irantop.shop",
         "purpose": "Possible Iranian-targeted Divar phishing (Divar = Iran's largest classifieds platform, analogous to Sahibinden in Turkey). Brief origin on AS210644 Aeza Intl (Jan 2024); Cloudflare-fronted before/after. Domain expired 2024-12-02. Candidate domain only: the sole connection to the operator is a brief Aeza co-residency, which counts zero, so I hold the linkage at INSUFFICIENT.",
         "first_seen": "2023-10-10",
@@ -441,7 +435,7 @@
       "Bikaf VPN (bikaf.ru), earlier consumer VPN brand (decommissioned ~Apr 2026)",
       "Outline-based VPN (users.outline.unloki.ru), censorship-circumvention service for Iran/RU/CN users",
       "CryptOne (cryptone.bot), fake crypto exchange",
-      "Regional brand fronts (ger.bigass.monster, gr.nodes.unloki.ru), multi-region VPN nodes"
+      "Regional VPN node front (gr.nodes.unloki.ru), multi-region VPN nodes"
     ]
   },
   "operator_fingerprints": {
@@ -569,7 +563,7 @@
       "00000xtrading.ru"
     ],
     "DYNADOT": [
-      "bigass.monster (re-registered 2025-10-21)"
+      "bigass.monster (re-registered 2025-10-21; operator control not established)"
     ]
   },
   "operator_timeline": {
@@ -671,6 +665,14 @@
       "confidence": "LOW",
       "action": "HUNT",
       "notes": "Drop-and-recapture; post-2025-10-21 registrant 'REDACTED FOR PRIVACY' could be a different actor. Operator control of the name is not established: hunt only, do not block.",
+      "category": "author-marked never-block"
+    },
+    {
+      "value": "ger.bigass.monster",
+      "purpose": "German VPN node on Aeza 79.137.203.87. Operator control of bigass.monster is not established.",
+      "confidence": "LOW",
+      "action": "HUNT",
+      "notes": "operator control not established; hunt only, never block",
       "category": "author-marked never-block"
     }
   ]

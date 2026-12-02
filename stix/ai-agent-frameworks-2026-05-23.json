@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--99247f3f-1f5c-4f6c-ba65-baa2b23a4a31",
+    "id": "bundle--f12b1b39-2151-4fed-931f-b42a9d76d2f2",
     "objects": [
         {
             "type": "identity",
@@ -784,9 +784,9 @@
             "id": "indicator--9d991296-0e5b-5941-8271-2d9926393c06",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-12-01T18:22:21.435593Z",
-            "modified": "2026-12-01T18:22:21.435593Z",
+            "modified": "2026-12-02T17:13:12.86573Z",
             "name": "domain: docs.openclaw.ai",
-            "description": "OpenClaw documentation (pre-whitelisted for Claude Code WebFetch in Korean operator allowlist)",
+            "description": "OpenClaw documentation (pre-whitelisted for Claude Code WebFetch in the allowlist of an operator on a Korean residential host)",
             "indicator_types": [
                 "anomalous-activity"
             ],
@@ -1240,9 +1240,9 @@
             "id": "indicator--596e5aad-4719-579f-b20a-cd696eedf295",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-12-01T18:22:21.442824Z",
-            "modified": "2026-12-01T18:22:21.442824Z",
+            "modified": "2026-12-02T17:13:12.872528Z",
             "name": "url: https://openclaw.ai/install.sh",
-            "description": "OpenClaw curl-bash installer (pre-whitelisted in Korean operator's Claude Code allowlist)",
+            "description": "OpenClaw curl-bash installer (pre-whitelisted in the Claude Code allowlist of an operator on a Korean residential host)",
             "indicator_types": [
                 "anomalous-activity"
             ],
@@ -2382,12 +2382,12 @@
             "id": "indicator--2da67b8a-9a9e-5a63-a36f-4e0207dc041d",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-12-01T18:22:21.471354Z",
-            "modified": "2026-12-01T18:22:21.471354Z",
+            "modified": "2026-12-02T17:13:12.899852Z",
             "name": "Egress to AEZA/Contabo/DigitalOcean-SG/IONOS/Korea-Telecom Address Ranges from a Linux Host (Hunting)",
             "indicator_types": [
                 "malicious-activity"
             ],
-            "pattern": "title: Egress to AEZA/Contabo/DigitalOcean-SG/IONOS/Korea-Telecom Address Ranges from a Linux Host (Hunting)\nid: bb917d1e-bb95-48d2-bb19-505cd6655456\nstatus: experimental\ndescription: >-\n  Hunting rule flagging outbound connections from any Linux host to IP ranges\n  associated with the campaign's operator-hosting ASNs (the selection has no source-host\n  or host-role filter, so limiting it to production servers is a deployment scoping\n  decision, not a test in the rule): AEZA International Group (Case 1\n  + Case 9), Contabo GmbH (Cases 5/6 demoted but infra tracked), DigitalOcean Frankfurt/\n  Singapore (Case 2 Turkish ARPA), 1&1 IONOS (Case 3 Pandora botnet), Korea Telecom\n  (Case 4 Korean operator). High FP rate as a standalone rule — combine with destination\n  port specificity to raise confidence.\nreferences:\n  - https://the-hunters-ledger.com/reports/ai-agent-frameworks-2026-05-23/\nauthor: The Hunters Ledger\ndate: '2026-05-25'\ntags:\n  - attack.resource-development\n  - attack.t1583.003\n  - detection.emerging-threats\nlogsource:\n  category: network_connection\n  product: linux\ndetection:\n  selection_high_risk_asn:\n    DestinationIp|cidr:\n      - 213.165.0.0/16\n      - 77.110.0.0/16\n      - 209.38.0.0/16\n      - 87.106.0.0/16\n      - 221.150.0.0/16\n  condition: selection_high_risk_asn\nfalsepositives:\n  - >-\n    CDN egress, legitimate cloud API traffic, third-party service integrations. Use as\n    a hunting pivot combined with destination port filters (mining ports, C2 elite ports).\nlevel: low",
+            "pattern": "title: Egress to AEZA/Contabo/DigitalOcean-SG/IONOS/Korea-Telecom Address Ranges from a Linux Host (Hunting)\nid: bb917d1e-bb95-48d2-bb19-505cd6655456\nstatus: experimental\ndescription: >-\n  Hunting rule flagging outbound connections from any Linux host to IP ranges\n  associated with the campaign's operator-hosting ASNs (the selection has no source-host\n  or host-role filter, so limiting it to production servers is a deployment scoping\n  decision, not a test in the rule): AEZA International Group (Case 1\n  + Case 9), Contabo GmbH (Cases 5/6 demoted but infra tracked), DigitalOcean Frankfurt/\n  Singapore (Case 2 Turkish ARPA), 1&1 IONOS (Case 3 Pandora botnet), Korea Telecom\n  (Case 4, an operator on a Korean residential host). High FP rate as a standalone rule — combine with destination\n  port specificity to raise confidence.\nreferences:\n  - https://the-hunters-ledger.com/reports/ai-agent-frameworks-2026-05-23/\nauthor: The Hunters Ledger\ndate: '2026-05-25'\ntags:\n  - attack.resource-development\n  - attack.t1583.003\n  - detection.emerging-threats\nlogsource:\n  category: network_connection\n  product: linux\ndetection:\n  selection_high_risk_asn:\n    DestinationIp|cidr:\n      - 213.165.0.0/16\n      - 77.110.0.0/16\n      - 209.38.0.0/16\n      - 87.106.0.0/16\n      - 221.150.0.0/16\n  condition: selection_high_risk_asn\nfalsepositives:\n  - >-\n    CDN egress, legitimate cloud API traffic, third-party service integrations. Use as\n    a hunting pivot combined with destination port filters (mining ports, C2 elite ports).\nlevel: low",
             "pattern_type": "sigma",
             "valid_from": "2026-06-04T00:00:00Z",
             "labels": [

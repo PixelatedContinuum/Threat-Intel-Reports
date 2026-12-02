@@ -1,6 +1,10 @@
 ---
 title: agent_xworm_v2.exe (XWorm RAT v2.4.0) - Technical Analysis & Threat Intelligence Report
 date: '2026-01-10'
+last_updated: '2026-12-02'
+revisions:
+  - date: '2026-12-02'
+    note: "I rewrote the sentence in the sample section about the other malware on the same address: co-location under sequential names does not show whether one operator or several placed the samples there."
 detection_page: /hunting-detections/agent-xworm-v2-exe-detections/
 ioc_feed: /ioc-feeds/agent-xworm-v2-exe/
 detection_sections:
@@ -134,7 +138,7 @@ The threat landscape for XWorm has evolved significantly, with **XWorm v6.0** (r
 - **Version**: 2.4.0 (CONFIRMED - hardcoded version string)
 - **Distribution Source**: IP 109[.]230[.]231[.]37 (CONFIRMED - Open Directory)
 
-This sample was found on an open directory at 109[.]230[.]231[.]37, the same active distribution point serving agent.exe (PoetRAT) and agent_xworm.exe. Several RAT variants sitting there under sequential names ("agent", "agent_xworm", "agent_xworm_v2") point to infrastructure reuse by an organized actor running a multi-malware distribution campaign.
+This sample was found on an open directory at 109[.]230[.]231[.]37, the same active distribution point serving agent.exe (PoetRAT) and agent_xworm.exe. Several RAT variants sitting there under sequential names ("agent", "agent_xworm", "agent_xworm_v2") show co-location at one address, which does not tell me whether one operator or several put them there.
 
 ---
 

@@ -459,7 +459,7 @@ ai-agent-frameworks-2026-05-23-detections:
     engine: sigma
     tier: Hunting
     fence: 18
-    hash: "26db6fd4"
+    hash: "9ce80649"
     head: "title: Egress to AEZA/Contabo/DigitalOcean-SG/IO"
     robustness: 1
     confidence: "LOW — ASN-based egress rules have inherently high FP rates in cloud-connected environments"

@@ -872,7 +872,7 @@
       fp_risk: null
     - type: "url"
       value: "https://openclaw.ai/install.sh"
-      context: "OpenClaw curl-bash installer (pre-whitelisted in Korean operator's Claude Code allowlist)"
+      context: null
       confidence: "HIGH"
       action: "MONITOR"
       fp_risk: null
@@ -6029,10 +6029,10 @@
   feed_url: "/ioc-feeds/inkognito-russian-vpn-phishing-185-221-196-118-20260516-iocs.json"
   report_url: "/reports/inkognito-russian-vpn-phishing-185-221-196-118-20260516/"
   detection_url: "/hunting-detections/inkognito-russian-vpn-phishing-185-221-196-118-20260516-detections"
-  total: 82
+  total: 81
   untyped: 40
   counts:
-    domain: 59
+    domain: 58
     ipv4: 10
     pattern: 3
     sha256: 3
@@ -6253,12 +6253,6 @@
       fp_risk: null
     - type: "domain"
       value: "fi1.inklens.co.uk"
-      context: null
-      confidence: "HIGH"
-      action: "BLOCK"
-      fp_risk: null
-    - type: "domain"
-      value: "ger.bigass.monster"
       context: null
       confidence: "HIGH"
       action: "BLOCK"
@@ -6533,11 +6527,14 @@
       confidence: "HIGH"
       action: null
       fp_risk: null
-  never_block_total: 1
+  never_block_total: 2
   never_block_rows:
     - type: "domain"
       value: "bigass.monster"
       context: "VPN brand front (drop-caught mid-2024, operator control not established; re-registered DYNADOT 2025-10-21 after brief lapse). 16 subdomains including swe, 2spb, msk, ger, hel, spb, full Russia + Nordics + DACH VPN node coverage."
+    - type: "domain"
+      value: "ger.bigass.monster"
+      context: "German VPN node on Aeza 79.137.203.87. Operator control of bigass.monster is not established."
 "inv-2026-080-cyberstrike-ad-workbench":
   slug: "inv-2026-080-cyberstrike-ad-workbench"
   page_url: "/ioc-feeds/inv-2026-080-cyberstrike-ad-workbench/"
@@ -14979,10 +14976,10 @@
   feed_url: "/ioc-feeds/opendirectory-74-0-42-25-20260316-iocs.json"
   report_url: "/reports/zerotrace-74-0-42-25-20260316/"
   detection_url: "/hunting-detections/opendirectory-74-0-42-25-20260316-detections"
-  total: 166
+  total: 164
   untyped: 35
   counts:
-    domain: 7
+    domain: 5
     filename: 34
     ipv4: 12
     md5: 34
@@ -15094,18 +15091,6 @@
       fp_risk: null
     - type: "domain"
       value: "wireon.work.gd"
-      context: null
-      confidence: "MODERATE"
-      action: null
-      fp_risk: null
-    - type: "domain"
-      value: "ziadverisontwo.com"
-      context: null
-      confidence: "MODERATE"
-      action: null
-      fp_risk: null
-    - type: "domain"
-      value: "ziadxyzhosting.com"
       context: null
       confidence: "MODERATE"
       action: null
@@ -15992,8 +15977,14 @@
       confidence: "DEFINITE"
       action: null
       fp_risk: null
-  never_block_total: 0
+  never_block_total: 2
   never_block_rows:
+    - type: "domain"
+      value: "ziadverisontwo.com"
+      context: "Co-hosted on 74.0.42.162 since 2026-02-08; 2573 passive DNS queries; possible Verizon typosquat; active at discovery"
+    - type: "domain"
+      value: "ziadxyzhosting.com"
+      context: "Co-hosted on 74.0.42.162 since 2026-02-08; identical xyz+hosting naming pattern as adminxyzhosting.com"
 "opendirectory-79-137-192-3-20260515":
   slug: "opendirectory-79-137-192-3-20260515"
   page_url: "/ioc-feeds/opendirectory-79-137-192-3-20260515/"

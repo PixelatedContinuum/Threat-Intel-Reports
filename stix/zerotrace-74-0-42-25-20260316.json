@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--80f91156-7e37-49ee-86f6-e5ef0d1e0a3f",
+    "id": "bundle--306f5a0d-2c2a-4f9a-b010-7a4a3a19b9da",
     "objects": [
         {
             "type": "identity",
@@ -341,66 +341,6 @@
                 "malicious-activity"
             ],
             "pattern": "[domain-name:value = 'wireon.work.gd']",
-            "pattern_type": "stix",
-            "pattern_version": "2.1",
-            "valid_from": "2026-03-16T00:00:00Z",
-            "confidence": 60,
-            "object_marking_refs": [
-                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
-            ],
-            "x_opencti_detection": false,
-            "x_opencti_main_observable_type": "Domain-Name",
-            "x_opencti_score": 60
-        },
-        {
-            "type": "domain-name",
-            "spec_version": "2.1",
-            "id": "domain-name--ea5848c1-eeeb-5902-a3c5-9ee8c1333684",
-            "value": "ziadverisontwo.com"
-        },
-        {
-            "type": "indicator",
-            "spec_version": "2.1",
-            "id": "indicator--2a9c4a49-49fd-50b5-a39a-f371c7bf277e",
-            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
-            "created": "2026-09-19T20:28:05.1202Z",
-            "modified": "2026-10-17T16:27:56.396316Z",
-            "name": "domain: ziadverisontwo.com",
-            "description": "Co-hosted on 74.0.42.162 since 2026-02-08; 2573 passive DNS queries; possible Verizon typosquat; active at discovery",
-            "indicator_types": [
-                "malicious-activity"
-            ],
-            "pattern": "[domain-name:value = 'ziadverisontwo.com']",
-            "pattern_type": "stix",
-            "pattern_version": "2.1",
-            "valid_from": "2026-03-16T00:00:00Z",
-            "confidence": 60,
-            "object_marking_refs": [
-                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
-            ],
-            "x_opencti_detection": false,
-            "x_opencti_main_observable_type": "Domain-Name",
-            "x_opencti_score": 60
-        },
-        {
-            "type": "domain-name",
-            "spec_version": "2.1",
-            "id": "domain-name--e94a78e4-140e-57a3-8c8e-85fedfad948b",
-            "value": "ziadxyzhosting.com"
-        },
-        {
-            "type": "indicator",
-            "spec_version": "2.1",
-            "id": "indicator--49d39b6f-7bf1-5eb1-ab09-2f296a70fb5b",
-            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
-            "created": "2026-09-19T20:28:05.120956Z",
-            "modified": "2026-10-17T16:27:56.396782Z",
-            "name": "domain: ziadxyzhosting.com",
-            "description": "Co-hosted on 74.0.42.162 since 2026-02-08; identical xyz+hosting naming pattern as adminxyzhosting.com",
-            "indicator_types": [
-                "malicious-activity"
-            ],
-            "pattern": "[domain-name:value = 'ziadxyzhosting.com']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
             "valid_from": "2026-03-16T00:00:00Z",
@@ -1025,6 +965,18 @@
             "spec_version": "2.1",
             "id": "url--3e8b7700-5ca6-5cc1-a06c-6c6583a80b04",
             "value": "http://ip-api.com/line/?fields=hosting"
+        },
+        {
+            "type": "domain-name",
+            "spec_version": "2.1",
+            "id": "domain-name--e94a78e4-140e-57a3-8c8e-85fedfad948b",
+            "value": "ziadxyzhosting.com"
+        },
+        {
+            "type": "domain-name",
+            "spec_version": "2.1",
+            "id": "domain-name--ea5848c1-eeeb-5902-a3c5-9ee8c1333684",
+            "value": "ziadverisontwo.com"
         },
         {
             "type": "indicator",
@@ -1954,34 +1906,6 @@
             "modified": "2026-09-19T20:28:05.150674Z",
             "relationship_type": "indicates",
             "source_ref": "indicator--635f81bb-a877-5dbc-b5c9-37e9c0cc5c27",
-            "target_ref": "malware--edd2227f-6e9c-52c1-b7d6-e456aff9f6a1",
-            "object_marking_refs": [
-                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
-            ]
-        },
-        {
-            "type": "relationship",
-            "spec_version": "2.1",
-            "id": "relationship--e42f4c30-1aeb-5094-b399-f0adf2384e65",
-            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
-            "created": "2026-09-19T20:28:05.15077Z",
-            "modified": "2026-09-19T20:28:05.15077Z",
-            "relationship_type": "indicates",
-            "source_ref": "indicator--2a9c4a49-49fd-50b5-a39a-f371c7bf277e",
-            "target_ref": "malware--edd2227f-6e9c-52c1-b7d6-e456aff9f6a1",
-            "object_marking_refs": [
-                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
-            ]
-        },
-        {
-            "type": "relationship",
-            "spec_version": "2.1",
-            "id": "relationship--3dcac75d-2a30-5160-9442-5fa01b270084",
-            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
-            "created": "2026-09-19T20:28:05.150855Z",
-            "modified": "2026-09-19T20:28:05.150855Z",
-            "relationship_type": "indicates",
-            "source_ref": "indicator--49d39b6f-7bf1-5eb1-ab09-2f296a70fb5b",
             "target_ref": "malware--edd2227f-6e9c-52c1-b7d6-e456aff9f6a1",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -3029,7 +2953,7 @@
             "id": "report--6a5d5aeb-1950-5205-a90e-967908691438",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:05.157328Z",
-            "modified": "2026-10-17T20:58:00.294068Z",
+            "modified": "2026-12-02T17:13:14.705972Z",
             "name": "ZeroTrace Multi-Family MaaS Operation, Open Directory Exposure at 74.0.42.25",
             "report_types": [
                 "threat-report"
@@ -3058,10 +2982,6 @@
                 "indicator--db5ca4ac-aa66-53c0-9175-0a1476f831b3",
                 "domain-name--d71c913d-4a8e-5bd4-9e8d-021420380025",
                 "indicator--635f81bb-a877-5dbc-b5c9-37e9c0cc5c27",
-                "domain-name--ea5848c1-eeeb-5902-a3c5-9ee8c1333684",
-                "indicator--2a9c4a49-49fd-50b5-a39a-f371c7bf277e",
-                "domain-name--e94a78e4-140e-57a3-8c8e-85fedfad948b",
-                "indicator--49d39b6f-7bf1-5eb1-ab09-2f296a70fb5b",
                 "file--78ef956d-0369-5a28-a6ad-23a19b3537e0",
                 "file--0fe5f551-6b84-5350-93a3-e3b280f76bb9",
                 "indicator--b3921a82-279f-52c4-a4e7-d7a4c1376b25",
@@ -3111,6 +3031,8 @@
                 "file--685c1fa3-6c5b-5c66-aea3-446d52167b41",
                 "indicator--9c1aaefb-abd2-5def-a333-9379ca2aee27",
                 "url--3e8b7700-5ca6-5cc1-a06c-6c6583a80b04",
+                "domain-name--e94a78e4-140e-57a3-8c8e-85fedfad948b",
+                "domain-name--ea5848c1-eeeb-5902-a3c5-9ee8c1333684",
                 "indicator--97c78a49-441c-5bbf-82eb-de75138298f3",
                 "indicator--5bc52949-65f5-5b39-b3b8-2116a48e1618",
                 "indicator--821f7535-0303-5b65-9f55-8f46fecd05e2",
@@ -3170,8 +3092,6 @@
                 "relationship--2b00d1e5-dd6e-5c8c-9247-fb8e4f15db70",
                 "relationship--18ef9bc4-0f57-5b6b-bd82-d17cd18bb441",
                 "relationship--8529dbb5-83d3-553f-8ec1-950410529605",
-                "relationship--e42f4c30-1aeb-5094-b399-f0adf2384e65",
-                "relationship--3dcac75d-2a30-5160-9442-5fa01b270084",
                 "relationship--22f2d951-295c-5fcd-8157-d4eb2341b4de",
                 "relationship--7a7766ff-e72c-5c8c-86d9-715f6ea914f4",
                 "relationship--10699a1d-33ce-5ec6-8d91-748f5666ff34",
