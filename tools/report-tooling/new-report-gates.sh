@@ -188,8 +188,8 @@ esac
 # --- check-tabs --require (needs only node)
 node check-tabs.js --require "$MD" > "$OUT/check-tabs.txt" 2>&1; rc=$?
 case $rc in
-  0) line PASS check-tabs "$(head -n 1 "$OUT/check-tabs.txt" | cut -c1-200)" ;;
-  1) line FAIL check-tabs "$(head -n 1 "$OUT/check-tabs.txt" | cut -c1-200)" ;;
+  0) line PASS check-tabs "$(last "$OUT/check-tabs.txt")" ;;
+  1) line FAIL check-tabs "$(last "$OUT/check-tabs.txt")" ;;
   *) line "NOT CHECKED" check-tabs "$(last "$OUT/check-tabs.txt")" ;;
 esac
 
