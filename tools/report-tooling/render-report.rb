@@ -41,6 +41,7 @@ begin
   require 'yaml'
   require 'jekyll'
   require 'jekyll-seo-tag'
+  require 'kramdown-parser-gfm'
   require 'sass'
 rescue LoadError => e
   not_checked("#{e.message}. Install the missing gem (gem install jekyll jekyll-seo-tag sass kramdown-parser-gfm), then re-run.")
