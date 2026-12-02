@@ -11,7 +11,11 @@
 var path = require('node:path');
 var fs = require('node:fs');
 
-var ROOT = path.join(__dirname, '..', '..');
+/* --root <repo>, as check-companions.js takes it, so the zero-floor paths can be
+   exercised against a fixture repo; without it the repo this file lives in. */
+var args = process.argv.slice(2);
+var ri = args.indexOf('--root');
+var ROOT = path.resolve(ri === -1 ? path.join(__dirname, '..', '..') : args[ri + 1]);
 var CATALOG = path.join(ROOT, '_data', 'catalog.yml');
 var TAGS = path.join(ROOT, '_data', 'tags.yml');
 
@@ -38,10 +42,22 @@ if (r.status === 'NOT CHECKED') {
 }
 
 /* Floor, in the CLI and not the helper (the helper's tests rely on checking a vocabulary against
-   an empty catalog). A run that read 0 entries or 0 tags measured nothing: NOT CHECKED. */
+   an empty catalog). A run that read 0 entries or 0 tags measured nothing: NOT CHECKED. The
+   remedy is split by which count is zero (T-0842 R3-10): entries === 0 means the catalog itself
+   was not read, while entries > 0 with tags === 0 means the catalog parsed and simply no entry
+   carries a tag, whose fix is in the entries, not in restoring catalog.yml. */
 if (r.status === 'PASS' && r.counts && (r.counts.entries === 0 || r.counts.tags === 0)) {
+  var remedy;
+  if (r.counts.entries === 0) {
+    remedy = 'no catalog entry was read, so no catalog tag was verified. ' +
+      'Restore _data/catalog.yml and re-run.';
+  } else {
+    remedy = r.counts.entries + ' entries carry no tag at all (tags, detection_tags, ioc_tags, ' +
+      'stix_tags), so no catalog tag was verified. If that is not intended, check the ' +
+      'entries\' tag fields; the catalog itself parsed.';
+  }
   console.log('NOT CHECKED  the catalog gave ' + r.counts.entries + ' entries and ' + r.counts.tags +
-    ' tags to check, so no catalog tag was verified. Restore _data/catalog.yml and re-run.');
+    ' tags to check, so ' + remedy);
   process.exit(2);
 }
 
