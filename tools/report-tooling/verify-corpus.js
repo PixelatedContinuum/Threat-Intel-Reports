@@ -66,7 +66,16 @@ function listedPaths() {
 
 function pad(s, n) { return String(s).padEnd(n); }
 
-(async function () {
+/* A problem list prints at most ten lines, and the suppressed remainder is a
+   printed count, never a silence: an unlabelled cap reads as complete output. */
+function printProblems(problems) {
+  (problems || []).slice(0, 10).forEach(function (p) { console.log('  ' + p); });
+  if (problems && problems.length > 10) {
+    console.log('  10 shown, ' + (problems.length - 10) + ' more problem(s) not printed');
+  }
+}
+
+if (require.main === module) (async function () {
   var slugs, listed;
   try {
     slugs = reportSlugs();
@@ -177,7 +186,7 @@ function pad(s, n) { return String(s).padEnd(n); }
   console.log(det.status.padEnd(12) + det.files + ' files, ' + det.rules +
     ' rules, ' + det.xref + ' cross-referenced');
   if (det.reason) console.log('  reason: ' + det.reason);
-  det.problems.slice(0, 10).forEach(function (p) { console.log('  ' + p); });
+  printProblems(det.problems);
 
   // Page side: does it still describe what kramdown actually rendered?
   var live = await SD.sweepRendered(BASE, JSDOM);
@@ -186,7 +195,7 @@ function pad(s, n) { return String(s).padEnd(n); }
   console.log(live.status.padEnd(12) + live.pages + ' pages, ' + live.bound +
     ' rules bound, ' + live.xref + ' cross-referenced, ' + live.mismatched + ' mismatched');
   if (live.reason) console.log('  reason: ' + live.reason);
-  live.problems.slice(0, 10).forEach(function (p) { console.log('  ' + p); });
+  printProblems(live.problems);
 
   console.log('\n== corpus ==');
   console.log('reports checked      ' + urls.length +
@@ -230,3 +239,5 @@ function pad(s, n) { return String(s).padEnd(n); }
       det.status === 'NOT CHECKED' || live.status === 'NOT CHECKED') process.exit(2);
   process.exit(0);
 })();
+
+module.exports = { printProblems: printProblems };
