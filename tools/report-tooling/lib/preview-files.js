@@ -14,6 +14,7 @@
 
 var fs = require('node:fs');
 var path = require('node:path');
+var cp = require('node:child_process');
 
 function readText(p) {
   try { return fs.readFileSync(p, 'utf8'); } catch (e) { return null; }
@@ -58,7 +59,20 @@ function configSitemapFalse(configText, relPath) {
   });
 }
 
-function flagRows(label, relPath, text, configText) {
+/* _config.yml as the commit will carry it: the content at HEAD, not the working tree. publish.sh commits explicit paths and
+   leaves _config.yml out, so an exclusion that exists only on disk (or only in the index) stays behind when the report is
+   pushed (T-0838 F1, review r1 finding B2). Returns { committed, working, git }: committed is the HEAD text or null, working
+   the on-disk text or null, git false when `repo` is not a git work tree (then nothing can be said about what a commit carries). */
+function readConfig(repo) {
+  var working = readText(path.join(repo, '_config.yml'));
+  var inTree = cp.spawnSync('git', ['rev-parse', '--is-inside-work-tree'], { cwd: repo, encoding: 'utf8' });
+  if (inTree.status !== 0) return { committed: null, working: working, git: false };
+  var show = cp.spawnSync('git', ['show', 'HEAD:_config.yml'], { cwd: repo, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+  return { committed: show.status === 0 ? show.stdout : null, working: working, git: true };
+}
+
+/* `config` is readConfig()'s result, or null for a file whose only sitemap signal is its own front matter (the vault copy). */
+function flagRows(label, relPath, text, config) {
   var rows = [];
   var fm = frontMatter(text);
   if (fm == null) { rows.push({ status: 'FAIL', text: label + ': no front matter in ' + relPath }); return rows; }
@@ -68,7 +82,12 @@ function flagRows(label, relPath, text, configText) {
     : { status: 'FAIL', text: label + ': `unlisted: true` missing in ' + relPath + ' (found ' + (un == null ? 'no unlisted key' : 'unlisted: ' + un) + ')' });
   var sm = fmValue(fm, 'sitemap');
   if (sm === 'false') rows.push({ status: 'PASS', text: label + ': sitemap: false (front matter)' });
-  else if (sm == null && configSitemapFalse(configText, relPath)) rows.push({ status: 'PASS', text: label + ': sitemap: false (_config.yml defaults scope)' });
+  else if (sm == null && config && configSitemapFalse(config.committed, relPath)) rows.push({ status: 'PASS', text: label + ': sitemap: false (_config.yml defaults scope, in the committed _config.yml)' });
+  else if (sm == null && config && configSitemapFalse(config.working, relPath)) {
+    rows.push(config.git
+      ? { status: 'FAIL', text: label + ': the sitemap exclusion for ' + relPath + ' exists only in the working-tree _config.yml (not committed at HEAD); publish.sh does not commit _config.yml, so it would stay behind when the report is pushed: commit _config.yml first, or put `sitemap: false` in the front matter' }
+      : { status: 'NOT CHECKED', text: label + ': the sitemap exclusion for ' + relPath + ' is in _config.yml on disk, but ' + 'the repo is not a git work tree, so what a commit carries was not read' });
+  }
   else rows.push({ status: 'FAIL', text: label + ': `sitemap: false` missing in ' + relPath + ' (jekyll-sitemap ignores unlisted:; front matter or a _config.yml defaults scope)' });
   return rows;
 }
@@ -103,7 +122,7 @@ function check(opts) {
   var text = readText(path.join(repo, rel));
   if (text == null) return { status: 'FAIL', rows: [{ status: 'FAIL', text: 'report: ' + rel + ' does not exist in ' + repo }] };
   rows.push({ status: 'PASS', text: 'report: ' + rel + ' exists' });
-  var config = readText(path.join(repo, '_config.yml'));
+  var config = readConfig(repo);
   rows = rows.concat(flagRows('report', rel, text, config));
 
   var fm = frontMatter(text);
