@@ -112,6 +112,16 @@ function parseCoverage(raw) {
   return { ok: true, ids: ids };
 }
 
+/* One definition of "a Tier line", shared with the generator's Tier-line
+   reconcile: a line the SCAN sees outside every fence. Counted here (and
+   returned as tier_lines) rather than re-counted by a raw-source regex in the
+   generator, because a documentation fence may legitimately show a
+   **Tier:** example the parser never consumes, and two definitions of one
+   invariant drift apart exactly there (T-0842 R4-06). A Tier line outside
+   every heading is counted too: nothing consumes it, which is the real drop
+   the reconcile exists to catch. */
+var TIER_LINE_RE = /^\*\*Tier:\*\*/;
+
 function fieldsNamed(lines, name) {
   var re = new RegExp('^\\*\\*' + name + ':\\*\\*\\s*(.*)$');
   var out = [];
@@ -163,7 +173,7 @@ function scan(src) {
 function parse(src, slug) {
   var events = scan(src);
   var rules = [], unresolved = [], attackProblems = [];
-  var engine = null, pending = null, meta = [];
+  var engine = null, pending = null, meta = [], tierLines = 0;
 
   function close(fenceEvent) {
     if (!pending) return;
@@ -237,13 +247,17 @@ function parse(src, slug) {
       if (engine) { close(null); pending = e; meta = []; }
     } else if (e.type === 'fence') {
       if (engine && pending) close(e);   // first fence after the heading wins
-    } else if (pending) {
-      meta.push(e.text);
+    } else {
+      // Counted outside the `pending` guard: a Tier line with no open heading
+      // is declared and consumed by nothing, and the reconcile must see it.
+      if (TIER_LINE_RE.test(e.text)) tierLines++;
+      if (pending) meta.push(e.text);
     }
   }
   close(null);
 
-  return { slug: slug, rules: rules, unresolved: unresolved, attackProblems: attackProblems };
+  return { slug: slug, rules: rules, unresolved: unresolved, attackProblems: attackProblems,
+           tier_lines: tierLines };
 }
 
 module.exports = {

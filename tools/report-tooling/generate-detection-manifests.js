@@ -102,13 +102,22 @@ function run(opts) {
         u.value + '" ' + u.reason);
     });
 
-    /* The invariant with teeth. Every **Tier:** line in the file must be
-       accounted for by exactly one entry, and an entry may consume several when
-       its fence bundles a correlation rule with its base rules. Counting
-       entries instead of lines would let a tier line vanish inside a bundle
-       without anything noticing, which is the silent-shrink failure this gate
-       exists to prevent. Headings carrying no Tier are prose and consume none. */
-    var declared = (src.match(/^\*\*Tier:\*\*/gm) || []).length;
+    /* The invariant with teeth. Every **Tier:** line the parser's scan sees
+       outside a fence must be accounted for by exactly one entry, and an entry
+       may consume several when its fence bundles a correlation rule with its
+       base rules. Counting entries instead of lines would let a tier line
+       vanish inside a bundle without anything noticing, which is the
+       silent-shrink failure this gate exists to prevent. Headings carrying no
+       Tier are prose and consume none.
+
+       `declared` comes from the parser's own count (r.tier_lines), not from a
+       regex over the raw source, so both sides of the invariant share ONE
+       definition of "a Tier line" (T-0842 R4-06). The raw regex counted a
+       **Tier:** line inside a documentation fence as declared while nothing
+       consumed it, FAILing a healthy file with "a rule was dropped". A Tier
+       line OUTSIDE every heading is still declared and unconsumed, and still
+       FAILs: that is a rule that lost its heading, the real drop. */
+    var declared = r.tier_lines;
     var consumed = 0;
     r.rules.forEach(function (x) { consumed += x.tier_raw.length; });
     r.unresolved.forEach(function (x) { consumed += (x.tier_raw || []).length; });
@@ -139,9 +148,17 @@ function run(opts) {
      lib/check-detection-manifest.js compares against the same text the writer
      produces. A second serialisation would be a second implementation of one
      rule, and those drift silently. */
+
+  /* Written ONLY on a clean run (T-0842 R4-01). The old order serialised,
+     wrote, and only then computed the status, so a corpus with one dropped
+     Tier line exited 1 having already replaced the committed manifest with
+     the shrunk regeneration. Nothing is lost by not writing: the staleness
+     checker compares the COMMITTED file against the fresh text, so the FAIL
+     still surfaces, with the working tree left intact. */
   var text = toYaml(bySlug);
 
-  if (!opts.dryRun) {
+  var write = !opts.dryRun && !problems.length && !skipped;
+  if (write) {
     fs.writeFileSync(OUT, text, 'utf8');
   }
 
@@ -149,7 +166,7 @@ function run(opts) {
     status: problems.length ? 'FAIL' : (skipped ? 'NOT CHECKED' : 'PASS'),
     files: files.length, rules: rules, xref: xref, slugs: Object.keys(bySlug).length,
     problems: problems, reason: skipped ? skipped + ' file(s) could not be read' : undefined,
-    yaml: text
+    yaml: text, written: write
   };
 }
 
@@ -160,7 +177,10 @@ if (require.main === module) {
   var r = run({ dryRun: dry });
   console.log(r.status + '   ' + r.files + ' files, ' + r.rules + ' rules, ' +
     r.xref + ' cross-referenced' +
-    (dry ? '   (dry run, nothing written)' : '   written to _data/detection_manifests.yml'));
+    (dry ? '   (dry run, nothing written)'
+         : r.written ? '   written to _data/detection_manifests.yml'
+         : '   NOT written: the run is ' + r.status +
+           ', so _data/detection_manifests.yml keeps its previous content'));
   if (r.reason) console.log('  reason: ' + r.reason);
   r.problems.forEach(function (p) { console.log('  ' + p); });
   process.exit(r.status === 'PASS' ? 0 : r.status === 'FAIL' ? 1 : 2);
