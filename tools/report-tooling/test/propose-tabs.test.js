@@ -244,3 +244,26 @@ test('the narrative rule does not catch non-narrative headings that share a word
     assert.notStrictEqual(P.byName(h), 'overview', h);
   });
 });
+
+/* R2-07 (T-0842): writeTabs took the first `---` line ANYWHERE for the front-matter
+   closing delimiter, assuming lines[0] had opened it. A file with no front matter
+   and a `---` thematic break therefore lost every heading above the break from the
+   head count, and --write refused with "has 1 sections but 2 were proposed. Re-run
+   and check the file." — a message that claims the file changed under the run when
+   it did not (re-running reproduces it). scanMarkdown (check-tabs.js) anchors front
+   matter at the file's start, and writeTabs now mirrors that: only lines[0] === '---'
+   opens front matter. */
+test('writeTabs does not take a body --- thematic break for front matter', function () {
+  var dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hl-tabs-'));
+  var file = path.join(dir, 'index.md');
+  fs.writeFileSync(file,
+    '# Title\n\n## Executive Summary\n\nx\n\n---\n\n## Indicators of Compromise\n\ny\n', 'utf8');
+  var w = P.writeTabs(file, P.proposeFor(fs.readFileSync(file, 'utf8')));
+  assert.strictEqual(w.error, undefined,
+    'no refusal: the head count must match the scan the proposals came from');
+  assert.strictEqual(w.added, 2, 'both sections get their tab line');
+  var after = fs.readFileSync(file, 'utf8');
+  assert.match(after, /## Executive Summary\n\{: \.hl-tab-[a-z]+\}/);
+  assert.match(after, /## Indicators of Compromise\n\{: \.hl-tab-[a-z]+\}/);
+  fs.rmSync(dir, { recursive: true, force: true });
+});

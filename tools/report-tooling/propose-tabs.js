@@ -279,7 +279,14 @@ function writeTabs(file, proposals) {
   var fenced = false;
   var heads = [];
   var frontEnd = -1;
-  for (var f = 1; f < lines.length; f++) { if (lines[f] === '---') { frontEnd = f; break; } }
+  /* R2-07 (T-0842): only lines[0] === '---' opens front matter (scanMarkdown's
+     rule, check-tabs.js:136). A `---` thematic break in a file with no front
+     matter used to be taken for the closing delimiter, so the headings above it
+     vanished from the head count and the write refused with a message claiming
+     the file had changed under the run. */
+  if (lines[0] === '---') {
+    for (var f = 1; f < lines.length; f++) { if (lines[f] === '---') { frontEnd = f; break; } }
+  }
   for (var i = frontEnd + 1; i < lines.length; i++) {
     if (/^\s*(```|~~~)/.test(lines[i])) { fenced = !fenced; continue; }
     if (fenced) continue;
