@@ -2,8 +2,10 @@
 'use strict';
 
 /* Writes stix/manifest.json: one row per PUBLISHED STIX bundle with its url,
-   SHA-256, size, object and indicator counts and the report's modified time,
-   plus the same for the all-bundles zip, so a platform can poll one small file
+   SHA-256, size, object and indicator counts, and the newest `modified` time
+   across the bundle's objects (empty only when no object carries one, then the
+   report object's own), plus the same for the all-bundles zip, so a platform
+   can poll one small file
    and fetch only what changed instead of pulling the zip. Published means the
    catalog lists the bundle; a bundle on disk the catalog does not list is not
    in the manifest (the embargo gate owns that case).
