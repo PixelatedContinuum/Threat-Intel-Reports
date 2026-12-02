@@ -1,6 +1,10 @@
 ---
 title: "Russian Gemini CLI Credential Mill — UTA-2026-012 / US Healthcare Provider Compromise"
 date: '2026-05-25'
+last_updated: '2026-12-02'
+revisions:
+  - date: '2026-12-02'
+    note: "Recalibrated cross-identification and origin wording: the DEFINITE cross-identification now rests on the shared Telegram channel and branding, the four shared IP addresses are described as co-location, and hosting preference no longer counts toward the origin claim."
 layout: post
 permalink: /reports/russian-gemini-credential-mill-213.165.51.115/
 thumbnail: /assets/images/cards/russian-gemini-credential-mill-213.165.51.115.png
@@ -30,12 +34,12 @@ stix_bundle: /stix/russian-gemini-credential-mill-213.165.51.115.json
 ---
 
 **Campaign Identifier:** Russian-Gemini-Credential-Mill-UTA-2026-012-213[.]165[.]51[.]115<br>
-**Last Updated:** May 25, 2026<br>
+**Last Updated:** December 2, 2026<br>
 **Threat Level:** CRITICAL
 
 > **Part of series:** This is sub-report 2 of 6 in the parent investigation [AI-Agent-Frameworks-MultiActor-2026-05-23](/reports/ai-agent-frameworks-2026-05-23/). The parent report synthesizes the cross-case findings across eight operator cases; this sub-report provides the operator-specific technical deep-dive for Case 1, the Russian-native Gemini-CLI-augmented credential mill targeting a US healthcare victim.
 
-> **Cross-Vendor Naming:** This same operator is independently tracked by Trend Micro (TrendAI Research) as **"bandcampro"** per their 2026-05-22 publication "[One Man, One AI, One Fake Persona: Inside the 5-Year Influence and Fraud 'Patriot Bait' Campaign](https://www.trendmicro.com/en_us/research/26/e/inside-the-influence-and-fraud-patriot-bait-campaign.html)." Cross-identification is DEFINITE via a five-point IOC match (4-of-4 IPs + `@americanpatriotus` Telegram channel). The Hunters Ledger tracking designation is **<a href="/actors/UTA-2026-012/">UTA-2026-012</a>**; the Trend Micro vendor catalog handle is **bandcampro**; both refer to the same operator.
+> **Cross-Vendor Naming:** This same operator is independently tracked by Trend Micro (TrendAI Research) as **"bandcampro"** per their 2026-05-22 publication "[One Man, One AI, One Fake Persona: Inside the 5-Year Influence and Fraud 'Patriot Bait' Campaign](https://www.trendmicro.com/en_us/research/26/e/inside-the-influence-and-fraud-patriot-bait-campaign.html)." Cross-identification is DEFINITE on the `@americanpatriotus` Telegram channel, which this operator's own scripts post to and which both vendors document, and on the self-applied Quantum Patriot branding. Trend Micro also lists the same four IP addresses; I have not compared observation windows, so I count those as co-location, not as a link. The stolen-key inventory and the 20-mutation pattern match as tradecraft. The Hunters Ledger tracking designation is **<a href="/actors/UTA-2026-012/">UTA-2026-012</a>**; the Trend Micro vendor catalog handle is **bandcampro**; both refer to the same operator.
 
 ---
 
@@ -47,7 +51,7 @@ stix_bundle: /stix/russian-gemini-credential-mill-213.165.51.115.json
 
 A single Russian-native operator runs an AI-augmented credential mill with persistent RDP and SSH tunnels into an active HIPAA-regulated US healthcare victim, both tunnels configured and operational at the moment The Hunters Ledger captured the operator's own filesystem. This is the first public, complete **operator-side** view of an AI-orchestrated credential mill: the arsenal, the victim, and the operator's own session-handoff notes to Gemini CLI are all visible at once.
 
-Four artifacts anchor the case, each detailed in its home section: the operator's source code for an LLM password mutator, with the verbatim Gemini prompt (§4.1, §5.1); three operator-authored Markdown handoff documents that re-prime new Gemini CLI sessions (§4.2, §5.3); an active, still-iterating operator-built unauthenticated C2 (§4.3, §5.2); and a named, active US healthcare compromise captured at the same moment as the operator's files (§4.6, §9). Trend Micro independently surfaced the same operator via a different path; the two investigations converge on a DEFINITE 5-point IOC match (4-of-4 IPs + the `@americanpatriotus` Telegram channel, §9.2).
+Four artifacts anchor the case, each detailed in its home section: the operator's source code for an LLM password mutator, with the verbatim Gemini prompt (§4.1, §5.1); three operator-authored Markdown handoff documents that re-prime new Gemini CLI sessions (§4.2, §5.3); an active, still-iterating operator-built unauthenticated C2 (§4.3, §5.2); and a named, active US healthcare compromise captured at the same moment as the operator's files (§4.6, §9). Trend Micro independently surfaced the same operator via a different path; the two investigations converge on a DEFINITE cross-identification on the `@americanpatriotus` Telegram channel and the Quantum Patriot branding (§9.2); the four shared IP addresses count as co-location, not as a link.
 
 Attribution holds at **MODERATE 83%** (top of the MODERATE band 70-85%, with Trend Micro Tier-2 corroboration, §9). **No named-actor attribution is supportable** from current evidence: `bandcampro` is a Trend Micro vendor tracking handle, not a real-name identification. Per project policy, all credential strings in the report body are defanged to first-8 + last-4 characters; full strings remain in the offline evidence inventory and structured IOC feed.
 
@@ -63,7 +67,7 @@ Each finding below names its home section, where the evidence and confidence lab
 
 ### Why This Threat Is Significant
 
-This sub-report extends Trend Micro's 2026-05-22 macro-level "Patriot Bait" coverage to defender-actionable, artifact-level analysis. Trend Micro framed the operator profile (Russian-speaking, AI-augmented, dual-track financial + influence) and provided the four operator IPs plus the `@americanpatriotus` channel, the Tier-2 evidence anchoring the cross-identification with <a href="/actors/UTA-2026-012/">UTA-2026-012</a>. On top of that, this investigation contributes six net-new findings, each developed in its home section:
+This sub-report extends Trend Micro's 2026-05-22 macro-level "Patriot Bait" coverage to defender-actionable, artifact-level analysis. Trend Micro framed the operator profile (Russian-speaking, AI-augmented, dual-track financial + influence) and provided the four operator IPs plus the `@americanpatriotus` channel; the channel, not the IPs, is the Tier-2 evidence anchoring the cross-identification with <a href="/actors/UTA-2026-012/">UTA-2026-012</a>. On top of that, this investigation contributes six net-new findings, each developed in its home section:
 
 1. **Source-code analysis of the LLM password mutator with the verbatim Gemini prompt**: §4.1. The prompt fragment and the operator's bespoke filenames are the highest-signal single-artifact YARA strings in the campaign.
 2. **AI Operator Handoff Documents**: the three-exemplar structured-handoff pattern, structurally distinct from `GEMINI.md` jailbreak persistence. HIGH-confidence novelty claim MAINTAINED (§4.2).
@@ -101,7 +105,7 @@ I score the campaign 9.0 out of 10, which is CRITICAL rather than HIGH, and that
 
 ### Threat Actor Summary
 
-This is a single-operator case. The actor is tracked as **<a href="/actors/UTA-2026-012/">UTA-2026-012</a>** *(an internal tracking label used by The Hunters Ledger, see Section 9)* and as **bandcampro** by Trend Micro; both refer to the same operator (DEFINITE 5-point IOC cross-match). Attribution holds at **MODERATE 83%** (top of the MODERATE band 70-85%, upgraded from parent MODERATE 75% via Trend Micro Tier-2 corroboration). The four-axis profile is Russian-native (DEFINITE), mid-tier selective sophistication (HIGH), active campaign with concurrent R&D (HIGH), and hybrid resource model (HIGH); §9.3 develops each axis and its evidence. Real-world identity remains INSUFFICIENT (<50%), `bandcampro` is a vendor tracking handle, not a real-name identification, and the confidence ceiling without subpoena-grade disclosure or a third Tier-2 vendor is HIGH 88-90% (§9.5).
+This is a single-operator case. The actor is tracked as **<a href="/actors/UTA-2026-012/">UTA-2026-012</a>** *(an internal tracking label used by The Hunters Ledger, see Section 9)* and as **bandcampro** by Trend Micro; both refer to the same operator (DEFINITE, on the shared operator-controlled channel and branding). Attribution holds at **MODERATE 83%** (top of the MODERATE band 70-85%, upgraded from parent MODERATE 75% via Trend Micro Tier-2 corroboration). The four-axis profile is Russian-native (DEFINITE), mid-tier selective sophistication (HIGH), active campaign with concurrent R&D (HIGH), and hybrid resource model (HIGH); §9.3 develops each axis and its evidence. Real-world identity remains INSUFFICIENT (<50%), `bandcampro` is a vendor tracking handle, not a real-name identification, and the confidence ceiling without subpoena-grade disclosure or a third Tier-2 vendor is HIGH 88-90% (§9.5).
 
 ### For Technical Teams
 
@@ -183,9 +187,9 @@ The arsenal is an operator-built composite: a custom Python-stdlib C2, an LLM-pe
 <tr><td>Threat Actor Type</td><td>Solo operator or small criminal team, financially-motivated cybercrime + co-located political IO</td><td>HIGH</td></tr>
 <tr><td>Primary Motivation</td><td>Financial primary (credential theft + healthcare data + ransomware-prep capability); influence secondary (@americanpatriotus Telegram channel)</td><td>HIGH</td></tr>
 <tr><td>Target Profile</td><td>Opportunistic small-business WordPress (~30,000 sites validated via nuclei) + selective US healthcare (the US dental-practice victim, named target with victim-named GCP project signal); US-domestic political audience for the Telegram disinformation side track</td><td>DEFINITE</td></tr>
-<tr><td>Geographic Origin</td><td>Russian-native operator (DEFINITE via informal idiom register Бро / братух / Погнали / тачка / Комп Доктора plus Cyrillic-English technical bilingualism plus in-session credential ledger format Формат: Имя тачки - Юзер - Пароль); AEZA bulletproof-adjacent hosting preference; duty-free[.]cc Russian carding forum context</td><td>HIGH</td></tr>
+<tr><td>Geographic Origin</td><td>The origin claim rests on the operator's own language, not on where the infrastructure is rented: an informal idiom register (Бро, братух, Погнали, тачка, Комп Доктора), Cyrillic-English technical bilingualism, and the in-session credential-ledger header re-pasted across four-plus sessions, which I hold DEFINITE for a Russian-native operator. The AEZA hosting preference and any duty-free[.]cc forum mapping are ecosystem context and count zero toward origin; whether the operator resides in Russia or the diaspora stays INSUFFICIENT.</td><td>DEFINITE for language; residence INSUFFICIENT</td></tr>
 <tr><td>Campaign Complexity</td><td>Multi-tool, custom C2 + 3-stage AI integration (key validation + role-prime mutation + handoff documents) + commodity-service procurement (nuclei, AntiPublic[.]one) + cross-domain disinformation operation</td><td>HIGH</td></tr>
-<tr><td>Cross-Vendor Naming</td><td>The Hunters Ledger: <a href="/actors/UTA-2026-012/">UTA-2026-012</a>; Trend Micro (TrendAI Research) "Patriot Bait" 2026-05-22: bandcampro. DEFINITE 5-point IOC cross-match</td><td>DEFINITE</td></tr>
+<tr><td>Cross-Vendor Naming</td><td>The Hunters Ledger: <a href="/actors/UTA-2026-012/">UTA-2026-012</a>; Trend Micro (TrendAI Research) "Patriot Bait" 2026-05-22: bandcampro. DEFINITE, on the shared operator-controlled channel and branding</td><td>DEFINITE</td></tr>
 </tbody>
 </table>
 
@@ -792,7 +796,7 @@ The full IOC feed is at [`/ioc-feeds/russian-gemini-credential-mill-213[.]165[.]
 
 I attribute this to a Russian-native, AI-augmented, mid-tier criminal operator running a cross-domain operation, a credential mill against US healthcare (the healthcare victim) alongside US-targeted political Telegram disinformation via the `@americanpatriotus` "Quantum Patriot" channel.
 
-I hold that at **MODERATE 83%**, the top of the MODERATE band (70-85%). That is upgraded from the parent campaign's MODERATE 75% by Trend Micro Tier-2 independent corroboration on a 5-point IOC match.
+I hold that at **MODERATE 83%**, the top of the MODERATE band (70-85%). That is upgraded from the parent campaign's MODERATE 75% by Trend Micro Tier-2 independent corroboration on the shared channel and branding.
 
 Without external evidence the ceiling is HIGH, 88-90%, on operator class profile. DEFINITE would require Tier-1 government attribution or convergence from 3 or more Tier-2 vendors, and there are currently 2, Trend Micro and The Hunters Ledger.
 
@@ -803,17 +807,17 @@ Named-actor attribution stays **INSUFFICIENT (<50%)**, because `bandcampro` is a
 | Vendor | Tracking handle | Publication | Date | Cross-ID confidence |
 |---|---|---|---|---|
 | The Hunters Ledger | **<a href="/actors/UTA-2026-012/">UTA-2026-012</a>** | This report (sub-report 2 of `ai-agent-frameworks-2026-05-23` series) | 2026-05-25 | (this report) |
-| Trend Micro (TrendAI Research) | **bandcampro** | "[One Man, One AI, One Fake Persona: Inside the 5-Year Influence and Fraud 'Patriot Bait' Campaign](https://www.trendmicro.com/en_us/research/26/e/inside-the-influence-and-fraud-patriot-bait-campaign.html)" | 2026-05-22 | DEFINITE 5-point IOC cross-match with <a href="/actors/UTA-2026-012/">UTA-2026-012</a> |
+| Trend Micro (TrendAI Research) | **bandcampro** | "[One Man, One AI, One Fake Persona: Inside the 5-Year Influence and Fraud 'Patriot Bait' Campaign](https://www.trendmicro.com/en_us/research/26/e/inside-the-influence-and-fraud-patriot-bait-campaign.html)" | 2026-05-22 | DEFINITE, on the shared operator-controlled channel and branding, with <a href="/actors/UTA-2026-012/">UTA-2026-012</a> |
 
-**The 5-point IOC cross-match (DEFINITE):**
+**The five categories compared (DEFINITE on the channel and branding; the four IP addresses are co-location only):**
 
-1. **IP match (4-of-4 exact):** `213[.]165[.]51[.]115`, `34[.]34[.]57[.]141`, `34[.]34[.]81[.]129`, `35[.]192[.]41[.]201`. All four operator IPs match exactly between The Hunters Ledger's open-directory capture (Hunt.io first-seen 2026-03-30) and Trend Micro's publication.
-2. **Telegram channel match:** `@americanpatriotus` documented by both vendors.
-3. **Stolen Gemini API key inventory:** Trend Micro reports 73 stolen keys; The Hunters Ledger captured 40+ in the open-directory snapshot (counts differ because the open-directory exposure is a partial snapshot; both vendors agree on the bulk-stolen-keys pattern).
-4. **20-mutation-per-target generation pattern:** Trend Micro documents the operational pattern; The Hunters Ledger captures the source code with verbatim prompt.
+1. **IP co-location (not a link):** `213[.]165[.]51[.]115`, `34[.]34[.]57[.]141`, `34[.]34[.]81[.]129`, `35[.]192[.]41[.]201`. All four operator IPs appear in both The Hunters Ledger's open-directory capture (Hunt.io first-seen 2026-03-30) and Trend Micro's publication. I have not compared the two observation windows, so I count this as co-location, not as a link.
+2. **Telegram channel match:** `@americanpatriotus` documented by both vendors. This operator's own scripts post to it, and the posting workflow was captured in the operator's own session.
+3. **Stolen Gemini API key inventory (tradecraft match):** Trend Micro reports 73 stolen keys; The Hunters Ledger captured 40+ in the open-directory snapshot (counts differ because the open-directory exposure is a partial snapshot; both vendors agree on the bulk-stolen-keys pattern).
+4. **20-mutation-per-target generation pattern (tradecraft match):** Trend Micro documents the operational pattern; The Hunters Ledger captures the source code with verbatim prompt.
 5. **Quantum Patriot pipeline branding:** Self-applied content branding visible in both vendors' observations.
 
-**Statistical implausibility of two independent operators:** The probability of two independent operators using identical Telegram channel + identical 4-IP infrastructure + identical Gemini-CLI integration architecture + identical Quantum Patriot branding is effectively zero. The cross-identification is DEFINITE.
+**Statistical implausibility of two independent operators:** The probability of two independent operators using identical Telegram channel + identical Gemini-CLI integration architecture + identical Quantum Patriot branding is effectively zero. The cross-identification is DEFINITE.
 
 Downstream artifact authoring should use **"<a href="/actors/UTA-2026-012/">UTA-2026-012</a> (Trend Micro: bandcampro)"** to maintain cross-vendor traceability.
 
@@ -853,7 +857,7 @@ The MODERATE 83% confidence can be elevated via the following paths:
 
 ### 9.6 Alternative Hypothesis Considered and Rejected
 
-H2, which I reject at effectively zero probability, is coincidental adjacent-operator misidentification between Trend Micro's `bandcampro` and our <a href="/actors/UTA-2026-012/">UTA-2026-012</a>. The 5-point IOC match, including a 4-of-4 exact IP match, refutes it.
+H2, which I reject at effectively zero probability, is coincidental adjacent-operator misidentification between Trend Micro's `bandcampro` and our <a href="/actors/UTA-2026-012/">UTA-2026-012</a>. The channel and branding match refutes it.
 
 ### 9.7 Defensive Boundaries (What This Assessment Does NOT Claim)
 
@@ -937,7 +941,7 @@ This section organizes the report's findings by confidence level per CLAUDE.md C
 - **`/api/v1/get_results` server-side non-implementation** (iterative-development evidence)
 - **The healthcare-victim environment inventory**: AD domain `[victim AD domain, redacted]`, 2 subnets, 6 local NTLM hashes, OpenDental MySQL root hash, 2 active Cloudflare Tunnel access subdomains
 - **GCP project `[victim-named GCP project, redacted]` operator-named-after-victim**
-- **Multi-source operator identification**: <a href="/actors/UTA-2026-012/">UTA-2026-012</a> = Trend Micro `bandcampro` cross-identification via 5-point IOC match (4-of-4 IPs + `@americanpatriotus` channel)
+- **Multi-source operator identification**: <a href="/actors/UTA-2026-012/">UTA-2026-012</a> = Trend Micro `bandcampro` cross-identification on the shared `@americanpatriotus` channel and Quantum Patriot branding (the four shared IPs count as co-location)
 - **Russian-native operator linguistic register** (Phase 11 analysis of 122 Gemini CLI session JSONs; informal idiom register; Cyrillic-English technical bilingualism)
 - **`@americanpatriotus` Telegram channel operator co-location** (same operator infrastructure)
 - **AEZA AS210644 hosting + OFAC sanction status** (2025-07-01 effective)
@@ -1013,7 +1017,7 @@ I originally framed this, in the parent campaign analysis, as the "first ever do
 
 **Reframed (after Trend Micro 2026-05-22 publication discovery):** "**First source-code analysis with verbatim prompt reproduction** of the LLM-Personalized Credential Mutation technique. The operational pattern is independently confirmed by Trend Micro in 'One Man, One AI, One Fake Persona: Inside the 5-Year Influence and Fraud Patriot Bait Campaign' (2026-05-22, operator tracked as 'bandcampro'). The Hunters Ledger contribution is the line-by-line source code with the verbatim role-priming prompt template; Trend Micro's contribution is the macro-level operational pattern confirmation."
 
-I reframed it because Trend Micro independently surfaced this operator three days before the investigation window closed. Cross-identification is DEFINITE via the 5-point IOC match, and maintaining the original "first ever documentation" claim would have been a credibility-damaging accuracy failure. The reframed novelty claim, first source-code analysis with a verbatim prompt, is independently defensible from the captured `ai_sniper_brute.py` source and is unaffected by Trend Micro's coverage.
+I reframed it because Trend Micro independently surfaced this operator three days before the investigation window closed. Cross-identification is DEFINITE on the shared channel and branding, and maintaining the original "first ever documentation" claim would have been a credibility-damaging accuracy failure. The reframed novelty claim, first source-code analysis with a verbatim prompt, is independently defensible from the captured `ai_sniper_brute.py` source and is unaffected by Trend Micro's coverage.
 
 ### Calibration 2: AI Operator Handoff Documents Novelty Claim MAINTAINED
 

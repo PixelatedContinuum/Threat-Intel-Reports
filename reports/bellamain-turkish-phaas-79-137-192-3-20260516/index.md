@@ -1,6 +1,10 @@
 ---
 title: "BellaMain — Turkish Phishing-as-a-Service Panel with USOM Self-Monitor, Four-Bot Telegram C2, On-Demand TRUNCATE Anti-Forensics, and Wadanz Code-Author Signature"
 date: '2026-05-16'
+last_updated: '2026-12-02'
+revisions:
+  - date: '2026-12-02'
+    note: "Recalibrated attribution wording in sections 9.2, 9.3, 9.4, 9.6, 12 and the indicator tables: Aeza hosting and ASN continuity no longer count as support for the distinct-actor finding (MODERATE 75% unchanged), evotoptan[.]com is no longer counted as BellaMain-affiliated, and the H3 hypothesis no longer names a likely nationality. Clarified that the referral-code licensing model is an architectural capability, not an observed second licensee."
 series: opendir-79-137-192-3
 series_role: member
 series_order: 1
@@ -19,7 +23,7 @@ ioc_highlights:
   - value: "cryptone[.]bot"
     note: "CryptOne fake-exchange production (Cloudflare-fronted, 0/92 VT)"
   - value: "evotoptan[.]com"
-    note: "22-min DNS test to 79[.]137[.]192[.]3 (Namecheap shared host, MODERATE)"
+    note: "22-min DNS resolution to 79[.]137[.]192[.]3 (Namecheap shared host, monitor-only, not counted as BellaMain-affiliated)"
   - value: "f791fae4...1ff88"
     note: "BellaMain.zip: panel ZIP (first public disclosure; not in VT)"
   - value: "@AresRS34"
@@ -73,7 +77,7 @@ figure_nav:
 ---
 
 **Campaign Identifier:** BellaMain-Turkish-PhaaS-79[.]137[.]192[.]3<br>
-**Last Updated:** May 16, 2026<br>
+**Last Updated:** December 2, 2026<br>
 **Threat Level:** HIGH
 
 > **Investigation series, Open-Directory 79[.]137[.]192[.]3 (three-publication series):** This report is one of three publications from a single investigation into the multi-tenant Aeza Group staging server at `79[.]137[.]192[.]3`. Each cluster is operationally separate (co-tenancy on the same bulletproof IP is not operator linkage) so each cluster has its own dedicated report:
@@ -216,7 +220,7 @@ BellaMain enables rapid full-identity exploitation within minutes of victim conv
 | Individual Turkish consumer suffers payment-card fraud and bank-account fraud within hours of victim conversion | HIGH | The four-bot Telegram architecture fires immediate alerts to operator-controlled channels at Stage 1 (national ID + name + phone) and on bank-statement upload. Operator can act on stolen card and identity data within minutes of capture. |
 | Same victim suffers identity-theft outcomes (loan opened, fake bank account, SIM swap) over weeks to months | MODERATE-HIGH | TC Kimlik + full name + phone + bank-statement combination is the minimum data set for SIM-swap and identity-theft operations targeting Turkish financial services. The operator's separation of identity data (`vergibot`) from card data (`dekontbot`) suggests these data streams are likely monetized to different downstream buyers. |
 | Impersonated Turkish brand absorbs sustained customer-support load from fraud-victim complaints | HIGH | Sahibinden removed 400,000+ fake listings in 2024; documented Dolap WhatsApp-redirect phishing patterns; PTT and Turkcell have issued public fraud warnings. BellaMain extends these patterns at toolkit scale. |
-| Same operator scales across multiple sub-operators via referral-code self-registration | HIGH | `signup.php` requires a one-time-consume referral code minted by admin via Telegram `/refkod`. The architecture supports many sub-operators running independent campaigns against the same panel administrator, a takedown of one operator does not stop the panel. |
+| The panel architecture lets one administrator scale across multiple sub-operators via referral-code self-registration | HIGH | `signup.php` requires a one-time-consume referral code minted by admin via Telegram `/refkod`. The architecture supports many sub-operators running independent campaigns against the same panel administrator, a takedown of one operator does not stop the panel. This is a capability read from the source: I did not observe a second licensee, and the single MySQL account and canary bot across the panel and all seven kits (Section 9.3) point to one developer/operator or a small team behind the kits. |
 | Standard "seize the server" forensic response recovers an empty database | HIGH | The `/yedek` → `/hesapsil` + `/kartsil` + `/girislogsil` Telegram workflow (documented in [Section 5.4](#truncate-evidence-destruction-on-demand-anti-forensics)) wipes the credential, card, and victim-log tables on operator command after exfiltrating a private copy to Telegram. Operators can execute this from a phone. |
 | Aeza ASN block at network egress catches BellaMain campaign attempts before impact | HIGH | All operator infrastructure currently resolves into AS216246. ASN blocking is high-utility at the perimeter. False-positive risk on the IP (multi-tenant bulletproof co-tenancy) is acceptable given Aeza's OFAC SDN designation. |
 | TLS or HTTP regex on the `V5VgjLU0jsDe/` path surfaces a forked BellaMain deployment | MODERATE | The 12-char path is unique to this codebase; any future deployment that re-uses it indicates a direct fork. If a fork-er rekeys the admin path, the panel can still be surfaced via the `sifreleWadanz` function-name pivot. |
@@ -743,7 +747,7 @@ BellaMain has no host-malware persistence. It is a server-side PHP application i
 | Tactic / Technique | Name | Evidence |
 |---|---|---|
 | Resource Development / T1583.003 | Virtual Private Server | `79[.]137[.]192[.]3` on AS216246 (Aeza Group, Moscow), OFAC-sanctioned BPH |
-| Resource Development / T1583.001 | Domains | `cryptone[.]bot`, `evotoptan[.]com` (MODERATE) |
+| Resource Development / T1583.001 | Domains | `cryptone[.]bot`; `evotoptan[.]com` (monitor-only, not counted as BellaMain-affiliated) (MODERATE) |
 | Resource Development / T1583.006 | Web Services | Telegram Bot API used as exfil + C2; Binance public API for live rate lookup |
 | Resource Development / T1587.001 | Develop Capabilities: Malware | BellaMain.zip, operator-developed PhaaS panel with `Wadanz` author pseudonym |
 | Resource Development / T1585.001 | Social Media Accounts | Telegram operator account `@AresRS34` + 4 operator-configured Telegram bots per deployment |
@@ -815,7 +819,7 @@ Indicators suggest the BellaMain Turkish PhaaS operation is run by a single Turk
 
 The contextual fingerprints are Turkish-language consumer-fraud targeting across 7 named brands, USOM self-monitoring that implies knowledge unusual for a non-Turkey-resident operator, idiomatic Turkish profanity in the anti-researcher canary (`Sazan IP`, `Sazan Kod`, `Sazan Cihaz`), and a TRX/TRON 70/30 payout split priced off the live Binance TRXTRY rate.
 
-The infrastructure fingerprints are Aeza continuity across more than 2 years (AS204603 in 2023 moving to AS216246 from 2024), Cluster A domains that are all attacker-controlled rather than compromised, and Turkish-market naming (`evotoptan[.]com`) at the domain-registration level.
+The provider-level context is Aeza hosting across two ASNs since 2023 (AS204603, then AS216246 from 2024). A shared bulletproof provider is where this operation sits, not evidence of who runs it: provider and ASN continuity count zero for attribution, and the 2023 `a-loader[.]site` artifact may be a different Aeza customer entirely. The distinct-actor finding rests on the code-level fingerprints: the `Wadanz` function-name signature, the identical MySQL credentials and canary bot across the panel and all seven kits, and the operator's Telegram account artifacts.
 
 ### 9.3 Analysis of Competing Hypotheses
 
@@ -829,7 +833,7 @@ The infrastructure fingerprints are Aeza continuity across more than 2 years (AS
 
 ### 9.4 Cluster-Exclusion Statement
 
-This report addresses Cluster A (BellaMain panel and seven Turkish-marketplace phishing kits) only. Two additional clusters co-tenanted on the same staging server (`79[.]137[.]192[.]3`), an Inkognito Russian VPN/phishing operation at `185[.]221[.]196[.]118`, and a Rhadamanthys MaaS customer at `79[.]133[.]180[.]168`, were originally treated as candidate sub-operations of a single multi-year operator group. That cluster-unification hypothesis was formally downgraded during the investigation: the signals supporting it (a 22-minute DNS resolution of `evotoptan[.]com` to BellaMain's IP, shared `aezadns[.]com` nameservers, and Aeza ASN-family overlap) were reassessed as **Aeza-shared-tenancy artifacts** rather than operator-side overlap. Zero overlap exists across seven independent attribution dimensions (Telegram identities, developer pseudonyms, DNS/SOA registrant, language, payment rails, malware family, and production-C2 provider) and the OFAC designation of Aeza Group (July 2025) documents at least five unrelated criminal ecosystems co-resident on the same provider, confirming that bulletproof-hosting co-residency is not operationally diagnostic. Cluster B and Cluster C are documented in separate Hunters Ledger reports under their own UTA designations.
+This report addresses Cluster A (BellaMain panel and seven Turkish-marketplace phishing kits) only. Two additional clusters co-tenanted on the same staging server (`79[.]137[.]192[.]3`), an Inkognito Russian VPN/phishing operation at `185[.]221[.]196[.]118`, and a Rhadamanthys MaaS customer at `79[.]133[.]180[.]168`, were originally treated as candidate sub-operations of a single multi-year operator group. That cluster-unification hypothesis was formally downgraded during the investigation: the signals supporting it (a 22-minute DNS resolution of `evotoptan[.]com` to BellaMain's IP, shared `aezadns[.]com` nameservers, and Aeza ASN-family overlap) were reassessed as **Aeza-shared-tenancy artifacts** rather than operator-side overlap. Zero overlap exists across five independent attribution dimensions (Telegram identities, developer pseudonyms, language, payment rails, and malware family). The registrar and C2-provider differences are hosting context, not evidence either way. The OFAC designation of Aeza Group (July 2025) documents at least five unrelated criminal ecosystems co-resident on the same provider, confirming that bulletproof-hosting co-residency is not operationally diagnostic. Cluster B and Cluster C are documented in separate Hunters Ledger reports under their own UTA designations.
 
 ### 9.5 Why Named-Actor Attribution Remains INSUFFICIENT
 
@@ -855,7 +859,6 @@ Why this confidence:
 - Code-level author pseudonym (Wadanz) hard-coded into function names — strong distinct-actor marker
 - Identical MySQL credentials + identical canary Telegram bot across panel and all 7 kits — incompatible with shared/leaked template
 - Idiomatic Turkish (USOM polling, profanity strings, TRY-pegged payouts, 7 Turkish-marketplace brands) — high Turkey-resident probability
-- Aeza-continuity across 2+ years (AS204603 2023 → AS216246 2024-present)
 - Account artifacts (Telegram alias, 2 admin UIDs, 2 group IDs) verified real but privacy-restricted
 
 What's missing (for HIGH distinct-actor):
@@ -902,7 +905,7 @@ The IOC feed at [`/ioc-feeds/bellamain-turkish-phaas-79-137-192-3-20260516-iocs.
 
 Two IOCs in the feed carry explicit FP context that defenders should review before deploying as blocking signatures:
 
-- **`evotoptan[.]com`**: Resolved to `79[.]137[.]192[.]3` for a 22-minute window on 2026-03-31; currently on Namecheap shared hosting which serves many unrelated sites. Treat as MODERATE confidence and combine with kit-landing-page URL patterns before blocking.
+- **`evotoptan[.]com`**: Resolved to `79[.]137[.]192[.]3` for a 22-minute window on 2026-03-31. I have no evidence the domain and the panel held that address together, so I do not count it as BellaMain-affiliated; it now sits on Namecheap shared hosting, which serves many unrelated sites, and its Turkish-market naming is a search axis, not a link. Monitor-only indicator: do not block on it.
 - **`https://www.usom.gov.tr/url-list.txt`**: Legitimate Turkish security tooling, threat-intel platforms, and individual researchers fetch this URL. Detection signatures on this fetch must be combined with another BellaMain artifact on the same host (see [Section 5.2](#usom-blocklist-self-monitoring-the-distinctive-turkish-targeting-tradecraft)).
 - **`https://api.binance.com/api/v3/ticker/price?symbol=TRXTRY`**: Legitimate crypto/finance applications query this endpoint. Not useful as a detection signature in isolation.
 
@@ -986,7 +989,6 @@ This section organizes findings by confidence level so readers can quickly asses
 
 - **Operator is a single developer / small team.** Consistent code style + identical credential reuse across panel and all 7 kits + single author-pseudonym; counter: code is workmanlike rather than polished, suggesting one developer rather than a team.
 - **Four-bot Telegram architecture is more granularly role-separated than published PhaaS state of the art.** BellaMain's design is the only documented instance of this exact pattern; absence of prior reporting limits corroboration.
-- **`evotoptan[.]com` is BellaMain-affiliated.** 22-minute DNS resolution to `79[.]137[.]192[.]3` on 2026-03-31 is suggestive but not conclusive; current Namecheap-shared hosting creates FP risk.
 - **70/30 TRX/TRON payout via live Binance rate is a novel PhaaS settlement pattern.** No prior public PhaaS reporting documents this combination; the negative result rests on the comprehensiveness of the searched corpus.
 - **GTM container `GTM-K7F5T5N` provenance.** Operator-registered or hijacked from a legitimate site: could not be determined from available evidence.
 
@@ -1000,6 +1002,7 @@ This section organizes findings by confidence level so readers can quickly asses
 - **Named-actor attribution.** First-capture documentation; no Tier 1-3 sources name BellaMain, `Wadanz`, or `@AresRS34`.
 - **Number and identity of downstream BellaMain operator-customers.** The multi-operator licensing model is observable in source, but the live `kullanicilar` table was not acquired.
 - **Operator-configured Telegram bot tokens.** Stored in the panel MySQL database; not recoverable from source.
+- **`evotoptan[.]com` as BellaMain-affiliated.** It resolved to `79[.]137[.]192[.]3` for a 22-minute window on 2026-03-31, and I have no evidence the domain and the panel held that address together. It now sits on Namecheap shared hosting, and its Turkish-market naming is a search axis, not a link. Monitor-only indicator.
 - **CryptOne fake-exchange production content.** Cloudflare-fronted; full DOM-level analysis was out of scope.
 - **Total victim-data volume in operator possession.** No live panel-database acquisition.
 
@@ -1011,7 +1014,7 @@ This sub-section surfaces the load-bearing assumptions in the analysis, the runn
 
 The competing-hypotheses table in §9.3 ranked H1 (single Turkish-speaking PhaaS developer/operator) as the winning hypothesis and H3 (non-Turkish cybercrime team targeting Turkey, e.g., a Russian or Romanian crew with strong Turkish-language proficiency) as the runner-up at LESS LIKELY. H3 is preserved here as an explicit Alternative Assessment so future analysts can re-test it against new evidence rather than re-derive it.
 
-H3 holds that the BellaMain operator is not Turkey-resident but a non-Turkish cybercrime team, most plausibly Russian given the Aeza continuity and bulletproof-hosting selection patterns, that has built a Turkey-targeting PhaaS using contracted Turkish-language assistance or LLM-assisted translation. Idiomatic Turkish, USOM awareness and TC Kimlik targeting are all operationally achievable from outside Turkey by a sufficiently motivated and resourced team.
+H3 holds that the BellaMain operator is not Turkey-resident but a non-Turkish cybercrime team that has built a Turkey-targeting PhaaS using contracted Turkish-language assistance or LLM-assisted translation. Which non-Turkish actor it might be is not something I can say from the evidence: hosting on a bulletproof provider is an ecosystem choice, not a nationality signal, and it counts zero either way. Idiomatic Turkish, USOM awareness and TC Kimlik targeting are all operationally achievable from outside Turkey by a sufficiently motivated and resourced team.
 
 **Why H3 was demoted to LESS LIKELY (rather than RULED OUT):**
 

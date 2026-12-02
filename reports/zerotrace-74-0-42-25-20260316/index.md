@@ -1,10 +1,12 @@
 ---
 title: "ZeroTrace — Open Directory Exposure at 74.0.42.25"
 date: '2026-03-17'
-last_updated: '2026-10-17'
+last_updated: '2026-12-02'
 revisions:
   - date: '2026-10-17'
     note: "I corrected the XWorm detection anchors in sections 14 and 15. The mutex is set per build and shows up in the triage strings of only one of the seven stubs, so it is not a family anchor, and the stub rule I published, which depended on the panel typo strings, matched none of them. The detection page now carries a rule built on four plaintext status messages that all seven stubs contain. The other findings are unchanged."
+  - date: '2026-12-02'
+    note: "I lowered the two-person operation reading in the alternative explanations from MODERATE to LOW likelihood and moved it to the LOW list of the confidence summary: a domain-name prefix is a naming pattern and not control evidence."
 detection_page: /hunting-detections/opendirectory-74-0-42-25-20260316-detections/
 ioc_feed: /ioc-feeds/opendirectory-74-0-42-25-20260316/
 ioc_highlights:
@@ -35,7 +37,7 @@ stix_bundle: /stix/zerotrace-74-0-42-25-20260316.json
 ---
 
 **Campaign Identifier:** ZeroTrace-MultiFamily-MaaS-74[.]0[.]42[.]25<br>
-**Last Updated:** March 19, 2026<br>
+**Last Updated:** December 2, 2026<br>
 **Threat Level:** HIGH
 
 ---
@@ -809,7 +811,7 @@ A nation-state nexus is EXCLUDED. The commodity tool mix, opportunistic financia
 
 ### Alternative Explanations
 
-A two-person operation, Steffz plus "Ziad", is MODERATE likelihood. The "Ziad" prefix on `ziadxyzhosting[.]com` and `ziadverisontwo[.]com` is inconsistent with the confirmed Steffz identity, so a second individual may manage part of the infrastructure.
+A second individual may manage part of the infrastructure. The "Ziad" prefix on `ziadxyzhosting[.]com` and `ziadverisontwo[.]com` does not match the Steffz identity, but a domain-name prefix is a naming pattern, not control evidence, and with WHOIS unavailable I have nothing tying those domains to any person. I keep the two-person reading as an open possibility at LOW likelihood, not MODERATE.
 
 A false flag is LOW likelihood. Staging a realistic open directory with 32+ binaries, exposing real operator metadata, and leaving Canva account XMP data behind are all inconsistent with deliberate misdirection, and the OPSEC failure pattern contradicts sophisticated false attribution.
 
@@ -967,13 +969,13 @@ On threat hunting coverage, the MITRE ATT&CK techniques in this campaign (see Ap
 - ziadxyzhosting[.]com and ziadverisontwo[.]com as actor-controlled: naming pattern match; WHOIS unavailable
 - puf.ps1/sync.ps1 payloads as Aspdkzb-family: size correlation; inner PE not extracted
 - Infrastructure attribution to ZeroTrace (72%): digital identity artifacts + 1 Tier 2 source; ZeroTrace components confirmed, broader campaign scope inferred
-- "Two-person operation" (Steffz + Ziad) hypothesis: naming pattern evidence
 
 ### LOW (Weak or circumstantial evidence)
 
 - Stefan Yosifov as real-world identity: single source (XMP metadata), no corroboration
 - ledno[.]net as actor-controlled domain: PTR function confirmed; direct C2 role unconfirmed
 - Raven RAT C2 IP as 185[.]49[.]126[.]140 (port 8777): inferred from infrastructure pattern; unconfirmed
+- "Two-person operation" (Steffz + Ziad) hypothesis: naming pattern evidence; an open possibility, not a finding
 
 ### INSUFFICIENT (Cannot assess with available evidence)
 

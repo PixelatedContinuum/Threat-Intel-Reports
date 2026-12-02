@@ -2474,7 +2474,7 @@
     - type: "domain"
       value: "evotoptan.com"
       context: null
-      confidence: "MODERATE"
+      confidence: "LOW"
       action: "MONITOR"
       fp_risk: "MEDIUM (Namecheap shared hosting hosts many unrelated sites, combine with kit landing-page URL pattern)"
     - type: "url"
@@ -3085,10 +3085,10 @@
   never_block_rows:
     - type: "ipv4"
       value: "46.36.217.3"
-      context: "Swept in on a shared panel title. A detailed host view severs it: different OS build, no SSH host-key overlap, and a simpler panel that is not the RAT panel. Suspicious infrastructure, but not demonstrably this operator."
+      context: "Swept in on a shared panel title. A detailed host view severs it: different OS build, no SSH host-key overlap, and a simpler panel that is not the RAT panel. I count no association with this operator."
     - type: "ipv4"
       value: "65.20.90.34"
-      context: "Reverse DNS shows a proxy/relay footprint unrelated to this operator, and its panel title differs from the one being tracked. Probable false positive."
+      context: "I found no qualifying link between it and this operator, and I do not count its reverse DNS or its panel title as evidence either way."
     - type: "domain"
       value: "aka1.hopto.org"
       context: "Prior-tenant passive-DNS residue on a recycled hosting IP. The provider recycles addresses; this predates the operator."
@@ -3106,10 +3106,10 @@
       context: "Legitimate geolocation service, heavily used by benign software. Only a co-signal when paired with an unrelated TLS SNI within seconds."
     - type: "domain"
       value: "stolotov.net"
-      context: "Swept in on a shared panel title. A detailed host view severs it: different OS build, no SSH host-key overlap, and a simpler panel that is not the RAT panel. Suspicious infrastructure, but not demonstrably this operator."
+      context: "Swept in on a shared panel title. A detailed host view severs it: different OS build, no SSH host-key overlap, and a simpler panel that is not the RAT panel. I count no association with this operator."
     - type: "domain"
       value: "stolotov.org"
-      context: "Swept in on a shared panel title. A detailed host view severs it: different OS build, no SSH host-key overlap, and a simpler panel that is not the RAT panel. Suspicious infrastructure, but not demonstrably this operator."
+      context: "Swept in on a shared panel title. A detailed host view severs it: different OS build, no SSH host-key overlap, and a simpler panel that is not the RAT panel. I count no association with this operator."
 "dual-rat-analysis.json":
   slug: "dual-rat-analysis"
   page_url: "/ioc-feeds/dual-rat-analysis/"
@@ -6086,8 +6086,8 @@
     - type: "ipv4"
       value: "91.108.241.156"
       context: null
-      confidence: "MODERATE"
-      action: "BLOCK"
+      confidence: "LOW"
+      action: "HUNT"
       fp_risk: null
     - type: "ipv4"
       value: "92.38.219.225"
@@ -6098,8 +6098,8 @@
     - type: "ipv4"
       value: "94.228.168.80"
       context: null
-      confidence: "MODERATE"
-      action: "BLOCK"
+      confidence: "LOW"
+      action: "HUNT"
       fp_risk: null
     - type: "domain"
       value: "00000xtrading.ru"
@@ -6236,7 +6236,7 @@
     - type: "domain"
       value: "divar-irantop.shop"
       context: null
-      confidence: "MODERATE"
+      confidence: "LOW"
       action: "HUNT"
       fp_risk: null
     - type: "domain"
@@ -6254,7 +6254,7 @@
     - type: "domain"
       value: "evotoptan.com"
       context: null
-      confidence: "MODERATE"
+      confidence: "LOW"
       action: "MONITOR"
       fp_risk: null
     - type: "domain"
@@ -6776,7 +6776,7 @@
   never_block_rows:
     - type: "domain"
       value: "fr.bastaniqifi.ir"
-      context: "Passive DNS (VirusTotal) shows an A record from this name to the case IP, TTL 300, last modified 2026-10-07, inside a set of country-labelled .ir hostnames that all point to different hosts and look like a VPN or proxy node fleet. A scan-history export scoped to the apex domain did not show the record, which neither confirms nor contradicts the passive-DNS result; Whether the workbench operator runs that fleet, rents a node in it or only shares an address with it is not established: LOW as a link to the operator. The directory on :8000 was first seen 2026-09-26. The record's first appearance is not known; its last-modified date is 7 October 2026. The address has had other tenants. Context only, do not block."
+      context: "Passive DNS (VirusTotal) shows an A record from this name to the case IP, TTL 300, last modified 2026-10-07, inside a set of country-labelled .ir hostnames that all point to different hosts and look like a VPN or proxy node fleet. A scan-history export scoped to the apex domain did not show the record, which neither confirms nor contradicts the passive-DNS result; Whether the workbench operator runs that fleet, rents a node in it or only shares an address with it is not established, and the record adds nothing to attribution. The directory on :8000 was first seen 2026-09-26. The record's first appearance is not known; its last-modified date is 7 October 2026. The address has had other tenants. Context only, do not block."
 "inv-2026-082-agent-platform-command-channel":
   slug: "inv-2026-082-agent-platform-command-channel"
   page_url: "/ioc-feeds/inv-2026-082-agent-platform-command-channel/"
@@ -12550,7 +12550,7 @@
       fp_risk: null
     - type: "sha256"
       value: "526bd8c749afe3d281da4e65ec38c96e55748227ed8193e9a20e458381c68278"
-      context: "ADKP downloader (~2.1MB obfuscated JS/VBS) on .181. LOW-MODERATE operator-attribution."
+      context: "mkaingbestchoiceforme[1].hta"
       confidence: "LOW"
       action: "MONITOR"
       fp_risk: null
@@ -12568,7 +12568,7 @@
       fp_risk: null
     - type: "sha256"
       value: "6a43ae28b6e6298b7b8f3a7a2afabfc260af20563591a416ab5a04865b5799c5"
-      context: "HTA dropper on .181 (1/1 VT scan). LOW-MODERATE operator-attribution."
+      context: "HTA dropper on .181 (1/1 VT scan). Co-located only, not attributed to this operator."
       confidence: "LOW"
       action: "MONITOR"
       fp_risk: null
@@ -12652,7 +12652,7 @@
       fp_risk: null
     - type: "sha256"
       value: "c0323da18895064aa7b5097885d2e71457e5928bc4ae00f367a28bd40859a7f0"
-      context: "Alien InfoStealer via CVE-2017-0199 on .181. LOW-MODERATE operator-attribution."
+      context: "LGT81941.xls"
       confidence: "LOW"
       action: "MONITOR"
       fp_risk: null
@@ -12802,7 +12802,7 @@
       fp_risk: null
     - type: "filename"
       value: "goodpeopleswellmeans.hta"
-      context: "HTA dropper on .181 (1/1 VT scan). LOW-MODERATE operator-attribution."
+      context: "HTA dropper on .181 (1/1 VT scan). Co-located only, not attributed to this operator."
       confidence: "LOW"
       action: "MONITOR"
       fp_risk: null
@@ -12826,7 +12826,7 @@
       fp_risk: null
     - type: "filename"
       value: "lgt81941.xls"
-      context: "Alien InfoStealer via CVE-2017-0199 on .181. LOW-MODERATE operator-attribution."
+      context: null
       confidence: "LOW"
       action: "MONITOR"
       fp_risk: null
@@ -12904,7 +12904,7 @@
       fp_risk: null
     - type: "filename"
       value: "mkaingbestchoiceforme[1].hta"
-      context: "ADKP downloader (~2.1MB obfuscated JS/VBS) on .181. LOW-MODERATE operator-attribution."
+      context: null
       confidence: "LOW"
       action: "MONITOR"
       fp_risk: null
@@ -16145,7 +16145,7 @@
     - type: "domain"
       value: "evotoptan.com"
       context: null
-      confidence: "MODERATE"
+      confidence: "LOW"
       action: "MONITOR"
       fp_risk: null
     - type: "domain"

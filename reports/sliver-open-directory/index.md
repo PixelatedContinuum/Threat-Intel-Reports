@@ -1,6 +1,10 @@
 ---
 title: "Open Directory Exposure: Sliver with ScareCrow Loader (45.94.31.220)"
 date: '2026-03-01'
+last_updated: '2026-12-02'
+revisions:
+  - date: '2026-12-02'
+    note: "I recalibrated the cybercrime threat-category confidence in the summary, the threat actor assessment and the confidence summary from HIGH 80 percent to MODERATE 75 percent: where the toolkit was hosted and which dynamic-DNS service it used no longer count as evidence, and the competing-hypothesis shares are rebalanced. The distinct-actor judgment is set to 70 percent to sit inside the MODERATE band."
 detection_page: /hunting-detections/sliver-open-directory-detections/
 ioc_feed: /ioc-feeds/sliver-open-directory/
 detection_sections:
@@ -27,7 +31,7 @@ stix_bundle: /stix/sliver-open-directory.json
 ---
 
 **Campaign Identifier:** WebServer-Compromise-Kit-45[.]94[.]31[.]220<br>
-**Last Updated:** March 1, 2026<br>
+**Last Updated:** December 2, 2026<br>
 **Threat Level:** MEDIUM
 
 > **Risk vs. Campaign Threat Level:** The toolkit analyzed in this report scores **7.8/10 (HIGH)** based on its evasion depth, C2 resilience, and post-compromise capability. However, the overall campaign threat level is rated **MEDIUM** because the C2 infrastructure was offline at analysis time, no confirmed victims were identified, and the single-server architecture represents a significant operational fragility. If the infrastructure is re-established, the threat level should be reassessed to HIGH.
@@ -40,7 +44,7 @@ stix_bundle: /stix/sliver-open-directory.json
 
 An exposed open directory at `45[.]94[.]31[.]220`, hosted on bulletproof infrastructure operated by 1337 Services GmbH (AS210558), yielded a complete attacker build workspace containing 270 files, 69 subdirectories, and 144 MB of offensive tooling. The workspace includes a fully operational Sliver C2 implant wrapped in a ScareCrow loader with 15 layered EDR evasion techniques, custom source code for five evasion modules, a fraudulent VMware code-signing certificate with its unencrypted private key, and a Sliver beacon generation command revealing complete C2 configuration. The toolkit was built on 2026-02-14 at 15:01 UTC and discovered approximately 6.75 hours later, likely before successful victim deployment.
 
-I categorize this as cybercrime at HIGH confidence, 80 percent, and designate the operator **<a href="/actors/UTA-2026-001/">UTA-2026-001</a>** *(an internal tracking label used by The Hunters Ledger, see Section 6)*.
+I categorize this as cybercrime at MODERATE confidence, around 75 percent, on the behaviour of the toolkit and not on where it was hosted or which dynamic-DNS service it used, and designate the operator **<a href="/actors/UTA-2026-001/">UTA-2026-001</a>** *(an internal tracking label used by The Hunters Ledger, see Section 6)*.
 
 **Threat Level:** MEDIUM, C2 infrastructure offline at analysis time; no confirmed victims; automated build pipeline means functionally equivalent beacons can be regenerated in approximately 8 minutes.
 The intelligence here is descriptive, covering what was built, and explanatory, covering how the evasion works. Anticipatory intelligence is a documented gap, because actual victim deployment and targeting remain unconfirmed.
@@ -795,7 +799,7 @@ What was exposed is 270 files across 69 subdirectories, totaling 144 MB. That in
 
 > **Note on UTA identifiers:** "UTA" stands for Unattributed Threat Actor. <a href="/actors/UTA-2026-001/">UTA-2026-001</a> is a tracking label The Hunters Ledger assigns to an actor I have observed but cannot yet link to a publicly named threat group. Other vendors and feeds will not use this label; it is specific to this publication. If later evidence ties the activity to a named actor, I will retire the label and update the report.
 
-The threat actor is unknown, and I designate them **<a href="/actors/UTA-2026-001/">UTA-2026-001</a>**. I hold the distinct-actor judgment at MODERATE, 68 percent, and named attribution stays INSUFFICIENT, because research found no infrastructure overlap with any known named campaign.
+The threat actor is unknown, and I designate them **<a href="/actors/UTA-2026-001/">UTA-2026-001</a>**. I hold the distinct-actor judgment at MODERATE, 70 percent, and named attribution stays INSUFFICIENT, because research found no infrastructure overlap with any known named campaign.
 
 
 
@@ -828,16 +832,14 @@ Confidence: INSUFFICIENT for named attribution
 
 Gate 2 is the B2 Admiralty threshold, and it passes. Source reliability is B, first-hand analysis of recovered attacker artifacts, and claim credibility is 2, with evidence consistent across build.log, source code, dynamic analysis, the certificate, and the directory listing. Combined that is B2, so both gates pass.
 
-### Threat Category: Cybercrime (HIGH: 80%)
+### Threat Category: Cybercrime (MODERATE: 75%)
 
-The toolchain characteristics, infrastructure choices, and operational behaviors are most consistent with a cybercrime operation, likely an access broker or post-access monetization model:
+The toolchain and operational behaviour are most consistent with a cybercrime operation, likely an access broker or post-access monetization model, at MODERATE confidence; the hosting provider and the dynamic-DNS service say nothing about who the operator is:
 
 
 | Indicator                          | Assessment                                                                                                             |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | Sliver C2 (open-source)            | Commodity C2 widely used by cybercrime operators; consistent with post-Operation Morpheus migration from Cobalt Strike |
-| 1337 Services GmbH / AS210558      | Standard bulletproof hosting choice for cybercrime infrastructure                                                      |
-| DuckDNS backup domain              | Free, anonymous, cybercrime OPSEC tier, not APT infrastructure                                                        |
 | 2027 killswitch                    | Planned multi-year campaign consistent with ransomware affiliate or access broker                                      |
 | stager.ps1 skill gap               | Basic delivery against custom-built payload, consistent with access broker supplying stages to a toolkit builder     |
 | No targeting indicators            | No victim sector, geography, or specific target evidence in artifacts                                                  |
@@ -849,8 +851,8 @@ The toolchain characteristics, infrastructure choices, and operational behaviors
 
 | Hypothesis                                       | Likelihood     |
 | ------------------------------------------------ | -------------- |
-| H1: Cybercrime (access broker / initial access)  | HIGH (80%)     |
-| H2: Financially motivated skilled criminal | MODERATE (15%) |
+| H1: Cybercrime (access broker / initial access)  | MODERATE (75%) |
+| H2: Financially motivated skilled criminal | MODERATE (20%) |
 | H3: State-sponsored / APT using commodity tools  | LOW (5%)       |
 
 
@@ -1073,11 +1075,11 @@ This report already carries confidence labels through Sections 3, 6, 7, and 9. I
 
 **DEFINITE**: the active injection mode is process hollowing, confirmed by the XZ config header mode byte and by dynamic analysis. Of the 26 techniques in the Section 7 ATT&CK mapping, 18 carry this label, including the code-signing certificate infrastructure, the PowerShell stager, native syscalls via SysWhispers3, parent-PID spoofing, masquerading as a signed VMware binary, software packing and stripped symbols, the AES-encrypted Donut instance, the anti-VM and anti-sandbox checks, and the ingress tool transfer from the build server.
 
-**HIGH**: the threat category, cybercrime, most likely an access broker or post-access monetization operation, which I hold at 80 percent. Attacker control of `mailuxe[.]net`, based on its co-location with the bulletproof VPS build server and its explicit reference in the recovered build log. That `Excel.exe` shares the same payload core as `OneDriveSync.exe`, which I hold at 90 percent, based on an identical roughly 33 MB file size and matching build date, though the hash itself was not recovered. Three of the Section 7 ATT&CK rows carry this label: PEB command-line masquerading, and the two C2 techniques, web protocols and mutual TLS.
+**HIGH**: Attacker control of `mailuxe[.]net`, based on its explicit reference in the recovered build log. That `Excel.exe` shares the same payload core as `OneDriveSync.exe`, which I hold at 90 percent, based on an identical roughly 33 MB file size and matching build date, though the hash itself was not recovered. Three of the Section 7 ATT&CK rows carry this label: PEB command-line masquerading, and the two C2 techniques, web protocols and mutual TLS.
 
-**MODERATE**: the `sihost.exe` process-hollowing target, which I hold at 75 percent from the build log alone, not confirmed in live analysis. The Sliver teamserver listener location, which I hold at 70 percent, since the actual C2 may sit on separate infrastructure if `mailuxe[.]net` resolves elsewhere. My judgment that this is a single, distinct threat actor rather than multiple operators sharing the same toolchain, which I hold at 68 percent. Five of the Section 7 ATT&CK rows carry this label, covering user execution of the lure file, process ghosting, module stomping, indicator removal via delayed file deletion, and process discovery ahead of PID spoofing.
+**MODERATE**: the threat category, cybercrime, most likely an access broker or post-access monetization operation, which I hold at 75 percent. The `sihost.exe` process-hollowing target, which I hold at 75 percent from the build log alone, not confirmed in live analysis. The Sliver teamserver listener location, which I hold at 70 percent, since the actual C2 may sit on separate infrastructure if `mailuxe[.]net` resolves elsewhere. My judgment that this is a single, distinct threat actor rather than multiple operators sharing the same toolchain, which I hold at 70 percent. Five of the Section 7 ATT&CK rows carry this label, covering user execution of the lure file, process ghosting, module stomping, indicator removal via delayed file deletion, and process discovery ahead of PID spoofing.
 
-**LOW**: the competing hypothesis that this is a state-sponsored operator using commodity tools as cover, which I hold at 5 percent against the 80 percent I give the cybercrime hypothesis and the 15 percent I give a skilled individual criminal.
+**LOW**: the competing hypothesis that this is a state-sponsored operator using commodity tools as cover, which I hold at 5 percent against the 75 percent I give the cybercrime hypothesis and the 20 percent I give a skilled individual criminal.
 
 **INSUFFICIENT**: named attribution to a known threat group. Research found no infrastructure overlap with any previously reported campaign, `mailuxe[.]net` carries no prior malicious history, the hosting provider serves thousands of unrelated domains, and the build-pipeline fingerprint (ScareCrow, Donut, SysWhispers3) is consistent with multiple independent operators using the same public tools. That is why I designate the operator **<a href="/actors/UTA-2026-001/">UTA-2026-001</a>** rather than name an actor.
 

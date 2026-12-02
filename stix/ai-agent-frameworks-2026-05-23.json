@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--952c7e01-bc1c-4b7c-973d-fb36da25cd4d",
+    "id": "bundle--99247f3f-1f5c-4f6c-ba65-baa2b23a4a31",
     "objects": [
         {
             "type": "identity",
@@ -304,9 +304,9 @@
             "id": "indicator--215711cc-f340-5ebb-9104-905e26c66de9",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-12-01T18:22:21.427748Z",
-            "modified": "2026-12-01T18:22:21.427748Z",
+            "modified": "2026-12-02T12:34:43.722672Z",
             "name": "ipv4: 5.230.201.54",
-            "description": "Sliver-derivative C2 platform; Netherlands (RIPE NCC), AS200051 'Rizki Abdul Azis'; v30-v39 loader iterations in 1 day; staging/learning phase (empty Sliver DB)",
+            "description": "Sliver-derivative C2 platform; Netherlands (RIPE NCC), AS200051; v30-v39 loader iterations in 1 day; staging/learning phase (empty Sliver DB)",
             "indicator_types": [
                 "malicious-activity"
             ],

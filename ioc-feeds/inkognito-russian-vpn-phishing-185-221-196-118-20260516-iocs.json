@@ -93,22 +93,22 @@
         "asn": "AS210644",
         "asn_owner": "Aeza International Ltd (AU listing)",
         "country": "AU",
-        "purpose": "Brief origin for divar-irantop.shop (Jan 2024). Aeza Intl ASN co-residency with operator back-office IP.",
+        "purpose": "Brief origin for divar-irantop.shop (Jan 2024). Shared Aeza hosting only, which counts zero as a link to the operator; the divar-irantop.shop linkage is held at INSUFFICIENT.",
         "first_seen": "2024-01-16",
         "last_seen": "2024-01-30",
-        "confidence": "MODERATE",
-        "action": "BLOCK"
+        "confidence": "LOW",
+        "action": "HUNT"
       },
       {
         "value": "94.228.168.80",
         "asn": "AS210644",
         "asn_owner": "Aeza International Ltd (DE listing)",
         "country": "DE",
-        "purpose": "Brief origin for divar-irantop.shop (Jan 2024). Aeza Intl ASN co-residency.",
+        "purpose": "Brief origin for divar-irantop.shop (Jan 2024). Shared Aeza hosting only, which counts zero as a link to the operator; the divar-irantop.shop linkage is held at INSUFFICIENT.",
         "first_seen": "2024-01-16",
         "last_seen": "2024-01-30",
-        "confidence": "MODERATE",
-        "action": "BLOCK"
+        "confidence": "LOW",
+        "action": "HUNT"
       },
       {
         "value": "92.38.219.225",
@@ -303,7 +303,7 @@
       },
       {
         "value": "bigass.monster",
-        "purpose": "VPN brand front (drop-caught by operator mid-2024; re-registered DYNADOT 2025-10-21 after brief lapse). 16 subdomains including swe, 2spb, msk, ger, hel, spb, full Russia + Nordics + DACH VPN node coverage.",
+        "purpose": "VPN brand front (drop-caught mid-2024, operator control not established; re-registered DYNADOT 2025-10-21 after brief lapse). 16 subdomains including swe, 2spb, msk, ger, hel, spb, full Russia + Nordics + DACH VPN node coverage.",
         "first_seen": "2024-07-09",
         "confidence": "MODERATE",
         "action": "BLOCK",
@@ -317,10 +317,10 @@
       },
       {
         "value": "divar-irantop.shop",
-        "purpose": "Possible Iranian-targeted Divar phishing (Divar = Iran's largest classifieds platform, analogous to Sahibinden in Turkey). Brief origin on AS210644 Aeza Intl (Jan 2024); Cloudflare-fronted before/after. Domain expired 2024-12-02.",
+        "purpose": "Possible Iranian-targeted Divar phishing (Divar = Iran's largest classifieds platform, analogous to Sahibinden in Turkey). Brief origin on AS210644 Aeza Intl (Jan 2024); Cloudflare-fronted before/after. Domain expired 2024-12-02. Candidate domain only: the sole connection to the operator is a brief Aeza co-residency, which counts zero, so I hold the linkage at INSUFFICIENT.",
         "first_seen": "2023-10-10",
         "last_seen": "2024-12-02",
-        "confidence": "MODERATE",
+        "confidence": "LOW",
         "status": "available_for_registration",
         "last_verified": "2026-08-22",
         "status_note": "Registration confirmed available on 2026-08-22 (RDAP; the registry returned no record and the per-TLD control in the same run resolved, so this is an answer rather than a gap). Downgraded from BLOCK because this feed is auto-ingested: an available name can be registered by anyone, and blocking it would then hit whoever picks it up. Retained for historical and hunting context. Established from registration status, not from DNS resolution, which cannot tell an expired name from a parked one.",
@@ -366,9 +366,9 @@
       },
       {
         "value": "evotoptan.com",
-        "purpose": "Briefly hit 79.137.192.3 for 22 minutes on 2026-03-31. Bridge IOC between Cluster A and Cluster B at MODERATE confidence, 22-min stay is consistent with config testing, accidental pointer, or deliberate panel import.",
+        "purpose": "Briefly hit 79.137.192.3 for 22 minutes on 2026-03-31. Monitor-only, hunt, not block. Not counted as a link between Cluster A and Cluster B (I hold the link at INSUFFICIENT): the 22-minute stay is consistent with config testing, accidental pointer, or deliberate panel import.",
         "first_seen": "2026-03-30",
-        "confidence": "MODERATE",
+        "confidence": "LOW",
         "action": "MONITOR"
       },
       {
@@ -485,8 +485,8 @@
     ],
     "whois_patterns": {
       "soa_email_pattern_eu_burn_domains": "admin@<domain>.eu",
-      "context": "Operator's WHOIS fingerprint for self-managed .eu BEC burn domains (vetcorbeanca.eu, vagtec.eu, petkovalegal.eu). Pivotable via DomainTools 'Reverse SOA email' to find other operator .eu domains. Caveat: also a side-effect of self-served NS setup, useful behavioral fingerprint but not unique to this operator.",
-      "confidence": "HIGH"
+      "context": "A WHOIS search convention for this operator's self-managed .eu BEC burn domains (vetcorbeanca.eu, vagtec.eu, petkovalegal.eu), unmeasured, so context and not a counted link. Pivotable via DomainTools 'Reverse SOA email' to look for other .eu domains. Caveat: also a side-effect of self-served NS setup and not shown to be unique to this operator.",
+      "confidence": "LOW"
     },
     "deployment_pipeline_indicators": [
       "11-minute domain-registration-to-fully-operational-live-deployment window (inkconnect.ru, 2026-04-17): DNS templates + Let's Encrypt automation + Cloudflare integration + Timeweb hosting all pre-prepared",
@@ -560,7 +560,7 @@
     ],
     "HOSTINGER": [
       "a-loader.site",
-      "divar-irantop.shop (MODERATE confidence)"
+      "divar-irantop.shop (candidate only, linkage INSUFFICIENT)"
     ],
     "Namecheap": [
       "vetcorbeanca.eu",

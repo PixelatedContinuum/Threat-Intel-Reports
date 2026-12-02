@@ -270,8 +270,8 @@
   "hunt_only_never_block": [
     {
       "value": "fr.bastaniqifi.ir",
-      "role": "unverified tie (neither shown nor excluded)",
-      "context": "Passive DNS (VirusTotal) shows an A record from this name to the case IP, TTL 300, last modified 2026-10-07, inside a set of country-labelled .ir hostnames that all point to different hosts and look like a VPN or proxy node fleet. A scan-history export scoped to the apex domain did not show the record, which neither confirms nor contradicts the passive-DNS result; Whether the workbench operator runs that fleet, rents a node in it or only shares an address with it is not established: LOW as a link to the operator. The directory on :8000 was first seen 2026-09-26. The record's first appearance is not known; its last-modified date is 7 October 2026. The address has had other tenants. Context only, do not block.",
+      "role": "record exists; link to the operator not established",
+      "context": "Passive DNS (VirusTotal) shows an A record from this name to the case IP, TTL 300, last modified 2026-10-07, inside a set of country-labelled .ir hostnames that all point to different hosts and look like a VPN or proxy node fleet. A scan-history export scoped to the apex domain did not show the record, which neither confirms nor contradicts the passive-DNS result; Whether the workbench operator runs that fleet, rents a node in it or only shares an address with it is not established, and the record adds nothing to attribution. The directory on :8000 was first seen 2026-09-26. The record's first appearance is not known; its last-modified date is 7 October 2026. The address has had other tenants. Context only, do not block.",
       "confidence": "LOW",
       "false_positive_note": "Possible third-party service. Never block on this alone",
       "source": "Passive DNS (VirusTotal) and a scan-history export, as described in the context"

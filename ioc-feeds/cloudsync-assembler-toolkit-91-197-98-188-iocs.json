@@ -417,15 +417,15 @@
         "stolotov.org",
         "stolotov.net"
       ],
-      "reason": "Swept in on a shared panel title. A detailed host view severs it: different OS build, no SSH host-key overlap, and a simpler panel that is not the RAT panel. Suspicious infrastructure, but not demonstrably this operator.",
-      "confidence": "LOW association",
+      "reason": "Swept in on a shared panel title. A detailed host view severs it: different OS build, no SSH host-key overlap, and a simpler panel that is not the RAT panel. I count no association with this operator.",
+      "confidence": "no association",
       "category": "investigated and excluded, not operator infrastructure",
       "context": "Candidate infrastructure assessed during this investigation and RULED OUT as operator-controlled. Published so other researchers do not re-chase the same dead ends. These are NOT indicators of compromise and must not be blocked or alerted on."
     },
     {
       "indicator": "65.20.90.34",
-      "reason": "Reverse DNS shows a proxy/relay footprint unrelated to this operator, and its panel title differs from the one being tracked. Probable false positive.",
-      "confidence": "LOW",
+      "reason": "I found no qualifying link between it and this operator, and I do not count its reverse DNS or its panel title as evidence either way.",
+      "confidence": "no association",
       "category": "investigated and excluded, not operator infrastructure",
       "context": "Candidate infrastructure assessed during this investigation and RULED OUT as operator-controlled. Published so other researchers do not re-chase the same dead ends. These are NOT indicators of compromise and must not be blocked or alerted on."
     },

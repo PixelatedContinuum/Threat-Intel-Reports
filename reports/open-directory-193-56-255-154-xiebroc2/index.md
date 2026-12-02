@@ -1,12 +1,16 @@
 ---
 title: "Open Directory at 193.56.255.154 — XiebroC2 v3.1 Go Implant and Covenant C2 Toolkit"
 date: '2026-04-03'
+last_updated: '2026-12-02'
+revisions:
+  - date: '2026-12-02'
+    note: "Recalibrated attribution in the summary and sections 6, 7 and 11: the second server at 92.60.75.103 is no longer linked to this operator (a Covenant default panel and an open directory are not an operator link), and UTA-2026-002 is held at MODERATE, about 70 percent, on two build-environment characteristics."
 layout: post
 permalink: /reports/open-directory-193-56-255-154-xiebroc2/
 thumbnail: /assets/images/cards/open-directory-193-56-255-154-xiebroc2.png
 hide: true
 category: "C2 Framework"
-description: "An open directory at 193.56.255.154 exposed a multi-framework C2 toolkit (XiebroC2 v3.1 Go implant and two Covenant stager builds) with infrastructure pivoting identifying a probable second operator server at 92.60.75.103 serving a novel undocumented beacon."
+description: "An open directory at 193.56.255.154 exposed a multi-framework C2 toolkit (XiebroC2 v3.1 Go implant and two Covenant stager builds) with infrastructure pivoting finding a second open directory at 92.60.75.103 serving a novel undocumented beacon, which I do not link to the same operator."
 detection_page: /hunting-detections/open-directory-193-56-255-154-xiebroc2-detections/
 ioc_feed: /ioc-feeds/opendirectory-193-56-255-154-20260403/
 detection_sections:
@@ -20,7 +24,7 @@ ioc_highlights:
   - value: "193[.]56[.]255[.]154"
     note: "Primary C2 and staging server"
   - value: "92[.]60[.]75[.]103"
-    note: "Secondary server: MODERATE same-operator"
+    note: "Second open directory: not linked to this operator"
   - value: "3aa45ceff7070ae6d183c5aa5f0d771a79c7cf37fe21a3906df976bee497bf20"
     note: "GruntHTTP.exe: Covenant stager Build 1"
   - value: "cff2d990f0988e9c90f77d0a62c72ca8e9bf567f0c143fdc3a914dce65edec98"
@@ -29,7 +33,7 @@ stix_bundle: /stix/open-directory-193-56-255-154-xiebroc2.json
 ---
 
 **Campaign Identifier:** OpenDirectory-XiebroC2-Covenant-193[.]56[.]255[.]154<br>
-**Last Updated:** April 3, 2026<br>
+**Last Updated:** December 2, 2026<br>
 **Threat Level:** HIGH
 
 ---
@@ -38,7 +42,7 @@ stix_bundle: /stix/open-directory-193-56-255-154-xiebroc2.json
 {: .hl-tier-1}
 {: .hl-tab-overview}
 
-An open directory at `193[.]56[.]255[.]154` (AS9009 / M247, Singapore) exposed a complete multi-framework C2 toolkit, three distinct attack payloads publicly accessible on a Windows Server 2025 VPS. XiebroC2 v3.1 (Go implant, 36 post-exploitation commands, TCP port 4444) and two Covenant GruntStager builds (HTTP on port 443) both call back to the same server, giving the operator redundant access that survives single-vector blocking. Infrastructure pivoting identified a probable second server at `92[.]60[.]75[.]103` (MODERATE confidence, see Section 7) hosting a novel undocumented DLL beacon. The operator is tracked as <a href="/actors/UTA-2026-002/">UTA-2026-002</a> *(an internal tracking label used by The Hunters Ledger, see Section 6)* at MODERATE confidence (72%); seven simultaneous OPSEC failures rule out sophisticated nation-state involvement.
+An open directory at `193[.]56[.]255[.]154` (AS9009 / M247, Singapore) exposed a complete multi-framework C2 toolkit, three distinct attack payloads publicly accessible on a Windows Server 2025 VPS. XiebroC2 v3.1 (Go implant, 36 post-exploitation commands, TCP port 4444) and two Covenant GruntStager builds (HTTP on port 443) both call back to the same server, giving the operator redundant access that survives single-vector blocking. Infrastructure pivoting found a second open directory at `92[.]60[.]75[.]103` hosting a novel undocumented DLL beacon, which I do not link to this operator (see Section 7). The operator is tracked as <a href="/actors/UTA-2026-002/">UTA-2026-002</a> *(an internal tracking label used by The Hunters Ledger, see Section 6)* at MODERATE confidence, about 70 percent, on two build-environment characteristics; seven simultaneous OPSEC failures rule out sophisticated nation-state involvement.
 
 The hardcoded AES-128-ECB key `QWERt_CSDMAHUATW` lets defenders decrypt any captured XiebroC2 traffic offline. The shared Covenant session token `75db-99b1-25fe4e9afbe58696-320bea73` appears in every HTTP POST from either stager build. One network rule catches both delivery methods. Technical depth and detection coverage follow in Sections 4-9.
 
@@ -179,7 +183,7 @@ Confirmed exposure to this infrastructure warrants consulting an incident respon
 {: .hl-tier-2}
 {: .hl-tab-chain}
 
-The open directory at `193[.]56[.]255[.]154:80` (port 80, served by Python SimpleHTTP 0.6) exposed three files to any visitor. A fourth artifact, `s.d`, was recovered during infrastructure pivoting from a second open directory at `92[.]60[.]75[.]103` (assessed MODERATE confidence same operator, see Section 7):
+The open directory at `193[.]56[.]255[.]154:80` (port 80, served by Python SimpleHTTP 0.6) exposed three files to any visitor. A fourth artifact, `s.d`, was recovered during infrastructure pivoting from a second open directory at `92[.]60[.]75[.]103` (I do not link that server to this operator, see Section 7):
 
 <figure style="text-align: center; margin: 2em 0;">
   <img loading="lazy" src="{{ "/assets/images/open-directory-193-56-255-154-xiebroc2/open-directory-listing.png" | relative_url }}" alt="Attack Capture File Manager view of the open directory at 193[.]56[.]255[.]154, showing three payload files: GruntHTTP.exe (Covenant), GruntHTTP.ps1 (fileless loader), and main.exe (XiebroC2 implant)">
@@ -788,7 +792,7 @@ $bytes = [N]ew-Object IO.Compression.DeflateStream(
 ```
 Threat Actor:       Unknown (UTA-2026-002)
 Named Actor:        INSUFFICIENT (<50% confidence) — no named actor attribution supportable
-UTA Tracking:       MODERATE confidence (72%)
+UTA Tracking:       MODERATE confidence (about 70 percent)
 ```
 
 **Attribution to any named threat group (including APT28, APT41, or any Chinese-nexus actor) is not supportable with the available evidence.** Three independent lines of analysis converge on this conclusion:
@@ -803,13 +807,13 @@ UTA Tracking:       MODERATE confidence (72%)
 {: .hl-tier-2}
 {: .hl-tab-attribution}
 
-Despite insufficient evidence for named actor attribution, the available evidence supports characterizing a distinct, trackable operator. Three distinctive characteristics were identified (minimum 2 technical required):
+Despite insufficient evidence for named actor attribution, the available evidence supports characterizing a distinct, trackable operator. Two distinctive characteristics were identified, both technical (minimum 2 technical required). I do not count the shared exposed-panel pattern across two servers as a third, because it is a framework default plus a common habit:
 
 The first characteristic is technical, GBK-to-UTF8 charset conversion hardcoded in **all** XiebroC2 shell command handlers. That is a runtime artifact of the operator's Windows system locale being set to Chinese-language character sets, GBK being Windows code page 936, Simplified Chinese. It is not framework default behavior in the XiebroC2 source, so it reflects the operator's own build environment.
 
 The second characteristic is also technical, the operator compile path `C:/Users/admin/Desktop/code/XiebroC2-3.1/` embedded in the XiebroC2 binary's pclntab symbol table, combined with the campaign tag `"vps"` hardcoded in the binary. Both are direct artifacts of the operator's build process, including their username, `admin`, and their deliberate choice of infrastructure label.
 
-The third characteristic is infrastructural, a shared OPSEC failure pattern across two VPS servers, `193[.]56[.]255[.]154` (AS9009/M247 Singapore) and `92[.]60[.]75[.]103` (AS49791/Newserverlife Kazakhstan), inside the same two-week window across March and April 2026. Both expose a Covenant admin panel publicly on port 7443, serve payloads from an open staging directory, and carry a custom tool with embedded development artifacts, the XiebroC2 compile path on one and the Hermes DLL PDB path on the other. The developer username `iamem` from that PDB path (`C:\Users\iamem\source\repos\Hermes\x64\Release\Hermes.pdb`) is a candidate persistent operator identifier.
+I do not link `92[.]60[.]75[.]103` (AS49791/Newserverlife Kazakhstan) to this operator. Both it and `193[.]56[.]255[.]154` (AS9009/M247 Singapore) expose a default Covenant panel on port 7443 and an open staging directory in the same two weeks across March and April 2026, but a framework default marks Covenant users, not one operator, and I have not measured how common the exposure habit is. The build artifacts on the two servers differ: the XiebroC2 compile path on one and the Hermes DLL PDB path on the other. The developer username `iamem` from that PDB path (`C:\Users\iamem\source\repos\Hermes\x64\Release\Hermes.pdb`) is a candidate identifier for whoever built that DLL, and I do not tie it to this operator.
 
 ## 6.3 Why Named Actor Attribution is Rejected
 {: .hl-tier-2}
@@ -830,7 +834,7 @@ GBK encoding and XiebroC2's Chinese-language origin are consistent with a Chines
 - Desktop/admin-username build environment consistent with an individual or very small team
 - PoC DLL on the same VPS indicates active testing and tool development
 - Seven simultaneous OPSEC failures are inconsistent with professional operational security discipline
-- Custom Hermes DLL development (if the same-operator hypothesis for 92[.]60[.]75[.]103 is confirmed) suggests capability above purely commodity tool-reusing crimeware
+- Custom Hermes DLL development (if the operator of 92[.]60[.]75[.]103 were this one, which I have not established) suggests capability above purely commodity tool-reusing crimeware
 
 **Infrastructure note on operator sophistication:** The exposure of SMB (port 445), RPC (port 135), WinRM (ports 5985 and 47001), NetBIOS (port 139), and the Covenant admin panel (port 7443) to the public internet is consistent with a default Windows Server 2025 installation that was not hardened after provisioning. Most operators at any sophistication level close these ports. This pattern supports the assessment of an individual or small team with limited operational security maturity.
 
@@ -854,20 +858,20 @@ GBK encoding and XiebroC2's Chinese-language origin are consistent with a Chines
 {: .hl-tier-2}
 {: .hl-tab-timeline}
 
-> **Analyst note:** Starting from a single IP address, the investigation used the malware's own C2 framework fingerprint to search for related servers. This section explains the pivot chain, how four candidate IPs were identified, and why only one was elevated to likely same-operator status.
+> **Analyst note:** Starting from a single IP address, the investigation used the malware's own C2 framework fingerprint to search for related servers. This section explains the pivot chain, how four candidate IPs were identified, and why I do not link any of them to this operator.
 
 Analysis began with `193[.]56[.]255[.]154` identified from the malware's hardcoded configuration. The primary pivot indicator was the Covenant C2 admin panel fingerprint: a self-signed TLS certificate with `CN=Covenant` on port 7443, a default left in place by the operator. An infrastructure query ([Hunt.io](https://hunt.io/), queried 2026-04-02) searching for other IPs serving this fingerprint in the same timeframe returned four results:
 
 | IP | ASN / Hosting | Covenant Port | Open Directory | Custom Tooling | Assessment |
 |---|---|---|---|---|---|
 | **193[.]56[.]255[.]154** | AS9009 / M247, Singapore | 443 + 7443 | Yes (Python SimpleHTTP, Windows) | XiebroC2 implant, Covenant stagers | **Primary, this investigation** |
-| **92[.]60[.]75[.]103** | AS49791 / Newserverlife, Kazakhstan | 7443 | **Yes (Apache/Ubuntu)** | **Hermes DLL (novel, 0 VT detections)** | **MODERATE, probable same operator** |
+| **92[.]60[.]75[.]103** | AS49791 / Newserverlife, Kazakhstan | 7443 | **Yes (Apache/Ubuntu)** | **Hermes DLL (novel, 0 VT detections)** | **Not linked: no qualifying overlap** |
 | 68[.]183[.]21[.]171 | AS14061 / DigitalOcean, United States | 7443 | No | None observed | LOW, likely unrelated operator |
 | 77[.]237[.]245[.]173 | AS51167 / Contabo, France/Germany | 7443 | No | None observed | LOW, likely unrelated operator |
 
 `68[.]183[.]21[.]171` and `77[.]237[.]245[.]173` were assessed as unrelated: Covenant on port 7443 is a framework default and alone is insufficient to cluster operators. Neither server had an open staging directory and neither served custom tooling, the two indicators that distinguish the primary operator's pattern.
 
-`92[.]60[.]75[.]103` was elevated to MODERATE confidence because it matched the primary server's specific OPSEC failure profile: Covenant admin panel publicly exposed, an open staging directory serving a novel custom DLL (`s.d` / Hermes), and unstripped developer artifacts embedded in the tool (PDB path `C:\Users\iamem\source\repos\Hermes\x64\Release\Hermes.pdb`). This three-indicator combination occurring across two separate VPS servers within a two-week window exceeds reasonable coincidence. Confidence remains MODERATE rather than HIGH because no cryptographic or certificate-level confirmation links the two servers, different hosting providers, different operating systems (Windows vs. Ubuntu), and no malware payload observed calling back to both IPs.
+I do not link `92[.]60[.]75[.]103` to this operator. Both servers expose a default Covenant panel and an open staging directory in the same two weeks, but a framework default marks Covenant users, not one operator, and I have not measured how common the exposure habit is. The second server serves a novel custom DLL (`s.d` / Hermes) with an embedded PDB path (`C:\Users\iamem\source\repos\Hermes\x64\Release\Hermes.pdb`), while the primary server's build artifact is the XiebroC2 compile path, so the build artifacts differ. No cryptographic or certificate-level confirmation links the two servers, the operating systems differ (Windows vs. Ubuntu), and no malware payload observed calls back to both IPs. The link is not established.
 
 A secondary pivot from the historical phishing activity on `193[.]56[.]255[.]154` identified the domain `desjardinsverif[.]com` (a 2023 Canadian financial sector impersonation domain) in passive DNS. This domain was noted for follow-on investigation but produced no indicators linking 2023 phishing activity to the 2026 C2 operator.
 
@@ -940,11 +944,11 @@ A secondary pivot from the historical phishing activity on `193[.]56[.]255[.]154
 
 There is historical context on this IP. It hosted Canadian financial sector phishing, Desjardins and BMO impersonation domains, in 2023, confirmed by a Desjardins impersonation TLS certificate (SHA-1 `3a8c1f5edecf8c69df88d655d87dbc6d6decf258`) issued 2023-04-14. Whether the 2023 phishing operator and the 2026 C2 operator are the same entity stays unresolved. Passive DNS records show 27 total resolutions to this IP, including 13+ BMO and Desjardins phishing domains that expired through March 2026.
 
-## 7.2 Secondary Server: 92[.]60[.]75[.]103 (MODERATE confidence: same operator)
+## 7.2 Second Server: 92[.]60[.]75[.]103 (not linked to this operator)
 {: .hl-tier-2}
 {: .hl-tab-timeline}
 
-A second server (AS49791 / Newserverlife LLC, Kazakhstan) shows an identical operational pattern within the same two-week window:
+A second server (AS49791 / Newserverlife LLC, Kazakhstan) shows the same exposure pattern within the same two-week window, with different build artifacts:
 
 - Covenant C2 with admin panel publicly accessible on port 7443 (self-signed `CN=Covenant` certificate)
 - Open staging directory (Apache/2.4.52 Ubuntu) serving the Hermes DLL
@@ -954,7 +958,7 @@ A second server (AS49791 / Newserverlife LLC, Kazakhstan) shows an identical ope
 
 The Hermes DLL is a novel, undocumented WinInet-based HTTP beacon in pre-alpha state. The C2 address is hardcoded as `192.168.1.100` (RFC 1918 placeholder). It is not functional against a live server. A GitHub account at `github[.]com/Iamem` exists with 0 public repositories; this cannot be confirmed as the operator account without additional evidence.
 
-**Confidence assessment for same-operator hypothesis:** MODERATE. Two servers with identical OPSEC failure profiles in the same two-week window exceeds reasonable coincidence. Confidence would upgrade to HIGH if the Hermes DLL C2 address resolves to `193[.]56[.]255[.]154` or a related IP in a production deployment.
+**Assessment of the same-operator hypothesis:** not established. I do not link this server to the operator of `193[.]56[.]255[.]154`: a framework default marks Covenant users, not one operator, and I have not measured how common the exposure habit is. A link would need an artifact held by one operator, for example the Hermes DLL C2 address resolving to `193[.]56[.]255[.]154` or a related IP in a production deployment.
 
 ## 7.3 M247/AS9009 Hosting Context
 {: .hl-tier-2}
@@ -1294,8 +1298,7 @@ This section is a brief orientation for readers who need to understand what to a
 - ASN/geolocation for 193[.]56[.]255[.]154: AS9009/M247/Singapore (3 independent sources agree)
 
 ### MODERATE (Reasonable Evidence, Notable Gaps)
-- Same-operator hypothesis linking 193[.]56[.]255[.]154 and 92[.]60[.]75[.]103 (operational pattern match; no cryptographic or certificate-level confirmation)
-- <a href="/actors/UTA-2026-002/">UTA-2026-002</a> as a distinct trackable operator (72% confidence; three distinguishing characteristics identified)
+- <a href="/actors/UTA-2026-002/">UTA-2026-002</a> as a distinct trackable operator (about 70 percent, on two build-environment characteristics; the cross-server exposure pattern is not counted)
 - Operator profile: individual or very small team, Chinese-language environment, intermediate sophistication
 - SOCKS5 lateral movement risk (capability confirmed in code; no active session observed)
 
@@ -1305,6 +1308,7 @@ This section is a brief orientation for readers who need to understand what to a
 
 ### INSUFFICIENT (Cannot Assess)
 - Attribution to any named threat actor (APT28, APT41, or any other group)
+- Same-operator link between 193[.]56[.]255[.]154 and 92[.]60[.]75[.]103 (not established: a framework default plus an unmeasured exposure habit; the build artifacts differ)
 - Main.exe SHA256 hash (not captured in triage artifacts)
 - Full Grunt payload capabilities (stager only analyzed; full Grunt requires live server interaction)
 - Victim targeting profile (no victims identified in available evidence)

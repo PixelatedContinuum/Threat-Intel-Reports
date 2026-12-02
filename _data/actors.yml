@@ -64,12 +64,12 @@ actors:
   first_observed: 2026-02-28
   last_updated: 2026-03-01
   type: Sliver C2 operator with an automated ScareCrow, Donut and SysWhispers3 build pipeline
-  motivation: Cybercrime, assessed as access brokering or post-access monetisation (HIGH)
+  motivation: Cybercrime, assessed as access brokering or post-access monetisation (MODERATE)
   targeting:
     note: No victim or targeting evidence was recovered; the toolkit was captured before deployment.
   confidence:
     distinct_actor: MODERATE
-    distinct_actor_pct: 68
+    distinct_actor_pct: 70
     named_actor: INSUFFICIENT
   summary: An operator whose complete Sliver build workspace was exposed on bulletproof hosting hours
     after an automated pipeline finished. The build fingerprint, a fraudulent code-signing certificate
@@ -96,7 +96,7 @@ actors:
     - /reports/sliver-open-directory/
   related:
   - id: UTA-2026-007
-    relation: Shares a bulletproof hosting provider at the C2 layer only; assessed LOW and not a link.
+    relation: Shares only a bulletproof hosting provider at the C2 layer, which counts zero as a link; not linked.
 - id: UTA-2026-002
   status: active
   first_observed: 2026-04-03
@@ -107,10 +107,10 @@ actors:
     note: No victims identified; targeting could not be assessed.
   confidence:
     distinct_actor: MODERATE
-    distinct_actor_pct: 72
+    distinct_actor_pct: 70
     named_actor: INSUFFICIENT
-  summary: A multi-framework C2 toolkit exposed on one VPS, with a probable second operator server identified
-    by a matching pattern of OPSEC failures in the same two-week window. Build-path and character-set
+  summary: A multi-framework C2 toolkit exposed on one VPS. A second open directory at 92.60.75.103 turned
+    up during pivoting, but I do not link it to this operator. Build-path and character-set
     artifacts in the implant point to a Chinese-language operator environment, which the report is careful
     to separate from any named Chinese-nexus group.
   primary_host: 193.56.255.154
@@ -123,7 +123,7 @@ actors:
     context: developer username in a recovered PDB path
   - kind: infrastructure
     value: 92.60.75.103
-    context: probable second operator server
+    context: second open directory, not linked to this operator
   reports:
     primary:
     - /reports/open-directory-193-56-255-154-xiebroc2/
@@ -202,7 +202,7 @@ actors:
       rather than geographic focus.
   confidence:
     distinct_actor: MODERATE
-    distinct_actor_pct: 72
+    distinct_actor_pct: 70
     named_actor: INSUFFICIENT
   summary: An operator delivering a Chaos builder variant through a private batch-to-PowerShell crypter
     whose cross-layer key reuse, a cross-build mutex and a byte-identical UAC bypass stage form the tracking
@@ -302,8 +302,9 @@ actors:
     - /reports/opendirectory-62-60-237-100-20260506/
   related:
   - id: UTA-2026-001
-    relation: Shared bulletproof provider at the C2 layer; assessed LOW, completely different technical
-      stack.
+    relation: UTA-2026-007 and UTA-2026-001 share only a bulletproof hosting provider at the C2 layer, and a
+      shared provider counts zero as a link; with completely different technical stacks I assess the two
+      as not linked.
 - id: UTA-2026-008
   status: active
   first_observed: 2026-05-15
@@ -351,8 +352,9 @@ actors:
     - /reports/bellamain-turkish-phaas-79-137-192-3-20260516/
   related:
   - id: UTA-2026-009
-    relation: Co-tenant on the same staging host; linkage assessed LOW and actively rebutted on seven
-      dimensions.
+    relation: UTA-2026-008 and UTA-2026-009 are co-tenants on one multi-tenant staging host, and co-tenancy
+      counts zero as a link; with no operator-level overlap on five tested dimensions I assess the two as
+      not linked.
   - id: UTA-2026-010
     relation: Co-tenant on the same staging host; no operator-level overlap.
 - id: UTA-2026-009
@@ -415,7 +417,9 @@ actors:
     - /reports/inkognito-russian-vpn-phishing-185-221-196-118-20260516/
   related:
   - id: UTA-2026-008
-    relation: Co-tenant on the same staging host; linkage assessed LOW and actively rebutted.
+    relation: UTA-2026-009 and UTA-2026-008 are co-tenants on one multi-tenant staging host, and co-tenancy
+      counts zero as a link; with the linkage actively rebutted on five dimensions I assess the two as not
+      linked.
   - id: UTA-2026-010
     relation: Co-tenant on the same staging host; zero indicator overlap.
 - id: UTA-2026-010
@@ -560,7 +564,7 @@ actors:
   type: Espionage-flavoured operator harvesting a state-affiliated insurer's observability stack through
     an AI agent platform
   motivation: Intelligence collection; no monetisation found across 780 operator files
-  language: Turkish-speaking, Turkish-located
+  language: Turkish-speaking; located in Turkey at LOW confidence
   targeting:
     regions:
     - Turkey

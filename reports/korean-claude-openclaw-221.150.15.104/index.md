@@ -1,6 +1,10 @@
 ---
 title: Korean Claude Code + OpenClaw Operator (221.150.15.104) - Attacker-Customized AI-Agent Permission Allowlist
 date: '2026-05-27'
+last_updated: '2026-12-02'
+revisions:
+  - date: '2026-12-02'
+    note: "Recalibrated language wording in the summary, the language section and the confidence lists: the Korean-speaking claim now rests on the Hunt.io curator label alone at LOW confidence, and the residential Korea Telecom address is described as a location fact, not a language signal."
 layout: post
 permalink: /reports/korean-claude-openclaw-221.150.15.104/
 thumbnail: /assets/images/cards/korean-claude-openclaw-221.150.15.104.png
@@ -10,7 +14,7 @@ category: "AI-Augmented Operations"
 series: ai-agent-frameworks
 series_role: member
 series_order: 4
-description: "Capsule sub-report (Case 4 of the AI-Agent-Frameworks investigation): a Korean-language operator's attacker-customized ~/.claude/settings.local.json permission allowlist that pre-approves the OpenClaw install-and-run chain, recovered from an open-directory exposure (221.150.15.104, Korea Telecom). UTA-2026-015."
+description: "Capsule sub-report (Case 4 of the AI-Agent-Frameworks investigation): an operator's attacker-customized ~/.claude/settings.local.json permission allowlist that pre-approves the OpenClaw install-and-run chain, recovered from an open-directory exposure (221.150.15.104, Korea Telecom). UTA-2026-015."
 detection_page: /hunting-detections/korean-claude-openclaw-221.150.15.104-detections/
 ioc_feed: /ioc-feeds/korean-claude-openclaw-221.150.15.104/
 detection_sections:
@@ -26,7 +30,7 @@ stix_bundle: /stix/korean-claude-openclaw-221.150.15.104.json
 ---
 
 **Campaign Identifier:** Korean-ClaudeCode-Allowlist-OpenClaw-221[.]150[.]15[.]104<br>
-**Last Updated:** May 27, 2026<br>
+**Last Updated:** December 2, 2026<br>
 **Threat Level:** MEDIUM
 
 > **Risk vs. Campaign Threat Level:** The allowlist-bypass technique documented in this report scores **HIGH on tradecraft novelty**. It is the campaign's first DEFINITE artifact-level evidence of an attacker pre-customizing an AI-agent CLI's permission allowlist to silence safety prompts for a side-loaded toolkit install. The overall campaign threat level is rated **MEDIUM** because no victims, beacons, intrusions, or downstream impact were observed; the captured evidence is the operator's tradecraft footprint, not a malware sample or active campaign against a named victim. If future evidence ties this operator to a confirmed intrusion or to a named threat actor, the threat level should be reassessed to HIGH.
@@ -86,7 +90,7 @@ No malware binary was extracted and no victims were observed.
 
 ### Threat Actor
 
-The operator is tracked as **<a href="/actors/UTA-2026-015/">UTA-2026-015</a>** *(an internal tracking label used by The Hunters Ledger, see Section 6)* at **LOW (55%)** confidence. The strongest signals are Hunt.io's Korean-language curator label and the Korea Telecom AS4766 residential exposure; the `settings.local.json` content is English-only and corroborates neither, and no clustering with named threat actors was found. **Disposition:** the residential exposure at `221[.]150[.]15[.]104:8080` remained reachable at investigation close (2026-05-23). No vendor takedown applies. This tradecraft-observation case has no named victim and no removable artifact (Section 6).
+The operator is tracked as **<a href="/actors/UTA-2026-015/">UTA-2026-015</a>** *(an internal tracking label used by The Hunters Ledger, see Section 6)* at **LOW (55%)** confidence. The strongest signals are Hunt.io's Korean-language curator label, for language, and the residential Korea Telecom address the host was exposed on, for where the host sits; the address says nothing about the operator's language. The `settings.local.json` content is English-only and corroborates neither, and no clustering with named threat actors was found. **Disposition:** the residential exposure at `221[.]150[.]15[.]104:8080` remained reachable at investigation close (2026-05-23). No vendor takedown applies. This tradecraft-observation case has no named victim and no removable artifact (Section 6).
 
 ### For Technical Teams
 
@@ -108,7 +112,7 @@ Case 4 captured a Korean operator's residential open-directory exposure, one of 
 
 ### Discovery Method
 
-Hunt.io's open-directory crawler indexed the operator's exposed home directory at `hxxp://221[.]150[.]15[.]104:8080/` on **2026-03-11**, with the curator labelling the host "Korean operator" on regional-ISP and language-environment indicators. The parent investigation's host-prioritization review selected the case on 2026-05-23, prioritizing hosts with co-located mainstream + side-loaded AI-agent installations.
+Hunt.io's open-directory crawler indexed the operator's exposed home directory at `hxxp://221[.]150[.]15[.]104:8080/` on **2026-03-11**, with the curator labelling the host "Korean operator". The parent investigation's host-prioritization review selected the case on 2026-05-23, prioritizing hosts with co-located mainstream + side-loaded AI-agent installations.
 
 ### Named-Victim Status
 
@@ -342,8 +346,8 @@ Threat Actor: UTA-2026-015 (Korean Claude Code + OpenClaw operator)
 Confidence:   LOW (55%)
 
 Why this confidence:
-  - Operator language: Korean (inferred from Hunt.io curator label and regional ISP)
-  - Operator infrastructure: residential Korea Telecom AS4766 IP
+  - Operator language: Korean-speaking at LOW, on the Hunt.io curator label alone
+  - Operator location: residential Korea Telecom AS4766 IP, which places the host in Korea and says nothing about language
   - Operator tradecraft: documented (Claude Code allowlist + OpenClaw integration)
   - Operator-class taxonomy match: AI-integrated mature operator (per parent investigation)
 
@@ -363,9 +367,9 @@ What would increase confidence:
 
 ### Language Attribution
 
-Per CLAUDE.md ATTRIBUTION CONFIDENCE SCALE, the Korean-language attribution is LOW and stated as **"weak indicators suggest"**, no stronger:
+On my confidence scale, the Korean-language attribution is LOW and stated as **"weak indicators suggest"**, no stronger:
 
-- Weak indicators suggest the operator is Korean-speaking, from (a) Hunt.io's curator "Korean operator" label and (b) the residential Korea Telecom AS4766 hosting.
+- Weak indicators suggest the operator is Korean-speaking, on Hunt.io's curator "Korean operator" label alone. The residential Korea Telecom AS4766 hosting places the host in Korea, which is a location fact, not a language signal.
 - The `settings.local.json` content is entirely English, no Korean strings, comments, or filenames in the artifact itself.
 - This LOW-confidence language signal supports no claim of Korean state-affiliated activity, North Korean actors (Lazarus, Kimsuky, ScarCruft), or South Korean criminal clusters; those would require substantially stronger evidence.
 
@@ -475,13 +479,13 @@ Findings organized by confidence level. The body attaches per-claim confidence i
 
 ### MODERATE (reasonable evidence, notable gaps)
 
-- The operator is Korean-speaking (inferred from Hunt.io curator label and regional ISP)
 - The operator class is "AI-integrated mature operator" per the parent investigation taxonomy
 - The PowerShell completion script is part of OpenClaw's standard distribution rather than evidence the operator runs PowerShell on this host
 
 ### LOW (weak or circumstantial evidence)
 
 - Attribution to <a href="/actors/UTA-2026-015/">UTA-2026-015</a> at 55% confidence
+- I hold that the operator is Korean-speaking only at LOW confidence, on a Hunt.io curator label, with no Korean text in the captured file; the Korean ISP address says where the host sits, not what language its operator speaks.
 - Operator motivation framing (capability-building inference based on tooling choice)
 
 ### INSUFFICIENT (cannot assess)
@@ -517,7 +521,7 @@ The following are explicitly out of scope and represent gaps the captured eviden
 | Specific OpenClaw skills used | The operator's allowlist documents OpenClaw installation, onboarding, and gateway startup, but does not document which specific OpenClaw skills were invoked through Claude Code post-install | Would inform which downstream attacker capabilities the operator wired through the Claude Code + OpenClaw bridge | Requires extraction of OpenClaw's local state directory (`~/.openclaw/` subdirectory contents) plus correlated Claude Code session transcripts |
 | Active operations against named victims | No victim identifiers, exfiltrated data, target lists, or attack-against-specific-target evidence was observed in the captured filesystem scope | The capsule case documents tradecraft pre-staging; whether the operator has used the staged toolchain against any specific victim is unknown | Requires Claude Code session content or OpenClaw runtime logs, neither captured |
 | Operator full toolkit | Co-located evidence is limited to Claude Code + OpenClaw + standard developer environment (Node, npm) | Operators commonly combine multiple AI agents and conventional tools; whether this operator runs additional tooling beyond what is captured is unknown | Requires deeper filesystem extraction; would require re-pulling additional `~/` subdirectories |
-| Operator identity beyond <a href="/actors/UTA-2026-015/">UTA-2026-015</a> | Korean-language operator inferred from Hunt curator label and parent-investigation analysis; no Cyrillic / Korean text directly observed in the 442-byte allowlist artifact | The LOW 55% UTA confidence reflects this gap, language attribution is corroborated by parent-investigation language analysis but not directly by the smoking-gun artifact alone | Requires additional artifacts containing operator-native-language text |
+| Operator identity beyond <a href="/actors/UTA-2026-015/">UTA-2026-015</a> | Korean-language operator inferred from the Hunt.io curator label alone; no Cyrillic / Korean text directly observed in the 442-byte allowlist artifact | The LOW 55% UTA confidence reflects this gap, language attribution rests on the curator label alone and is not corroborated by the smoking-gun artifact | Requires additional artifacts containing operator-native-language text |
 | Whether OpenClaw skills themselves contain malicious capabilities | OpenClaw is publicly distributed at openclaw.ai with both legitimate-purpose adopters and confirmed-malicious operators across the parent investigation (Case 2 Turkish ARPA and this case) | Determines whether OpenClaw-the-product warrants treatment as a malicious tool, a dual-use tool, or a legitimate tool with abusive populations | Out of scope for this sub-report; would require independent OpenClaw skill catalog audit |
 
 ### 10.4 Behavioral Analysis Limits
@@ -529,8 +533,8 @@ No kill chain reconstruction is available. No attack chain against any victim wa
 Read all findings in light of the gaps above:
 - **DEFINITE** claims attach only to artifact-level observations (JSON content, the 7 allowlist entries, the IP, ASN, file path, port number, distribution domains).
 - **HIGH** claims attach to the technique characterization (the allowlist customization as Disable or Modify Tools; the operator-class taxonomy fit; the OpenClaw architectural pattern).
-- **MODERATE** claims attach to operator-attribution inferences (Korean language, residential exposure pattern, mid-tier-selective sophistication).
-- **LOW** confidence attaches to <a href="/actors/UTA-2026-015/">UTA-2026-015</a> itself (55% per parent investigation).
+- **MODERATE** claims attach to operator-attribution inferences (residential exposure pattern, mid-tier-selective sophistication).
+- **LOW** confidence attaches to <a href="/actors/UTA-2026-015/">UTA-2026-015</a> itself (55% per parent investigation) and to the Korean-speaking claim (Hunt.io curator label alone).
 - **INSUFFICIENT** evidence is acknowledged for all Section 10.3 gap items.
 
 Defenders building hunt and detection logic should anchor on the DEFINITE artifact-level observations (file content, path, network indicators). HIGH-and-below content is interpretive context for the technique, not a basis for blocking or attribution.

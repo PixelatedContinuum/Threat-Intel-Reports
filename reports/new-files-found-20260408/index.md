@@ -26,14 +26,16 @@ ioc_highlights:
   - value: "af688b120db0a3b324e2cd468cfead71b7895a3c815f4026d51ac7fca0cb8ab4"
     note: "CovertVPN L2 tunneling module (SHA256)"
 stix_bundle: /stix/new-files-found-20260408.json
-last_updated: '2026-10-17'
+last_updated: '2026-12-02'
 revisions:
   - date: '2026-10-17'
     note: "Corrected the gen-4 beacon ID description: the ID mixes in the process ID, so it changes on every restart and is not a stable per-host identifier."
+  - date: '2026-12-02'
+    note: "I rewrote the You Dun comparison so that Canadian hosting counts as no evidence either way, and lowered the non-Chinese-actor hypothesis from MODERATE to LOW evidence consistency. The You Dun attribution stays INSUFFICIENT."
 ---
 
 **Campaign Identifier:** OpenStrike-CSBeacon-Toolkit-172[.]105[.]0[.]126<br>
-**Last Updated:** April 8, 2026<br>
+**Last Updated:** December 2, 2026<br>
 **Threat Level:** HIGH
 
 ---
@@ -828,7 +830,7 @@ Watermark 987654321 is a high-prevalence pirated CS watermark found in multiple 
 - Intel Dalal / Medium: identified on infrastructure pointing to Tencent API Gateway (`service-owedaeao-1304783326[.]gz[.]tencentapigw[.]com[.]cn/api/x`), suggestive of Chinese-nexus origin (Tier 3 source)
 - CybersecurityNews (DFIR Report attribution, 2024): found alongside `红队版.zip` containing TaoWu, Landon (CS extension frameworks), and Viper C2, characteristic of Chinese-language red team toolkit packaging
 
-**Critical finding, You Dun attribution rejected:** The You Dun group has been documented using watermark 987654321. The infrastructure analyst explicitly assessed this attribution as INSUFFICIENT: Canadian Linode hosting (atypical for documented You Dun infrastructure), zero Chinese-language strings in 106 samples, no Chinese domestic C2 patterns, and no key overlaps with documented You Dun infrastructure. The shared watermark is explained by shared distribution availability, not operational linkage.
+**Critical finding, You Dun attribution rejected:** I do not support the You Dun attribution. The group has been documented using watermark 987654321, but I found zero Chinese-language strings in 106 samples and no Chinese domestic C2 patterns, and I found no key overlap with documented You Dun infrastructure. I count the Canadian Linode hosting as no evidence either way. The shared watermark is explained by shared distribution availability, not operational linkage.
 
 One caveat on prevalence. Watermark 987654321 appears in hundreds of active CS deployments, so its presence alone is not a clustering signal, and additional technical evidence is needed to link deployments sharing it.
 
@@ -898,14 +900,14 @@ I maintain the <a href="/actors/UTA-2026-004/">UTA-2026-004</a> attribution, wit
 
 "Pwn3rs" as an actor persona is REJECTED. Pwn3rs and Pwn3rzs are cracked CS distribution branding originating from bbs.kanxue.com in October 2023, confirmed by multiple Tier 3 and forum-level sources. The name appears in team server logs because the cracked JAR's license emulation code generates it, not because the operator chose it.
 
-The "You Dun" attribution is INSUFFICIENT. The watermark 987654321 overlap with documented You Dun cases is explained by shared distribution availability, and six technical dimensions contradict a You Dun to <a href="/actors/UTA-2026-004/">UTA-2026-004</a> linkage, hosting geography, language artifacts, C2 architecture, compiler toolchain, RSA key sets, and operational timing.
+The "You Dun" attribution is INSUFFICIENT. The watermark 987654321 overlap with documented You Dun cases is explained by shared distribution availability, and I see nothing that supports a You Dun to <a href="/actors/UTA-2026-004/">UTA-2026-004</a> linkage in language artifacts, C2 architecture, compiler toolchain, RSA key sets or operational timing. I count hosting geography as no evidence either way.
 
 **Alternative Hypotheses:**
 
 | Hypothesis | Evidence Consistency | Ruling Evidence |
 |---|---|---|
 | H1: Pre-operational capability development | HIGH | WIP gen-4, 0 victims, fresh/wiped server, open directory OPSEC failure |
-| H2: Non-Chinese actor using Chinese-sourced tools | MODERATE | Canadian hosting, no Chinese strings, shared watermark widely available |
+| H2: Non-Chinese actor using Chinese-sourced tools | LOW | No Chinese-language strings in 106 samples; the shared watermark is widely available and separates neither reading; I count the Canadian hosting as no evidence either way |
 | H3: Chinese-nexus actor | MODERATE | Watermark 987654321, Pwn3rs from Kanxue, but these are distribution indicators |
 | H4: Named APT (You Dun, other) | LOW | No credible technical overlaps beyond shared distribution |
 
@@ -1089,7 +1091,7 @@ Deploy both detection files for full campaign coverage. Review for deduplication
 
 **Threat actor attribution (winner: H1/H2 tied, Chinese-nexus or non-Chinese actor using Chinese-sourced tools, INSUFFICIENT confidence for any named actor)**
 
-- Runner-up: H4, Named APT (You Dun or other). Status: LOW. Six specific technical dimensions contradict the You Dun linkage documented in Section 8. No Tier 1 or Tier 2 source attributes this campaign to any named actor.
+- Runner-up: H4, Named APT (You Dun or other). Status: LOW. I see nothing in five technical dimensions that supports the You Dun linkage documented in Section 8. No Tier 1 or Tier 2 source attributes this campaign to any named actor.
 
 **Key Assumptions (KAC)**
 

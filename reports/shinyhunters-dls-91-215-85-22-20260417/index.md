@@ -1,7 +1,7 @@
 ---
 title: "ShinyHunters Data Leak Site at 91.215.85.22 — Infrastructure, Victims, and Attribution"
 date: '2026-04-17'
-last_updated: '2026-10-16'
+last_updated: '2026-12-02'
 revisions:
   - date: '2026-04-20'
     note: "Outreach window closed; the disclosure status table in section 4.2 updated to the state as of 20 April."
@@ -9,6 +9,8 @@ revisions:
     note: "Re-scan of the DLS: seven additional named victims and one add-then-remove event recorded in a new section 4.7 (post-publication additions, 21 to 24 April), the executive summary carries an update note, and one row of the roster table in section 4.1 corrected."
   - date: '2026-10-16'
     note: "Withheld the name of the one unacknowledged victim throughout, including the section 4.3 heading; the finding and its disclosure record are unchanged."
+  - date: '2026-12-02'
+    note: "I changed section 7 so that the infrastructure match with documented ShinyHunters hosting is context on tradecraft and not an input to the DEFINITE 96% attribution, and removed it from the evidence summary table. I also aligned the TeamPCP row of the claims table with the text: the compromise is attributed to TeamPCP, and the relationship to ShinyHunters is unresolved."
 detection_page: /hunting-detections/shinyhunters-dls-91-215-85-22-20260417-detections/
 ioc_feed: /ioc-feeds/shinyhunters-dls-91-215-85-22-20260417/
 ioc_highlights:
@@ -37,7 +39,7 @@ stix_bundle: /stix/shinyhunters-dls-91-215-85-22-20260417.json
 ---
 
 **Campaign Identifier:** ShinyHunters-DLS-DataLeak-91[.]215[.]85[.]22<br>
-**Last Updated:** April 24, 2026<br>
+**Last Updated:** December 2, 2026<br>
 **Threat Level:** HIGH
 
 ---
@@ -545,7 +547,7 @@ Fourth, the victim set corroborates at scale. 28 of 29 named victims on this DLS
 
 Fifth, two Tier-2 vendors agree. Google Threat Intelligence Group tracks the campaign as five named sub-clusters (UNC6040, UNC6395, UNC6671, UNC6661, UNC6240), all attributed to ShinyHunters-affiliated operations. Resecurity has separately documented the Trinity of Chaos / Scattered LAPSUS$ Hunters DLS launch and collective composition. Two Tier-2 vendors with named-actor attribution and no public dissent meets the HIGH-confidence threshold on its own, and combined with Tier-1 government sources it rises to DEFINITE.
 
-Sixth, the infrastructure is consistent. Seven attacker-controlled elements, one DLS clearnet, one identity clearnet, three Tor mirrors, one identity domain and the PGP-key publication path, all match documented ShinyHunters operational preferences for Russian bulletproof hosting and deliberate OPSEC segmentation.
+Sixth, the infrastructure is consistent with how ShinyHunters operations are documented to host: seven attacker-controlled elements on Russian bulletproof providers, deliberately segmented. Under the attribution rule I apply, a hosting-provider match and a bulletproof reputation count zero for and against an attribution, so I carry that consistency as context on the operation's tradecraft and as a search axis, not as one of the inputs to the confidence, which rests on the five inputs above.
 
 ### 7.3 What would push confidence to 100%
 
@@ -664,12 +666,12 @@ This is a brief orientation for readers who need to know *what to address*, not 
 
 | Claim | Confidence | Basis |
 |---|---|---|
-| DLS operated by ShinyHunters / Scattered LAPSUS$ Hunters | **DEFINITE (96%)** | IC3 Tier-1, CERT-EU Tier-1, two Tier-2 vendor groups, 28/29 victim corroboration, 6-year PGP lineage, 7 infrastructure elements |
+| DLS operated by ShinyHunters / Scattered LAPSUS$ Hunters | **DEFINITE (96%)** | IC3 Tier-1, CERT-EU Tier-1, two Tier-2 vendor groups, 28/29 victim corroboration, 6-year PGP lineage |
 | 28 of 29 named victims publicly corroborated | **DEFINITE** | Mainstream security press + ransomware.live convergence |
 | The alarm-monitoring provider is the sole unacknowledged victim | **HIGH** | True null-result across all source tiers; orthogonal confirmation from ransomware.live |
 | `europa.zip` = European Commission breach | **HIGH** | Upload timing + size alignment + CERT-EU public attribution of underlying chain |
 | `bf_03_2026.sql.7z` = BreachForums v5 user database | **HIGH** | HIBP ingestion of 339,778 records; filename + month alignment |
-| TeamPCP supplied initial access for the EC chain | **HIGH** | CERT-EU Tier-1 attribution |
+| The EC chain began with a Trivy supply-chain compromise attributed to TeamPCP; whether ShinyHunters and TeamPCP collaborated or traded is unresolved | **HIGH** (the attribution of the compromise) | CERT-EU Tier-1 attribution |
 | Active extortion pipeline (the alarm-monitoring provider, Ameriprise pre-archive) | **HIGH** | Subdirectories with `INFORMATION.txt` only; consistent with documented actor negotiation behavior |
 | PROSPERO (AS200593) = bulletproof hosting | **HIGH** | 5 of 6 BPH indicators; named in Krebs, Intrinsec, Resecurity |
 | DDoS-Guard (AS57724) = structurally-abused commercial service | **MODERATE** | 2 of 6 BPH indicators; legitimate product structurally enabling abuse |

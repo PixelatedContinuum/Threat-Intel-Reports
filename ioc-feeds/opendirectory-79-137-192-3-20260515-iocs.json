@@ -425,8 +425,8 @@
       {
         "value": "evotoptan.com",
         "cluster": "A",
-        "purpose": "Briefly hit 79.137.192.3 (2026-03-31, 22-min window); now Namecheap shared",
-        "confidence": "MODERATE",
+        "purpose": "Briefly hit 79.137.192.3 (2026-03-31, 22-min window); now Namecheap shared. Monitor-only, hunt, not block: not counted as a link to the BellaMain cluster.",
+        "confidence": "LOW",
         "action": "MONITOR"
       },
       {

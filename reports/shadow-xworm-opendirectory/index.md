@@ -1,6 +1,10 @@
 ---
 title: "Shadow RAT & XWorm Open Directory Campaign"
 date: '2026-04-04'
+last_updated: '2026-12-02'
+revisions:
+  - date: '2026-12-02'
+    note: "Recalibrated attribution confidence in sections 1, 4, 8 and 12: single-operator control of both malware families is held at HIGH, around 90 percent, not DEFINITE (only the shared C2 address is DEFINITE), and the named-actor overlap check is recorded as not checked, not as a zero."
 detection_page: /hunting-detections/shadow-xworm-opendirectory-detections/
 ioc_feed: /ioc-feeds/shadow-xworm-opendirectory/
 detection_sections:
@@ -31,7 +35,7 @@ stix_bundle: /stix/shadow-xworm-opendirectory.json
 ---
 
 **Campaign Identifier:** OpenDirectory-DualRAT-MaaS-151[.]245[.]112[.]70<br>
-**Last Updated:** April 4, 2026<br>
+**Last Updated:** December 2, 2026<br>
 **Threat Level:** HIGH
 
 ---
@@ -54,7 +58,7 @@ Shadow RAT (HIGH confidence: a private fork of Pulsar RAT, itself a Quasar RAT d
 
 The dual bypass chain (AMSI blinds .NET in-memory scanning; ETW silences EDR telemetry pipelines) fires before any RAT functionality loads, creating a detection gap that signatures and behavioral baselines alone cannot close. WinRE persistence (command-activated by the operator) elevates the remediation complexity beyond a standard RAT removal. Kematian exfiltrates credentials through Shadow RAT's encrypted C2 channel rather than a Discord webhook, reducing its forensic footprint.
 
-<a href="/actors/UTA-2026-003/">UTA-2026-003</a> is assessed with LOW confidence (55%) as an independent MaaS consumer, not a named organized group, confirmed by zero named-actor infrastructure overlaps and OPSEC failures (stable C2 IP for 80+ days, exposed RDP/SMB/WinRM ports, unpatched CVE-2020-0796) inconsistent with organized tradecraft. Technical detection priorities and persistence artifact locations are in Sections 5-6; the full detection rule set (7 YARA, 10 Sigma, 6 Suricata) is at the linked detection file.
+<a href="/actors/UTA-2026-003/">UTA-2026-003</a> is assessed at LOW, 55 percent, as an independent MaaS consumer and not a named organized group. That rests on the tooling being open-source or sold as MaaS and on OPSEC failures (a stable C2 IP for 80 days or more, exposed RDP, SMB and WinRM, an unpatched CVE-2020-0796) that fit an organized group poorly. I found no named-actor infrastructure overlap, but I did not record what I searched, so I treat that as not checked and not as a zero. Technical detection priorities and persistence artifact locations are in Sections 5-6; the full detection rule set (7 YARA, 10 Sigma, 6 Suricata) is at the linked detection file.
 
 **Key Risk Factors**
 
@@ -313,18 +317,18 @@ Full hashes are available in the [IOC feed](/ioc-feeds/shadow-xworm-opendirector
 
 > **Analyst note:** This subsection explains how we extracted the configuration data that underpins the findings throughout this report. The C2 addresses, encryption keys, feature flags, and operator identity links presented in subsequent sections all originate from this decryption work.
 
-Many of the key findings in this report (C2 addresses, shared infrastructure, operator feature flags, and single-operator attribution) were established through manual configuration decryption performed during this investigation. Both Shadow RAT and XWorm store their configurations in encrypted form within the compiled binaries, meaning the raw samples cannot simply be opened and read.
+Many of the key findings in this report (C2 addresses, shared infrastructure, operator feature flags, and the shared C2 address behind the single-operator read) were established through manual configuration decryption performed during this investigation. Both Shadow RAT and XWorm store their configurations in encrypted form within the compiled binaries, meaning the raw samples cannot simply be opened and read.
 
 Decrypting the Shadow RAT config started from an encrypted configuration extracted from a binary resource embedded in the .NET assembly. I wrote a custom Python decryptor to replicate the malware's PBKDF2 key derivation, 50,000 iterations with a static 32-byte salt extracted from `Shadow.Common.dll`, and its AES-256-CBC decryption. The wire format for each config field, `[HMAC-SHA256 (32 bytes)][IV (16 bytes)][AES-256-CBC ciphertext]`, was reverse-engineered from decompiled code, with the full technical detail in Section 5.3. I applied this independently to both builds, `ShadoClient.exe` and `ShadowClient.exe`, producing a field-by-field comparison that confirmed identical C2 infrastructure and divergent feature flags between the staging and production variants.
 
 <figure style="text-align: center; margin: 2em 0;">
   <img loading="lazy" src="{{ "/assets/images/shadow-xworm-opendirectory/shadow-rat-decrypted-config.png" | relative_url }}" alt="Terminal output of the Shadow RAT config decryptor showing derived AES key, PBKDF2 parameters, and decrypted config values including C2 host 151[.]245[.]112[.]70 port 8990, mutex GUID, install path, and version 2[.]6[.]4[.]0">
-  <figcaption><em>Figure 2: Shadow RAT config decryptor terminal output. All four builds independently resolved to the same C2 address (151[.]245[.]112[.]70:8990), establishing single-operator control of both RAT families.</em></figcaption>
+  <figcaption><em>Figure 2: Shadow RAT config decryptor terminal output. All four builds independently resolved to the same C2 address (151[.]245[.]112[.]70:8990), showing that all four builds report to one C2 server.</em></figcaption>
 </figure>
 
 XWorm's configuration uses a weaker scheme, Rijndael-256-ECB with a key derived from a non-standard overlapping MD5 construction, covered in Section 6.4. I wrote a separate Python decryptor to replicate that derivation and decrypt the config class fields, then applied it to both XWorm builds, `XWormClient.exe` and `XWormClient2.exe`, each of which used a different builder-generated AES key but resolved to the same C2 address.
 
-This matters because the decrypted configurations from all four samples independently resolved to the same C2 IP address, `151[.]245[.]112[.]70`, with Shadow RAT on port 8990 and XWorm on port 7007. That is the primary evidence establishing DEFINITE confidence that a single operator controls both malware families. Without the decryption work the connection between the two RAT families would have stayed unconfirmed, because no plaintext configuration data is visible in the packed binaries.
+This matters because the decrypted configurations from all four samples independently resolved to the same C2 IP address, `151[.]245[.]112[.]70`, with Shadow RAT on port 8990 and XWorm on port 7007. That is the primary evidence that one operator, and not two parties sharing a server, controls both malware families, and I hold that at HIGH, around 90 percent. The configurations naming one C2 address I hold at DEFINITE. Without the decryption work the connection between the two RAT families would have stayed unconfirmed, because no plaintext configuration data is visible in the packed binaries.
 
 ### Two Shadow RAT Builds: Staging vs. Production
 
@@ -821,11 +825,11 @@ These failures are consistent with an inexperienced individual operator rather t
 
 ### Attribution Statement
 
-The threat actor is unknown, designated <a href="/actors/UTA-2026-003/">UTA-2026-003</a>. I hold that at LOW, 55 percent, and assess them as an independent, financially-motivated MaaS consumer operating alone.
+The threat actor is unknown, designated <a href="/actors/UTA-2026-003/">UTA-2026-003</a>. I hold that at LOW, 55 percent, and assess them as an independent, financially-motivated MaaS consumer operating alone. That rests on the one hardcoded C2 IP across all four builds, the commodity tooling and the poor OPSEC. I searched the sources I hold for a named-actor overlap and found none, but that search was not controlled or exhaustive, so I record it as NOT CHECKED rather than as a measured zero.
 
 
 
-That confidence rests on finding zero named-actor infrastructure overlaps across 151[.]245[.]112[.]70, AS203662, and all five operator domains. All the tooling is either open-source, the Shadow RAT/Pulsar fork and Kematian Stealer, or commercially available MaaS in XWorm. The single-operator profile is DEFINITE, on the shared C2 IP across all four builds, and financial motivation is DEFINITE too, on the crypto clipper, credential stealer, Steam token theft and browser password recovery. The low OPSEC is inconsistent with organized group tradecraft.
+That confidence rests on the tooling being open-source (the Shadow RAT/Pulsar fork and Kematian Stealer) or commercially available MaaS (XWorm), and on OPSEC too weak for an organized group. I found no named-actor overlap with 151[.]245[.]112[.]70 or the operator's domains, but I did not record what I searched, so that is not checked and not a zero, and I count the AS203662 hosting and the WHOIS privacy as no evidence either way. That all four builds report to one C2 server is DEFINITE, from the decrypted configurations. That one operator and not two parties sharing the server runs both families I hold at HIGH, around 90 percent, because a shared IP is a co-location and does not exclude a second user. Financial motivation is DEFINITE, on the crypto clipper, credential stealer, Steam token theft and browser password recovery. The low OPSEC is inconsistent with organized group tradecraft.
 
 What is missing is any operator handle, forum presence, or email reuse across domains, plus code similarity analysis against named-group private tooling and any HUMINT context. All five domains use WHOIS privacy protection, which blocks registrant analysis.
 
@@ -850,7 +854,7 @@ What is missing is any operator handle, forum presence, or email reuse across do
     <tr>
       <td><strong>H1: Independent financially-motivated MaaS consumer</strong></td>
       <td class="confirmed">WINNER, Most consistent</td>
-      <td>Poor OPSEC, commodity tooling, no named-actor overlaps, retail financial targeting (credentials + crypto + tax lures), single budget VPS</td>
+      <td>Poor OPSEC, commodity tooling, no named-actor overlap found (searches not recorded), retail financial targeting (credentials, crypto, tax lures), a single VPS</td>
     </tr>
     <tr>
       <td><strong>H2: Known cybercriminal group using clean infrastructure</strong></td>
@@ -1372,7 +1376,6 @@ If an endpoint compromise is confirmed, the following response phases apply:
 - Browser credential theft (GetPasswordsResponse confirmed)
 - Webcam capture (AForge library + message handlers)
 - Microphone capture (NAudio library + message handlers)
-- Single operator (shared C2 IP across all four builds)
 - Financial motivation (crypto clipper, credential stealer, Steam theft, DEFINITE)
 
 ### HIGH (Strong evidence: code confirmed, or multiple corroborating sources)
@@ -1386,6 +1389,7 @@ If an endpoint compromise is confirmed, the following response phases apply:
 - Tax-season targeting (Form 1040.msi, 2026_Benefits_Enroll)
 - ScreenConnect deployment on C2 server (March 2026)
 - Poor operator OPSEC (exposed ports, stable IP, CVE-2020-0796)
+- One operator rather than two parties sharing the C2 server (all four builds report to one C2 IP; a shared IP is a co-location)
 
 ### MODERATE (Reasonable evidence: code present but activation conditions unclear, or single source)
 - Pastebin dead drop C2 resolver (boolean disabled; code functional)
@@ -1395,7 +1399,7 @@ If an endpoint compromise is confirmed, the following response phases apply:
 - breakingsecurity[.]online purpose (Remcos impersonation consistent; specific use unconfirmed)
 
 ### LOW (Weak/circumstantial evidence)
-- <a href="/actors/UTA-2026-003/">UTA-2026-003</a> attribution as independent operator vs. known group (ZERO named-actor overlaps, but absence of evidence is not evidence of absence)
+- <a href="/actors/UTA-2026-003/">UTA-2026-003</a> attribution as independent operator vs. known group (no named-actor overlap found; searches not recorded, so not checked)
 - XWorm exact version (range 3.0-5.0 inferred from feature set; version field obfuscated)
 
 ---

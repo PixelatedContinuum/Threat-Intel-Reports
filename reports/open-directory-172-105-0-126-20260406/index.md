@@ -1,10 +1,12 @@
 ---
 title: "OpenStrike Beacon Toolkit — Open Directory 172.105.0.126"
 date: '2026-04-06'
-last_updated: '2026-04-07'
+last_updated: '2026-12-02'
 revisions:
   - date: '2026-04-07'
     note: "Section 13 added: a follow-up review of the directory found 116 further files, a complete Cobalt Strike operator deployment, triaged and recorded as under investigation; the investigation status line in the summary updated."
+  - date: '2026-12-02'
+    note: "I removed the single commercial VPS from the reasons for ruling out a nation-state actor in the alternative hypotheses; the exclusion stands on the open directory OPSEC failure and the cracked Cobalt Strike."
 layout: post
 permalink: /reports/open-directory-172-105-0-126-20260406/
 thumbnail: /assets/images/cards/open-directory-172-105-0-126-20260406.png
@@ -33,7 +35,7 @@ stix_bundle: /stix/open-directory-172-105-0-126-20260406.json
 ---
 
 **Campaign Identifier:** OpenStrike-CSBeacon-Toolkit-172[.]105[.]0[.]126<br>
-**Last Updated:** April 7, 2026<br>
+**Last Updated:** December 2, 2026<br>
 **Threat Level:** HIGH<br>
 The investigation is ONGOING, with an expanded toolkit discovery still under analysis (see [Section 13](#13-ongoing-investigation-expanded-toolkit-discovery)).
 
@@ -1033,7 +1035,7 @@ The Trinity Protocol conclusion (one operator controls all three beacon types) r
 Watermark=0 in CS config reliably indicates a license-stripped build per NCC Group research (Tier 2 / B2). No legitimate CS licensing produces a zero watermark. This assumption is DEFINITE.
 
 **Alternative assessments considered but not adopted:**
-- H2 (Nation-state APT): The combination of open directory OPSEC failure, cracked CS (not custom), and single commercial VPS is inconsistent with nation-state resources. Not adopted.
+- H2 (Nation-state APT): The combination of open directory OPSEC failure and cracked CS (not custom) is inconsistent with nation-state resources. One cheap VPS says nothing about who rents it, so I leave it out. Not adopted.
 - H3 (MaaS): Ruled out by single RSA key, though HIGH-sensitivity assumption 2 above is the load-bearing evidence.
 
 **Evidence that would change these conclusions:**

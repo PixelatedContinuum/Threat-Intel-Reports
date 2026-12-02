@@ -176,8 +176,8 @@
       },
       {
         "value": "evotoptan.com",
-        "purpose": "Listed as evotoptan/ subdirectory on BellaMain server. Briefly resolved to 79.137.192.3 on 2026-03-31 (22-minute window). Now Namecheap shared (68.65.121.242)",
-        "confidence": "MODERATE",
+        "purpose": "Listed as evotoptan/ subdirectory on BellaMain server. Briefly resolved to 79.137.192.3 on 2026-03-31 (22-minute window). Now Namecheap shared (68.65.121.242). Monitor-only, hunt, not block: I do not count it as BellaMain-affiliated.",
+        "confidence": "LOW",
         "action": "MONITOR",
         "false_positive_risk": "MEDIUM (Namecheap shared hosting hosts many unrelated sites, combine with kit landing-page URL pattern)"
       }

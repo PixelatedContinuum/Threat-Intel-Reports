@@ -6870,7 +6870,7 @@ actors:
         date: '2026-06-16'
         severity: high
         role: mentions
-        mentions: 40
+        mentions: 41
         detection_url: /hunting-detections/ai-agent-frameworks-2026-05-23-detections
         ioc_url: /ioc-feeds/ai-agent-frameworks-2026-05-23-iocs.json
         stix_url: /stix/ai-agent-frameworks-2026-05-23.json
@@ -6884,7 +6884,7 @@ actors:
         ioc_url: /ioc-feeds/russian-gemini-credential-mill-213.165.51.115-iocs.json
         stix_url: /stix/russian-gemini-credential-mill-213.165.51.115.json
     report_count: 3
-    mention_count: 83
+    mention_count: 84
     attack:
       - id: T1014
         name: Rootkit

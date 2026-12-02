@@ -1,6 +1,10 @@
 ---
 title: agent_xworm.exe (XWorm RAT v6) - Technical Analysis & Threat Intelligence Report
 date: '2026-01-09'
+last_updated: '2026-12-02'
+revisions:
+  - date: '2026-12-02'
+    note: "I rewrote the sentence in the open directory note about other malware on the same address: co-location shows the families are served from one address and does not show whether one operator or several placed them there."
 detection_page: /hunting-detections/agent-xworm-exe-detections/
 ioc_feed: /ioc-feeds/agent-xworm-exe/
 detection_sections:
@@ -21,7 +25,7 @@ thumbnail: /assets/images/cards/agent-xworm-exe.png
 hide: true
 ---
 
-> **Open Directory Investigation**: This sample was discovered on an open directory hosted at IP address **109[.]230[.]231[.]37**, representing an active malware distribution point. The presence of multiple RAT variants on this infrastructure suggests organized malware distribution operations targeting opportunistic victims. To see all other reports from this investigation see [Executive Overview](/reports/109.230.231.37-Executive-Overview/)
+> **Open Directory Investigation**: This sample was discovered on an open directory hosted at IP address **109[.]230[.]231[.]37**, representing an active malware distribution point. Several malware families sit in the same open directory as this sample; that tells me they are served from one address and not whether one operator or several put them there. To see all other reports from this investigation see [Executive Overview](/reports/109.230.231.37-Executive-Overview/)
 
 > **Analyst Note**: This is been a trend in my findings and reports lately, there has been many different findings of XWorm being involved in many different places, levels of sophistication, and operations. This is one of the main reasons I picked this out of all these 30+ samples found in this directory to drill into further.
 

@@ -381,7 +381,7 @@ JARM (https://github.com/salesforce/jarm) produces a deterministic fingerprint o
 
 **Status:** Partial gap: behavioral indicator documented; automated WHOIS monitoring rule not producible in Sigma/Suricata format.
 
-The operator's BEC burn-domain WHOIS fingerprint (`admin@<domain>.eu` SOA email on .eu domains hosted on Stark Industries AS44477/AS209847) is documented in the underlying analysis but cannot be expressed as a standard Sigma or Suricata rule because WHOIS SOA data is not captured in standard enterprise log sources (DNS logs do not include WHOIS SOA fields).
+The `admin@<domain>.eu` SOA email on .eu domains hosted on Stark Industries AS44477/AS209847 is a search convention for this operator's BEC burn domains (unmeasured, so context and not a counted link). It is documented in the underlying analysis but cannot be expressed as a standard Sigma or Suricata rule because WHOIS SOA data is not captured in standard enterprise log sources (DNS logs do not include WHOIS SOA fields).
 
 **What would enable coverage:** Integration with a WHOIS monitoring feed that can alert on new .eu domain registrations where the SOA email matches the `admin@*.eu` pattern AND the authoritative NS points to Stark Industries IP ranges (193.46.56.0/24, 77.239.101.0/24). This is a proactive threat-intel feed task, not an endpoint/network detection task.
 

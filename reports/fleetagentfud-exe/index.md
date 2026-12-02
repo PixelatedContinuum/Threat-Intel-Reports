@@ -1,6 +1,10 @@
 ---
 title: FleetAgentFUD.exe - WebSocket RAT with FUD Evasion & PowerShell Execution
 date: '2026-01-11'
+last_updated: '2026-12-02'
+revisions:
+  - date: '2026-12-02'
+    note: "I rewrote the sentence in the open directory note about other malware on the same address: co-location shows the families are served from one address and does not show whether one operator or several placed them there."
 detection_page: /hunting-detections/fleetagentfud-exe-detections/
 ioc_feed: /ioc-feeds/fleetagentfud-exe/
 detection_sections:
@@ -19,7 +23,7 @@ thumbnail: /assets/images/cards/fleetagentfud-exe.png
 hide: true
 ---
 
-> **Open Directory Investigation**: This sample was discovered on an open directory hosted at IP address **109[.]230[.]231[.]37**, representing an active malware distribution point. The presence of multiple RAT variants and trojans on this infrastructure suggests organized malware distribution operations targeting opportunistic victims. FleetAgentFUD.exe is the fifth sample analyzed from this source, exhibiting distinctly different operational characteristics compared to the persistence-focused FleetAgentAdvanced.exe. To see all other reports from this investigation see [Executive Overview](/reports/109.230.231.37-Executive-Overview/)
+> **Open Directory Investigation**: This sample was discovered on an open directory hosted at IP address **109[.]230[.]231[.]37**, representing an active malware distribution point. Several malware families, among them PoetRAT, NjRAT and XWorm variants, sit in the same open directory as this sample; that tells me they are served from one address and not whether one operator or several put them there. FleetAgentFUD.exe is the fifth sample analyzed from this source, exhibiting distinctly different operational characteristics compared to the persistence-focused FleetAgentAdvanced.exe. To see all other reports from this investigation see [Executive Overview](/reports/109.230.231.37-Executive-Overview/)
 
 **Campaign Identifier:** Arsenal-237-109[.]230[.]231[.]37-Malware-Repository
 

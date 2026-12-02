@@ -80,14 +80,16 @@ figure_nav:
         anchor: "#93-uta-2026-010-rhadamanthys-maas-customer-cluster-c-primary"
       - label: "Are they linked?"
         anchor: "#94-cross-cluster-linkage-assessment"
-last_updated: '2026-10-17'
+last_updated: '2026-12-02'
 revisions:
   - date: '2026-10-17'
     note: "Corrected the ATT&CK id for InstallUtil from T1218.008 (Odbcconf) to T1218.004 (InstallUtil)."
+  - date: '2026-12-02'
+    note: "Recalibrated cross-cluster linkage in the summary, sections 9 and 10 and the key-findings list: the clusters are stated as not linked, shared Aeza co-tenancy counts zero, and the overlap test is reported on five operator-level dimensions with registrar, DNS and C2-hoster differences kept as context. Provider mix and the admin SOA convention for the Inkognito cluster are marked as context, not evidence."
 ---
 
 **Campaign Identifier:** OpenDirectory-MultiCluster-Rhadamanthys-BellaMain-Inkognito-79[.]137[.]192[.]3<br>
-**Last Updated:** May 16, 2026<br>
+**Last Updated:** December 2, 2026<br>
 **Threat Level:** CRITICAL
 
 > **Investigation series, Open-Directory 79[.]137[.]192[.]3 (three-publication series):** This is the parent report of a three-publication series from a single investigation into the multi-tenant Aeza Group staging server at `79[.]137[.]192[.]3`. Each cluster is operationally separate (co-tenancy on the same bulletproof IP is not operator linkage) and the two non-Rhadamanthys clusters each have their own standalone deep-dive:
@@ -167,7 +169,7 @@ A separate thread followed the loader sample `staticlittlesource.exe` recovered 
 
 By the time three operationally distinct clusters were identified on the same Aeza staging IP, the analytical question shifted from "what are these operators doing?" to **"how should defenders interpret co-tenancy on bulletproof hosting?"** The U.S. Treasury OFAC sanction of Aeza Group on July 1, 2025 provided a Tier-1 anchor: the OFAC documentation explicitly enumerates Aeza simultaneously hosting BianLian ransomware, RedLine stealer, Lumma stealer, Meduza stealer, and BlackSprut, five separate actor ecosystems with no documented operational linkage between them. Co-tenancy on a multi-tenant bulletproof utility is therefore a **service-utility relationship, not an operator-linkage signal**.
 
-This framing controls the rest of the report. Clusters A, B, and C are presented as three separate threat actors that happened to share a hosting utility; cross-cluster linkage is rated **LOW (actively rebutted, not absent)**. Sections 4-8 focus on Cluster C technical depth (the headline defender-actionable finding); Sections 6.4-6.5 cover Clusters A and B briefly for narrative completeness. Section 10 covers the full per-cluster threat-actor assessment.
+This framing controls the rest of the report. Clusters A, B, and C are presented as three separate threat actors that happened to share a hosting utility; cross-cluster linkage: **not linked**, actively rebutted rather than merely absent. Sections 4-8 focus on Cluster C technical depth (the headline defender-actionable finding); Sections 6.4-6.5 cover Clusters A and B briefly for narrative completeness. Section 10 covers the full per-cluster threat-actor assessment.
 
 ---
 
@@ -892,7 +894,7 @@ For the complete validated indicator set with confidence levels and contextual m
 
 > **Note on UTA identifiers:** "UTA" stands for Unattributed Threat Actor. <a href="/actors/UTA-2026-008/">UTA-2026-008</a>, <a href="/actors/UTA-2026-009/">UTA-2026-009</a> and <a href="/actors/UTA-2026-010/">UTA-2026-010</a> are tracking labels The Hunters Ledger assigns to actors I have observed but cannot yet link to a publicly named threat group. Other vendors and feeds will not use these labels; they are specific to this publication. If later evidence ties any of them to a named actor, I will retire that label and update the report.
 
-This investigation surfaced **three operationally separate threat clusters** that share infrastructure (multi-tenant Aeza staging IP `79[.]137[.]192[.]3`) but exhibit **zero operator-level overlap** across seven dimensions tested (Telegram, pseudonyms, DNS/SOA, language, payments, malware family, production-C2 provider). Each cluster receives its own UTA designation. Cross-cluster linkage is rated **LOW (actively rebutted, not absent)**, anchored on Tier-1 OFAC documentation that the same Aeza infrastructure simultaneously hosts multiple unrelated actor ecosystems.
+This investigation surfaced **three operationally separate threat clusters** that share infrastructure (multi-tenant Aeza staging IP `79[.]137[.]192[.]3`) but exhibit **zero operator-level overlap** across five operator-level dimensions (Telegram identifiers, pseudonyms, language artifacts, payment processors, malware family). The registrar and DNS pattern and the C2 hoster differ too, which is hosting context and not a reason. Each cluster receives its own UTA designation. Cross-cluster linkage: **not linked**. The shared Aeza staging server is co-tenancy, which the Tier-1 OFAC documentation shows hosts multiple unrelated actor ecosystems at once, and it counts zero.
 
 ### 9.1 UTA-2026-008: BellaMain Turkish PhaaS operator (Cluster A)
 
@@ -936,8 +938,8 @@ I hold distinct-actor confidence at MODERATE, 78 percent, and named-actor attrib
 - **Operator-controlled Google×2 + Yandex×1 search-console accounts:** verifications hardcoded into HTML meta tags of `inkconnect[.]ru`, `inklens[.]ru`, operator owns these accounts
 - **Custom code primitives:** `X-Admin-Token` header on `api[.]inkconnect[.]ru`; EspoCRM single-instance back-office on dedicated Aeza IT IP
 - **2.5-year operational continuity:** earliest BEC burn-domain `vetcorbeanca[.]eu` 2023-06-08 through current
-- **Multi-tier provider segmentation:** Aeza for back-office, Cloudflare for production fronts, Stark Industries for BEC burn domains, Timeweb for some VPN edge nodes
-- **`admin@<domain>.eu` BEC burn-domain SOA + self-hosted NS on Stark TR pattern** consistent across multiple burn domains
+- **Provider mix (context only, not evidence):** Aeza for back-office, Cloudflare for production fronts, Stark Industries for BEC burn domains, Timeweb for some VPN edge nodes. That is where the estate sits, not what it is.
+- **BEC burn-domain pattern:** self-hosted nameservers on Stark TR that all point to the same long-tenancy Stark address; the consistent `admin@<domain>.eu` SOA is an unmeasured convention I keep as context, not a counted leg
 - **467+ brand-impersonation subdomains** under unified operator control
 
 The ACH winner is a single Russian-speaking multi-product fraud operator.
@@ -973,29 +975,29 @@ Named-actor attribution stays INSUFFICIENT because no prior public TI matches th
 
 ### 9.4 Cross-cluster linkage assessment
 
-Cross-cluster linkage is LOW, and actively rebutted rather than merely absent. The Tier-1 anchor is the OFAC Aeza Group sanction of July 1, 2025, which documents Aeza simultaneously hosting BianLian, RedLine, Lumma, Meduza and BlackSprut as five separate actor ecosystems with no operational linkage.
+Cross-cluster linkage: not linked, and actively rebutted rather than merely absent. The Tier-1 anchor is the OFAC Aeza Group sanction of July 1, 2025, which documents Aeza simultaneously hosting BianLian, RedLine, Lumma, Meduza and BlackSprut as five separate actor ecosystems with no operational linkage.
 
 
-**7-dimension overlap test (zero overlap across all dimensions):**
+**Overlap test across five operator-level dimensions, zero overlap.** The two hosting-context rows differ too and count zero either way.
 
 | Dimension | Cluster A (BellaMain) | Cluster B (Inkognito) | Cluster C (Rhadamanthys customer) | Overlap? |
 |---|---|---|---|---|
 | Telegram identifiers | `@AresRS34`, bot `6797512084` | `@inkconnectvpn` | None used | NO |
 | Developer pseudonyms | `Wadanz` | None recovered | None recovered | NO |
-| DNS / SOA / NS patterns | Aeza default `aezadns[.]com` | Self-hosted NS on Stark TR `193[.]46[.]56[.]182`, Namecheap | None (no associated domain) | NO |
+| DNS / SOA / NS patterns | Aeza default `aezadns[.]com` | Self-hosted NS on Stark TR `193[.]46[.]56[.]182`, Namecheap | None (no associated domain) | Context only |
 | Operator language | Turkish | Russian | English-language LLM artifacts | NO |
 | Payment infrastructure | TRX cryptocurrency, Telegram-based | SBP, T-Pay, card (Russian) | None observed (commodity MaaS subscription) | NO |
 | Malware family | BellaMain PhaaS panel | None (web-app + VPN) | Rhadamanthys MaaS Stage-2 + custom loader | NO |
-| Production C2 provider | Cloudflare-fronted (`cryptone[.]bot`) | Cloudflare-fronted production + Aeza back-office | Hostkey NL (`79[.]133[.]180[.]168`) | NO |
+| Production C2 provider | Cloudflare-fronted (`cryptone[.]bot`) | Cloudflare-fronted production + Aeza back-office | Hostkey NL (`79[.]133[.]180[.]168`) | Context only |
 
 The ACH winner is three operationally separate actors, co-tenant on a shared multi-tenant Aeza bulletproof staging utility.
-The runner-up, three clusters operating as one entity, is RULED OUT, eliminated by zero overlap on all 7 dimensions.
+The runner-up, three clusters operating as one entity, is RULED OUT, eliminated by zero overlap on five operator-level dimensions (Telegram identifiers, pseudonyms, language artifacts, payment processors, malware family). The registrar and DNS pattern and the C2 hoster differ too, which is hosting context and not a reason.
 
-The 7-dimension test produces zero matches. Co-tenancy on `79[.]137[.]192[.]3` is therefore best explained as three customers of the same hosting service, not as one actor running three operations. The OFAC Aeza Tier-1 anchor confirms this is the typical pattern for bulletproof hosting infrastructure: BPH providers host many unrelated actors simultaneously, and co-residency is not operationally diagnostic.
+The five-dimension test produces zero matches. Co-tenancy on `79[.]137[.]192[.]3` is therefore best explained as three customers of the same hosting service, not as one actor running three operations. The OFAC Aeza Tier-1 anchor confirms this is the typical pattern for bulletproof hosting infrastructure: BPH providers host many unrelated actors simultaneously, and co-residency is not operationally diagnostic.
 
 <figure style="text-align: center; margin: 2em 0;">
   <img loading="lazy" src="{{ "/assets/images/opendirectory-79-137-192-3-20260515/opendirectory-79-137-192-3-three-cluster-cotenancy.svg" | relative_url }}" alt="Process-tree infographic of the three-cluster co-tenancy on 79[.]137[.]192[.]3. Top center yellow side-rail card: the IP 79[.]137[.]192[.]3 on AS216246 Aeza Group LLC RU, multi-tenant bulletproof staging server with Apache 2.4.58 Win64 PHP 8.2.12, OFAC SDN Aeza Group sanction July 2025 documents 5 unrelated actor ecosystems co-resident on Aeza. Below the IP a 3-way fanout splits into three cluster cards. Left card yellow side-rail: Cluster A, UTA-2026-008, BellaMain Turkish PhaaS, operator @AresRS34, developer Wadanz, PHP/MySQL panel plus 7 Turkish marketplace kits, payout TRX TRON, Turkish language, brand cryptone[.]bot fake exchange, distinct-actor MODERATE 75% and named-actor INSUFFICIENT. Middle card red side-rail: Cluster B, UTA-2026-009, Inkognito Russian VPN/phishing, parent brand Inkognito with sub-brands INK VPN INK Lens CryptOne, React/Vite SPA plus EspoCRM stack, payment SBP T-Pay card RU, Russian language, operator alias @inkconnectvpn, 2.5+ year continuous operation, distinct-actor MODERATE 78% and named-actor INSUFFICIENT. Right card highlighted with deep-red border and side-rail plus a star: Cluster C, PRIMARY, UTA-2026-010, Rhadamanthys MaaS customer, loader staticlittlesource.exe, canonical Stage-2, operator strings BombAUb23456 and others, InstallUtil.exe LOLBin, C2 79[.]133[.]180[.]168:3394 on Hostkey NL, English language, survived Operation Endgame November 2025, distinct-actor MODERATE 72% and named-actor INSUFFICIENT. Below the three clusters a grey side-rail band lists the 7 dimensions tested for cross-cluster operator overlap with zero overlap on any: Telegram identifiers, operator pseudonyms, registrar/DNS/SOA pattern, language artifacts, payment processors, malware family, production-C2 hosting provider; cross-cluster operational linkage rated LOW (actively rebutted, not absent). Footer cites the Tier-1 anchor that Aeza simultaneously hosted BianLian, RedLine, Lumma, Meduza, and BlackSprut as 5 unrelated actor ecosystems, and notes that the same exclusion logic applied to BriansClub and CRD Club and elon-merge[.]com on this same IP also returned separate-actor verdicts.">
-  <figcaption><em>Figure 18: The three-cluster co-tenancy that defines this report's analytical contribution. The visual makes the headline argument scannable: the three operators share one IP (top yellow box) and nothing else (grey overlap-failure band). The OFAC Aeza Tier-1 anchor in the footer is what makes the LOW cross-cluster linkage a defensible position rather than an absence of evidence.</em></figcaption>
+  <figcaption><em>Figure 18: The three-cluster co-tenancy that defines this report's analytical contribution. The visual makes the headline argument scannable: the three operators share one IP (top yellow box) and nothing else (grey overlap-failure band). The OFAC Aeza Tier-1 anchor in the footer is what makes the not-linked finding a defensible position rather than an absence of evidence. Two of the seven rows in the grey band, "Registrar / DNS / SOA pattern" and "Production-C2 hosting", are hosting context that counts zero, and the test rests on the other five.</em></figcaption>
 </figure>
 
 ---
@@ -1082,7 +1084,7 @@ This section organizes the report's findings by confidence level for the higher-
 - **Cluster C Stage-2 file identifiers**: SHA256 `804f4548...`, MD5 `0e07ccda...`, VS2003 toolchain, 458,752 bytes
 - **Cluster A BellaMain panel + 7 kits**: full PHP source recovered; `Wadanz` developer pseudonym in `database/fonk.php`; bot token `6797512084:AAGbJVoC0zcKWYPbFG8oc_bACPn6gUEye_E` hardcoded in 6 `girislog.php` files
 - **Cluster B Inkognito brand identification**: operator self-identifies "Inkognito" as parent brand via `@inkconnectvpn` Telegram channel description
-- **Cross-cluster zero-overlap test**: 7 dimensions tested, 0 dimensions with operator-level overlap
+- **Cross-cluster zero-overlap test**: five operator-level dimensions (Telegram identifiers, pseudonyms, language artifacts, payment processors, malware family) tested, 0 with overlap. The registrar and DNS pattern and the C2 hoster differ too, which is hosting context and not a reason.
 
 ### HIGH (85–95%): Strong evidence, minor gaps
 
@@ -1096,7 +1098,7 @@ This section organizes the report's findings by confidence level for the higher-
 - ~~**Cluster B kittenx-404 cross-domain decommission tombstone**: observed on multiple retired Inkognito-controlled domains~~ **Withdrawn 2026-08-21.** The observation holds but the inference does not, because the banner is VKontakte's. See Section 9.2.
 - **Cluster B operator-controlled search-console accounts**: Google×2 + Yandex×1 verifications hardcoded in HTML meta tags
 - **Distinct-actor designations for all three clusters**: Cluster A 75%, Cluster B 78%, Cluster C 72% per ACH analysis
-- **Cross-cluster linkage = LOW (actively rebutted)**: anchored on Tier-1 OFAC Aeza sanction documenting 5 unrelated actors co-resident
+- **Cross-cluster linkage: not linked.** Zero qualifying overlap on five operator-level dimensions; the shared Aeza staging server is co-tenancy, which the Tier-1 OFAC Aeza sanction shows hosts 5 unrelated actors, and counts zero.
 - **Aeza Group infrastructure is OFAC-sanctioned**: Tier-1 OFAC documentation July 1, 2025; AS216246, AS210644, AS211522 (Hypercore) all designated
 - **Operation Endgame Phase 3 disrupted Rhadamanthys**: Tier-1 Europol press release November 2025, 1,025+ servers seized, 525,000+ infections in 226 countries
 - **The Cluster C C2 survived Operation Endgame**: VirusTotal MCP shows continued communicating files post-November 2025

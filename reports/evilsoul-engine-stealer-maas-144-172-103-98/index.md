@@ -1,6 +1,10 @@
 ---
 title: "EvilSoul-Engine: A Brazilian Stealer-Builder Malware-as-a-Service"
 date: '2026-07-03'
+last_updated: '2026-12-02'
+revisions:
+  - date: '2026-12-02'
+    note: "Recalibrated attribution wording: shared hosting no longer counts toward the Brazil nexus, the tooling lineage or the link between the two operators; those rest on language, country-code domain registration, the npm project name and the license keys."
 layout: post
 permalink: /reports/evilsoul-engine-stealer-maas-144-172-103-98/
 hide: true
@@ -46,7 +50,7 @@ figure_nav:
 ---
 
 **Campaign Identifier:** EvilSoul-Engine-Stealer-MaaS-144[.]172[.]103[.]98<br>
-**Last Updated:** July 3, 2026<br>
+**Last Updated:** December 2, 2026<br>
 **Threat Level:** HIGH
 
 > **Report scope.** This is one of two reports on a single Brazilian information-stealer operation whose complete server-side toolkit The Hunters Ledger recovered from a torn-down open directory. This report (Report B) covers the EvilSoul-Engine stealer-builder ecosystem, the payload factory, its packer, its web control panel, and the built stealer payloads (`stealer.js`, the `299a2e7f` Socket.IO variant, and the Maploot/Tinarox Electron twins), plus the commodity Chrome credential-decryption tool the operation adopted. The companion report (Report A) covers the operator's other, concurrently-live product line, the KAIDO Quasar-fork remote access trojan at `144[.]172[.]109[.]203`. Both are run by the same actor; this report cross-references Report A where the two lines connect.
@@ -133,7 +137,7 @@ The 2,229-ID file is not a victim count. A recovered file (`hwids.txt`) lists 2,
 
 ### Targeting profile
 
-Victim targeting is opportunistic and consumer-facing, not sector-specific or geographic. The built payloads harvest Discord, browser, and cryptocurrency-wallet credentials from any infected Windows host, consistent with mass-market stealer-log distribution through Discord lures and cracked-software bait. There is no evidence of enterprise, government, or critical-infrastructure targeting in either product line. The operator's *base* is Brazil (Portuguese-language code, logs, and documentation; Brazilian hosting; Brazilian banking payment rails referenced in public reporting on the EvilSoul brand), but the *victims* are wherever the customers' lures land.
+Victim targeting is opportunistic and consumer-facing, not sector-specific or geographic. The built payloads harvest Discord, browser, and cryptocurrency-wallet credentials from any infected Windows host, consistent with mass-market stealer-log distribution through Discord lures and cracked-software bait. There is no evidence of enterprise, government, or critical-infrastructure targeting in either product line. The operator's *base* is Brazil (Portuguese-language code, logs, and documentation; Brazilian banking payment rails referenced in public reporting on the EvilSoul brand), but the *victims* are wherever the customers' lures land.
 
 ---
 
@@ -498,13 +502,13 @@ Not triggered during this execution, a run-specific gap, not a negative finding.
 
 > **Analyst note:** Attribution here operates on two separate levels that must not be collapsed: *who operates the recovered kit* and *whose builder it is*. These are two different Brazilian actors. This section states each at its assessed confidence, preserves the investigation's corrected conclusions, and flags the one equation that was investigated and retracted so it is not reintroduced.
 
-Attribution rests on identity artifacts recovered directly from the kit's own configuration, the operator contact `t[.]me/n_3_xl` (a channel titled "[KAIDO]"), reciprocally confirmed by the `@govbrasil` support handle whose bio lists "Maldev @n_3_xl", combined with pervasive `0xK41` / KAIDO brand ownership across configs, embeds, and web panel, and a Brazilian jurisdictional signal corroborated across hosting, country-code domain, and language. Because the operator is a self-branding commodity vendor, the attribution ceiling is a durable *persona*, not a legal identity: every operator domain was privacy-registered from day one, closing the WHOIS path to a real name.
+Attribution rests on identity artifacts recovered directly from the kit's own configuration, the operator contact `t[.]me/n_3_xl` (a channel titled "[KAIDO]"), reciprocally confirmed by the `@govbrasil` support handle whose bio lists "Maldev @n_3_xl", combined with pervasive `0xK41` / KAIDO brand ownership across configs, embeds, and web panel, and a Brazilian jurisdictional signal corroborated across country-code domain registration and language. Because the operator is a self-branding commodity vendor, the attribution ceiling is a durable *persona*, not a legal identity: every operator domain was privacy-registered from day one, closing the WHOIS path to a real name.
 
 ### 10.1 The two actors
 
 The primary attribution is to the kit operator, `n_3_xl` / `@govbrasil` / KAIDO (`0xK41`) in Brazil, which I hold HIGH at 85 percent. This is the actor running the recovered EvilSoul-Engine deployment and the concurrently-live KAIDO product line. The attribution is *self-attested*, because the kit's own configuration names `t[.]me/n_3_xl` as the operator contact, that channel is publicly titled "[KAIDO]," and the `@govbrasil` support handle's bio reads "Kaido" and lists "Maldev @n_3_xl." The KAIDO Quasar remote access trojan, documented in the companion report, resolves to the operator-branded `kaidoo[.]com[.]br` and a self-signed `TeamKAIDO` C2 certificate, which is directly-observed operator infrastructure rather than external reporting. Brazil is corroborated six ways, Portuguese code and logs, EvilSoul reported as a Brazilian Discord stealer, KAIDO reported as a Brazilian banking MaaS, the builder IP on a Brazilian host, prior `evilsoul[.]cc` São Paulo and Brazilian-bank payment references, and a Brazilian phone number in the possible-victim host record. Because a named actor is identified at HIGH confidence, no UTA designation is used or appropriate.
 
-The tooling lineage runs to the EvilSoul-Engine MaaS, developer `@breakingupslow` in Brazil, which I hold DEFINITE on lineage and MODERATE on relationship. The recovered kit *is built on* that MaaS, since the npm project is literally named `EvilSoul-Engine`, the build configuration carries `EVIL-DAY-*` license keys, and the kit sits on the same Brazilian hosting ecosystem as the reported EvilSoul cluster. That lineage is DEFINITE. The EvilSoul developer is a separate named actor, `@breakingupslow` (Telegram ID `5834325304`), documented in public reporting as the author of the EvilSoul Discord infostealer. I assess `n_3_xl`'s relationship to that operation, as customer, reseller or affiliate, at MODERATE, enough evidence to assert a licensing or affiliate tie but not enough to specify its exact commercial form.
+The tooling lineage runs to the EvilSoul-Engine MaaS, developer `@breakingupslow` in Brazil, which I hold DEFINITE on lineage and MODERATE on relationship. The recovered kit *is built on* that MaaS, since the npm project is literally named `EvilSoul-Engine`, and the build configuration carries `EVIL-DAY-*` license keys. That lineage is DEFINITE. The EvilSoul developer is a separate named actor, `@breakingupslow` (Telegram ID `5834325304`), documented in public reporting as the author of the EvilSoul Discord infostealer. I assess `n_3_xl`'s relationship to that operation, as customer, reseller or affiliate, at MODERATE, enough evidence to assert a licensing or affiliate tie but not enough to specify its exact commercial form.
 
 ### 10.2 The retracted equation: do not reintroduce
 
@@ -514,7 +518,7 @@ An earlier working hypothesis held that `0xK41` / `n_3_xl` is `@breakingupslow` 
 2. **Telegram account-age gap.** The KAIDO operator's Telegram account is roughly 2.7 billion numeric IDs newer than `@breakingupslow`'s, indicating a substantially later, distinct account registration.
 3. **Consistent cluster separation.** Public OSINT consistently treats the two as separate operators: `@breakingupslow` as the EvilSoul developer, `n_3_xl` as the KAIDO maldev/seller.
 
-The corrected model is two related-but-distinct Brazilian operators, connected by tooling lineage and a shared hosting ecosystem, not one operator running multiple brands. I identify the kit operator as `n_3_xl` / KAIDO and the tooling lineage as EvilSoul-Engine / `@breakingupslow`, and does not equate them. The real-name associations reported for the `@breakingupslow` cluster belong to that cluster and are not attributed to `n_3_xl`, who remains a persona-level attribution.
+The corrected model is two related-but-distinct Brazilian operators, connected by tooling lineage, not one operator running multiple brands; the Brazilian hosting ecosystem they both rent from is context, not a link between them. I identify the kit operator as `n_3_xl` / KAIDO and the tooling lineage as EvilSoul-Engine / `@breakingupslow`, and does not equate them. The real-name associations reported for the `@breakingupslow` cluster belong to that cluster and are not attributed to `n_3_xl`, who remains a persona-level attribution.
 
 ### 10.3 Confidence statement (project format)
 
@@ -526,8 +530,8 @@ The kit operator is `n_3_xl` / `@govbrasil` / KAIDO (the `0xK41` brand), a Brazi
 
 The tooling lineage is the EvilSoul-Engine MaaS, whose developer `@breakingupslow` is a SEPARATE actor. I hold the lineage DEFINITE and `n_3_xl`'s relationship to the EvilSoul operation MODERATE.
 
-- **Why (lineage DEFINITE):** npm project literally named "EvilSoul-Engine"; EVIL-DAY license keys; shared Brazilian hosting ecosystem.
-- **Why (relationship MODERATE):** rests on the EVIL-DAY key plus shared-infra adjacency plus one Tier-3 OSINT source never directly retrieved (persistent access block; triangulated via search index).
+- **Why (lineage DEFINITE):** npm project literally named "EvilSoul-Engine"; EVIL-DAY license keys.
+- **Why (relationship MODERATE):** rests on the EVIL-DAY key plus one Tier-3 OSINT source never directly retrieved (persistent access block; triangulated via search index).
 
 **Same-individual (`n_3_xl` == `@breakingupslow`):** RETRACTED, LOW / UNSUPPORTED (<50%)
 - An Analysis of Competing Hypotheses resolves this as the losing hypothesis; it is not reintroduced.

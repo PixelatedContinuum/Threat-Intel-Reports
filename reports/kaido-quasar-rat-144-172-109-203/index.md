@@ -1,6 +1,10 @@
 ---
 title: "KAIDO: A Brazilian Quasar-Fork RAT with Hidden-Desktop Session Hijacking"
 date: '2026-07-03'
+last_updated: '2026-12-02'
+revisions:
+  - date: '2026-12-02'
+    note: "Recalibrated attribution wording in the Brazil-nexus statements: hosting no longer counts as corroboration; the nexus rests on the language, the country-code domain registration and external reporting."
 layout: post
 permalink: /reports/kaido-quasar-rat-144-172-109-203/
 hide: true
@@ -25,7 +29,7 @@ ioc_highlights:
 ---
 
 **Campaign Identifier:** KAIDO-Quasar-RAT-144[.]172[.]109[.]203<br>
-**Last Updated:** July 3, 2026<br>
+**Last Updated:** December 2, 2026<br>
 **Threat Level:** HIGH
 
 > **Risk vs. Campaign Threat Level:** The KAIDO RAT analyzed in this report scores **7.2/10 (HIGH)** on capability. The overall campaign threat level is also rated **HIGH**: the command-and-control server was last confirmed live with fresh May-2026 samples, and the operator is active. If the C2 is confirmed permanently offline and no new samples surface, the threat level should be reassessed downward.
@@ -379,11 +383,11 @@ The KAIDO Quasar-fork RAT is attributed with **HIGH confidence** (approximately 
 The threat actor is `n_3_xl` / `@govbrasil` / KAIDO (the `0xK41` brand), a Brazilian commodity-malware operator, and I hold that at HIGH, around 85 percent.
 
 
-- **Why this confidence:** Self-attested operator identity artifacts recovered from the kit's own configuration (`t[.]me/n_3_xl`, titled "[KAIDO]"), reciprocally confirmed by the `@govbrasil` support handle; pervasive `0xK41`/KAIDO brand ownership; the sample-to-brand-to-infrastructure chain (`c7542e82` → `kaidoo[.]com[.]br` → `TeamKAIDO` cert); and Brazilian jurisdiction corroborated across hosting, ccTLD, and language. This is direct, self-attested identity evidence, not inference.
+- **Why this confidence:** Self-attested operator identity artifacts recovered from the kit's own configuration (`t[.]me/n_3_xl`, titled "[KAIDO]"), reciprocally confirmed by the `@govbrasil` support handle; pervasive `0xK41`/KAIDO brand ownership; the sample-to-brand-to-infrastructure chain (`c7542e82` → `kaidoo[.]com[.]br` → `TeamKAIDO` cert); and Brazilian jurisdiction corroborated across ccTLD registration and language. This is direct, self-attested identity evidence, not inference.
 - **What's missing:** A real-world legal identity. All operator domains were privacy-registered from day one, so reverse-WHOIS is a dead end. The ceiling is a durable persona, not a named person.
 - **What would increase confidence:** A non-WHOIS identity link (a leak, a reused operator email, a cross-platform handle correlation), or government/vendor-catalog attribution (none exists).
 
-The country is Brazil, which I hold HIGH. The Brazilian nexus is corroborated several ways, Portuguese-language code and logs, the `kaidoo[.]com[.]br` country-code domain, whose registration requires a Brazilian tax identifier, the operator's Brazilian hosting for the related builder infrastructure, and external reporting associating the KAIDO brand with Brazilian banking fraud.
+The country is Brazil, which I hold HIGH. The Brazilian nexus is corroborated several ways, Portuguese-language code and logs, the `kaidoo[.]com[.]br` country-code domain, whose registration requires a Brazilian tax identifier, and external reporting associating the KAIDO brand with Brazilian banking fraud.
 
 KAIDO's operator built their stealer product line on the EvilSoul-Engine Malware-as-a-Service, whose developer is a distinct Brazilian actor, `@breakingupslow`. That lineage is DEFINITE for the stealer line, but it is a separate matter from the KAIDO RAT covered here. Critically, `n_3_xl` and `@breakingupslow` are **not the same person**. An earlier working hypothesis equating the two was formally retracted after analysis: public reporting maps many of `@breakingupslow`'s rebrands but never lists KAIDO or `0xK41`, and the two operators' Telegram accounts differ in registration age by roughly 2.7 billion sequential IDs, indicating substantially different, later registration for the KAIDO operator. `n_3_xl`'s relationship to the EvilSoul operation is assessed as a customer or reseller of that product at MODERATE confidence, a supplier-to-reseller tie, not a shared identity. This distinction matters because it keeps the KAIDO RAT attribution clean: KAIDO is `n_3_xl`'s own branded product line, resolving to the operator's own `kaidoo[.]com[.]br` infrastructure and the operator-branded `TeamKAIDO` certificate, directly observed operator infrastructure, independent of the EvilSoul lineage.
 
@@ -428,7 +432,7 @@ This report is built on strong direct evidence (full static configuration recove
 - The HVNC browser-session-hijack architecture and the DXGI screen-capture path (static recovery plus the SharpDX dependency stack, Section 4.1, 4.2).
 - Attribution to the `n_3_xl` / `@govbrasil` / KAIDO (`0xK41`) operator (self-attested identity artifacts embedded in the kit's own configuration, Section 10).
 - The `TeamKAIDO` / `kaido-c2` TLS certificate and JA4X fingerprint as a fleet-enumeration pivot (cross-validated across three independent scanning sources, Section 8).
-- The Brazilian nexus for the operator (Portuguese-language artifacts, `.com[.]br` registration requirements, hosting-provider corroboration, Section 10).
+- The Brazilian nexus for the operator (Portuguese-language artifacts, `.com[.]br` registration requirements, Section 10).
 
 **MODERATE**, reasonable evidence, notable gaps:
 

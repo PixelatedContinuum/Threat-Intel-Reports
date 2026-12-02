@@ -1,6 +1,10 @@
 ---
 title: "CloudSync: An Assembler's Intrusion Toolkit"
 date: '2026-08-03'
+last_updated: '2026-12-02'
+revisions:
+  - date: '2026-12-02'
+    note: "Reworded the attribution reasoning in sections on the Blind Eagle separation, the cross-actor table and the characteristics list, and the two swept-in hosts: hosting company, ASN and reverse-DNS observations no longer count as evidence either way, the shared-infrastructure claim now names the one test I ran, and the two swept-in hosts are carried as no association."
 layout: post
 permalink: /reports/cloudsync-assembler-toolkit-91-197-98-188/
 thumbnail: /assets/images/cards/cloudsync-assembler-toolkit-91-197-98-188.png
@@ -61,7 +65,7 @@ figure_nav:
 ---
 
 **Campaign Identifier:** CloudSync-Assembler-Toolkit-91[.]197[.]98[.]188<br>
-**Last Updated:** August 3, 2026<br>
+**Last Updated:** December 2, 2026<br>
 **Threat Level:** HIGH
 
 ---
@@ -307,7 +311,7 @@ One caveat I will keep honest. Radmin VPN is a different product from Famatech's
   <figcaption><em>Figure 2: The stealer names itself. Its assembly attributes carry <code>SentinelStealer</code> in both <code>AssemblyTitle</code> and <code>AssemblyProduct</code>, and that is worth more here than it usually would be. No public reporting on this family was found under any name, so the operator's own build metadata is currently the only basis anyone has for what to call it. The same block also settles the protector question, declaring .NET Framework 4.7.2 rather than the decade-old runtime a scanner's family label implied.</em></figcaption>
 </figure>
 
-Its C2 closes it. The stealer geolocates the victim through `ip-api.com` and then opens TLS to `c3lestial[.]fun`, a domain on Hostinger parking nameservers, registered in September 2025, six months before any of this campaign's infrastructure existed, carrying 16 detections out of 91 engines and more than twenty unrelated communicating files. The operator's own two dedicated C2s are on a single small hosting allocation, flagged by nothing, with no sample cluster at all. Those are not the same kind of infrastructure and they do not belong to the same person.
+Its C2 closes it. The stealer geolocates the victim through `ip-api.com` and then opens TLS to `c3lestial[.]fun`, a domain on Hostinger parking nameservers, registered in September 2025, six months before any of this campaign's infrastructure existed, carrying 16 detections out of 91 engines and more than twenty unrelated communicating files. The operator's own two dedicated C2s are on a single small hosting allocation, flagged by nothing, with no sample cluster at all. The stealer's own command domain is not something I can tie to the operator's two C2s, and I count the hosting, registration date and detection history of either as no evidence either way. What carries the separation is that the stealer shares no constant with any other binary in the kit and its Telegram exfiltration fields were never wired up, which I hold at MODERATE that it belongs to a different party than the operator's own C2s.
 
 So `v.exe` is a tool the operator picked up and staged and never integrated. I originally read it as sourced-but-integrated and the evidence moved me to sourced-and-separate, which is a local correction that leaves the wider thesis stronger rather than weaker. It is the assembler behaviour pattern one step further along, a purchase that never became part of the operation.
 
@@ -706,11 +710,11 @@ I cannot name this operator, and I want to be clear that this is a conclusion ra
 
 | Component | Named actor it is publicly tied to | Source | What the tie actually is | Is that actor the operator? |
 |---|---|---|---|---|
-| The `Crystal-Monk` / Paralell .NET injector | Blind Eagle / APT-C-36 | LevelBlue SpiderLabs, 2026-07-17 (Tier 2) | A build-artifact fingerprint in a shared loader family | **No.** Separated on infrastructure, victimology and malware stable. |
+| The `Crystal-Monk` / Paralell .NET injector | Blind Eagle / APT-C-36 | LevelBlue SpiderLabs, 2026-07-17 (Tier 2) | A build-artifact fingerprint in a shared loader family | **No.** Separated on the absence of any shared IP, on victimology, and on malware stable; I count a shared hosting company or ASN as no evidence either way. |
 | CloudSync's hardcoded Telegram notify id `8116056430` | GDLockerSec | KELA Cyber, 2025-01-27 (Tier 2) | A numeric chat id compiled into the builder's notification routine | **No.** Separated on victimology, sector, sophistication and product. |
 | The `Sharp4WebCmd` ASPX web shell | Larva-26009 | AhnLab ASEC, 2026-07-25 (Tier 2) | A self-titled, circulating web shell used in a separately attributed campaign | **No.** Separated on entry vector, objective and every other tool. |
 
-Three components. Three unrelated named actors. Three separate Tier-2 vendors. Zero shared infrastructure between any of them and this operator, and zero shared infrastructure between any two of them.
+Three components. Three unrelated named actors. Three separate Tier-2 vendors. I tested the operator's three IPs against Hunt.io's published APT-C-36 IP corpus (97 rows) and none appears there. I did not test the other pairings, so I do not claim shared infrastructure is absent between any of these actors; the separation rests on the structural argument and the victimology below.
 
 ### 11.2 Why three matches settle what one could not
 
@@ -740,7 +744,7 @@ The loader highly likely belongs to the same builder toolkit family as the sampl
 
 The second step in that chain is weaker and has to be stated separately. Saying the Paralell family is Blind Eagle's rests on **LevelBlue alone**, and I checked whether anyone else labels their own published sample. Forty-two engines flag it with entirely generic names, no vendor family-labels it, and VirusTotal records no threat-actor association at all. So I hold "this build belongs to the Paralell family" at HIGH and "the Paralell family is Blind Eagle's" at **MODERATE**, and any chained statement is bounded by the weaker of the two.
 
-Blind Eagle is not the operator, and I hold that separation at **HIGH as a negative finding**, which puts them at ten percent or below. The strongest item is a direct overlap test rather than an inherited claim. Hunt.io's published APT-C-36 IP IOC corpus runs to 97 rows spanning October 2024 to July 2026 and includes the four addresses from the very article that supplies the toolkit attribution. **None of this operator's three IPs appears in it**, with no shared ASN and no shared hosting company. Beyond that, two independently maintained catalogues record Blind Eagle's victimology as Latin-America-exclusive with no Germany and no healthcare, and both record its malware stable as entirely commodity RATs against a bespoke .NET RAT here. The vendor supplying the attribution describes the toolkit itself as an external builder-as-a-service.
+Blind Eagle is not the operator, and I hold that separation at **HIGH as a negative finding**, which puts them at ten percent or below. The strongest item is a direct overlap test rather than an inherited claim. Hunt.io's published APT-C-36 IP IOC corpus runs to 97 rows spanning October 2024 to July 2026 and includes the four addresses from the very article that supplies the toolkit attribution. **None of this operator's three IPs appears in it.** Beyond that, two independently maintained catalogues record Blind Eagle's victimology as Latin-America-exclusive with no Germany and no healthcare, and both record its malware stable as entirely commodity RATs against a bespoke .NET RAT here. The vendor supplying the attribution describes the toolkit itself as an external builder-as-a-service.
 
 One caution on the naming. Blind Eagle, APT-C-36, TAG-144, Blind Spider, AguilaCiega, APT-Q-98 and Prospero are **one actor under seven names**. Seeing several of those in search results is not independent corroboration.
 
@@ -775,7 +779,7 @@ The sourcing is also **cross-ecosystem**, which sharpens the read rather than po
 Declining to name an actor is not the same as having nothing to say about one. Five characteristics support the designation, four of them technical or infrastructure, and the first four hold regardless of how the authorship question resolves.
 
 - A per-victim Tor hidden service hosting a browser-accessible RAT panel, with the `.onion` reported back as a named C2 registration field. Undocumented publicly under any name, and no actor in either the Hunt.io or MITRE catalogues runs this architecture.
-- A three-IP attacker-controlled estate, function-split across two jurisdictions, config-linked into recovered builds so the link is direct rather than inferred. Multi-month, exclusive, no domain rotation, raw-IP C2 throughout.
+- A three-IP attacker-controlled estate, config-linked into recovered builds so the link is direct rather than inferred, multi-month, with no domain rotation and raw-IP C2 throughout. A later sighting on the same addresses only matches this operator if it falls inside the same tenancy, because both providers recycle addresses.
 - A forest-level Active Directory backdoor shaped as a machine account, with the Winlogon hide, executed at the same time at local scope inside the implants. A deliberate and uncommon masquerade, applied consistently at two scopes.
 - The `ab.exe` orchestrator itself, German-localized to one victim's forest, printing operator-composed English console banners, with fixed stage ordering that continues past failures. Provably not a shelf component, because no builder ships localized for one specific victim's Active Directory.
 - The assembly pattern itself, which is behavioral rather than technical but is repeatedly observed rather than inferred.
@@ -847,8 +851,8 @@ The atomic indicators here have a short shelf life and the behavioral ones do no
 
 These are published with their reasons because they save other researchers the same dead ends, and they are explicitly **not** indicators to block or alert on.
 
-- `46[.]36[.]217[.]3`, with `stolotov[.]org` and `stolotov[.]net`. Swept in on a shared panel title, then severed on a detailed host view showing a different operating system, no SSH host-key overlap, and a simpler login page that never ran the real RAT panel. Suspicious infrastructure, but not demonstrably this operator's. LOW association.
-- `65[.]20[.]90[.]34`. Reverse DNS shows a proxy and relay footprint unrelated to this operator, and the panel title differs from the tracked one. Probable false positive.
+- `46[.]36[.]217[.]3`, with `stolotov[.]org` and `stolotov[.]net`. Swept in on a shared panel title that I later showed is a commodity template, then severed on a host view showing a different operating system, no SSH host-key overlap and a simpler login page that never ran the real RAT panel. I count no association with this operator.
+- `65[.]20[.]90[.]34`. It came in on the same sweep. I found no qualifying link between it and this operator, and I do not count its reverse DNS or its panel title as evidence either way.
 - The "CloudSync Dashboard" panel title itself is a commodity SaaS-admin template, not an operator fingerprint. A legitimate commercial web-development agency surfaced during this work purely because its portfolio site uses the same template, and it is not named here for exactly that reason. This is why title-based sweeps threw false positives throughout this case, and it is the single most useful negative finding for anyone trying to pivot on the panel.
 - A shared JARM fingerprint carried as a candidate pivot. Closed as non-distinctive, with more than 50 unrelated IPs across unrelated ASNs sharing it inside a 30-day window.
 - `CN=localhost` self-signed certificates appear on both this operator's and Blind Eagle's infrastructure. Different certificates, and the commonest default in existence. Not a link.

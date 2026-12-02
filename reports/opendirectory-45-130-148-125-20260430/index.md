@@ -1,7 +1,10 @@
 ---
 title: "AdaptixC2 Open Directory Exposure — 45.130.148.125 Operator Toolkit"
 date: '2026-04-30'
-last_updated: '2026-08-12'
+last_updated: '2026-12-02'
+revisions:
+  - date: '2026-12-02'
+    note: "Recalibrated attribution confidence in sections 1, 7, 8, 9 and 12: the hosting location and country no longer count as evidence for the ransomware affiliate cohort read, the infrastructure evidence is INSUFFICIENT, and UTA-2026-006 is supported by six characteristics (four technical, two behavioral) instead of seven."
 layout: post
 permalink: /reports/opendirectory-45-130-148-125-20260430/
 thumbnail: /assets/images/cards/opendirectory-45-130-148-125-20260430.png
@@ -47,7 +50,7 @@ figure_nav:
 ---
 
 **Campaign Identifier:** AdaptixC2-OpenDirectory-Toolkit-45[.]130[.]148[.]125<br>
-**Last Updated:** August 12, 2026<br>
+**Last Updated:** December 2, 2026<br>
 **Threat Level:** HIGH
 
 > **August 2026 update.** The loader chain and beacon network behaviour in Sections 5.1 and 5.2 are now confirmed by controlled execution of the recovered samples, replacing the inferred kill chain in the original assessment. This adds three previously undocumented network anomalies, a server-side response signature decoded from the configuration, and a correction to how the AMSI bypass must be detected. The C2 address itself is no longer live and should be treated as historical, see the currency warning in Section 11.
@@ -141,7 +144,7 @@ The seven points below summarize what this report wants a reader to retain. They
 
 ### Threat Actor
 
-**Attribution: INSUFFICIENT (<50%), tracked as <a href="/actors/UTA-2026-006/">UTA-2026-006</a>.** Named-actor attribution is not achievable on the available evidence. The operator's toolkit profile and Uzbekistani hosting geography are consistent with the Russian-speaking ransomware affiliate cohort (DFIR Report Nov 2025 Akira chain, Silent Push Aug 2025 CountLoader chain) at population-level alignment only. This is a cohort estimate, not a named-actor attribution. **Tropic Trooper** and **Tomiris** are explicitly ruled out (six and five technical inconsistencies respectively). **GOLD ENCOUNTER / PayoutsKing** is LOW confidence (two inconsistencies, including the absence of QEMU virtualization scaffolding that defines that cluster). <a href="/actors/UTA-2026-006/">UTA-2026-006</a> is supported by seven distinctive characteristics across technical, infrastructure, and behavioral dimensions documented in Section 8.
+**Attribution: INSUFFICIENT (<50%), tracked as <a href="/actors/UTA-2026-006/">UTA-2026-006</a>.** Named-actor attribution is not achievable on the available evidence. The operator's toolkit profile is consistent with the Russian-speaking ransomware affiliate cohort (DFIR Report Nov 2025 Akira chain, Silent Push Aug 2025 CountLoader chain) at population-level alignment only; where the server is rented says nothing about who runs it, so I give the hosting geography no weight. This is a cohort estimate, not a named-actor attribution. **Tropic Trooper** and **Tomiris** are explicitly ruled out (six and five technical inconsistencies respectively). **GOLD ENCOUNTER / PayoutsKing** is LOW confidence (two inconsistencies, including the absence of QEMU virtualization scaffolding that defines that cluster). <a href="/actors/UTA-2026-006/">UTA-2026-006</a> is supported by six distinctive characteristics across technical and behavioral dimensions documented in Section 8.
 
 ### For Technical Teams
 
@@ -157,7 +160,7 @@ This report is anchored to a single observable corpus rather than to general thr
 
 - **Framework attribution at DEFINITE confidence (98%+)**: three independent vendor labels (Elastic `Windows_Trojan_Adaptix_b2cda978`, Kaspersky `UDS:Backdoor.Win64.AdaptixC2.a`, Microsoft `Backdoor:Win64/AdaptixC2.MKB!MTB`) plus byte-for-byte architectural match against the AdaptixC2 framework's published source establish the family with no ambiguity. The Linux ELF agent carries a parallel set of vendor labels for the Gopher Linux variant.
 - **AdaptixC2 ecosystem footprint has densified since mid-2025**: Tier-1 vendor coverage of the framework (Unit 42, Silent Push, Hunt.io, Zscaler ThreatLabz, Kaspersky, Sophos) now covers four distinct cohort archetypes: Russian-speaking ransomware affiliates (Akira, Fog), Tomiris APT, Tropic Trooper APT, and GOLD ENCOUNTER / PayoutsKing. None of those named campaigns share infrastructure with `45[.]130[.]148[.]125`. Defender posture should target the framework rather than any single named actor (see Section 9 for the cohort taxonomy).
-- **Hosting posture sits in a low-cooperation jurisdiction**: AS35682 (Uzbekistan) is a regional commercial provider, not a formally sanctioned bulletproof AS, but Uzbekistan is not a Budapest Convention signatory and has no US MLAT coverage for cybercrime cooperation. This creates measurable Western law-enforcement-cooperation friction relative to EU/MLAT jurisdictions and aligns at population level with post-Soviet cybercrime hosting preferences.
+- **Hosting posture sits in a low-cooperation jurisdiction**: AS35682 (Uzbekistan) is a regional commercial provider, not a formally sanctioned bulletproof AS, but Uzbekistan is not a Budapest Convention signatory and has no US MLAT coverage for cybercrime cooperation. This creates measurable Western law-enforcement-cooperation friction relative to EU/MLAT jurisdictions. Where the server is rented says nothing about the operator's nationality, so I draw no attribution conclusion from it.
 - **Cross-investigation linkage is open**: the operator's `/tmp/<name>_build/` PDB convention, MinGW-w64 + GNU ld 2.35 toolchain, and same-day dev-to-prod build cadence are durable build-environment fingerprints. If the same patterns appear in another investigation, build-environment-level operator clustering becomes viable. The complete <a href="/actors/UTA-2026-006/">UTA-2026-006</a> distinguishing characteristic list is in Section 8.4.
 
 ---
@@ -537,7 +540,7 @@ This is unmodified upstream Ligolo-ng. The detection-engineering note here is cr
 
 > **Analyst note:** "Entropy" measures how random a file's bytes look. A normal compiled program has entropy around 5-6.5; encrypted or compressed data sits at 7+. A high-entropy ratio across a binary (most chunks looking random) is the classic signal that a file has been packed or obfuscated to defeat signature-based AV. This subsection documents which commodity tools the operator chose to pack and which they left alone, the *pattern* of choice (heavy on some, none on others) is itself a tradecraft fingerprint.
 
-The operator wraps a **subset** of commodity tools with heavy obfuscation while leaving most others untouched. This is selective AV-evasion targeting the highest-signature targets, not blanket evasion, a tradecraft signal that is documented as Characteristic 7 of <a href="/actors/UTA-2026-006/">UTA-2026-006</a>.
+The operator wraps a **subset** of commodity tools with heavy obfuscation while leaving most others untouched. This is selective AV-evasion targeting the highest-signature targets, not blanket evasion, a tradecraft signal that is documented as Characteristic 6 of <a href="/actors/UTA-2026-006/">UTA-2026-006</a>.
 
 **Finding 1: `SharpHound.exe` (1.35 MB) is heavily packed (HIGH confidence):**
 
@@ -807,7 +810,7 @@ The TeamServer port is the operator's own management interface. Its open exposur
 | Bulletproof indicators | 0.5 of 6 formal criteria met (jurisdiction-only partial indicator) |
 | TLS | None (HTTP plaintext on TCP/80) |
 
-AS35682 is a legitimate regional commercial provider, not a formally designated bulletproof hosting AS. However, **Uzbekistan is not a Budapest Convention signatory and has no US MLAT (Mutual Legal Assistance Treaty) coverage for cybercrime cooperation**, which creates measurable Western law-enforcement-cooperation friction relative to EU/MLAT jurisdictions. The geographic alignment fits the post-Soviet hosting preferences documented for Russian-speaking cybercrime ecosystems at MODERATE confidence, but this is a population-level pattern, not specific actor evidence.
+AS35682 is a legitimate regional commercial provider, not a formally designated bulletproof hosting AS. However, **Uzbekistan is not a Budapest Convention signatory and has no US MLAT (Mutual Legal Assistance Treaty) coverage for cybercrime cooperation**, which creates measurable Western law-enforcement-cooperation friction relative to EU/MLAT jurisdictions. The jurisdiction is a lower-cooperation one for Western law enforcement, but where a server is rented does not tell me the operator's ecosystem or nationality, so I give it no attribution weight.
 
 ### 7.3 Pivoting attempts and dead ends
 
@@ -832,7 +835,7 @@ The expansion ratio is 1x, with no new IOCs discovered. The operator's IP-only, 
 - No DNS, SSL certificate, registrant, or co-tenant overlaps exist with any reported threat-actor infrastructure
 - Framework-level overlaps with Akira, Fog, Tropic Trooper, and Tomiris (which all use AdaptixC2) are **NOT infrastructure overlaps** and carry no attribution weight, those actors deploy AdaptixC2 on their own separate infrastructure
 
-The complete infrastructure attribution evidence is therefore **MODERATE strength at best** and reflects only the geographic-alignment population estimate.
+The complete infrastructure attribution evidence is therefore **INSUFFICIENT**: no overlap qualifies, and the hosting geography counts zero.
 
 ### 7.5 Temporal pattern and operational status
 
@@ -863,7 +866,7 @@ The operator behind `45[.]130[.]148[.]125` cannot be tied to any publicly named 
 
 | Hypothesis | Inconsistencies | Status |
 |---|---|---|
-| H1: Russian-speaking ransomware affiliate cohort (Akira / Fog / IAB-staged) | 2 | Closest named-cohort fit, population estimate only |
+| H1: Russian-speaking ransomware affiliate cohort (Akira / Fog / IAB-staged) | 2 | Closest named-cohort fit, population estimate only (from the toolkit profile; hosting geography given no weight) |
 | H2: Tropic Trooper APT | 6 | RULED OUT |
 | H3: Tomiris APT | 5 | RULED OUT |
 | H4: GOLD ENCOUNTER / PayoutsKing (Sophos STAC4713) | 2 | LOW confidence (50-60%) |
@@ -886,7 +889,7 @@ Tomiris is RULED OUT at 5 inconsistencies. Tomiris is polyglot, and Kaspersky's 
 The cohort alignment between this operator's tradecraft and Russian-speaking ransomware affiliates is real but **soft**:
 
 - **Tool profile match.** AdaptixC2 + Ghostpack suite (SharpHound, Rubeus, Certify, SharpDPAPI, SharpSecDump) + Ligolo-ng + chisel mirrors the affiliate tradecraft profile documented in DFIR Report's November 2025 Bumblebee → AdaptixC2 → Akira chain (~44h time-to-ransomware) and Silent Push's August 2025 CountLoader / IAB report.
-- **Hosting geography match.** AS35682 (Uzbekistan) sits in a non-Budapest-Convention jurisdiction with low Western LEO cooperation friction: geographic alignment with post-Soviet cybercrime hosting preferences at MODERATE confidence.
+- **Hosting geography does not match or fail to match anything.** Where a server is rented says nothing about who runs it, so I give it no weight, and this bullet drops out of the cohort alignment.
 - **Toolkit scope match.** The full kill-chain coverage (AD enumeration, credential dumping, multiple privesc paths, Linux pivot capability) is operationally consistent with a pre-ransomware staging kit designed to establish domain dominance before payload deployment.
 
 What the alignment **does not** establish:
@@ -899,15 +902,14 @@ This is presented as a **population estimate only** for risk-framing context. Tr
 
 ### 8.4 UTA-2026-006 distinguishing characteristics
 
-<a href="/actors/UTA-2026-006/">UTA-2026-006</a> is supported by **seven distinctive characteristics** (five technical, one infrastructure, one behavioral) that collectively reach a B2 Admiralty rating:
+<a href="/actors/UTA-2026-006/">UTA-2026-006</a> is supported by **six distinctive characteristics** (four technical, two behavioral) that collectively reach a B2 Admiralty rating. The services I found co-located on one address are an observation about this server, not a distinguishing feature of the operator, and I give the address's ASN and country no weight:
 
 1. **Technical, Build artifact:** PDB path `/tmp/si_build/obj/Release/net472/si_build.pdb` embedded in operator-written `injector.dll`. Linux-hosted .NET cross-compilation via `dotnet build -c Release` from a `/tmp/<name>_build/` working directory. Not present in any AdaptixC2 framework artifact or any reviewed public threat report.
 2. **Technical, Code pattern:** `[SI]::Inject()` invocation in operator-written `beacon.ps1` PowerShell loader, where `SI` is the .NET class name from the operator-written `injector.dll`. The matched `beacon.ps1` / `injector.dll` pair is not documented in any public AdaptixC2 deployment example. AdaptixC2 ships no .NET injector; this delivery chain is operator-authored.
-3. **Infrastructure:** AdaptixC2 TeamServer (TCP/4444) + beacon HTTP C2 (TCP/80) + Python SimpleHTTPServer staging (TCP/8888) all co-located on a single IP at `45[.]130[.]148[.]125` in AS35682 / Tashkent, Uzbekistan. IP-only, no-TLS, not indexed in reviewed public feeds at first observation.
-4. **Technical, Configuration:** RC4 key `f443b9ce7e0658900f6a7ff0991cdee6` (16 bytes), `agent_type` ID `0xbe4c0149`, `listener_type` ID `0xcb4e6379`. Operator-specific per-listener values that persist across the dev/prod build pair. Any future binary carrying the same RC4 key links unambiguously to this operator.
-5. **Technical, Toolchain:** Linux dev host with MinGW-w64 GCC + GNU ld 2.35 (C++ AdaptixC2 beacon) plus `dotnet build -c Release` (.NET injector). Same-day dev-to-prod build cadence: dev compile 2026-04-23 07:39 UTC, prod compile 2026-04-23 20:34 UTC (13-hour gap).
-6. **Behavioral, OpSec pattern:** Sub-mature OpSec combination: PDB path leakage, plaintext build timestamps in PE headers, internal class names exposed in PowerShell loader, stock Firefox 20 UA unmodified, leftover `proxy_port = 3128` dev artifact in submitted dev build. Operator does not scrub build artifacts, does not customize listener defaults, and does not rotate infrastructure within the observation window.
-7. **Behavioral, Tradecraft:** Selective AV evasion, packing applied only to the most-signatured commodity tools (`SharpHound.exe` 86% high-entropy, `lazagne.exe` 10 MB variant 97% high-entropy) while the rest of the kit (mimikatz, Rubeus, SharpDPAPI, GodPotato) is unmodified. Selective rather than blanket evasion is a tradecraft signature.
+3. **Technical, Configuration:** RC4 key `f443b9ce7e0658900f6a7ff0991cdee6` (16 bytes), `agent_type` ID `0xbe4c0149`, `listener_type` ID `0xcb4e6379`. Operator-specific per-listener values that persist across the dev/prod build pair. Any future binary carrying the same RC4 key links unambiguously to this operator.
+4. **Technical, Toolchain:** Linux dev host with MinGW-w64 GCC + GNU ld 2.35 (C++ AdaptixC2 beacon) plus `dotnet build -c Release` (.NET injector). Same-day dev-to-prod build cadence: dev compile 2026-04-23 07:39 UTC, prod compile 2026-04-23 20:34 UTC (13-hour gap).
+5. **Behavioral, OpSec pattern:** Sub-mature OpSec combination: PDB path leakage, plaintext build timestamps in PE headers, internal class names exposed in PowerShell loader, stock Firefox 20 UA unmodified, leftover `proxy_port = 3128` dev artifact in submitted dev build. Operator does not scrub build artifacts, does not customize listener defaults, and does not rotate infrastructure within the observation window.
+6. **Behavioral, Tradecraft:** Selective AV evasion, packing applied only to the most-signatured commodity tools (`SharpHound.exe` 86% high-entropy, `lazagne.exe` 10 MB variant 97% high-entropy) while the rest of the kit (mimikatz, Rubeus, SharpDPAPI, GodPotato) is unmodified. Selective rather than blanket evasion is a tradecraft signature.
 
 ### 8.5 What would resolve attribution
 
@@ -951,7 +953,7 @@ CISA's Akira advisory, AA24-109A, characterizes affiliate tradecraft as commodit
 
 ### 9.5 What this means for this campaign
 
-The 45[.]130[.]148[.]125 operator's deployment is **most consistent with the Russian-speaking ransomware affiliate cohort** at population level, the toolkit profile, hosting geography, and operational tradecraft all fit. But the operator runs the framework 100% stock with no distinguishing customization, and zero infrastructure overlap exists with any named ransomware affiliate operation. The reading is therefore: this is a capable mid-tier hands-on operator running a deployment that *could* belong to any of dozens of unattributed affiliate operators within the cohort. <a href="/actors/UTA-2026-006/">UTA-2026-006</a> designation enables tracking of this specific operator, and only this operator, across future campaigns.
+The 45[.]130[.]148[.]125 operator's deployment is **most consistent with the Russian-speaking ransomware affiliate cohort** at population level, on the toolkit profile and operational tradecraft; the hosting geography counts for nothing here. But the operator runs the framework 100% stock with no distinguishing customization, and zero infrastructure overlap exists with any named ransomware affiliate operation. The reading is therefore: this is a capable mid-tier hands-on operator running a deployment that *could* belong to any of dozens of unattributed affiliate operators within the cohort. <a href="/actors/UTA-2026-006/">UTA-2026-006</a> designation enables tracking of this specific operator, and only this operator, across future campaigns.
 
 The detection-engineering implication is significant: **defending against AdaptixC2 means defending against the framework**, not against any single named actor. The detection rule set published with this report targets the framework's stock fingerprints (which catch every operator running AdaptixC2 stock) plus the operator-specific <a href="/actors/UTA-2026-006/">UTA-2026-006</a> fingerprints (which catch this operator only). Both tiers are documented in [the linked detection file](/hunting-detections/opendirectory-45-130-148-125-20260430-detections/).
 
@@ -1135,12 +1137,12 @@ Findings are organized below by the project-standard confidence framework. The l
 - Attacker-controlled infrastructure conclusion (HIGH from TeamServer co-location)
 - Selective AV-evasion finding for `SharpHound.exe` (86% high-entropy)
 - Anticipated kill chain steps based on bundled toolkit composition
-- <a href="/actors/UTA-2026-006/">UTA-2026-006</a> distinctive characteristic 1-7 documentation
+- <a href="/actors/UTA-2026-006/">UTA-2026-006</a> distinctive characteristic 1-6 documentation
 
 **MODERATE (reasonable evidence, notable gaps):**
 - Selective AV-evasion finding for `lazagne.exe` 10 MB variant (97% high-entropy + IsPacked + anti-debug, unconfirmed packer family without lab unpacking)
 - DLL side-load preparation (`msupdate.dll` rename, deployment artifact, not confirmed-as-executed)
-- Cohort alignment with Russian-speaking ransomware affiliate ecosystem (population estimate, not actor attribution)
+- Cohort alignment with the Russian-speaking ransomware affiliate ecosystem (population estimate from the toolkit profile; hosting geography given no weight; not actor attribution)
 - AdaptixC2 keylogging capability (T1056.001, supported by BOF runtime, not directly observed)
 - Bulletproof-hosting status of AS35682 (NOT CONFIRMED, 0.5/6 formal criteria, jurisdiction-only partial indicator)
 

@@ -1,6 +1,10 @@
 ---
 title: "An AI Pentest Platform Drives Commodity Tooling Against Portuguese Government Targets"
 date: '2026-11-12'
+last_updated: '2026-12-02'
+revisions:
+  - date: '2026-12-02'
+    note: "Reworded the passive-DNS tie to the .ir hostname in the assessment, evidence table and indicator table: the record exists, the link to the operator is not established and adds nothing to attribution. Removed hosting as a point of difference from the other-case comparison."
 layout: post
 permalink: /reports/inv-2026-080-cyberstrike-ad-workbench/
 thumbnail: /assets/images/cards/inv-2026-080-cyberstrike-ad-workbench.png
@@ -40,7 +44,7 @@ stix_bundle: /stix/inv-2026-080-cyberstrike-ad-workbench.json
 ---
 
 **Campaign Identifier:** CyberStrikeAI-Workbench-PT-Government-199[.]247[.]13[.]103<br>
-**Last Updated:** November 12, 2026<br>
+**Last Updated:** December 2, 2026<br>
 **Threat Level:** HIGH
 
 > **Risk vs. Campaign Threat Level:** The toolkit scores MEDIUM, 6.4 out of 10, because almost all of it is stock and detectable (Section 2). The campaign is HIGH because of what it reached and exposed: a central-government target set, a hosting provider's credentials and a decrypted password store published to the internet.
@@ -401,7 +405,7 @@ The operator's server is ordinary commercial hosting, and nothing about it point
 
 The address has a history, which is the main reason not to over-read anything else that pointed at it. It served unrelated tenants in 2019, 2021 and 2023 to 2024, including a French domain whose certificates ran from March 2023 to February 2024. That is a domain of a prior tenant of the address, unrelated to the operator, and I do not name it or put it in the indicator feed, because blocking it would hit an innocent third party.
 
-The one current tie is a passive-DNS record. `fr[.]bastaniqifi[.]ir` resolved to the host, with a TTL of 300 and a last-modified date of 7 October 2026, inside a set of country-labelled `.ir` hostnames that each point at a different host on a different network and look like a VPN or proxy node fleet. The record exists, at HIGH. Whether the operator runs that fleet, rents a node in it or merely shares an address with it is not established, so I hold it as a link at LOW. The record's first appearance is not known, so I cannot order it against the open directory. The hostname is in the feed as hunt-only and never block.
+The one current tie is a passive-DNS record. `fr[.]bastaniqifi[.]ir` resolved to the host, with a TTL of 300 and a last-modified date of 7 October 2026, inside a set of country-labelled `.ir` hostnames that each point at a different host on a different network and look like a VPN or proxy node fleet. The record exists, at HIGH. Whether it links to this operator is not established: its first appearance is not known, the address had earlier tenants, and nothing shows the operator held the address when the record was written. It adds nothing to attribution. The hostname is in the feed as hunt-only and never block.
 
 The three open ports tell the operator's working pattern. Port 8000 was the open directory. Port 8090 staged tools for download, `chisel.exe` and `dnsplugin.dll` among them, fetched by victims with `certutil`. Port 8081 answered plain HTTP with 404 on 7 October, which fits the stock chisel reverse server the operator's own script starts there; that inference is MODERATE, from the script and the sighting, with no packet capture.
 
@@ -516,7 +520,7 @@ Of the 14 hashes, 9 are files the operator built or wrote and 1 is its own compi
 | `/tmp/pwned_root.txt` | Root proof file written by the operator's PwnKit module | HIGH | Hunt |
 | `cyberstrike` | Domain account the DNS plugin would create if loaded, the platform's own name | HIGH | Hunt in directory and account-creation events |
 | `pentest@cyberstrike` | Comment on the operator's ed25519 and RSA-4096 SSH keys | HIGH | Hunt in `authorized_keys`; the feed also carries the ed25519 public key |
-| `fr[.]bastaniqifi[.]ir` | Passive-DNS name that pointed at the operator's address; tie to the operator LOW | LOW | Hunt only, never block |
+| `fr[.]bastaniqifi[.]ir` | Passive-DNS name that pointed at the operator's address; the record exists, the link to the operator is not established | HIGH | Hunt only, never block |
 
 Two things are deliberately left out of the indicator buckets. A domain of a prior tenant of the address, unrelated to the operator, is left out of the feed entirely, because blocking it would hit an innocent third party. A third party's loader host, found injected into a map-plugin export the operator took from a victim-side website, is also excluded: it is another actor's earlier modification of that site, not this operator's, and it occurs in no operator tooling.
 
@@ -571,7 +575,7 @@ On operating model, the files show what I call espionage at MODERATE, and I mean
 
 No operator-side identifier recurs anywhere else I hold. I swept the operator's host, its SSH key pairs, its two workspace project IDs and its fleet names across 33,738 files from my other investigations, with a control that reproduced, and found 0 other-case hits. Public open-directory capture data shows the key blob and the project ID only on this host. What does recur is stock tooling: the same chisel, GodPotato and SweetPotato builds turn up in other intrusions I have investigated. That is the commodity pattern, not a link.
 
-One other operator I investigated in the same period, on a different host, shares a single TLS fingerprint (JARM) value with a node of the `.ir` fleet. That value is shared by more than 100,000 hosts, so it carries no weight. Names, addresses and file hashes share nothing, and the working language, tooling, hosting and targeting differ. The two are not shown to be the same operator, and I do not say they are unrelated either.
+One other operator I investigated in the same period, on a different host, shares a single TLS fingerprint (JARM) value with a node of the `.ir` fleet. The only overlap is a JARM value shared by more than 100,000 hosts, which carries no weight. Names share nothing, and the working language, tooling and targeting differ. The two are not shown to be the same operator, and I do not say they are unrelated either.
 
 Elastic's 13 November 2026 case is the same tool on different infrastructure; whether the same operator ran it is not shown. Its three server addresses, its hosting (AS133199, Hong Kong), its certificate serial and its FOFA fingerprint occur in none of the 33,805 files of my investigations, where this case's own address occurs in 17, and Elastic's article carries none of this operator's identifiers. The two windows overlap, 30 September to 16 October there and 4 to 7 October here, but the platform is public, so a shared tool and overlapping dates are not a link. I hold no certificate from this host's platform interface to set against Elastic's, so that one comparison is not made.
 
@@ -580,9 +584,9 @@ Elastic's 13 November 2026 case is the same tool on different infrastructure; wh
 | An unauthorised intruder, not a sanctioned engagement | None in the files held; one version of the operator's ministry report is unheld | Carried, MODERATE |
 | A sanctioned red team or national exercise | No engagement document in 1,887 files; the report breaks its own exclusion list; the target set spans the central state and a provider's tenants; the authorisation label is the platform's default prompt | Not supported, and not killed outright while one report version is unheld |
 | A model, not the operator, wrote the report | The report is not an unmodified platform export; no agent trace, conversation or database is held | MODERATE as a working hypothesis only |
-| The same operator as that other case | Different language, tooling, hosting and targeting; 0 shared names, addresses or hashes; the shared JARM is common | INSUFFICIENT: not shown |
+| The same operator as that other case | Different language, tooling and targeting; 0 shared names, addresses or hashes; the shared JARM is common | INSUFFICIENT: not shown |
 | The same operator as Elastic's AWS case | Different address, hosting and targets; 0 of Elastic's identifiers in 33,805 files; this host's platform certificate is not held | INSUFFICIENT: not shown |
-| The operator runs the `.ir` node fleet | One A record, first appearance not known (last modified 7 October 2026); the address had earlier tenants | LOW as a link |
+| The operator runs the `.ir` node fleet | One A record, first appearance not known (last modified 7 October 2026); the address had earlier tenants | A co-location; the link is not established |
 | The motive is financial | No buyer, price, demand or wallet; the payment-gateway script has no result | LOW, a hypothesis |
 
 | Call | What would change it |

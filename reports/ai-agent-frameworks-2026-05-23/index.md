@@ -1,10 +1,12 @@
 ---
 title: "Multi-Actor AI-Agent Framework Abuse: 8 Operators Integrating AI CLIs into Offensive Workflows"
 date: '2026-06-04'
-last_updated: '2026-10-16'
+last_updated: '2026-12-02'
 revisions:
   - date: '2026-10-16'
     note: "Withheld the stolen token's id in two places; findings unchanged."
+  - date: '2026-12-02'
+    note: "Recalibrated attribution wording in sections 4, 9.2, 9.5, 9.6, 9.7 and the confidence summary: hosting provider and address-space overlaps no longer count as evidence; Case 1 held at MODERATE 83% with the Trend Micro four-IP match counted as co-location; Case 4 and Case 9 language and residence claims withdrawn or narrowed; a private individual's name removed."
 layout: post
 permalink: /reports/ai-agent-frameworks-2026-05-23/
 thumbnail: /assets/images/cards/ai-agent-frameworks-2026-05-23.png
@@ -45,7 +47,7 @@ figure_nav:
 ---
 
 **Campaign Identifier:** AI-Agent-Frameworks-MultiActor-2026-05-23<br>
-**Last Updated:** June 25, 2026<br>
+**Last Updated:** December 2, 2026<br>
 **Threat Level:** HIGH
 
 ---
@@ -58,7 +60,7 @@ figure_nav:
 
 Eight unrelated threat operators have independently wired AI-agent CLIs into live offensive operations, and the evidence is operator-side, meaning their own handoff documents, attacker prompts, weaponized configs, AI-co-authored code, and stolen victim data, rather than the AI-output measurements that dominate public reporting. Two victims are confirmed compromised at capture time, a HIPAA-regulated US healthcare provider (Case 1) and a state-affiliated Turkish financial-sector organization (Case 2). The campaign yields **five novel TTPs**, **six UTA designations**, **one named-actor HIGH attribution** (Vova75Rus, 88%), and **one Tier-0 disposition outcome**, GitHub Trust & Safety suspended Vova75Rus on 2026-05-25, severing the GHOST kit's upstream distribution channel.
 
-The campaign-defining pattern is **multi-vendor diversity**: no two operators share an AI tool, host, target sector, or motivation. That refutes the "single coordinated AI-driven campaign" framing in favor of ecosystem-wide diffusion of AI-augmented tradecraft across unrelated actors, so no single vendor block, IOC sweep, or threat-group designation closes the gap (coordination explicitly REFUTED, §9). The corollary cross-case finding: **AI does not replace operator tradecraft, it extends it**, every operator retains capability without AI (§4.10).
+The campaign-defining pattern is **multi-vendor diversity**: no two operators share an AI tool, target sector, or motivation. That refutes the "single coordinated AI-driven campaign" framing in favor of ecosystem-wide diffusion of AI-augmented tradecraft across unrelated actors, so no single vendor block, IOC sweep, or threat-group designation closes the gap (coordination explicitly REFUTED, §9). The corollary cross-case finding: **AI does not replace operator tradecraft, it extends it**, every operator retains capability without AI (§4.10).
 
 This is the parent of a six-report series, surfaced via [Hunt.io open-directory intelligence](https://hunt.io/features/attackcapture) over a 9-day, 16-phase investigation from 2026-05-16. It is the canonical cross-case reference; five sub-reports (Cases 1, 2, 3, 4, 9) carry the per-case forensic depth. Links to every sub-report are in §14.2.
 
@@ -66,7 +68,7 @@ This is the parent of a six-report series, surfaced via [Hunt.io open-directory 
 
 The eight active operator cases, each carrying its own UTA designation (an internal tracking label used by The Hunters Ledger) and its own home section:
 
-- **[Case 1: Russian Gemini credential-mill](/reports/russian-gemini-credential-mill-213.165.51.115/)** (<a href="/actors/UTA-2026-012/">UTA-2026-012</a>, since cross-identified with Trend Micro's `bandcampro` and raised to MODERATE-HIGH 83%), AEZA host, Cloudflare-Tunnel C2 under `tralalarkefe[.]com`, persistent RDP+SSH into the US healthcare victim, 40+ stolen Gemini keys; source of two novel TTPs. See §4.1.
+- **[Case 1: Russian Gemini credential-mill](/reports/russian-gemini-credential-mill-213.165.51.115/)** (<a href="/actors/UTA-2026-012/">UTA-2026-012</a>, since cross-identified with Trend Micro's `bandcampro` and raised to MODERATE 83%), AEZA host, Cloudflare-Tunnel C2 under `tralalarkefe[.]com`, persistent RDP+SSH into the US healthcare victim, 40+ stolen Gemini keys; source of two novel TTPs. See §4.1.
 - **[Case 2: Turkish ARPA observability-harvester](/reports/turkish-arpa-openclaw-state-insurer-209.38.205.158/)** (<a href="/actors/UTA-2026-013/">UTA-2026-013</a>, high-MODERATE 78%), `ARPA Korelasyon Motoru` platform cross-correlating four stolen observability sources against a state-affiliated Turkish financial-sector victim, with insider AD recruitment. GitHub T&S actioned handle MehmetARPA on 2026-05-25. See §4.2.
 - **[Case 3: Rovodev/Pandora Mirai botnet](/reports/rovodev-mirai-matrix-c2-87.106.143.220/)** (<a href="/actors/UTA-2026-014/">UTA-2026-014</a>, LOW 60%), IONOS host, 11-architecture Mirai botnet, Rovodev session JSONs capturing AI authoring the attack framework. See §4.3.
 - **[Case 4: Korean Claude+OpenClaw](/reports/korean-claude-openclaw-221.150.15.104/)** (<a href="/actors/UTA-2026-015/">UTA-2026-015</a>, LOW 55%), `~/.claude/settings.local.json` pre-approving an `openclaw.ai` installer in the Claude Code allowlist. See §4.4.
@@ -113,7 +115,7 @@ The campaign scores 8.3 out of 10 overall, which puts it in the HIGH band. Remed
 This is a **multi-actor** campaign. Attribution spans one named actor and six UTA designations; full per-actor assessments are in §9.
 
 - **Vova75Rus** *(named, HIGH 88%)*: Case 9 GHOST kit author (separate identity from his customer operators).
-- **<a href="/actors/UTA-2026-012/">UTA-2026-012</a>** *(an internal tracking label used by The Hunters Ledger, see Section 9)*, Case 1 Russian Gemini operator (MODERATE-HIGH 83%, cross-identified with Trend Micro's `bandcampro`).
+- **<a href="/actors/UTA-2026-012/">UTA-2026-012</a>** *(an internal tracking label used by The Hunters Ledger, see Section 9)*, Case 1 Russian Gemini operator (MODERATE 83%, cross-identified with Trend Micro's `bandcampro`).
 - **<a href="/actors/UTA-2026-013/">UTA-2026-013</a>**: Case 2 Turkish ARPA operator (high-MODERATE 78%).
 - **<a href="/actors/UTA-2026-014/">UTA-2026-014</a>**: Case 3 Rovodev/Pandora Mirai operator (LOW 60%).
 - **<a href="/actors/UTA-2026-015/">UTA-2026-015</a>**: Case 4 Korean Claude+OpenClaw operator (LOW 55%).
@@ -209,7 +211,7 @@ The following is a generic phase model, refer to Section 12 (Response Orientatio
 <tbody>
 <tr><td>Campaign Type</td><td>Multi-actor synthesis (8 unrelated active operators + 2 demoted false-positives)</td><td>DEFINITE</td></tr>
 <tr><td>Threat Category</td><td>Cybercrime (Cases 1, 3, 9), espionage-adjacent (Case 2), capability-building (Cases 4, 7, 10), unspecified-orchestration (Case 8)</td><td>HIGH</td></tr>
-<tr><td>Campaign Coordination</td><td>REFUTED, 8 independent operators with distinct IOCs, wallets, language, geography, targets, motivations, and AI tools</td><td>HIGH</td></tr>
+<tr><td>Campaign Coordination</td><td>REFUTED, 8 independent operators with distinct wallets, language, targets, motivations, and AI tools</td><td>HIGH</td></tr>
 <tr><td>Cross-Case Common Vector</td><td>AI-agent CLI integration as offensive-workflow component (ecosystem-level diffusion)</td><td>DEFINITE</td></tr>
 <tr><td>Sophistication Distribution</td><td>Mid-tier-selective (Case 1), Advanced (Cases 2, 9), Hybrid AI-augmented (Case 3), Mid-tier (Case 4, 10)</td><td>HIGH</td></tr>
 <tr><td>Confirmed Victims</td><td>the healthcare victim (US healthcare, Case 1), the victim organization (a state-affiliated Turkish financial-sector organization, Case 2)</td><td>DEFINITE</td></tr>
@@ -274,7 +276,7 @@ Four of eight cases (2, 3, 9-A, 10) were active during the investigation window.
 
 ### 4.1 Case 1: Russian Gemini Credential-Mill Operator
 
-Case 1 is the campaign's most technically integrated AI-augmented operator and the source of two of the five novel TTPs, LLM-Personalized Credential Mutation (§4.9.2) and AI Operator Handoff Documents (§4.9.1). On AEZA host `213[.]165[.]51[.]115` (OFAC-sanctioned July 2025, 4/5 bulletproof indicators), the operator runs a self-built unauthenticated Python-stdlib C2 (§4.9.5), an `ai_sniper_brute.py` pipeline that calls Gemini 2.5 Flash for per-target password mutations (5.5 MB `AI_ADMIN_MUTANTS.txt` on disk), and a Cloudflare-Tunnel C2 topology under operator-owned domain `tralalarkefe[.]com` whose `windows_server`/`gil_dr1` subdomains route persistent RDP+SSH into the confirmed US healthcare victim. A more durable model than ephemeral `*.trycloudflare[.]com` abuse (Proofpoint Aug 2024; Securonix SERPENTINE#CLOUD) because the operator owns the domain. A co-located disinformation operation (`@americanpatriotus`, `quantum_patriot.py`) uses the same Gemini key, rare cross-operation attribution evidence. Primary indicator: `tralalarkefe[.]com` (+ 5 named subdomains). Attribution <a href="/actors/UTA-2026-012/">UTA-2026-012</a> (MODERATE-HIGH 83%, cross-identified with Trend Micro's `bandcampro`). **Full analysis, full indicator table, and Phase 11 idiom analysis: [Case 1 sub-report](/reports/russian-gemini-credential-mill-213.165.51.115/).**
+Case 1 is the campaign's most technically integrated AI-augmented operator and the source of two of the five novel TTPs, LLM-Personalized Credential Mutation (§4.9.2) and AI Operator Handoff Documents (§4.9.1). On AEZA host `213[.]165[.]51[.]115` (OFAC-sanctioned July 2025, 4/5 bulletproof indicators), the operator runs a self-built unauthenticated Python-stdlib C2 (§4.9.5), an `ai_sniper_brute.py` pipeline that calls Gemini 2.5 Flash for per-target password mutations (5.5 MB `AI_ADMIN_MUTANTS.txt` on disk), and a Cloudflare-Tunnel C2 topology under operator-owned domain `tralalarkefe[.]com` whose `windows_server`/`gil_dr1` subdomains route persistent RDP+SSH into the confirmed US healthcare victim. A more durable model than ephemeral `*.trycloudflare[.]com` abuse (Proofpoint Aug 2024; Securonix SERPENTINE#CLOUD) because the operator owns the domain. A co-located disinformation operation (`@americanpatriotus`, `quantum_patriot.py`) uses the same Gemini key, rare cross-operation attribution evidence. Primary indicator: `tralalarkefe[.]com` (+ 5 named subdomains). Attribution <a href="/actors/UTA-2026-012/">UTA-2026-012</a> (MODERATE 83%, cross-identified with Trend Micro's `bandcampro`). **Full analysis, full indicator table, and Phase 11 idiom analysis: [Case 1 sub-report](/reports/russian-gemini-credential-mill-213.165.51.115/).**
 
 ### 4.2 Case 2: Turkish ARPA Observability-Harvester Operator
 
@@ -308,7 +310,7 @@ The operator hosts on 68[.]183[.]92[.]28 (DigitalOcean AS14061), and the AI tool
 
 > **Analyst note:** Case 10 captures an operator at the *pre-victim staging phase*, Sliver C2 deployed with crypter tooling and iterative loader development, but zero victim beacons in the database at capture. This is rare visibility: most reporting catches Sliver-derivative operators post-compromise. The artifacts document tradecraft choices defenders can hunt for *before* victim impact.
 
-The operator hosts on 5[.]230[.]201[.]54 (AS200051, Netherlands), registered to an individual named "Rizki Abdul Azis", which is atypical for a legitimate provider, and the BGP ownership is unclear. Their AI tool is the Cursor IDE, which I hold at HIGH confidence from co-located binaries rather than DEFINITE, because no session transcripts were captured. This one stays at capsule depth in the pre-victim staging phase, with zero sessions and zero beacons in the captured Sliver database.
+The operator hosts on 5[.]230[.]201[.]54 (AS200051, Netherlands), registered to an individual rather than an organization, which is atypical for a legitimate provider, and the BGP ownership is unclear. Their AI tool is the Cursor IDE, which I hold at HIGH confidence from co-located binaries rather than DEFINITE, because no session transcripts were captured. This one stays at capsule depth in the pre-victim staging phase, with zero sessions and zero beacons in the captured Sliver database.
 
 **Indicators** span Sliver C2 endpoints (default elite port `31337`, HTTP staging `:8080`, keylogger API `/api/v/keylog`, MJPEG stream `:9093`), crypter artifacts (`class SliverCrypter`, Fernet outputs `encrypted_payload.bin` / `decryption_key.txt`, input `implant-win-x86.exe`, drop `%TEMP%\svchost_upd.exe`), a rapid-iteration footprint (`loader_v30.ps1`→`loader_v39.ps1`, `screencap_v4.ps1`→`screencap_v11.ps1` in one day), and a broad Sliver-population JARM `3fd3fd20d00000021c43d43d00043d204204071741c36579e355f830d285a5` requiring combination with other signals. Full structured indicators are in the [IOC feed](https://the-hunters-ledger.com/ioc-feeds/ai-agent-frameworks-2026-05-23-iocs.json) (§8).
 
@@ -547,7 +549,7 @@ The full IOC feed is at [`/ioc-feeds/ai-agent-frameworks-2026-05-23-iocs.json`](
 
 > **Note on UTA identifiers:** "UTA" stands for Unattributed Threat Actor. <a href="/actors/UTA-2026-012/">UTA-2026-012</a> through <a href="/actors/UTA-2026-017/">UTA-2026-017</a> are tracking labels The Hunters Ledger assigns to actors I have observed but cannot yet link to a publicly named threat group. Other vendors and feeds will not use these labels; they are specific to this publication. If later evidence ties any of them to a named actor, I will retire that label and update the report.
 
-This is a **multi-actor** campaign. Alternative Competing Hypotheses (ACH) analysis ruled for the **multi-actor unrelated** hypothesis, with **campaign coordination explicitly REFUTED** by distinct IOCs, wallets, language, geography, targets, motivations, AI tools, and infrastructure across all 8 cases. Attribution spans one named actor (Vova75Rus) and six UTAs; Cases 7, 8, 10 are INSUFFICIENT at capsule depth. **No Tier-1 government attribution** applies to any operator.
+This is a **multi-actor** campaign. Alternative Competing Hypotheses (ACH) analysis ruled for the **multi-actor unrelated** hypothesis, with **campaign coordination explicitly REFUTED** by distinct wallets, language, targets, motivations, and AI tools across all 8 cases. Attribution spans one named actor (Vova75Rus) and six UTAs; Cases 7, 8, 10 are INSUFFICIENT at capsule depth. **No Tier-1 government attribution** applies to any operator.
 
 ### 9.1 Vova75Rus: Named Actor (HIGH 88%)
 
@@ -578,13 +580,13 @@ The language is Russian, evidenced by a personal-dedication page carrying a Russ
 
 The Tier-0 disposition landed. GitHub Trust & Safety took account-level action against Vova75Rus on 2026-05-25 and all 9 repositories now return HTTP 404, which is the strongest possible Tier-0 outcome for an upstream supply-chain actor. Wayback Machine snapshots at `web.archive.org/web/20260525020*/` are the canonical pre-takedown evidence record. Defenders should expect re-hosting attempts and monitor for new accounts matching the Vova75Rus naming and style patterns.
 
-### 9.2 UTA-2026-012: Case 1 Russian Gemini Operator (MODERATE-HIGH 83%)
+### 9.2 UTA-2026-012: Case 1 Russian Gemini Operator (MODERATE 83%)
 
 The profile is a Russian-native individual, an AI-augmented mid-tier criminal operator targeting the healthcare victim alongside the co-located @americanpatriotus disinformation channel.
 
-I hold this at MODERATE confidence, around 75 percent. Converging behavioral indicators (Russian language register, AEZA hosting preference, forum activity at duty-free[.]cc, the GitHub handle sonner1337, and the persona-priming string `братух`) align with a Russia-origin cybercriminal hypothesis. The Phase 11 native Russian idiom analysis (Бро, Погнали, тачка) confirms a native-speaker register rather than a Google-translated false-flag scenario.
+I hold this at MODERATE confidence, around 83 percent. Converging behavioral indicators (Russian language register, forum activity at duty-free[.]cc, the GitHub handle sonner1337, and the persona-priming string `братух`) align with a Russia-origin cybercriminal hypothesis. I count the AEZA hosting as context only, because many unrelated operators rent there. The Phase 11 native Russian idiom analysis (Бро, Погнали, тачка) confirms a native-speaker register rather than a Google-translated false-flag scenario.
 
-Geographically I place them as Russian-resident, probable.
+Geographically I cannot place them. The native Russian idiom tells me their first language, not where they live, and the AEZA host shows only where a server was rented. I hold residence at INSUFFICIENT, below 50 percent.
 
 The language is Russian, with the native idiom register confirmed in Phase 11.
 
@@ -597,17 +599,17 @@ The language is Russian, with the native idiom register confirmed in Phase 11.
 - Russian carding forum: `duty-free[.]cc` (forum-active operator; saved MHTML thread in operator archive)
 - AntiPublic combolist subscription: `antipublic[.]one`
 
-Since this report was published, Trend Micro has independently documented the same operator as `bandcampro` in their "Patriot Bait" research, matching on all four operator addresses and on the `@americanpatriotus` channel. That is a second Tier-2 source arriving at the same operator by a different route, and it is what carries this case from 75 to 83 percent. It does not name a person, so the designation stays in place and is written as "<a href="/actors/UTA-2026-012/">UTA-2026-012</a> (Trend Micro: bandcampro)".
+Since this report was published, Trend Micro has independently documented the same operator as `bandcampro` in their "Patriot Bait" research, matching on the `@americanpatriotus` channel that this operator's own scripts post to. Trend Micro's four IP addresses also match mine, but I did not measure whether we saw the same occupant of those addresses, so I count them as co-location and not as a link. That second Tier-2 source is what carries this case from 75 to 83 percent. It does not name a person, so the designation stays in place and is written as "<a href="/actors/UTA-2026-012/">UTA-2026-012</a> (Trend Micro: bandcampro)".
 
 The <a href="/actors/UTA-2026-012/">UTA-2026-012</a> per-case attribution, with the full Phase 11 idiom analysis and the cross-vendor reconciliation, is in the [Case 1 sub-report](/reports/russian-gemini-credential-mill-213.165.51.115/).
 
 ### 9.3 UTA-2026-013: Case 2 Turkish ARPA Operator (high-MODERATE 78%)
 
-The profile is a Turkish-speaking, Turkish-located, intra-Turkey single-thread operator with state-relevant interest in financial-sector intelligence, an espionage tradecraft sub-type of either (a) state-aligned-loose or (c) political/factional, at high-MODERATE.
+The profile is a Turkish-speaking single-thread operator, located in Turkey at LOW confidence, with state-relevant interest in financial-sector intelligence, an espionage tradecraft sub-type of either (a) state-aligned-loose or (c) political/factional, at high-MODERATE.
 
-I hold this at high-MODERATE, 78 percent, at the top of the MODERATE band (70-85%) and approaching HIGH (85-95%). Five converging attribution axes (Turkish language, GitHub handle, self-branding, state target, and a TurkNet residential ISP without VPN) plus the 73+ day patient dwell and the insider-recruitment artifact ([employee ID, suppressed]) make this the campaign's highest-confidence non-named-actor attribution.
+I hold this at high-MODERATE, 78 percent, at the top of the MODERATE band (70-85%) and approaching HIGH (85-95%). Turkish-language convergence (operator-authored documents, GitHub handle and self-branding) plus the 73+ day patient dwell and the insider-recruitment artifact ([employee ID, suppressed]) make this the campaign's highest-confidence non-named-actor attribution.
 
-Geographically this is Turkey. The operator origin is a TurkNet residential ISP address (`31[.]223[.]97[.]87`, AS12735) with no VPN or Tor anonymization, which is a direct geographic anchor.
+I hold location in Turkey at LOW confidence. It rests on one captured source address, a TurkNet residential ISP address (`31[.]223[.]97[.]87`, AS12735) with no VPN or Tor anonymization; the Turkish target is not location evidence.
 
 The language is Turkish, evidenced by operator-authored Turkish-language insider documentation.
 
@@ -646,11 +648,11 @@ The <a href="/actors/UTA-2026-014/">UTA-2026-014</a> per-case attribution is in 
 
 The profile is a Korean-located operator with a smoking-gun Claude Code permission-allowlist artifact, at capsule depth only.
 
-I hold this at LOW confidence, 55 percent. Korea Telecom AS4766 direct exposure provides a geographic anchor, but there are no operator-identity artifacts beyond the `settings.local.json` itself.
+I hold this at LOW confidence, 55 percent, on the settings.local.json artifact and the residential Korea Telecom line the host was exposed on, which places the machine, and probably its user, in South Korea. There are no operator-identity artifacts, and nothing here gives the operator's language.
 
-Geographically this is South Korea, on Korea Telecom AS4766 at `221[.]150[.]15[.]104`.
+The host sits on a residential Korea Telecom line (`221[.]150[.]15[.]104`), which places the machine, and probably its user, in South Korea at LOW confidence; it says nothing about the operator's language.
 
-The language is Korean, inferred from hosting alone.
+I cannot give a language for this operator: I have no operator-authored text, only the address the host sits on.
 
 **Key Identity Artifacts:**
 
@@ -660,9 +662,9 @@ The language is Korean, inferred from hosting alone.
 
 The profile is a Russian-speaking GHOST kit customer at the higher-OPSEC tier, running self-hosted XMR and CFX pool proxies. This is a **separate identity from Vova75Rus**, who authored the kit; Operator-A is one of at least two customer operators.
 
-I hold this at LOW confidence, 60 percent, on a Russian-language signal in the operator-side wrapper scripts, AEZA hosting consistent with the Russian cybercrime ecosystem, and a MIRROR Telegram bot that is operator-specific.
+I hold this at LOW confidence, 60 percent, on a Russian-language signal in the operator-side wrapper scripts and a MIRROR Telegram bot that is operator-specific. I count the AEZA hosting as context only.
 
-Geographically I place them as Russian-resident, probable.
+Geographically I cannot place them. Cyrillic in their wrapper scripts tells me they write Russian, not where they live, and AEZA shows only where the server was rented. I hold residence at INSUFFICIENT, below 50 percent.
 
 The language is Russian, with Cyrillic in the operator-side wrapper scripts.
 
@@ -674,13 +676,13 @@ The language is Russian, with Cyrillic in the operator-side wrapper scripts.
 
 ### 9.7 UTA-2026-017: Case 9 Operator-B (LOW 55%)
 
-The profile is a Russian-speaking GHOST kit customer at the lower-OPSEC tier, using public pools on a since-abandoned host. This is a **separate identity from Vova75Rus and Operator-A**.
+The profile is a GHOST kit customer at the lower-OPSEC tier, using public pools on a since-abandoned host. This is a **separate identity from Vova75Rus and Operator-A**.
 
-I hold this at LOW confidence, 55 percent. The geographic anchor is weaker than Operator-A's, and the Russian-language signal is inferred from kit-author and sibling-host evidence rather than direct artifact evidence.
+I hold this at LOW confidence, 55 percent, as a distinct operator identified by its own wallets and pool configuration, separate from Vova75Rus and Operator-A. I have no operator-side evidence of language or location: the kit author's language and a sibling customer's host say nothing about this customer, so both stay at INSUFFICIENT, below 50 percent.
 
-Geographically I place them as Russian-resident, probable.
+I cannot place them geographically.
 
-The language is Russian, inferred from kit-author and sibling-host evidence.
+I cannot give a language.
 
 **Key Identity Artifacts:**
 
@@ -799,7 +801,7 @@ The investigation identifies these detection gaps not currently covered by the l
 - **5-vector persistence chain (Case 3)**: DEFINITE (auditd correlation captured all 5 vectors from same parent process within seconds).
 - **AI-Generated Code structural signature DEFINITE across 3 operators** (Cases 1, 2, 3): DEFINITE at signature-class level.
 - **MITRE techniques** marked DEFINITE in Section 7 table: T1574.006 (Dynamic Linker Hijacking), T1014 (Rootkit), T1564.001 (Hidden Files), T1057 (Process Discovery), T1071.001 (Web Protocols), T1496.001 (Compute Hijacking), T1110.003 (Password Spraying, via LLM-Personalized Credential Mutation).
-- **Multi-actor unrelated campaign hypothesis**: DEFINITE (ACH ruled with distinct IOCs/wallets/language/geography/targets/motivations/AI tools across all 8 cases).
+- **Multi-actor unrelated campaign hypothesis**: DEFINITE (ACH ruled with distinct wallets/language/targets/motivations/AI tools across all 8 cases).
 
 ### HIGH Findings (Strong Evidence, Minor Gaps)
 
@@ -809,12 +811,11 @@ The investigation identifies these detection gaps not currently covered by the l
 - **the victim organization multi-source observability theft (Case 2)**: HIGH (4 stolen sources, named victim, 73+ day dwell, insider recruitment artifact).
 - **AI Operator Handoff Documents**: HIGH confidence at signature-class level with cross-operator validation; MODERATE confidence at novelty claim pending academic conference proceedings search.
 - **Observability-Tool Reverse Pipeline novelty**: MODERATE-HIGH (no prior art found, novelty held below DEFINITE pending deeper prior-art search).
-- **AEZA hosting preference for Russian operators**: HIGH (Cases 1 and 9 share AEZA; OFAC-sanctioned July 2025; 4/5 bulletproof indicators met).
 
 ### MODERATE Findings (Reasonable Evidence, Notable Gaps)
 
-- **<a href="/actors/UTA-2026-012/">UTA-2026-012</a> Case 1 attribution (83%)**: MODERATE-HIGH (Russian-language register + AEZA + forum activity + persona-priming + GitHub handle, plus independent Trend Micro corroboration; still no real-world identity).
-- **<a href="/actors/UTA-2026-013/">UTA-2026-013</a> Case 2 attribution (78%)**: high-MODERATE, top of the MODERATE band (70-85%) approaching HIGH (five converging axes + insider recruitment, but state-aligned-loose vs. political-factional sub-type INSUFFICIENT).
+- **<a href="/actors/UTA-2026-012/">UTA-2026-012</a> Case 1 attribution (83%)**: MODERATE (Russian-language register + forum activity + persona-priming + GitHub handle, plus independent Trend Micro corroboration on the `@americanpatriotus` channel; AEZA hosting counted as context only; still no real-world identity).
+- **<a href="/actors/UTA-2026-013/">UTA-2026-013</a> Case 2 attribution (78%)**: high-MODERATE, top of the MODERATE band (70-85%) approaching HIGH (Turkish-language convergence + insider recruitment, but state-aligned-loose vs. political-factional sub-type INSUFFICIENT).
 - **Case 9 commercial-sale model for GHOST kit**: MODERATE (17-byte diff + OWNER Telegram bot pattern across 2 customers; competing hypotheses remain plausible, affiliate program or personal multi-operator architecture, and cannot be ruled out without operator-financial evidence).
 - **AI-democratized script-kiddie class as a threat type**: MODERATE (theoretical; no pure exemplar in this dataset; documented honestly).
 - **Bulletproof hosting designation for AEZA**: MODERATE (4/5 indicators met; held at SUSPECTED pending AEZA disclosure response).
@@ -822,11 +823,12 @@ The investigation identifies these detection gaps not currently covered by the l
 ### LOW Findings (Weak/Circumstantial Evidence)
 
 - **<a href="/actors/UTA-2026-014/">UTA-2026-014</a> Case 3 attribution (60%)**: LOW (Discord ID only; no GitHub handle, no real-world identity, no geographic anchor beyond English-speaking signal).
-- **<a href="/actors/UTA-2026-015/">UTA-2026-015</a> Case 4 attribution (55%)**: LOW (Korea Telecom hosting + smoking-gun settings.local.json; no operator-identity artifacts).
-- **<a href="/actors/UTA-2026-016/">UTA-2026-016</a> Case 9 Operator-A attribution (60%)**: LOW (Russian-language signal in scripts + AEZA hosting + Telegram MIRROR bot).
-- **<a href="/actors/UTA-2026-017/">UTA-2026-017</a> Case 9 Operator-B attribution (55%)**: LOW (Russian-language signal inferred via kit-author + sibling-host evidence).
+- **<a href="/actors/UTA-2026-015/">UTA-2026-015</a> Case 4 attribution (55%)**: LOW (the settings.local.json artifact on a residential Korea Telecom host the operator's tool was exposed on; no operator-identity artifacts).
+- **<a href="/actors/UTA-2026-016/">UTA-2026-016</a> Case 9 Operator-A attribution (60%)**: LOW (Russian-language signal in scripts + Telegram MIRROR bot; AEZA hosting counted as context only).
+- **<a href="/actors/UTA-2026-017/">UTA-2026-017</a> Case 9 Operator-B attribution (55%)**: LOW (distinct wallets and pool configuration; no operator-side evidence of language or location).
 - **Operator-A vs. Operator-B same-individual question**: LOW (MODERATE-LOW probability of same individual; UNRESOLVED at real-world identity level).
-- **AS200051 ownership for Case 10**: LOW (registered to individual "Rizki Abdul Azis" but BGP cross-validation incomplete).
+- **AEZA hosting**: Cases 1 and 9, the two Russian-speaking operators in this dataset, both rented AEZA hosts (OFAC-sanctioned July 2025). With two cases that is an observation, not a preference, and I count the hosting as context that says nothing about who the operators are: LOW.
+- **AS200051 ownership for Case 10**: LOW (registered to an individual, but BGP cross-validation incomplete).
 
 ### INSUFFICIENT Findings (Cannot Assess)
 
@@ -1107,7 +1109,7 @@ The campaign's headline analytical claims are surfaced here with their underlyin
 **KAC 2: "Multi-vendor diversity refutes single-coordinated-campaign framing."**
 
 - **Headline conclusion** (Executive Summary, Section 9.9): no two operators share the same AI tool, hosting provider, target sector, or motivation; the campaign is an ecosystem-wide diffusion pattern rather than a single coordinated actor.
-- **Evidence anchors:** 5 distinct AI tools across 8 operators (Gemini CLI, Claude Code, Atlassian Rovodev, OpenClaw, Cursor IDE), 6 distinct hosting providers (AEZA, DigitalOcean, IONOS, Korea Telecom, Hetzner-like, etc.), 4 distinct target sectors (healthcare, insurance, IoT botnet recruitment, GPU cloud cryptojacking), 4 distinct motivations (financial cybercrime, observability harvesting, DDoS-for-hire, cryptojacking).
+- **Evidence anchors:** 5 distinct AI tools across 8 operators (Gemini CLI, Claude Code, Atlassian Rovodev, OpenClaw, Cursor IDE), 4 distinct target sectors (healthcare, insurance, IoT botnet recruitment, GPU cloud cryptojacking), 4 distinct motivations (financial cybercrime, observability harvesting, DDoS-for-hire, cryptojacking).
 - **Underlying assumption (made explicit):** "Coordinated campaigns produce convergent infrastructure/tooling/target choices." This is well-established in attribution practice (Mandiant, CrowdStrike attribution methodology) but treats diversity as evidence of non-coordination rather than evidence of operator OPSEC discipline within a coordinated campaign.
 - **Falsification condition:** A coordinated campaign deliberately practicing extreme infrastructure/tooling diversity for OPSEC reasons would produce the same observed pattern. Section 9.9 addresses this via 5 named falsification axes (AEZA co-residency, DigitalOcean co-residency, OpenClaw co-usage, timing windows, operator-language overlap), none of these axes returned coordination evidence beyond ecosystem-level co-residency.
 

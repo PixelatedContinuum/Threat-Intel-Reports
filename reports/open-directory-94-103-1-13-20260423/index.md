@@ -1,6 +1,10 @@
 ---
 title: 'Chaos Ransomware (TorBrowserTor) — Multi-Stage Batch Loader at 94.103.1.13'
 date: '2026-04-23'
+last_updated: '2026-12-02'
+revisions:
+  - date: '2026-12-02'
+    note: "Recalibrated attribution confidence in sections 1, 7 and 10: the ASN self-domain, hosting location and registrar choice no longer count as evidence of where the operator sits, the reseller WHOIS identity is INSUFFICIENT as an operator identity, and UTA-2026-005 is held at about 70 percent on five technical characteristics without the multi-tenant host."
 layout: post
 permalink: /reports/open-directory-94-103-1-13-20260423/
 thumbnail: /assets/images/cards/open-directory-94-103-1-13-20260423.png
@@ -31,7 +35,7 @@ stix_bundle: /stix/open-directory-94-103-1-13-20260423.json
 ---
 
 **Campaign Identifier:** Chaos-TorBrowserTor-MultiStageLoader-94[.]103[.]1[.]13<br>
-**Last Updated:** May 2, 2026 (addendum, see §12)<br>
+**Last Updated:** December 2, 2026 (addendum, see §12)<br>
 **Threat Level:** HIGH
 
 ---
@@ -168,12 +172,12 @@ Fody/Costura repository (B1), Microsoft .NET single-file-deployment documentatio
 
 > **Analyst note:** This subsection explains what is unusual about the VPS hosting the open directory. The ASN is only three months old, its upstream is a single Albanian transit provider that has a history of announcing bogon networks, and the operator chose it specifically for abuse tolerance. AbuseIPDB shows 0 reports. The operator is under the community-reporting radar despite being flagged by a handful of security vendors. Passive DNS shows the host is **multi-tenant**: the same IP that hosts the Chaos distribution also hosts at least three concurrent parasitic campaigns with deliberate tradecraft (Cloudflare fronting, mixed registrars, aged-domain purchases). None of this proves "bulletproof hosting" in the formal sense, but it is consistent with operator intent to resist takedown and run parallel infrastructure.
 
-- **94[.]103[.]1[.]13**: the staging server, sits on **AS209207 (Digital Hosting Provider LLC)**, a Russian-registered ASN allocated **2026-01-19** (approximately 3 months old at the time of this writing). The ASN's own self-domain is `dhost[.]su`, a `.su` (Soviet-era) TLD still in operator-friendly use, reinforcing the RU-operator / NL-route jurisdictional split.
+- **94[.]103[.]1[.]13**: the staging server, sits on **AS209207 (Digital Hosting Provider LLC)**, a Russian-registered ASN allocated **2026-01-19** (approximately 3 months old at the time of this writing). The ASN's self-domain is `dhost[.]su`. That describes the provider and says nothing about where the operator sits, so I count it as hosting context only.
 - AS209207's single upstream is **AS48014 AlbaHost**: an Albanian transit provider with a history of announcing bogon prefixes.
 - Three separate data sources (BGP.he.net, IPinfo.io, BGPView) agree on the ASN/upstream relationship (HIGH confidence on the infrastructure facts).
 - **AbuseIPDB: 0 reports, 0% confidence** (manual browser fetch, 2026-04-23). The previous limitation of automated 403 bot-blocks is resolved. This IP genuinely has no public abuse reports despite being flagged by 5 of 94 VirusTotal vendors (Criminal IP, BitDefender phishing, CRDF, CyRadar phishing, ESET suspicious, per session-8 lookup). An operator running under the community-reporting radar while accumulating limited-vendor detection coverage.
 - **Bulletproof classification: SUSPECTED, not CONFIRMED.** The ASN is too new for a meaningful Spamhaus DROP/SBL listing history. No named-BPH-database entry was located. Threat intelligence feeds flag the upstream pattern as presumptively abuse-tolerant; no named institution is cited without a live source.
-- **Explicit retraction:** An earlier working hypothesis linked this server to Proton66 / "TheGentlemen" toolkit. This hypothesis is **retracted**, 94[.]103[.]1[.]13 is on AS209207, not AS198953; the Hunt.io "TheGentlemen" toolkit was observed on 176[.]120[.]22[.]127, a completely different IP and ASN.
+- **Explicit retraction:** An earlier working hypothesis linked this server to Proton66 / "TheGentlemen" toolkit. I **retract** that hypothesis: no qualifying overlap supports it. The Hunt.io "TheGentlemen" toolkit was seen on a different address, 176[.]120[.]22[.]127, and a different ASN does not argue either way.
 
 #### Multi-Tenant Operator Host: Co-Tenancy Pattern
 
@@ -721,7 +725,7 @@ These are the evidence points the <a href="/actors/UTA-2026-005/">UTA-2026-005</
 - A new build exhibiting the same cross-layer AES + XOR key-reuse pattern (any new passphrase/key pair reused at three crypter layers) would confirm the private crypter is a persistent builder (raising <a href="/actors/UTA-2026-005/">UTA-2026-005</a> confidence from MODERATE to HIGH).
 - Dynamic detonation capturing the real Orcus C2 endpoint behind `127.0.0.1:20268` would provide the first infrastructure pivot beyond the staging server.
 - Reappearance of the co-tenant triad (`forumrutor24[.]com`, `gtanuncios[.]com`, `bulgainme[.]pro`) on a different operator IP alongside Chaos-lineage samples would establish <a href="/actors/UTA-2026-005/">UTA-2026-005</a> continuity across infrastructure rotation.
-- Reappearance of the `xiang xiang fan` / `lc1393353[@]gmail[.]com` reseller-inventory identity on another aged-domain acquisition that subsequently pivots to operator infrastructure would elevate the "CN-broker-preference" signal from LOW to MODERATE.
+- Reappearance of the `xiang xiang fan` / `lc1393353[@]gmail[.]com` reseller-inventory identity on another aged-domain acquisition that subsequently pivots to operator infrastructure would elevate the "CN-broker-preference" signal from INSUFFICIENT to LOW.
 - Any language, locale, or developer-environment artifact in future decompiled builds would reduce geographic-attribution gaps.
 - A second open directory with overlapping scripts or overlapping tri-artifact gate coverage would strengthen the cluster.
 
@@ -732,14 +736,14 @@ Consolidated view of every major analytical claim in this report with its confid
 | Claim | Confidence | Evidence Basis |
 |---|---|---|
 | Chaos ransomware builder family (TorBrowserTor variant, v4/v5 lineage) | **DEFINITE (97%)** | 14 of 14 canonical Chaos v4/v5 feature-set matches in decompiled Stage-5a; byte-identical Stage-5b module across two builds; builder-default BTC wallets confirmed via WalletExplorer clustering |
-| <a href="/actors/UTA-2026-005/">UTA-2026-005</a> is a single operator cluster | **MODERATE (72%)** | Six distinctive characteristics (five technical, one infrastructure) reach B2 Admiralty threshold; cannot rule out tightly-cooperating operator duo sharing tooling |
+| <a href="/actors/UTA-2026-005/">UTA-2026-005</a> is a single operator cluster | **MODERATE (about 70 percent)** | Five technical characteristics (private crypter, cross-build mutex, cross-build Stage-5b, tri-artifact gate, operator-scale parallel builds) reach B2 Admiralty threshold on their own; the multi-tenant host is hosting context and is not counted; cannot rule out tightly-cooperating operator duo sharing tooling |
 | Named-actor attribution | **INSUFFICIENT (0%)** | Zero infrastructure overlaps with named actor clusters, zero Tier-1/Tier-2 vendor attributions, zero named-actor TTP matches |
 | 2025 Talos "Chaos RaaS group", this activity | **RULED OUT** | Talos explicitly distinguishes the 2025 RaaS actor from the 2021-origin Chaos builder lineage; the sample is builder-variant, wrong codebase |
 | 94[.]103[.]1[.]13 is operator-controlled staging server | **HIGH** | Open directory contents directly align with loader chain artifacts (`t.ps1`/`t2.ps1`/`potato.ps1` hardcode this IP); multi-tenant co-tenancy pattern consistent with operator rotation |
 | 94[.]103[.]1[.]13 is bulletproof-hosting-adjacent | **SUSPECTED (not CONFIRMED)** | AS209207 is 3 months old, Russia-registered, single-upstream via AS48014 AlbaHost (historical bogon announcements), `.su` TLD self-domain; but no named-BPH-database entry located |
 | AbuseIPDB clean (0/0 reports) | **DEFINITE** | Manual browser fetch 2026-04-23 |
 | Multi-tenant operator host with concurrent campaigns | **HIGH** | DomainTools Iris pDNS 2026-04-23: three concurrent active co-tenants + one historical (slayer[.]ktx[.]ro Dec 2025), consistent Cloudflare fronting + mixed registrars + aged-domain-purchase tradecraft across all three active domains |
-| `xiang xiang fan` / `lc1393353[@]gmail[.]com` / Linfen CN is operator identity | **LOW** | Most plausibly a CN domain-reseller inventory identity (10-month dormant hold between acquisition and operator pivot is documented aged-domain-purchase tradecraft); tracked as signal, NOT elevated to attribution |
+| `xiang xiang fan` / `lc1393353[@]gmail[.]com` / Linfen CN is operator identity | **INSUFFICIENT** | Most plausibly a CN domain-reseller inventory identity (10-month dormant hold between acquisition and operator pivot is documented aged-domain-purchase tradecraft); tracked as signal, NOT elevated to attribution |
 | Cross-layer AES+XOR key reuse is a private-crypter builder fingerprint | **HIGH** | Two builds show the same intra-build key-reuse pattern with per-build rotation; no located public reporting of this combined transformation stack |
 | Stage-4 mutex GUID `9f67b5ed-…` and Stage-5b SHA256 `da302511…` are high-value hunting anchors | **DEFINITE** | Both cross-build invariants directly observed; zero prior public hits on each |
 | Tri-artifact gate is operator-convenience check | **MODERATE (70%)** | More parsimonious than decoy hypothesis given operator must maintain tools; cannot rule out decoy |
@@ -855,7 +859,7 @@ The two most consequential gaps in this investigation are the unknown Orcus C2 u
 - **Console.Title launch gate prior art.** No public reporting has been located describing the Console.Title + File.ReadLines batch-line self-extraction combination. The corpus surveyed is not exhaustive; absence of reporting is not proof of novelty.
 - **Tri-artifact gate prior art.** Similarly, no prior public reporting has been located for the specific `admin` + `%TEMP%\VBE\` + `%TEMP%\mapping.csv` conjunction. Combined multi-artifact gating in general is well-documented; this specific triple in the inverted direction is not.
 - **Second-victim telemetry.** The open directory was discovered in a pre-production state. No confirmed victim telemetry has been observed: targeting scope is inferred from the staged exploit scripts, not from attack outcomes.
-- **Language/locale artifacts in decompiled code.** No language, locale, or developer-environment strings were recovered from the decompiled code. Geographic attribution of the operator is therefore unconstrained beyond the hosting choice and the CN-reseller-registrar preference signal (which is LOW confidence per above).
+- **Language/locale artifacts in decompiled code.** No language, locale, or developer-environment strings were recovered from the decompiled code. Geographic attribution of the operator is unconstrained. No language, locale or developer-environment strings were recovered from the decompiled code, and the hosting location, the registrar choice and a reseller's WHOIS identity say nothing about where the operator sits.
 - **`otp2.py` / `otp_brute.py` direction.** Full source not reviewed; direction for 172[.]86[.]76[.]198 (operator-controlled vs target) remains ambiguous: flagged LOW confidence in infrastructure assessment.
 
 ### 10.2 Assumptions Made
@@ -864,7 +868,7 @@ The two most consequential gaps in this investigation are the unknown Orcus C2 u
 - **Stage-5b is a pre-compiled module, not per-build compiled.** Byte-identical SHA256 across both builds is the direct evidence. The builder bundles a single compiled Stage-5b rather than recompiling it per campaign: an operational trade-off that reduces unique samples but produces a high-value cross-build invariant hash.
 - **The tri-artifact gate is an operator-convenience check.** MODERATE-confidence interpretation. Static analysis cannot prove it is not a decoy; hypothesis 1 (convenience) is more parsimonious given the operator must maintain and use these tools, and the probability of self-infection is real.
 - **Real Orcus C2 is operator-controlled.** Analysis assumes the upstream endpoint behind the loopback tunnel is a server the operator controls (either self-hosted or on a third-party VPS). This is a conventional assumption for RAT infrastructure but cannot be verified from static analysis alone.
-- **<a href="/actors/UTA-2026-005/">UTA-2026-005</a> is a single operator cluster.** MODERATE confidence (72% per UTA file, updated after the 2026-04-23 multi-tenant-host finding). The six distinctive characteristics: five technical (private crypter, cross-build mutex, cross-build Stage-5b, tri-artifact gate, operator-scale parallel builds) and one infrastructure/contextual (multi-tenant operator host with concurrent parasitic co-tenant campaigns), collectively reach B2 Admiralty threshold, but two closely-cooperating operators sharing tooling cannot be ruled out. A second independent campaign would clarify.
+- **<a href="/actors/UTA-2026-005/">UTA-2026-005</a> is a single operator cluster.** I hold that at MODERATE confidence, around 70 percent, on five technical characteristics: the private crypter, the cross-build mutex GUID, the cross-build Stage-5b PE, the tri-artifact gate and the operator-scale parallel builds. The five technical characteristics reach B2 Admiralty threshold on their own; the multi-tenant host is hosting context and I do not count it. I cannot rule out two closely cooperating operators sharing tooling. A second independent campaign would clarify.
 
 ### 10.3 Evidence That Would Change the Assessment
 
@@ -877,7 +881,7 @@ The two most consequential gaps in this investigation are the unknown Orcus C2 u
 | Real Orcus C2 endpoint via dynamic detonation | Opens infrastructure pivot; may enable attribution if the endpoint matches known clusters |
 | A language/locale artifact in future decompiled builds | Enables geographic attribution |
 | Reappearance of the co-tenant triad (`forumrutor24[.]com` + `gtanuncios[.]com` + `bulgainme[.]pro`) on a different operator IP with Chaos-lineage samples | Establishes <a href="/actors/UTA-2026-005/">UTA-2026-005</a> continuity across infrastructure rotation |
-| Reappearance of `xiang xiang fan` / `lc1393353[@]gmail[.]com` reseller-inventory identity on another operator-pivoted aged-domain acquisition | Elevates the CN-broker-preference signal from LOW to MODERATE |
+| Reappearance of `xiang xiang fan` / `lc1393353[@]gmail[.]com` reseller-inventory identity on another operator-pivoted aged-domain acquisition | Elevates the CN-broker-preference signal from INSUFFICIENT to LOW |
 | Confirmed victim telemetry | Shifts threat level from HIGH (capability-based) toward CRITICAL (impact-based) |
 | Spamhaus DROP/SBL listing for AS209207 | Upgrades bulletproof classification from SUSPECTED to CONFIRMED |
 

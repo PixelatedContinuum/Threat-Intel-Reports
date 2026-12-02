@@ -1,6 +1,10 @@
 ---
 title: "Flask C2 & MSSQL CLR Backdoor on a Windows Post-Exploitation Staging Host"
 date: '2026-06-12'
+last_updated: '2026-12-02'
+revisions:
+  - date: '2026-12-02'
+    note: "I replaced the HIGH confidence on no sibling infrastructure with a bounded statement naming the pivots searched, with anything beyond them not checked, and removed the choice of a budget shared host from the reasons for rejecting a named-APT reading. The MODERATE actor-class read stands."
 layout: post
 permalink: /reports/flaskc2-postex-toolkit-67-215-232-25/
 thumbnail: /assets/images/cards/flaskc2-postex-toolkit-67-215-232-25.png
@@ -38,7 +42,7 @@ figure_nav:
 ---
 
 **Campaign Identifier:** FlaskC2-PostEx-Toolkit-67[.]215[.]232[.]25<br>
-**Last Updated:** June 12, 2026<br>
+**Last Updated:** December 2, 2026<br>
 **Threat Level:** MEDIUM
 
 > **Risk vs. Campaign Threat Level:** The post-exploitation toolkit analyzed in this report scores **HIGH** on capability. It is a complete, working SYSTEM-to-Domain escalation chain anchored by a custom MSSQL backdoor that evades generic sandboxes and the two most widely deployed AV engines. The overall campaign threat level is nonetheless rated **MEDIUM** because the command-and-control panel is currently **idle** (zero active beacons, zero pending and zero completed commands across the full observation window), there are **no confirmed victims**, the infrastructure is a **single host** with no sibling C2 found, and the staging host has been live but exposed for roughly three months without activation, a posture more consistent with between-victims staging than an active engagement. If the C2 activates or victims are confirmed, the threat level should be reassessed to **HIGH**.
@@ -61,7 +65,7 @@ The defensive bottom line is that the custom MSSQL CLR backdoor is the highest-v
 
 ### Key Takeaways
 
-- **A single host runs the entire operation.** `67[.]215[.]232[.]25` (AS36352, HostPapa/ColoCrossing, US) co-locates the open-directory toolkit cache (`:1337`), the Flask C2 panel (`:8080`), and an opaque second Flask listener (`:5000`). It is IP-only (no domain has ever resolved to it) so IP-level blocking fully covers the known infrastructure. Five convergent negative pivots confirm no sibling C2 exists (HIGH confidence).
+- **A single host runs the entire operation.** `67[.]215[.]232[.]25` (AS36352, HostPapa/ColoCrossing, US) co-locates the open-directory toolkit cache (`:1337`), the Flask C2 panel (`:8080`), and an opaque second Flask listener (`:5000`). It is IP-only (no domain has ever resolved to it) so IP-level blocking fully covers the known infrastructure. No sibling C2 was found in Hunt.io key history, AttackCapture or VirusTotal for the pivots listed; whether sibling infrastructure exists beyond those searches is not checked.
 - **The Flask C2 is bespoke and minimal.** Only three routes exist: an unauthenticated `GET /health` status endpoint and two POST-only beacon endpoints (`/api/heartbeat`, `/api/report`). Authentication is enforced inside the handler, not at the route. The vocabulary (beacons are called "servers") matches no public C2 framework (MODERATE-HIGH confidence).
 - **The one bespoke binary evades sandboxes by architecture.** `cmd_exec.dll` is a custom build of a known MSSQL SQL-CLR reverse-shell technique that exposes a `[SqlProcedure] reverse_shell(ip, port)` stored procedure. It cannot fire outside a SQL Server host, so generic sandboxes rate it harmless and most AV scores it clean (DEFINITE classification).
 - **Two parallel footholds, one escalation chain.** IIS webshells (`w3wp.exe`) and the MSSQL backdoor (`sqlservr.exe`) both land as SeImpersonate-holding service accounts, the exact context the co-located public Potato suite (six tools) escalates from, feeding Rubeus and SharpSuccessor for Active Directory lateral movement.
@@ -358,9 +362,9 @@ Microsoft assessed BadSuccessor as Moderate severity; an August 2025 patch to `k
 
 > **Analyst note:** This subsection describes the operator's server hosting, where the staging host lives, who provides it, and what the surrounding history tells us. The key defensive point is simple: the entire operation runs on one rented server with no backup and no domain name, so a single block at the network perimeter covers everything currently known.
 
-The operation runs on a **single host**, `67[.]215[.]232[.]25`, with no sibling infrastructure (HIGH confidence). The host is an Ubuntu VPS on **AS36352 (HostPapa / ColoCrossing)**, a budget US commodity datacenter provider registered in Buffalo, NY (geolocated to Los Angeles). VirusTotal scores the IP 15/91 malicious; Hunt.io flags it as a malicious open directory with `threat_actor: null`. This is a commodity provider with a moderate abuse history reflecting its low-cost, low-verification model, **not** bulletproof hosting (it is US-based, ARIN-registered, and subject to US legal process). The host is fully attacker-controlled: the operator installed custom Python services (the Flask C2, the open-directory server) on custom ports, which requires root-level control of the VPS.
+The operation runs on a **single host**, `67[.]215[.]232[.]25`, with no sibling infrastructure found in the pivots below. The host is an Ubuntu VPS on **AS36352 (HostPapa / ColoCrossing)**, a budget US commodity datacenter provider registered in Buffalo, NY (geolocated to Los Angeles). VirusTotal scores the IP 15/91 malicious; Hunt.io flags it as a malicious open directory with `threat_actor: null`. This is a commodity provider with a moderate abuse history reflecting its low-cost, low-verification model, **not** bulletproof hosting (it is US-based, ARIN-registered, and subject to US legal process). The host is fully attacker-controlled: the operator installed custom Python services (the Flask C2, the open-directory server) on custom ports, which requires root-level control of the VPS.
 
-**Single-host operation is confirmed by five convergent negative pivots:**
+**Five pivots searched for sibling infrastructure and returned single-host results:**
 
 | Pivot | Method | Result |
 |---|---|---|
@@ -369,6 +373,8 @@ The operation runs on a **single host**, `67[.]215[.]232[.]25`, with no sibling 
 | Backdoor filename `cmd_exece.dll` | AttackCapture filename lookup | 1 host only |
 | Webshell filename `NPCInfoList1.aspx` | AttackCapture filename lookup | 1 host only |
 | TLS / JARM / certificate | Hunt.io SSL fields | None present (HTTP-only host, no TLS pivot possible) |
+
+No sibling C2 was found in Hunt.io key history, AttackCapture or VirusTotal for the pivots listed; whether sibling infrastructure exists beyond those searches is not checked.
 
 The host is **IP-only**. VirusTotal records zero DNS resolutions, meaning no domain has ever pointed to it. IP-level blocking therefore fully covers the known infrastructure; DNS-layer blocking is neither required nor sufficient. The HTTP-only posture also eliminates the TLS, JARM, and certificate-transparency pivot dimensions entirely. This is a confirmed absence, not a gap in analysis.
 
@@ -421,14 +427,14 @@ Attribution to a named threat actor is **not possible** from the available evide
 
 The evidence offers no overlap surface and no actor-distinctive technique:
 
-- **The infrastructure is a single, idle, sibling-less, IP-only host on commodity US hosting.** Five convergent negative pivots (Section 7.5) return single-host results, and the HTTP-only posture eliminates TLS/certificate pivots entirely. There is no infrastructure depth to correlate against a known cluster.
+- **The infrastructure is a single, idle, sibling-less, IP-only host on commodity US hosting.** Five pivots (Section 7.5) returned single-host results within the searches they cover, and the HTTP-only posture eliminates TLS/certificate pivots entirely. There is no infrastructure depth to correlate against a known cluster.
 - **The tradecraft is generic.** A standard IIS+MSSQL/Active-Directory post-exploitation chain (SeImpersonate Potato → SYSTEM → Rubeus/SharpSuccessor) built from public tooling contains no actor-distinctive technique.
 - **The only bespoke code is a custom build of a public technique no actor owns.** `cmd_exec.dll` implements the publicly documented MSSQL CLR reverse-shell technique; it carries no actor signature. The genuinely unique artifact (the Flask C2 implant) is unrecovered, so no code-similarity comparison against known families is possible. This unrecovered implant is the decisive gap: it is the single most likely path to a named attribution, and it is closed at the OSINT level.
 - **The C2 has been idle the entire observation window.** With zero completed commands, there is no victim, sector, or geography telemetry to align with any actor's known objectives.
 
 ### 9.2 Actor-class read (operator profiling, not attribution)
 
-The best-supported intelligence statement about *what kind* of operator this is, distinct from named attribution, is **MODERATE** confidence: the operation is **most consistent with a financially-motivated individual or small-group cybercrime operator**. An Analysis of Competing Hypotheses found this hypothesis carries zero inconsistencies. The named-APT hypothesis is rejected with six: zero corpus overlap, budget shared hosting rather than bulletproof or compromised infrastructure, no infrastructure depth, commodity tooling, public webshells, and no opsec reaction to the public disclosure, collectively the opposite of a typical state-nexus signature. A red-team/penetration-tester hypothesis is the runner-up but carries two inconsistencies: a sanctioned engagement would be unlikely to leave a live C2 panel and open tool directory exposed for roughly three months, nor to ignore a public disclosure. This is operator profiling. It resolves "what kind of operator," not "which operator", and is kept strictly distinct from named attribution.
+The best-supported intelligence statement about *what kind* of operator this is, distinct from named attribution, is **MODERATE** confidence: the operation is **most consistent with a financially-motivated individual or small-group cybercrime operator**. An Analysis of Competing Hypotheses found this hypothesis carries zero inconsistencies. The named-APT hypothesis is rejected with five: zero corpus overlap, no infrastructure depth, commodity tooling, public webshells, and no opsec reaction to the public disclosure, collectively the opposite of a typical state-nexus signature. I give the choice of a budget shared host no weight either way, because where a server is rented does not separate state activity from crime. A red-team/penetration-tester hypothesis is the runner-up but carries two inconsistencies: a sanctioned engagement would be unlikely to leave a live C2 panel and open tool directory exposed for roughly three months, nor to ignore a public disclosure. This is operator profiling. It resolves "what kind of operator," not "which operator", and is kept strictly distinct from named attribution.
 
 ### 9.3 The three identity-adjacent signals: ruled out, on the record
 
@@ -493,10 +499,10 @@ Against an unprepared MSSQL, IIS, or Active Directory environment, this toolkit 
 ### 11.3 Confidence summary
 
 - **DEFINITE:** `cmd_exec.dll` identity as an MSSQL CLR reverse-shell backdoor (decompilation); `CVE-2026-20817_PoC.exe` non-weaponized status (disassembly, import-surface absence); the IP-only single-host infrastructure (zero DNS resolutions).
-- **HIGH:** all public-tool identifications (VT + YARA + capability-signature matches); the host and network IOCs; the dual-vector foothold model; no sibling infrastructure (five convergent negative pivots); the Flask C2 three-route surface, in-handler auth, and vocabulary fingerprint.
+- **HIGH:** all public-tool identifications (VT + YARA + capability-signature matches); the host and network IOCs; the dual-vector foothold model; the Flask C2 three-route surface, in-handler auth, and vocabulary fingerprint.
 - **MODERATE-HIGH:** the Flask C2 as a bespoke, no-public-framework-match implementation.
 - **MODERATE:** the inferred beacon protocol semantics; the operator stage (staging / between-victims); the Rubeus/SharpSuccessor lateral-movement capability (staged, not observed executing); the `:5000` listener's control-plane role; the financially-motivated cybercrime actor-*class* read.
-- **INSUFFICIENT:** attribution to a named actor; whether the operator holds a working CVE-2026-20817 exploit; whether the proxy-era tenant is the same operator.
+- **INSUFFICIENT:** attribution to a named actor; whether the operator holds a working CVE-2026-20817 exploit; whether the proxy-era tenant is the same operator; whether sibling infrastructure exists beyond the five pivots in Section 7.5 (not checked).
 
 ---
 

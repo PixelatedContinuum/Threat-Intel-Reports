@@ -1,10 +1,12 @@
 ---
 title: "NsMiner: Multi-Stage Operation"
 date: '2026-02-02'
-last_updated: '2026-10-16'
+last_updated: '2026-12-02'
 revisions:
   - date: '2026-10-16'
     note: "Withheld the 18 credential-stuffing target addresses in the indicator list; they are prospective victims, not operator infrastructure."
+  - date: '2026-12-02'
+    note: "I rewrote the sentence on the C2 domain's miner-activity history in the infrastructure section: the history says nothing about who held the domain, so I make no claim that the operators are long-running or reuse aging infrastructure."
 detection_page: /hunting-detections/nsminer-cryptojacker-detections/
 ioc_feed: /ioc-feeds/nsminer-cryptojacker/
 detection_sections:
@@ -29,7 +31,7 @@ stix_bundle: /stix/nsminer-cryptojacker.json
 ---
 
 **Campaign Identifier:** NsMiner-125[.]19[.]150[.]122-Cryptojacking<br>
-**Last Updated:** February 2, 2026<br>
+**Last Updated:** December 2, 2026<br>
 **Threat Level:** HIGH
 
 
@@ -79,7 +81,7 @@ Risk level is HIGH.
 
 The NSIS installer dropper bundles malicious scripts and payloads inside a structure that resembles legitimate software packaging, lowering user suspicion at execution.
 
-`hrtests[.]ru` carries historical ties to miner activity dating to at least 2016, suggesting the actors reuse aging infrastructure or run a long-running operation. The hardcoded list of 18 FTP IPs with credential pairs reflects a **credential stuffing** strategy. The malware cycles through targets likely identified by prior scanning. Any server that accepts a credential pair becomes a payload distribution point for the miner binaries.
+I can observe that `hrtests[.]ru` carries miner-activity history in public sources dating to at least 2016, but a domain name with no evidence of who held it across that decade tells me nothing about these operators: a name's history can belong to several successive registrants, so I hold any claim that these actors are long-running or reuse aging infrastructure at INSUFFICIENT, and I make none. The hardcoded list of 18 FTP IPs with credential pairs reflects a **credential stuffing** strategy. The malware cycles through targets likely identified by prior scanning. Any server that accepts a credential pair becomes a payload distribution point for the miner binaries.
 
 ## 3. Technical Deep-Dive
 {: .hl-tier-3}

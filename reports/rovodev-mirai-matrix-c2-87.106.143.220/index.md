@@ -1,6 +1,10 @@
 ---
 title: "Rovodev AI Co-Authored Mirai Variant + Matrix C2 Framework — UTA-2026-014 (Pandora 11-Arch IoT Botnet + DDoS-as-a-Service)"
 date: '2026-05-26'
+last_updated: '2026-12-02'
+revisions:
+  - date: '2026-12-02'
+    note: "Corrected two attribution comparisons: the non-linkage of the three operators no longer cites differing hosting, and the Turkish comparison case is restated as Turkish-language evidence plus LOW-confidence location."
 layout: post
 permalink: /reports/rovodev-mirai-matrix-c2-87.106.143.220/
 thumbnail: /assets/images/cards/rovodev-mirai-matrix-c2-87.106.143.220.png
@@ -31,7 +35,7 @@ stix_bundle: /stix/rovodev-mirai-matrix-c2-87.106.143.220.json
 ---
 
 **Campaign Identifier:** Rovodev-Mirai-Matrix-C2-UTA-2026-014-87[.]106[.]143[.]220<br>
-**Last Updated:** May 26, 2026<br>
+**Last Updated:** December 2, 2026<br>
 **Threat Level:** HIGH
 
 > **Part of series:** This is sub-report 4 of 6 in the parent investigation [AI-Agent-Frameworks-MultiActor-2026-05-23](/reports/ai-agent-frameworks-2026-05-23/). The parent report synthesizes cross-case findings across eight operator cases; this sub-report provides the operator-specific deep-dive for **Case 3, the English-speaking Hybrid AI-augmented operator who combined Atlassian Rovodev AI co-authoring with a downstream Pandora-Mirai 11-architecture IoT botnet and a productized Discord-fronted DDoS-as-a-Service catalog.**
@@ -506,7 +510,7 @@ The universal subset is **DEFINITE for the cross-operator ecosystem-level claim*
 
 Defenders should NOT rely on "lacks evasion features" as an AI-authorship signal. They should rely on the five universal-subset criteria PLUS the case-specific structural patterns when available.
 
-**Critical disambiguation boundary, NOT operator coordination:** Cross-3-operator signature confirmation is a TTP detection signal, NOT operator coordination evidence. The signature is downstream of AI-tool-class shared training patterns. The three operators are NOT linked, distinct AI tools (Gemini-CLI / OpenClaw + Moonshot Kimi / Atlassian Rovodev from three distinct vendors), distinct languages (Russian / Turkish / English), distinct motivations (credential mill + disinformation / observability-tool reverse pipeline / DDoS-as-a-Service), distinct sectors, distinct geographies, distinct infrastructure.
+**Critical disambiguation boundary, NOT operator coordination:** Cross-3-operator signature confirmation is a TTP detection signal, NOT operator coordination evidence. The signature is downstream of AI-tool-class shared training patterns. The three operators are NOT linked: distinct AI tools (Gemini-CLI / OpenClaw + Moonshot Kimi / Atlassian Rovodev from three distinct vendors), distinct languages (Russian / Turkish / English), distinct motivations (credential mill + disinformation / observability-tool reverse pipeline / DDoS-as-a-Service) and distinct target sectors. Where each rents its servers differs as well, and I do not count that either way.
 
 ### 4.6 Dual-Channel Build/Deploy Tradecraft
 
@@ -834,7 +838,7 @@ ROOT            (commodity)
 - (a) Operator-added for deliberate Turkish residential IoT targeting: supports the broader Turkey-targeting cluster pattern across the parent investigation (Case 2 ARPA confirmed Turkey-targeting; this case + the ARPA case both on AI-augmented operations)
 - (b) Inherited from upstream Sora-fork source-tree: LOW-confidence indication based on absent upstream Sora-source comparison that TTNET is a long-standing addition by some prior Sora-fork operator, now commodity in the ecosystem
 
-Regardless of which read is correct for this operator, the cross-case Turkey signal is independently confirmed: Sub-report 3 (<a href="/actors/UTA-2026-013/">UTA-2026-013</a>, the Turkish ARPA operator) confirmed Turkey as an active target sector via five-axis convergence (language, handle, self-branding, explicit target references, and residential ISP signals). That confirmation is independent of this operator's Sora-fork inheritance question.
+Regardless of which read is correct for this operator, the cross-case Turkey signal is independently confirmed: Sub-report 3 (<a href="/actors/UTA-2026-013/">UTA-2026-013</a>, the Turkish ARPA operator) confirmed Turkey as an active target sector on the Turkish-language documents, the handle, the self-branding and explicit target references. That confirmation is independent of this operator's Sora-fork inheritance question.
 
 </details>
 
@@ -1020,7 +1024,7 @@ Operator geography remains **INSUFFICIENT (0%)** under the project-standard Attr
 - Operator natural-language prompts lack region-specific idiom (no UK-vs-US spelling distinction examined)
 - No operator residential IP captured (no ISP geographic signal)
 
-Compare to parent series Case 2 ARPA operator (<a href="/actors/UTA-2026-013/">UTA-2026-013</a>) where five-axis Turkish convergence (language + handle + self-branding + target + residential ISP) supports high-MODERATE geographic confidence; no equivalent convergence exists for this case.
+Compare to parent series Case 2 ARPA operator (<a href="/actors/UTA-2026-013/">UTA-2026-013</a>), where the Turkish-language documents, the handle and the self-branding show a Turkish-speaking operator and one captured source address on a Turkish residential line places them in Turkey at LOW confidence; no equivalent evidence exists for this case.
 
 ### 9.4 First Publicly-Documented Atlassian Rovodev Abuse Case
 

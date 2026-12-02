@@ -351,7 +351,7 @@
       {
         "value": "5.230.201.54",
         "case": "10",
-        "context": "Sliver-derivative C2 platform; Netherlands (RIPE NCC), AS200051 'Rizki Abdul Azis'; v30-v39 loader iterations in 1 day; staging/learning phase (empty Sliver DB)",
+        "context": "Sliver-derivative C2 platform; Netherlands (RIPE NCC), AS200051; v30-v39 loader iterations in 1 day; staging/learning phase (empty Sliver DB)",
         "first_seen": "2026-05-20",
         "confidence": "DEFINITE",
         "action": "BLOCK"
@@ -1105,7 +1105,7 @@
       },
       {
         "value": "AS200051",
-        "name": "Rizki Abdul Azis (NL)",
+        "name": "AS200051 (NL)",
         "context": "New hosting ASN with Case 10 Sliver-derivative C2 platform",
         "confidence": "HIGH",
         "action": "ELEVATED_MONITORING"

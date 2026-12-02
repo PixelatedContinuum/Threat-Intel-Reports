@@ -1,10 +1,12 @@
 ---
 title: "Turkish ARPA Operator — AI-Augmented State-Insurer Observability Compromise + Insider Recruitment Artifact (UTA-2026-013)"
 date: '2026-05-25'
-last_updated: '2026-10-16'
+last_updated: '2026-12-02'
 revisions:
   - date: '2026-10-16'
     note: "Withheld the stolen token's id in the prose, a table, a code comment and the reverse-pipeline figure; the YARA and Sigma rules carry a placeholder for it, as they already did for the tenant."
+  - date: '2026-12-02'
+    note: "Corrected the location claim in the summary, the attribution section and the confidence summary: the Turkish-language evidence is the operator documents, the handle and the self-branding, and one captured source address on a Turkish residential line places the operator in Turkey at LOW confidence; the Turkish target no longer counts as location evidence."
 layout: post
 permalink: /reports/turkish-arpa-openclaw-state-insurer-209.38.205.158/
 thumbnail: /assets/images/cards/turkish-arpa-openclaw-state-insurer-209.38.205.158.png
@@ -47,7 +49,7 @@ figure_nav:
 ---
 
 **Campaign Identifier:** Turkish-ARPA-OpenClaw-State-Insurer-UTA-2026-013-209[.]38[.]205[.]158<br>
-**Last Updated:** May 27, 2026<br>
+**Last Updated:** December 2, 2026<br>
 **Threat Level:** CRITICAL
 
 > **Part of series:** This is sub-report 3 of 6 in the parent investigation [AI-Agent-Frameworks-MultiActor-2026-05-23](/reports/ai-agent-frameworks-2026-05-23/). The parent report synthesizes the cross-case findings across eight operator cases; this sub-report provides the operator-specific technical deep-dive for **Case 2, the Turkish-speaking operator weaponizing the OpenClaw AI agent platform against the victim organization's enterprise observability stack and recruiting a named insider via operator-authored Turkish-language tunnel-setup documentation.**
@@ -116,7 +118,7 @@ I score the campaign 9.5 out of 10, which is CRITICAL, and that rests on the con
 
 This is a **single-operator** case tracked as **<a href="/actors/UTA-2026-013/">UTA-2026-013</a>** *(an internal tracking label used by The Hunters Ledger, see Section 9)*. This report is the first public attribution; no prior vendor coverage exists (full cross-vendor naming check in §9).
 
-- **<a href="/actors/UTA-2026-013/">UTA-2026-013</a>**: high-MODERATE 78% within the canonical MODERATE band (70-85%). Turkish-speaking, Turkish-located, intra-Turkey single-thread operator. Five-axis Turkish convergence (language + handle + self-branding + target + residential ISP) is the strongest single-dimension attribution evidence in the entire parent campaign. Espionage tradecraft pattern at HIGH confidence (85%) based on 73+ day patient dwell + 780-file zero-monetization sweep across all operator artifacts. Sub-type classification: state-aligned-loosely-controlled (~40%) and political/factional intelligence (~35%) are tied at the MODERATE high-end within the band; commercial / hire-for-spy / insurance-fraud-prep / criminal-opportunist are effectively ruled out by the zero-monetization sweep. Real-world identity remains **INSUFFICIENT**, the public GitHub handle (`MehmetARPA`) is preserved as a behavioral IOC only and is not a real-name identification. The handle's surname is a real Turkish surname, "Mehmet" is among the most common Turkish given names, and `ARPA` is the operator's self-branded codename for the analytics platform; three competing handle-interpretation hypotheses remain indistinguishable from current evidence.
+- **<a href="/actors/UTA-2026-013/">UTA-2026-013</a>**: high-MODERATE 78% within the canonical MODERATE band (70-85%). Turkish-speaking single-thread operator, located in Turkey at LOW confidence. Turkish-language convergence (operator-authored documents + handle + self-branding) is the strongest single-dimension attribution evidence in the entire parent campaign; one captured source address on a Turkish residential line places the operator in Turkey at LOW confidence. Espionage tradecraft pattern at HIGH confidence (85%) based on 73+ day patient dwell + 780-file zero-monetization sweep across all operator artifacts. Sub-type classification: state-aligned-loosely-controlled (~40%) and political/factional intelligence (~35%) are tied at the MODERATE high-end within the band; commercial / hire-for-spy / insurance-fraud-prep / criminal-opportunist are effectively ruled out by the zero-monetization sweep. Real-world identity remains **INSUFFICIENT**, the public GitHub handle (`MehmetARPA`) is preserved as a behavioral IOC only and is not a real-name identification. The handle's surname is a real Turkish surname, "Mehmet" is among the most common Turkish given names, and `ARPA` is the operator's self-branded codename for the analytics platform; three competing handle-interpretation hypotheses remain indistinguishable from current evidence.
 
 ### For Technical Teams
 
@@ -766,9 +768,9 @@ The full IOC feed is at [`/ioc-feeds/turkish-arpa-openclaw-state-insurer-209[.]3
 
 ### Attribution Conclusion
 
-The threat actor is <a href="/actors/UTA-2026-013/">UTA-2026-013</a>, a Turkish-speaking, Turkish-located, intra-Turkey single-thread operator. I hold that at MODERATE, 78 percent, which is high-MODERATE within the 70-85% band.
+The threat actor is <a href="/actors/UTA-2026-013/">UTA-2026-013</a>, a Turkish-speaking single-thread operator, located in Turkey at LOW confidence. The Turkish target is not location evidence. I hold that at MODERATE, 78 percent, which is high-MODERATE within the 70-85% band.
 
-- **Why this confidence:** Five-axis Turkish geographic convergence (language + handle + self-branding + target + residential ISP) is the strongest single-dimension attribution evidence in the entire parent campaign; 73+ day patient dwell + 780-file zero-monetization sweep across all operator artifacts; espionage tradecraft pattern at HIGH confidence (85%); operator residential IP captured during active session 2026-05-20 21:22-21:30 UTC = late-evening Turkish local time.
+- **Why this confidence:** Turkish-language convergence (operator-authored documents + handle + self-branding) is the strongest single-dimension attribution evidence in the entire parent campaign, and one captured source address on a Turkish residential line places the operator in Turkey at LOW confidence; 73+ day patient dwell + 780-file zero-monetization sweep across all operator artifacts; espionage tradecraft pattern at HIGH confidence (85%); operator residential IP captured during active session 2026-05-20 21:22-21:30 UTC = late-evening Turkish local time.
 - **What's missing:** Zero Tier-2 vendor corroboration at investigation date. This is the first public attribution; real-world identity remains INSUFFICIENT (three competing handle-interpretation hypotheses); state-aligned-vs-political-factional sub-type discrimination INSUFFICIENT (both at MODERATE high-end within band).
 - **What would increase confidence:** TurkNet subscriber-record disclosure via Turkish LE subpoena for the 2026-05-20 21:22-21:30 UTC capture window producing operator real-world identity; USOM / CERT-TR independent attribution corroboration; one or more Tier-2 vendor (Mandiant Turkey, Kaspersky, CrowdStrike) publishing independent attribution research on the same operator; the victim organization post-disclosure internal forensics naming an internal access path.
 
@@ -788,17 +790,17 @@ This report is the **first public attribution** of this operator. Cross-vendor n
 
 **Publication-significance signal (not a confidence boost):** Sub-report 2 in this same parent series (Russian Gemini, <a href="/actors/UTA-2026-012/">UTA-2026-012</a>) received Trend Micro Tier-2 corroboration three days before disclosure, which upgraded its attribution from MODERATE 75% to MODERATE 83%. This sub-report (Turkish ARPA, <a href="/actors/UTA-2026-013/">UTA-2026-013</a>) has the opposite profile: zero prior public attribution exists. The absence of corroboration is a publication-significance signal (this is first-ever vendor attribution via UTA designation), **not** a confidence reduction relative to attribution-anchor evidence. Confidence remains at high-MODERATE 78% based on primary-source operator-filesystem evidence alone.
 
-### Five-Axis Turkish Convergence
+### Turkish-Language Convergence and Location
 
-The strongest single-dimension attribution evidence in the entire parent campaign:
+The strongest single-dimension attribution evidence in the entire parent campaign is the first three rows, which show a Turkish-speaking operator. I hold location in Turkey at LOW confidence, on the one captured source address in the last row:
 
 | Axis | Evidence |
 |---|---|
 | Turkish language | 8 Turkish-language operator-authored Markdown tunnel-setup documents + Turkish-language docstrings throughout ARPA Python source code + Turkish-language operator output strings (`=== SON 5 KORELASYON ===`) + Turkish-language PowerShell collector header comment |
 | Turkish GitHub handle | `MehmetARPA` (Mehmet is among most common Turkish given names; Arpa is a real Turkish surname; ARPA also matches the operator's self-branded codename, three competing interpretation hypotheses) |
 | Turkish self-branding | `ARPA Korelasyon Motoru` (Turkish: "ARPA Correlation Engine") in code docstrings, dashboard footer, GitHub repository name, systemd unit naming convention |
-| Turkish target | the victim organization, a state-affiliated Turkish financial-sector organization, with a selectively-targeted major-state-bank partner carrying sanctions-related geopolitical-leverage interest |
-| Turkish residential ISP source IP | TurkNet AS12735 captured 2026-05-20 21:22-21:30 UTC = late-evening Turkish local working hours; no VPN / Tor masking; consistent with operator-located-in-Turkey |
+| Turkish target (targeting context; not location evidence) | the victim organization, a state-affiliated Turkish financial-sector organization, with a selectively-targeted major-state-bank partner carrying sanctions-related geopolitical-leverage interest |
+| Turkish residential ISP source IP (one captured address) | TurkNet AS12735 captured 2026-05-20 21:22-21:30 UTC = late-evening Turkish local working hours; no VPN / Tor masking; consistent with operator-located-in-Turkey |
 
 ### Sub-Type Assessment
 
@@ -905,7 +907,7 @@ Findings organized by confidence level for the higher-level view:
 - 5 systemd daemons polling on 5-minute cadence (DEFINITE from systemd unit file inspection)
 - Victim identification: the victim organization (JWT tenant claim + endpoint URL + dashboard footer all confirm)
 - Stolen Instana JWT lifetime: issued 2024-03-06, expires approximately 2034-02 (10-year lifetime DEFINITE from JWT claim inspection)
-- 5-axis Turkish geographic convergence (language + handle + self-branding + target + residential ISP)
+- Turkish-language evidence on three direct observations: the operator's Turkish documents, the handle and the self-branding. Location in Turkey I hold at LOW, on one captured source address on a Turkish residential line; the Turkish target is not location evidence.
 - Turkish residential ISP source IP captured 2026-05-20 21:22-21:30 UTC on TurkNet AS12735 (DEFINITE from server log capture)
 - Operator-authored Turkish-language insider-recruitment documentation (8 Markdown files in operator filesystem)
 - Operator-supplied SSH keys (`rca_key.ppk` / `rca_key.pem`) referenced in operator documentation
@@ -921,7 +923,7 @@ Findings organized by confidence level for the higher-level view:
 - OpenClaw upstream substrate (presence of `~/.openclaw/` and `~/.clawdbot/` directories on operator host)
 - Moonshot AI / Kimi LLM provider choice (operator's `IDENTITY.md` content reference + `ai_service.py` API binding)
 - Espionage tradecraft pattern (73+ day patient dwell + 780-file zero-monetization sweep)
-- <a href="/actors/UTA-2026-013/">UTA-2026-013</a> attribution at high-MODERATE 78% within MODERATE band (5-axis Turkish convergence)
+- <a href="/actors/UTA-2026-013/">UTA-2026-013</a> attribution at high-MODERATE 78% within MODERATE band (Turkish-language convergence: documents, handle, self-branding)
 - Insider-recruitment third-party-detection-before-victim-org-internal-detection structural rarity (4-factor combination confirmed against 2024-2026 published corpus)
 - Reverse-SSH tunnel architecture documentation (mapping operator VPS `:18080` to insider workstation `localhost:8089`)
 
@@ -1073,7 +1075,7 @@ Hunt strategies and hardening guidance for adjacent observability-platform custo
 - Aria credential audit: review all Aria credentials accessing vCenter / ESXi monitoring. Implement source-IP allow-listing.
 
 **Turkish state-sector defenders (general):**
-- The operator's 5-axis Turkish convergence indicates a Turkish-located operator with Turkish-state-sector targeting interest. Other state-affiliated Turkish corporates are plausibly in operator interest scope (MODERATE-confidence inference based on the 5-axis Turkish convergence pattern, Turkish operator location, Turkish language tradecraft, Turkish state-affiliated target selection, Turkish residential ISP, Turkish working-hours pattern, even though no additional victims are visible in the current operator-filesystem evidence).
+- The operator's Turkish-language convergence (documents, handle, self-branding) indicates a Turkish-speaking operator, and the one captured residential source address places them in Turkey at LOW confidence, with Turkish-state-sector targeting interest. Other state-affiliated Turkish corporates are plausibly in operator interest scope (MODERATE-confidence inference based on the Turkish-language convergence pattern, Turkish language tradecraft, Turkish state-affiliated target selection, Turkish working-hours pattern, even though no additional victims are visible in the current operator-filesystem evidence).
 - Coordinate with USOM (TR-CERT) for sector-wide advisory on observability-platform credential governance.
 
 ---

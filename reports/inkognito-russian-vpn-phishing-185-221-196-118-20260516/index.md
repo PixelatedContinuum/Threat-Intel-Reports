@@ -1,6 +1,10 @@
 ---
 title: "Inkognito — Russian-Speaking Multi-Product Fraud Operator (INK VPN, INK Lens 467+ Brand-Impersonation Phishing Library, BEC Burn Domains, CryptOne Fake Exchange)"
 date: '2026-05-16'
+last_updated: '2026-12-02'
+revisions:
+  - date: '2026-12-02'
+    note: "Recalibrated attribution reasoning in the summary, sections 9.2, 9.3, 11 and 12.7 and the indicator notes: the admin SOA convention and the withdrawn tombstone no longer count toward the distinct-actor confidence (MODERATE 78% unchanged), hosting and registrar choices count as context only, Russian-nexus is stated at MODERATE, and the bigass[.]monster and divar-irantop[.]shop linkages are held at INSUFFICIENT."
 series: opendir-79-137-192-3
 series_role: member
 series_order: 2
@@ -75,7 +79,7 @@ figure_nav:
 ---
 
 **Campaign Identifier:** Inkognito-Russian-VPN-Phishing-185[.]221[.]196[.]118<br>
-**Last Updated:** May 16, 2026<br>
+**Last Updated:** December 2, 2026<br>
 **Threat Level:** HIGH
 
 > **Investigation series, Open-Directory 79[.]137[.]192[.]3 (three-publication series):** This report is one of three publications from a single investigation into the multi-tenant Aeza Group staging server at `79[.]137[.]192[.]3`. Each cluster is operationally separate (co-tenancy on the same bulletproof IP is not operator linkage) so each cluster has its own dedicated report:
@@ -92,11 +96,11 @@ figure_nav:
 {: .hl-tier-1}
 {: .hl-tab-overview}
 
-**Inkognito is a Russian-speaking multi-product fraud operator that has run continuously since 2023-06-08 (nearly three years of sustained operation) currently centered on a polished commercial VPN brand (INK VPN at `inkconnect[.]ru`) bolted to a 467+ brand-impersonation phishing subdomain library under `inklens[.]ru` targeting Wells Fargo, AnyDesk, Outlook Web Access 2013, Jenkins, Tencent, Sina, Tele2, Apple Siri, Accenture, Asana, and 18+ other enterprise verticals.** Defenders facing the question "what does the Inkognito operator's infrastructure, brand portfolio, and tradecraft look like, and how should we detect the brand-impersonation phishing surface used against enterprise targets" can act on three findings: (1) **block** the six confirmed operator IPs and 22+ confirmed operator domains; (2) **hunt DNS** for any query from enterprise networks to a brand-impersonation subdomain matching defender-monitored products under `*.inklens[.]ru` / `*.inklens[.]co[.]uk`. These subdomains exist only to be clicked; and (3) **deploy operator-fingerprint detection** for the custom `X-Admin-Token` HTTP header and the operator's Yandex Webmaster ID `98466329` to surface additional operator infrastructure not yet linked to the INK brand portfolio. A third fingerprint, the `Server: kittenx` 404 tombstone, was published here and has since been **retracted**, see §4.6.
+**Inkognito is a Russian-speaking multi-product fraud operator that has run continuously since 2023-06-08 (nearly three years of sustained operation) currently centered on a polished commercial VPN brand (INK VPN at `inkconnect[.]ru`) bolted to a 467+ brand-impersonation phishing subdomain library under `inklens[.]ru` targeting Wells Fargo, AnyDesk, Outlook Web Access 2013, Jenkins, Tencent, Sina, Tele2, Apple Siri, Accenture, Asana, and 18+ other enterprise verticals.** Defenders facing the question "what does the Inkognito operator's infrastructure, brand portfolio, and tradecraft look like, and how should we detect the brand-impersonation phishing surface used against enterprise targets" can act on three findings: (1) **block** the six confirmed operator IPs and the confirmed operator domains in the block list; (2) **hunt DNS** for any query from enterprise networks to a brand-impersonation subdomain matching defender-monitored products under `*.inklens[.]ru` / `*.inklens[.]co[.]uk`. These subdomains exist only to be clicked; and (3) **deploy operator-fingerprint detection** for the custom `X-Admin-Token` HTTP header and the operator's Yandex Webmaster ID `98466329` to surface additional operator infrastructure not yet linked to the INK brand portfolio. A third fingerprint, the `Server: kittenx` 404 tombstone, was published here and has since been **retracted**, see §4.6.
 
 This is the **first public cross-brand documentation** of the Inkognito operator. No prior Tier-1 or Tier-2 threat intelligence has tied the INK VPN, INK Lens, Bikaf VPN, CryptOne (`cryptone[.]bot`), unloki[.]ru, or `bigass[.]monster` brands together as a unified operator. The JS bundle hash (`8a69fe67…`), brand logo PNG (`d1ae63c9…`), and favicon SVG (`53b3515f…`) all return NOT FOUND on VirusTotal as of 2026-05-07. This report fills that gap. The 2026-05-15 multi-cluster publication at [`/reports/opendirectory-79-137-192-3-20260515/`](/reports/opendirectory-79-137-192-3-20260515/) covered Inkognito at one-paragraph summary depth as Cluster B of a co-tenancy investigation on Aeza staging IP `79[.]137[.]192[.]3`; this standalone publication goes deep on Inkognito only. Cluster A (BellaMain Turkish PhaaS) and Cluster C (Rhadamanthys MaaS customer) are out of scope here, see the parent report for those.
 
-The operator is tracked under the internal designation **<a href="/actors/UTA-2026-009/">UTA-2026-009</a>** *(an internal tracking label used by The Hunters Ledger, see Section 9)*. Distinct-actor confidence is **MODERATE (78%)** based on a code-level custom authentication primitive, a unique cross-domain decommission tombstone, single-operator Google and Yandex Search Console account control across multiple brand domains, a single-tenant EspoCRM back-office, and consistent SOA fingerprints across three BEC burn domains. **Named-actor confidence is INSUFFICIENT (<50%)**, operator self-identification as "Inkognito" via the `@inkconnectvpn` Telegram channel is operator-asserted but has not been independently corroborated by any Tier-1, Tier-2, or Tier-3 source. We cannot attribute Inkognito to a publicly named actor at this time.
+The operator is tracked under the internal designation **<a href="/actors/UTA-2026-009/">UTA-2026-009</a>** *(an internal tracking label used by The Hunters Ledger, see Section 9)*. Distinct-actor confidence is **MODERATE (78%)** based on a code-level custom authentication primitive, single-operator Google and Yandex Search Console account control across multiple brand domains, a single-tenant EspoCRM back-office whose every historical resolution ties it to this operator's domains, and the long-tenancy Stark address behind the BEC burn domains. The cross-domain decommission tombstone this assessment originally counted was withdrawn on 2026-08-21 as a hosting-platform default, and the `admin@<domain>.eu` SOA convention is an unmeasured pattern I no longer count. **Named-actor confidence is INSUFFICIENT (<50%)**, operator self-identification as "Inkognito" via the `@inkconnectvpn` Telegram channel is operator-asserted but has not been independently corroborated by any Tier-1, Tier-2, or Tier-3 source. We cannot attribute Inkognito to a publicly named actor at this time.
 
 ### What Was Found
 
@@ -106,7 +110,7 @@ The investigation surfaced a unified fraud business operating across six functio
 - A **brand-impersonation phishing library** of 467+ pre-staged subdomains under `inklens[.]ru`, Wells Fargo, AnyDesk (post-2024-breach brand), Outlook Web Access 2013, Jenkins CI, Microsoft Software Download Center, Apple Siri, Asana, Accenture, Tencent, Sina, Tele2, Adyen, and many more. All currently return 404; any one can be switched to a cloned login page in seconds.
 - An **apex chameleon decoy** at `inklens[.]co[.]uk`: the apex domain redirects to GitHub Pages then AmazonS3 so casual researchers see a benign cover, while operational subdomains (`fi1.`, `de1.`, `marzban.`, `api.`) resolve to operator-controlled Aeza Italy IP `185[.]221[.]196[.]118` and serve the actual back-office, VPN nodes, and admin panels.
 - A **fake crypto exchange (CryptOne)** at `cryptone[.]bot`, Cloudflare-fronted with Turnstile bot challenge, origin IP not recoverable from passive DNS.
-- **BEC burn-domain infrastructure**: three `.eu` domains (`vetcorbeanca[.]eu`, `vagtec[.]eu`, `petkovalegal[.]eu`) registered at Namecheap in a 14-day window in June 2023, each with self-served `mail.*`, `ns1.*`, `ns2.*` on Stark Industries Turkey, consistent `admin@<domain>.eu` SOA fingerprint, and operator-controlled periods of 6 days, ~12 months, and ~12 months respectively.
+- **BEC burn-domain infrastructure**: three `.eu` domains (`vetcorbeanca[.]eu`, `vagtec[.]eu`, `petkovalegal[.]eu`) registered at Namecheap in a 14-day window in June 2023, each with self-served `mail.*`, `ns1.*`, `ns2.*` on Stark Industries Turkey, a consistent `admin@<domain>.eu` SOA convention that I keep as context and do not count as a link, and operator-controlled periods of 6 days, ~12 months, and ~12 months respectively.
 - **Centralized VPN/proxy fleet management** via a Marzban (Xray/V2Ray) admin panel at `marzban[.]inklens[.]co[.]uk` orchestrating regional VPN exit nodes (Finland, Germany, Greece) under multiple consumer brand fronts (Bikaf VPN, `bigass[.]monster`, unloki[.]ru with Outline VPN for Iran/RU/CN-targeted censorship circumvention).
 
 ### Why This Threat Is Significant
@@ -124,7 +128,7 @@ The risk is not a single act of intrusion. It is the **infrastructure surface** 
 | Risk Dimension | Score (X/10) | Rationale |
 |---|---|---|
 | Capability sophistication | 7/10 | Enterprise-grade DevOps pipeline (Argo CD, multi-stage UAT/staging, Redis admin), 11-minute domain-to-live automation, jurisdiction-laundering apex decoys, custom HTTP authentication primitive, mature anti-reconnaissance TLS posture. No novel binary tradecraft because there are no binaries, sophistication is concentrated at the operations, infrastructure, and OPSEC layers. |
-| Operational scale | 8/10 | 467+ pre-staged brand-impersonation subdomains across 18+ enterprise verticals; 22+ confirmed operator domains across 8 registrars; six-hoster footprint; 2-year-11-month continuous operation. |
+| Operational scale | 8/10 | 467+ pre-staged brand-impersonation subdomains across 18+ enterprise verticals; the confirmed operator domains in the block list across 7 registrars; six-hoster footprint; 2-year-11-month continuous operation. |
 | Active-campaign evidence | 5/10 | Infrastructure is staged but specific in-flight credential-harvest payloads were not recovered (all impersonation subdomains return HTTP 404 at the evidence cutoff). The 12-month operator-controlled `.eu` BEC burn-domain periods evidence sustained capability but no captured spearphishing email payloads are in scope. |
 | Detection difficulty | 7/10 | 0/92 VirusTotal across all operator domains. Apex chameleon decoy defeats casual researcher inspection. TLS browser-fingerprinting on `inklens[.]ru` blocks automated scrapers. Operator-fingerprint signatures (X-Admin-Token, Yandex ID) are detectable but require purposeful hunting. |
 | Defender actionability | 8/10 | Concrete IP and domain block lists; high-fidelity behavioral signatures; specific DNS hunt queries for the impersonation library; CT-monitoring pivots; no in-host changes required (all detection is at the network, DNS, proxy, and web-content-inspection layer). |
@@ -139,7 +143,7 @@ The risk is not a single act of intrusion. It is the **infrastructure surface** 
 
 - **Hunt DNS for brand-impersonation subdomains under `*.inklens[.]ru` and `*.inklens[.]co[.]uk`.** These subdomains exist only for fraudulent use; any DNS query from an enterprise endpoint is high-fidelity. The Section 4 deep-dive enumerates 25+ specific impersonation targets including `wellsfargo[.]inklens[.]ru`, `anydesk[.]inklens[.]ru`, `owa2013[.]inklens[.]ru`, `development-jenkins[.]inklens[.]ru`, and `swdcdownloads[.]inklens[.]ru`. See the [separate detection file](/hunting-detections/inkognito-russian-vpn-phishing-185-221-196-118-20260516-detections/) for the Sigma DNS rule.
 - **Hunt for the `X-Admin-Token` header** in HTTP requests, responses, or CORS preflight `Access-Control-Allow-Headers` lists: operator's custom admin auth primitive, pivots cluster expansion to any other operator-controlled API surface.
-- **Block all six confirmed operator IPs** (`185[.]221[.]196[.]118`, `176[.]124[.]211[.]174`, `77[.]239[.]101[.]23`, `193[.]46[.]56[.]182`, `79[.]137[.]203[.]87`, `92[.]38[.]219[.]225`) and the 22+ confirmed operator domains. See the [separate IOC feed](/ioc-feeds/inkognito-russian-vpn-phishing-185-221-196-118-20260516-iocs.json) for the full machine-readable inventory.
+- **Block all six confirmed operator IPs** (`185[.]221[.]196[.]118`, `176[.]124[.]211[.]174`, `77[.]239[.]101[.]23`, `193[.]46[.]56[.]182`, `79[.]137[.]203[.]87`, `92[.]38[.]219[.]225`) and the confirmed operator domains in the block list. See the [separate IOC feed](/ioc-feeds/inkognito-russian-vpn-phishing-185-221-196-118-20260516-iocs.json) for the full machine-readable inventory.
 - **For US-regulated entities**, treat outbound connections to Aeza Group ASNs (AS210644, AS216246) as potentially OFAC-reportable per the July 1, 2025 SDN designation; treat outbound connections to Stark Industries AS44477 / Worktitans AS209847 as engagement with EU-sanctioned infrastructure per EU Council Decision (CFSP) 2025/972.
 
 ---
@@ -169,7 +173,7 @@ Three findings from the parent investigation made Inkognito worth promoting to a
 ### Evidence Cutoff and Sourcing
 
 - **Evidence cutoff:** 2026-05-07 (last WARP-routed live scrape of operator infrastructure; last DomainTools Iris passive-DNS export).
-- **Primary sources:** passive DNS tool (DomainTools Iris), 19 domain-history pulls, 22 passive-DNS exports covering all 22 confirmed operator domains and 5 operator IPs; threat-intel API (VirusTotal MCP), direct cross-verification of all operator domains and IPs; WARP-routed `curl` HTTPS probing of all live operator front-ends (so the operator never saw my real address); Telegram channel direct verification of `@inkconnectvpn` (797 subscribers, channel description, posting cadence).
+- **Primary sources:** passive DNS tool (DomainTools Iris), 19 domain-history pulls, 22 passive-DNS exports covering the operator domains in the block list, the candidate domains and 5 operator IPs; threat-intel API (VirusTotal MCP), direct cross-verification of all operator domains and IPs; WARP-routed `curl` HTTPS probing of all live operator front-ends (so the operator never saw my real address); Telegram channel direct verification of `@inkconnectvpn` (797 subscribers, channel description, posting cadence).
 - **Tier-1 anchors:** OFAC SDN List, Aeza Group LLC (2025-07-01); EU Council Decision (CFSP) 2025/972, Stark Industries (2025-05-20).
 - **Tier-2 supporting:** TRM Labs (Aeza OFAC sanctions); Recorded Future Insikt Group (Stark Industries 2025); Silent Push (FIN7 domain analysis 2024); SentinelOne / Validin (FreeDrain May 2025); Microsoft Security Blog (Storm-2561 March 2026); Hunt.io (Russian malicious infrastructure mapping); GreyNoise (Stark Industries Shell Game 2025); Cisco Talos (Gamaredon network footprints).
 - **Tier-3 supporting:** KrebsOnSecurity (Stark Industries 2024, 2025); BleepingComputer (AnyDesk breach January 2024; EU Stark sanctions May 2025).
@@ -191,10 +195,10 @@ Three findings from the parent investigation made Inkognito worth promoting to a
 | **Sub-brands under unified naming** | INK VPN (`inkconnect[.]ru`), INK Lens (`inklens[.]ru`, `inklens[.]co[.]uk`), Bikaf VPN (`bikaf[.]ru`, decommissioned), CryptOne (`cryptone[.]bot`, fake exchange), unloki[.]ru (Outline-based VPN for censored regions), `bigass[.]monster` (regional VPN brand) |
 | **Operator confidence** | HIGH, operator self-identifies the parent brand via the `@inkconnectvpn` Telegram channel description; the "INK" prefix is a deliberate contraction of "INKognito" applied consistently across `inkconnect[.]ru`, `inklens[.]ru`, and `inklens[.]co[.]uk`; unified Telegram channel ties the brands. |
 | **Named-actor attribution confidence** | INSUFFICIENT (<50%), first public capture; no prior Tier-1/2/3 TI on the Inkognito brand portfolio; operator self-identification is operator-asserted, not independently corroborated. |
-| **Distinct-actor confidence (cluster cohesion)** | MODERATE (78%), single-tenant EspoCRM back-office, single Marzban Xray/V2Ray fleet panel, single-operator Google×2 / Yandex×1 search-console account control across the brand portfolio, consistent `admin@<domain>.eu` SOA across three BEC burn domains, custom `X-Admin-Token` HTTP authentication primitive (operator design choice, not framework default). |
+| **Distinct-actor confidence (cluster cohesion)** | MODERATE (78%), single-tenant EspoCRM back-office, single Marzban Xray/V2Ray fleet panel, single-operator Google×2 / Yandex×1 search-console account control across the brand portfolio, the long-tenancy Stark address behind the three BEC burn domains, custom `X-Admin-Token` HTTP authentication primitive (operator design choice, not framework default). |
 | **Operator language inference** | Russian (Telegram channel content in Russian; Russian payment-processor integration SBP/T-Pay/card; Russian customer-base targeting in INK VPN marketing copy; Russian-language tagline `Надежный VPN от Inkognito! Видь то что скрыто, оставаясь в тумане войны!`, "Reliable VPN from Inkognito! See what is hidden, while remaining in the fog of war!"). |
-| **Operator residency** | Russian-nexus strongly indicated (REGRU-RU registrar, Timeweb RU production, Aeza RU back-office; Russian payment integration requires either a Russian-registered legal entity or a Russian front company). Exact geographic location INSUFFICIENT. |
-| **Sophistication tier** | Intermediate-Advanced. Enterprise-grade DevOps pipeline (Argo CD, multi-stage UAT/staging, Redis admin tooling, 11-minute domain-to-live automation), jurisdiction-laundering apex decoys, segregated Google accounts by brand for OPSEC, sustained 3-year continuous operation across six hosters and eight registrars. The operator does NOT exhibit novel binary tradecraft, there are no binaries. Sophistication is concentrated at the operations, infrastructure, and OPSEC layers. |
+| **Operator residency** | Russian-nexus indicated at MODERATE. The Russian payment integration is the one thing that speaks to residency, because SBP and T-Pay require a Russian-registered legal entity or a Russian front company. The REGRU registrar, the Timeweb production and the Aeza back-office say where the infrastructure is rented, and where a server is rented counts zero toward where its operator lives. Exact geographic location stays INSUFFICIENT. |
+| **Sophistication tier** | Intermediate-Advanced. Enterprise-grade DevOps pipeline (Argo CD, multi-stage UAT/staging, Redis admin tooling, 11-minute domain-to-live automation), jurisdiction-laundering apex decoys, segregated Google accounts by brand for OPSEC, sustained 3-year continuous operation across six hosters and seven registrars. The operator does NOT exhibit novel binary tradecraft, there are no binaries. Sophistication is concentrated at the operations, infrastructure, and OPSEC layers. |
 | **First observed activity** | 2023-06-08 (`vetcorbeanca[.]eu` first observed on Stark Industries IP `193[.]46[.]56[.]182`, earliest confirmed operator activity, BEC burn-domain campaign) |
 | **Most recent observed activity** | 2026-05-07 (evidence cutoff). Telegram channel `@inkconnectvpn` posting through 2026-05-04. `inkconnect[.]ru` flagship operational. `inklens[.]ru` phishing library active on Timeweb. |
 | **Continuous-operation span** | ~2 years 11 months (June 2023 → May 2026) |
@@ -375,7 +379,7 @@ To detect it, run DNS-resolver hunts for any query to `*.inklens[.]ru`, `*.inkle
 
 ### 4.3 BEC burn-domain infrastructure: three June-2023 `.eu` domains
 
-> **Analyst note:** This subsection covers the operator's earliest documented activity, a tightly-batched 2023 spear-phishing operation using three throwaway `.eu` domains. The pattern is the most reproducible WHOIS-level operator fingerprint in the entire investigation, and it lets defenders hunt for additional operator-controlled burn domains via Reverse-SOA queries.
+> **Analyst note:** This subsection covers the operator's earliest documented activity, a tightly-batched 2023 spear-phishing operation using three throwaway `.eu` domains. The pattern is a reproducible WHOIS-level search convention for this operator, not a counted link, and it lets defenders hunt for additional operator-controlled burn domains via Reverse-SOA queries.
 
 #### Deep Technical Analysis
 
@@ -402,7 +406,7 @@ All three follow the exact same migration pattern:
 
 The `mail.*` subdomain with SPF/DKIM-ready DNS configuration is the canonical pattern for **Business Email Compromise (BEC) and spear-phishing email campaigns**: register a believable-sounding business domain, configure it with full mail authentication, send phishing emails from `someone@<domain>.eu` that pass deliverability checks, then abandon the apex while keeping the NS infrastructure for residual campaign sustenance. The 12-month operator-controlled period for `vagtec[.]eu` and `petkovalegal[.]eu` indicates **sustained BEC infrastructure**, not just a single short campaign.
 
-**The `admin@<domain>.eu` SOA pattern is the strongest WHOIS-level operator fingerprint** in the investigation. It can be searched via DomainTools "Reverse SOA email" to find any other operator-controlled `.eu` domains using this convention. Caveat: this pattern is also a side-effect of self-served NS setup, useful as a behavioral fingerprint but not strictly unique to this operator. Combine with the Stark-IP hosting and the Namecheap-batch registration timing to keep false positives manageable.
+The `admin@<domain>.eu` SOA pattern is a useful WHOIS-level search convention for this operator, but an unmeasured pattern is not a link, and I no longer count it toward the distinct-actor confidence. What actually joins the three burn domains is their self-hosted nameservers all pointing to the same Stark Industries address, `193[.]46[.]56[.]182`, which has carried `unloki[.]ru` continuously for two and a half years. A DomainTools reverse-SOA search that returned a measured denominator could make the SOA pattern countable. Combine with the Stark-IP hosting and the Namecheap-batch registration timing to keep false positives manageable.
 
 #### Executive Technical Context
 
@@ -584,7 +588,7 @@ The operator's confirmed continuous infrastructure presence runs **2023-06-08 �
 | 2023-10-10 | `divar-irantop[.]shop` registered (Iranian-targeted phishing) |
 | 2023-11-17 | `unloki[.]ru` migrated to Stark Industries `193[.]46[.]56[.]182` (still there 2.5+ years later) |
 | 2024-02-12 | `users[.]outline[.]unloki[.]ru` Outline VPN service deployed (censorship-circumvention) |
-| 2024-07-09 | `bigass[.]monster` drop-caught by operator (Cloudflare-fronted) |
+| 2024-07-09 | `bigass[.]monster` drop-caught (operator control not established; Cloudflare-fronted) |
 | 2025-05-17 | `00000xtrading[.]ru` EspoCRM back-office deployed on `185[.]221[.]196[.]118` |
 | 2025-05-20 | EU sanctions Stark Industries (EU Council Decision (CFSP) 2025/972), operator continues using Stark/Worktitans infrastructure post-sanctions |
 | 2025-07-01 | OFAC designates Aeza Group LLC as SDN, operator continues using Aeza infrastructure post-sanctions |
@@ -692,7 +696,7 @@ The deliberate provider segmentation is the inverse of single-provider concentra
 I cover **only Cluster B (Inkognito)** of the OpenDirectory 79[.]137[.]192[.]3 three-cluster investigation here. The two adjacent clusters are out of scope, with full coverage in the parent publication at [`/reports/opendirectory-79-137-192-3-20260515/`](/reports/opendirectory-79-137-192-3-20260515/):
 
 - **Cluster A: BellaMain Turkish PhaaS** (`@AresRS34`, `Wadanz` developer alias, PHP/MySQL panel, 7 Turkish marketplace phishing kits, Telegram bot `6797512084`). Co-tenant on `79[.]137[.]192[.]3` (Aeza RU) but operationally separate. Cross-cluster linkage downgraded to LOW per the parent investigation's §22.9.1 / §23.12.7 reassessment.
-- **Cluster C: Rhadamanthys MaaS customer** (`79[.]133[.]180[.]168:3394` C2 on Hostkey NL, customer panel `e6d92c6b5b2a03bee7fbab40`, `staticlittlesource.exe` loader, canonical Rhadamanthys Stage-2 binary, InstallUtil.exe LOLBin hollowing). Operationally separate from Cluster B at HIGH confidence, different hosting (Hostkey NL vs Aeza/Timeweb), different toolchain (compiled C++ loader vs Vite/React SPA), no operator-pseudonym overlap, no Telegram overlap.
+- **Cluster C: Rhadamanthys MaaS customer** (`79[.]133[.]180[.]168:3394` C2 on Hostkey NL, customer panel `e6d92c6b5b2a03bee7fbab40`, `staticlittlesource.exe` loader, canonical Rhadamanthys Stage-2 binary, InstallUtil.exe LOLBin hollowing). Operationally separate from Cluster B at HIGH confidence: zero IOC overlap across 35 cluster-defining IOCs; different toolchain (compiled C++ loader vs Vite/React SPA), no operator-pseudonym overlap, no Telegram overlap. The hoster differs too (Hostkey NL vs Aeza/Timeweb), which is context and not a reason.
 
 The cross-cluster overlap test was run against 35 cluster-defining IOCs spanning all three clusters, zero hits on any sample from any cluster's IOCs in any other cluster's artifacts. **All three are co-tenants of the multi-tenant Aeza bulletproof staging utility on `79[.]137[.]192[.]3`, not a single coordinated actor.** The OFAC SDN Aeza Group sanction (July 1, 2025) documents Aeza simultaneously hosting BianLian, RedLine, Lumma, Meduza, and BlackSprut as five unrelated actor ecosystems, co-tenancy on Aeza is a service-utility relationship, not an operator-linkage signal.
 
@@ -708,11 +712,11 @@ The cross-cluster overlap test was run against 35 cluster-defining IOCs spanning
 
 | Tactic / Technique | Name | Evidence |
 |---|---|---|
-| Resource Development / T1583.001 | Acquire Infrastructure: Domains | 22+ confirmed operator domains across 8 registrars (REGRU-RU, Gandi, Namecheap, Hostinger, FE-RU, DYNADOT, Unstoppable Domains, TIMEWEB-RU); 467+ brand-impersonation subdomains under `inklens[.]ru` |
+| Resource Development / T1583.001 | Acquire Infrastructure: Domains | the confirmed operator domains in the block list across 7 registrars (REGRU-RU, Gandi, Namecheap, Hostinger, FE-RU, DYNADOT, TIMEWEB-RU); 467+ brand-impersonation subdomains under `inklens[.]ru` |
 | Resource Development / T1583.003 | Virtual Private Server | Footprint on 6 hosters: Aeza RU/IT (AS216246, AS210644), Timeweb RU (AS9123), U1host DE (AS213877), Stark Industries TR (AS44477, sanctioned), Netts[.]ru RU (AS12695) |
 | Resource Development / T1583.004 | Server | EspoCRM single-instance back-office on dedicated Aeza IT `185[.]221[.]196[.]118`; Marzban Xray/V2Ray panel at `marzban[.]inklens[.]co[.]uk` |
 | Resource Development / T1583.006 | Web Services | `cryptone[.]bot` Cloudflare-fronted; `inklens[.]co[.]uk` apex on GitHub Pages then AmazonS3 (chameleon decoy) |
-| Resource Development / T1584.001 | Compromise Infrastructure: Domains | `bigass[.]monster` drop-and-recapture (2025-10-21 at DYNADOT); `ierkorprogramm[.]us` drop-caught aged domain (originally 2018-2019) (MODERATE) |
+| Resource Development / T1584.001 | Compromise Infrastructure: Domains | `bigass[.]monster` drop-and-recapture (2025-10-21 at DYNADOT; operator control not established); `ierkorprogramm[.]us` drop-caught aged domain (originally 2018-2019) (MODERATE) |
 | Resource Development / T1585.001 | Establish Accounts: Social Media | Telegram channel `@inkconnectvpn`, 797 subscribers, operator's public-facing brand presence |
 | Resource Development / T1585.002 | Establish Accounts: Email | Self-served `mail.<domain>.eu` on 3 BEC burn domains (`vetcorbeanca`, `vagtec`, `petkovalegal`) |
 | Resource Development / T1585.003 | Establish Accounts: Cloud Accounts | Google Search Console accounts ×2 (separate per-brand); Yandex Webmaster account (ID `98466329`); inferred Cloudflare account for `cryptone[.]bot` fronting |
@@ -804,12 +808,12 @@ What the investigation does establish about exposure surface: the brand-imperson
 | **Named-actor attribution** (linkage to a publicly named actor) | **INSUFFICIENT (<50%)** | We **cannot attribute** Inkognito to a publicly named actor at this time. No prior Tier-1, Tier-2, or Tier-3 source documents the Inkognito brand portfolio. Operator self-identification via Telegram is operator-asserted, not independently corroborated. |
 | **Operator language inference** | HIGH | Russian (Telegram content, SBP/T-Pay integration, Russian-language marketing copy, Russian customer-base targeting). |
 | **Operator motivation** | HIGH | **Financial gain**, subscription VPN revenue + credential theft + fake-exchange theft + BEC campaigns. No state-actor indicators. |
-| **Cross-cluster linkage to <a href="/actors/UTA-2026-008/">UTA-2026-008</a> (BellaMain)** | **LOW** (actively rebutted) | Zero overlap on Telegram identifiers, developer pseudonyms, DNS/SOA/NS patterns, operator language, payment infrastructure, or production-C2 provider per parent investigation §22.9.1 / §23.12.7 reassessment. |
-| **Cross-cluster linkage to <a href="/actors/UTA-2026-010/">UTA-2026-010</a> (Rhadamanthys MaaS customer)** | **LOW** (actively rebutted) | Zero IOC overlap; different hoster (Hostkey NL vs Aeza/Timeweb); different toolchain (compiled C++ loader vs Vite/React SPA). |
+| **Cross-cluster linkage to <a href="/actors/UTA-2026-008/">UTA-2026-008</a> (BellaMain)** | **Not linked** (actively rebutted) | Zero overlap on Telegram identifiers, developer pseudonyms, operator language, or payment infrastructure per parent investigation §22.9.1 / §23.12.7 reassessment. The DNS/SOA/NS patterns and the production-C2 provider differ too, which is hosting context and not a reason. |
+| **Cross-cluster linkage to <a href="/actors/UTA-2026-010/">UTA-2026-010</a> (Rhadamanthys MaaS customer)** | **Not linked** (actively rebutted) | Zero IOC overlap across 35 cluster-defining IOCs; different toolchain (compiled C++ loader vs Vite/React SPA), no operator-pseudonym overlap, no Telegram overlap. The hoster differs too (Hostkey NL vs Aeza/Timeweb), which is context and not a reason. |
 
 ### 9.2 Distinguishing Characteristics (per UTA-2026-009)
 
-Eight characteristics across four dimensions support the MODERATE distinct-actor finding:
+Eight items are listed across four dimensions. Items 3 (withdrawn) and 5 (provider mix) are context and do not count toward the MODERATE distinct-actor finding:
 
 **Technical / Code Fingerprints:**
 1. Custom HTTP API authentication header `X-Admin-Token` on `api[.]inkconnect[.]ru` (operator design choice, not framework default); combined with three operator-built static asset hashes (JS bundle `8a69fe67…`, brand logo `d1ae63c9…`, favicon `53b3515f…`), all NOT FOUND on VirusTotal.
@@ -818,8 +822,8 @@ Eight characteristics across four dimensions support the MODERATE distinct-actor
 **Infrastructure Fingerprints:**
 3. ~~Cross-domain `kittenx-404` decommission tombstone on `00000xtrading[.]ru` and `bikaf[.]ru`.~~ **Withdrawn 2026-08-21**. The shared 404 response is a VK platform default, not an operator artifact. See §4.6.
 4. 467+ brand-impersonation subdomains under `inklens[.]ru` (165 verified floor on Timeweb), targeting 18+ verticals across multiple regions.
-5. Multi-tier provider segmentation across functional roles: Aeza IT for back-office, Stark/Worktitans TR for long-term VPN, Timeweb RU for current phishing, Cloudflare for production fronting. The deliberate role segmentation is the inverse of single-provider hosting concentration.
-6. BEC burn-domain pattern: three `.eu` domains registered within a 14-day window at Namecheap with self-hosted NS on Stark TR and consistent `admin@<domain>.eu` SOA across all three.
+5. Provider mix: Aeza for the back-office, Stark/Worktitans for the long-term VPN, Timeweb for current phishing, Cloudflare for fronting. That is where the estate sits, not what it is, so it is context and not one of the characteristics.
+6. BEC burn-domain pattern: three `.eu` domains registered within a 14-day window at Namecheap, with self-hosted nameservers that all point to the same Stark Industries address that has carried `unloki[.]ru` for two and a half years. The consistent `admin@<domain>.eu` SOA is an unmeasured convention I keep as context, not a counted leg.
 
 **Account Fingerprints:**
 7. Two operator-controlled Google Search Console verification tokens (separate accounts per primary domain, `inkconnect[.]ru` and `inklens[.]ru`) plus one operator-controlled Yandex Webmaster ID `98466329`. Single-operator account control across multiple operator-domain assets is direct cross-property attribution.
@@ -835,7 +839,7 @@ Six hypotheses were evaluated to characterize the operator. The winning hypothes
 |---|---|
 | **H1: Single Russian-speaking multi-product fraud operator** | **Winner.** Best explained by the evidence. Operator self-identification + brand cohesion + single back-office + single Marzban panel + cross-domain operator fingerprints all converge. |
 | H2: White-labeled VPN reseller | Ruled out. EspoCRM dedicated back-office + custom code + single search-console accounts rebut the reseller model. |
-| H3: Multiple operators sharing the Inkognito brand | Ruled out, on narrower grounds than originally stated. The single back-office migration pattern and the consistent `admin@<domain>.eu` SOA across three burn domains rebut multi-operator brand-sharing. The `kittenx-404` tombstone was a third leg and has been withdrawn (§4.6); the rule-out stands on the remaining two. |
+| H3: Multiple operators sharing the Inkognito brand | Ruled out. The single back-office migration pattern and the single-operator search-console account control across the brand domains rebut multi-operator brand-sharing. The `admin@<domain>.eu` SOA consistency is an unmeasured convention I no longer count as a leg, and the `kittenx-404` tombstone was a third leg that has been withdrawn (§4.6). |
 | H4: Franchise / affiliate of larger criminal enterprise | Latent possible alternate. Not actively supported by current evidence but not ruled out either. |
 | H5: State-aligned VPN front | Ruled out. Commercial paywall + multi-vertical fraud motive (subscription revenue + credential theft + fake exchange + BEC) inconsistent with state operations. |
 | H6: False flag | Ruled out. Coherent self-identification + 2y11mo commercial business cost rebut false-flag hypothesis. |
@@ -887,14 +891,14 @@ The MODERATE distinct-actor (78%) and INSUFFICIENT named-actor (<50%) confidence
 1. **DNS query hunt for brand-impersonation subdomains under `*.inklens[.]ru` and `*.inklens[.]co[.]uk`**. These subdomains exist only for fraudulent use; any DNS query from an enterprise endpoint is high-fidelity. Implemented as Sigma rule `sigma_inkognito_dns_brand_impersonation` in the detection file. Note: the shipped Sigma rule matches 25 enumerated subdomains; for full-zone coverage, deploy the supplemental wildcard snippet documented in the detection file Coverage Gap §2.
 3. **HTTP `X-Admin-Token` header** in request, response, or CORS preflight `Access-Control-Allow-Headers`: operator's custom admin auth primitive, pivots cluster expansion to any other operator-controlled API surface. Implemented as Suricata rule `SIG_Inkognito_XAdminToken_Request`.
 4. **HTML meta tag content search for `<meta name="yandex-verification" content="98466329">`**: operator Yandex Webmaster ID, pivots to sibling operator-controlled domains across the open web. Deployable via web-crawl pipeline or internal site-audit tooling (NOT via DNS query logs: this is an HTML meta tag, not a DNS record).
-5. **WHOIS Reverse-SOA monitoring for `admin@<domain>.eu`** on `.eu` domains hosted on Stark Industries AS44477 / Worktitans AS209847: operator's BEC burn-domain WHOIS fingerprint.
+5. **WHOIS Reverse-SOA monitoring for `admin@<domain>.eu`** on `.eu` domains hosted on Stark Industries AS44477 / Worktitans AS209847: a search convention for this operator's BEC burn domains (unmeasured, so context and not a counted link).
 
 ### 10.2 Containment Targets (Categories Only)
 
 This is not an incident response playbook. Defenders facing an in-flight campaign should engage their internal IR team or established response procedures.
 
 - **Block all six confirmed operator IPs** at perimeter (`185[.]221[.]196[.]118`, `176[.]124[.]211[.]174`, `77[.]239[.]101[.]23`, `193[.]46[.]56[.]182`, `79[.]137[.]203[.]87`, `92[.]38[.]219[.]225`). (`92[.]38[.]219[.]225` is MODERATE confidence; block based on operational risk tolerance, see §8.1 row.)
-- **Block / sinkhole all confirmed operator domains and apex domains** at DNS resolver (`inkconnect[.]ru`, `inklens[.]ru`, `inklens[.]co[.]uk`, `bikaf[.]ru`, `cryptone[.]bot`, `unloki[.]ru`, `bigass[.]monster`, `vetcorbeanca[.]eu`, `vagtec[.]eu`, `petkovalegal[.]eu`, `00000xtrading[.]ru`, `divar-irantop[.]shop`, `akredup[.]ru`, `ierkorprogramm[.]us`, `evotoptan[.]com`, `a-loader[.]site`).
+- **Block / sinkhole all confirmed operator domains and apex domains** at DNS resolver (`inkconnect[.]ru`, `inklens[.]ru`, `inklens[.]co[.]uk`, `bikaf[.]ru`, `cryptone[.]bot`, `unloki[.]ru`, `bigass[.]monster`, `vetcorbeanca[.]eu`, `vagtec[.]eu`, `petkovalegal[.]eu`, `00000xtrading[.]ru`, `akredup[.]ru`, `ierkorprogramm[.]us`, `a-loader[.]site`). Treat `divar-irantop[.]shop` and `evotoptan[.]com` as monitor-only candidates, not confirmed operator domains: I hold neither link above INSUFFICIENT.
 - **For US-regulated entities,** consider blocking outbound connections to Aeza Group ASNs (AS210644, AS216246) at perimeter: these are OFAC-designated SDN infrastructure as of 2025-07-01.
 - **For EU-regulated entities,** consider blocking outbound connections to Stark Industries AS44477 / Worktitans AS209847: these are EU-sanctioned per EU Council Decision (CFSP) 2025/972. ASN-level blocks for AS210644/AS216246 will incidentally block other malicious tenants documented in the OFAC SDN listing (BianLian, RedLine, Lumma, Meduza, BlackSprut), which is a defensive feature, not a side-effect.
 - **Brand-impersonation campaign monitoring:** identify which subdomains under `inklens[.]ru` match the defender's own enterprise brands and configure brand-monitoring alerts for any DNS query, HTTP request, or referenced URL.
@@ -932,8 +936,6 @@ Findings organized by confidence level (per CLAUDE.md CONFIDENCE LEVELS framewor
 ### 11.3 MODERATE (Reasonable Evidence)
 
 - **Distinct-actor (Inkognito-only) attribution at 78%**: qualitatively assessed via ACH; not DEFINITE because no legal-entity identification, no underground-forum cross-reference, no Tier-1/2/3 prior public TI on the Inkognito brand portfolio.
-- `bigass[.]monster` operator-controlled status: drop-and-recapture pattern post-Aug-2025 lapse; post-recapture WHOIS is "REDACTED FOR PRIVACY" and could plausibly be a different actor. Aeza-hosted `ger[.]bigass[.]monster` sub-resolution is consistent with the operator pattern but not conclusive.
-- `divar-irantop[.]shop` linkage to the operator: brief Aeza co-residency evidence; naming theme strongly Iran-targeting but linkage is not conclusive.
 - T1584.001 (Compromise Infrastructure: Domains), drop-catching documented but full chain-of-control proof for each drop-caught domain is incomplete.
 - T1027.013: TLS browser-fingerprinting on `inklens[.]ru` interpreted as deliberate anti-reconnaissance, but could be incidental cipher-suite configuration.
 
@@ -947,6 +949,8 @@ Findings organized by confidence level (per CLAUDE.md CONFIDENCE LEVELS framewor
 
 - **Named-actor attribution**: no public TI; first-capture documentation. Cannot attribute Inkognito to a publicly named actor at this time.
 - Operator legal entity behind Russian SBP / T-Pay merchant account: would require Russian payment-processor merchant ID lookup.
+- `bigass[.]monster` operator control: it lapsed in August 2025 and was recaptured, so the registration now visible is not the operator's original tenancy, and a recaptured name with redacted WHOIS carries no control evidence. The recapture pattern and the Aeza-hosted `ger[.]bigass[.]monster` resolution are consistent with the operator but establish nothing on their own: whether the operator controls the name now is not established.
+- `divar-irantop[.]shop` linkage to the operator: the only connection is a brief co-residency on Aeza, which is a service-utility relationship and counts zero, and a naming theme that describes the victims rather than the operator. With no operator-side artifact linking it to the portfolio, I hold the linkage at INSUFFICIENT and carry it as a candidate domain only.
 - CryptOne (`cryptone[.]bot`) origin IP: full Cloudflare fronting prevents passive DNS resolution. CT-log pre-fronting investigation not completed in this evidence cycle.
 - Specific spearphishing payloads from the June 2023 `.eu` BEC burn-domain campaign, infrastructure documented, but the actual email contents and victims are not recovered.
 - In-flight credential-harvest payloads on any of the 467+ brand-impersonation subdomains. All currently return HTTP 404 at the evidence cutoff.
@@ -995,7 +999,7 @@ The 2-year-11-month stability of the operator's Stark TR / Worktitans NL BEC inf
 
 ### 12.7 Iranian-targeted `divar-irantop[.]shop` validation
 
-The Iranian-targeted `divar-irantop[.]shop` phishing domain briefly resolved to Aeza International Ltd in January 2024. Linkage to <a href="/actors/UTA-2026-009/">UTA-2026-009</a> is rated MODERATE in this report, confirmed Aeza co-residency in the operator's primary hosting tier, but no direct operator-side artifact links it specifically to the Inkognito brand portfolio. Resolution would require live operator artifact capture from the domain (no longer active post-2024-12).
+The Iranian-targeted `divar-irantop[.]shop` phishing domain briefly resolved to Aeza International Ltd in January 2024. Linkage to <a href="/actors/UTA-2026-009/">UTA-2026-009</a> is held at INSUFFICIENT in this report: the only connection is a brief Aeza co-residency, which counts zero, and no direct operator-side artifact links it specifically to the Inkognito brand portfolio. Resolution would require live operator artifact capture from the domain (no longer active post-2024-12).
 
 ### 12.8 Underground forum identity
 

@@ -1,7 +1,10 @@
 ---
 title: "WebServer Compromise Kit — 91.236.230.250"
 date: '2026-02-08'
-last_updated: '2026-02-10'
+last_updated: '2026-12-02'
+revisions:
+  - date: '2026-12-02'
+    note: "Removed the inference of a single operator from the single-host setup in the Infrastructure Analysis section; the single-host estate reading stands."
 detection_page: /hunting-detections/webserver-compromise-kit-91-236-230-250-detections/
 ioc_feed: /ioc-feeds/webserver-compromise-kit-91-236-230-250/
 detection_sections:
@@ -29,7 +32,7 @@ stix_bundle: /stix/webserver-compromise-kit-91-236-230-250.json
 
 
 **Campaign Identifier:** WebServer-Compromise-Kit-91[.]236[.]230[.]250<br>
-**Last Updated:** February 10, 2026<br>
+**Last Updated:** December 2, 2026<br>
 **Threat Level:** HIGH
 
 
@@ -347,7 +350,7 @@ Uses `RpcRemoteFindFirstPrinterChangeNotificationEx` to instruct Print Spooler t
 {: .hl-tier-2}
 {: .hl-tab-timeline}
 
-The entire kit (C2 listener and malware distribution) runs on a single commodity VPS at `91[.]236[.]230[.]250`, indicating a minimal, single-operator setup rather than resilient criminal infrastructure.
+The entire kit (C2 listener and malware distribution) runs on a single commodity VPS at `91[.]236[.]230[.]250`, a minimal estate rather than resilient criminal infrastructure. A single host is equally consistent with one operator and with a small crew, so I do not read headcount from it.
 
 ### Malicious Infrastructure Profile
 

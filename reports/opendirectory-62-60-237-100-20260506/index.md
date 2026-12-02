@@ -1,7 +1,10 @@
 ---
 title: "HijackLoader / Penguish / Rugmi to AsyncRAT Multi-Vector Phishing Campaign"
 date: '2026-05-06'
-last_updated: '2026-08-11'
+last_updated: '2026-12-02'
+revisions:
+  - date: '2026-12-02'
+    note: "Recalibrated attribution in sections 8 and 12 and the FAQ: recurrence of the C2 address across three investigations is treated as co-location on shared bulletproof hosting, not as operator overlap, and a JA3 or IP match is no longer stated to identify UTA-2026-007."
 layout: post
 permalink: /reports/opendirectory-62-60-237-100-20260506/
 thumbnail: /assets/images/cards/opendirectory-62-60-237-100-20260506.png
@@ -301,7 +304,7 @@ process_tree:
 ---
 
 **Campaign Identifier:** HijackLoader-Penguish-MultiVector-62[.]60[.]237[.]100<br>
-**Last Updated:** May 6, 2026<br>
+**Last Updated:** December 2, 2026<br>
 **Threat Level:** HIGH
 
 ## BLUF / Bottom Line Up Front
@@ -1471,7 +1474,7 @@ The sanctions context matters. AS210644 was sanctioned by the US Treasury Office
 
 AS210558 is **Spamhaus DROP-listed**. Spamhaus DROP is a list of presumed-malicious infrastructure that legitimate networks publish-and-block by policy. The listing means routine network-perimeter rules at most defenders' organizations would already be blocking traffic to/from this IP regardless of campaign-specific detection.
 
-The IP recurs across three Hunters Ledger investigations (this campaign and two prior). This recurrence does not by itself attribute the campaigns to a single operator (AS210558 is shared bulletproof hosting and multiple operators may co-tenant) but it is consistent with operator overlap at MODERATE confidence (per the ACH analysis in Section 11).
+The IP `185[.]241[.]208[.]129` recurs across three Hunters Ledger investigations (this campaign and two prior). AS210558 is shared bulletproof hosting where many operators co-tenant, and the ASN counts for nothing under our linkage rule; I have no evidence the same occupant held the address across those windows, so the recurrence is a co-location to pivot from, not an operator overlap. Operator overlap is not established.
 
 ### 8.3 Second-Stage Payload Server: 109[.]120[.]137[.]6 (H2nexus)
 
@@ -1759,7 +1762,7 @@ The most operationally critical findings carry DEFINITE confidence; the outstand
 - **Per-host KDF structural pattern** (X65599 hostname-derived seed used as both PRNG seed and decryption key): static reverse identified the structure; Round 13 dynamic data invalidated the exact byte-level algorithm (no FLARE-derived seed produces `EUOJCZYGOUCUG` in 1M-seed brute force)
 - **Distinct operator (<a href="/actors/UTA-2026-007/">UTA-2026-007</a>)**: 75% confidence; four cross-vector fingerprints (busket/, Plowshare PDB, GoProxy cert, per-host KDF) collectively support, but no public actor link
 - **Operator role: MaaS-customer + bundle-camouflage integrator**: 78% confidence; based on commodity-loader use plus operator additions at the bundle layer
-- **AS210558 recurrence as operator-overlap signal**: 70%; shared bulletproof tenancy is plausible alternative explanation
+- **AS210558 recurrence as operator-overlap signal**: counts zero; the shared address is a co-location with no tenancy-continuity evidence, so operator overlap is not established and shared bulletproof tenancy remains a full alternative
 
 ### LOW (Weak / circumstantial evidence)
 
@@ -1794,7 +1797,7 @@ Three levels apply, with different confidence values (Section 11): the operator 
 "UTA" stands for Unattributed Threat Actor. <a href="/actors/UTA-2026-007/">UTA-2026-007</a> is an internal Hunters Ledger tracking designation used because no link to a publicly named threat group could be established (Section 11.1 explanatory blockquote). It is specific to this publication. It will not appear in external threat intelligence feeds or vendor reports. If future evidence links this activity to a known named actor, the designation will be retired.
 
 **Q4. What if my SOC sees the JA3 hash `07af4aa9e4d215a5ee63f9a0a277fbe3` on a live host?**
-Treat this as a high-priority alert regardless of the specific campaign attribution. The JA3 fingerprint is on the Abuse.ch SSLBL list as an AsyncRAT-class indicator, and an active TLS handshake with this fingerprint indicates a .NET RAT actively beaconing from an infected host (Section 6.7). Verify the C2 destination IP and port, isolate the host from the network, and proceed with the artifacts in Section 10.4. If the destination IP/ASN matches `185[.]241[.]208[.]129` / AS210558, this is specifically <a href="/actors/UTA-2026-007/">UTA-2026-007</a>. If the JA3 matches but the destination IP differs, the campaign is a different AsyncRAT-class operator. Treat the alert as equally high-priority because the same RAT class is active.
+Treat this as a high-priority alert regardless of the specific campaign attribution. The JA3 fingerprint is on the Abuse.ch SSLBL list as an AsyncRAT-class indicator, and an active TLS handshake with this fingerprint indicates a .NET RAT actively beaconing from an infected host (Section 6.7). Verify the C2 destination IP and port, isolate the host from the network, and proceed with the artifacts in Section 10.4. A connection to `185[.]241[.]208[.]129` with this JA3 is consistent with this campaign's C2 during the window we observed. The JA3 is AsyncRAT-class and the address sits on shared bulletproof hosting whose sister samples I have not triaged, so neither an IP or ASN match nor the pair identifies <a href="/actors/UTA-2026-007/">UTA-2026-007</a> specifically; treat a match as a lead to investigate, not an attribution. If the JA3 matches but the destination IP differs, the activity may be a different AsyncRAT-class operator. Treat the alert as equally high-priority because the same RAT class is active.
 
 **Q5. Will my DNS-based detection stack catch this campaign?**
 No. The C2 IP `185[.]241[.]208[.]129` is hardcoded in the loader/payload and never queried via DNS (Section 6.8: 49 DNS queries observed in the run, none point to operator infrastructure). DNS sinkholes, RPZ rules, and DGA-detection techniques will not catch this campaign. Detection must be IP-based, JA3-based, or behavioral.

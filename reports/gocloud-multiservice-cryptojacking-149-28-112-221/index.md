@@ -1,6 +1,10 @@
 ---
 title: "GOCLOUD: A Commodity Cryptojacking Operation, Captured Whole"
 date: '2026-07-26'
+last_updated: '2026-12-02'
+revisions:
+  - date: '2026-12-02'
+    note: "I removed the choice of disposable mainstream hosting from the reasons for rejecting a state nexus; the rejection stays at HIGH on financial motivation, unmodified public-PoC assembly and poor OPSEC."
 layout: post
 permalink: /reports/gocloud-multiservice-cryptojacking-149-28-112-221/
 thumbnail: /assets/images/cards/gocloud-multiservice-cryptojacking-149-28-112-221.png
@@ -54,7 +58,7 @@ figure_nav:
 ---
 
 **Campaign Identifier:** GOCLOUD-MultiService-Cryptojacking-149[.]28[.]112[.]221<br>
-**Last Updated:** July 26, 2026<br>
+**Last Updated:** December 2, 2026<br>
 **Threat Level:** MEDIUM
 
 ## 1. Executive Summary
@@ -489,7 +493,7 @@ The honest complication belongs in the report rather than hidden from it. The sa
 
 My assessment is that this cannot be attributed to any named actor, and I hold that at INSUFFICIENT, around 15%. No structured catalog or open source links the operation's unique artifacts, the GOCLOUD and OmniHunter self-brands, the FOFA account, the Monero wallet, or the integration-bug signature, to any documented cluster. The actor relationships are empty on VirusTotal, the threat-actor catalog returns nothing for the brands, and the wallet has no prior public reporting. What is missing is any corroborating vendor, government, journalism, or community source naming this activity, or any shared unique artifact with a catalogued group. What would raise the confidence is a future writeup tying the brands, wallet, or FOFA account to a named actor, or reuse of that specific FOFA account against a separately-catalogued campaign.
 
-Around that INSUFFICIENT named-actor result sit several things I can say with much more confidence. I am confident, HIGH at about 85%, that this is a distinct, previously-untracked actor cluster, because two independently-discovered hosts bound by two shared private secrets, a self-contained brand set, and a consistent tooling signature make a coherent, bounded cluster that overlaps nothing tracked. I am confident, HIGH at about 88%, that the actor type is a financially-motivated opportunistic cryptojacking operator, on the Monero monetization, the mass FOFA-driven targeting, the commodity exploit assembly, and the complete absence of espionage or data-theft tooling. I am confident, HIGH at about 85%, that this is a Chinese-language operator, and that rests on native Chinese comments in private tooling never meant to be read, not merely on the Chinese targeting. I reject a state nexus at HIGH, about 90%, because financial motivation, unmodified public-PoC assembly, disposable mainstream hosting, and conspicuously poor OPSEC are all wrong for a state or contractor operation. The one thing I hold only at MODERATE, about 70%, is whether this is one person or a small, process-consistent team; the shared secrets and single umbrella brand point to one hand, while the multi-convention codebase leaves room for a couple of people working together.
+Around that INSUFFICIENT named-actor result sit several things I can say with much more confidence. I am confident, HIGH at about 85%, that this is a distinct, previously-untracked actor cluster, because two independently-discovered hosts bound by two shared private secrets, a self-contained brand set, and a consistent tooling signature make a coherent, bounded cluster that overlaps nothing tracked. I am confident, HIGH at about 88%, that the actor type is a financially-motivated opportunistic cryptojacking operator, on the Monero monetization, the mass FOFA-driven targeting, the commodity exploit assembly, and the complete absence of espionage or data-theft tooling. I am confident, HIGH at about 85%, that this is a Chinese-language operator, and that rests on native Chinese comments in private tooling never meant to be read, not merely on the Chinese targeting. I reject a state nexus at HIGH, about 90%, because financial motivation, unmodified public-PoC assembly, and conspicuously poor OPSEC are all wrong for a state or contractor operation. Where the operator rents is not part of the reason. The one thing I hold only at MODERATE, about 70%, is whether this is one person or a small, process-consistent team; the shared secrets and single umbrella brand point to one hand, while the multi-convention codebase leaves room for a couple of people working together.
 
 <details markdown="1" class="hl-teardown">
 <summary>The competing-hypotheses analysis behind the attribution</summary>
