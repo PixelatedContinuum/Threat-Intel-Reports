@@ -116,7 +116,7 @@ function boxFit(opt) {
      A descendant that clips or scrolls its content (overflow other than visible) contributes its own box only: what lies beyond it is cut off or
      scrolled, not painted outside. */
   function paintRects(e) {
-    var out = [], count = 0;
+    var out = [], count = 0, truncated = false;
     function walk(el, top) {
       var ecs = getComputedStyle(el);
       if (/auto|scroll|hidden|clip/.test(ecs.overflowX + ' ' + ecs.overflowY)) { var br = el.getBoundingClientRect(); if (br.width || br.height) out.push(br); return; }
@@ -134,8 +134,12 @@ function boxFit(opt) {
           walk(c, false);
         }
       }
+      /* T-0842 R7-11: the loop stopped on the cap, not on exhaustion (c is the child it stopped at). The walk is then
+         partial, and the file's own rule is that what was excluded is named with a count, never silent. */
+      if (c) truncated = true;
     }
     walk(e, true);
+    if (truncated) ex('walk truncated at 1500 nodes');
     return out;
   }
   var all = root.querySelectorAll('*');
@@ -242,8 +246,9 @@ function boxFit(opt) {
       if (px(cs['border' + opp + 'Width']) * 2 > bw) return;
       var vertical = S === 'Left' || S === 'Right';
       var from = vertical ? r.top : r.left, to = vertical ? r.bottom : r.right, lo = Infinity, hi = -Infinity, n = 0;
-      var tw = document.createTreeWalker(e, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, null), nd, guard = 0;
-      while ((nd = tw.nextNode()) && guard++ < 1500) {
+      var tw = document.createTreeWalker(e, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, null), nd, guard = 0, cut = false;
+      while ((nd = tw.nextNode())) {
+        if (guard++ >= 1500) { cut = true; break; }   /* T-0842 R7-11: a truncated walk judges nothing: lo/hi from partial content can only under-report faults */
         var rs;
         if (nd.nodeType === 3) {
           if (!/\S/.test(nd.nodeValue)) continue;
@@ -261,6 +266,7 @@ function boxFit(opt) {
         }
       }
       if (!n) { ex('accent edge on an element with no content'); return; }
+      if (cut) { ex('accent edge walk truncated at 1500 nodes'); return; }   /* T-0842 R7-11: not measured, never judged on partial content */
       barsMeasured++;
       var before = from - lo, after = hi - to; // positive: content lies past the edge's own length
       if (before > 1 || after > 1) {

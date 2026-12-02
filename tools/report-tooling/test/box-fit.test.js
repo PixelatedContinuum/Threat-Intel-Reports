@@ -294,3 +294,27 @@ test('T-0556 w6a: a clipped cover texture is excluded and counted; the same clip
   const g = layout('<div data-box="0,0,300,100"><pre class="other" ' + cs + ' data-box="0,0,300,100" data-sh="160">hex</pre></div>');
   try { const m = g.run(); assert.deepEqual(kinds(m, 'hang'), ['clipped-y:pre.other']); } finally { g.close(); }
 });
+
+/* T-0842 R7-11: the 1500-node walk caps (paintRects line ~123, the accent-edge TreeWalker line ~246) were silent: an element
+   with more than 1500 descendants was judged on a partial walk with nothing saying the measurement was truncated, against
+   the file's own rule ("WHAT IS EXCLUDED, each with a count, never silently"). A truncation is now a counted exclusion, and
+   a truncated accent edge is not measured at all rather than measured on partial content. */
+test('T-0842 R7-11: a paint-rects walk that stops at the 1500-node cap records the truncation as a counted exclusion; a small tree records nothing', () => {
+  const wide = (n) => layout('<div class="card" data-box="0,0,100,50" data-sw="250">' + '<span data-box="0,0,40,10">x</span>'.repeat(n) + '</div>');
+  const many = wide(1600);
+  try { const m = many.run(); assert.ok(m.excluded['walk truncated at 1500 nodes'] >= 1, 'the truncation is counted, never silent: ' + JSON.stringify(m.excluded)); } finally { many.close(); }
+  const few = wide(10);
+  try { const m = few.run(); assert.equal(m.excluded['walk truncated at 1500 nodes'], undefined, 'a walk that finished records no truncation'); } finally { few.close(); }
+});
+test('T-0842 R7-11: an accent edge whose content walk stops at the 1500-node cap is excluded as not-measured, never judged on partial content', () => {
+  const big = (n) => layout('<div class="bar" data-box="10,10,390,54" style="border-left:3px solid #f00">' + '<span data-box="20,10,380,20">x</span>'.repeat(n) + '</div>');
+  const many = big(1600);
+  try {
+    const m = many.run();
+    assert.ok(m.excluded['accent edge walk truncated at 1500 nodes'] >= 1, 'counted: ' + JSON.stringify(m.excluded));
+    assert.equal(m.barsMeasured, 0, 'a truncated edge is not measured');
+    assert.deepEqual(m.bars, [], 'partial content cannot produce a fault or a pass');
+  } finally { many.close(); }
+  const few = big(2);
+  try { const m = few.run(); assert.equal(m.excluded['accent edge walk truncated at 1500 nodes'], undefined); assert.equal(m.barsMeasured, 1); } finally { few.close(); }
+});
