@@ -50,9 +50,13 @@ try {
 var T = require('./lib/download-targets.js');
 var EXT = T.EXT;
 
-function fetchText(url) {
+function fetchText(url, timeoutMs) {
+  // A live connection that accepts and never answers must not hold the gate open with no verdict:
+  // this fetch runs BEFORE CDP.open(), so the run budget never starts. The bound mirrors cdp.js's
+  // getJSON, which added one for the same defect (T-0842 R7-08).
+  var ms = timeoutMs || 5000;
   return new Promise(function (resolve, reject) {
-    https.get(url, { headers: { 'user-agent': 'hl-browser-check' } }, function (res) {
+    var req = https.get(url, { headers: { 'user-agent': 'hl-browser-check' } }, function (res) {
       if (res.statusCode !== 200) {
         res.resume();
         return reject(new Error(url + ' returned HTTP ' + res.statusCode));
@@ -61,7 +65,11 @@ function fetchText(url) {
       res.setEncoding('utf8');
       res.on('data', function (d) { b += d; });
       res.on('end', function () { resolve(b); });
-    }).on('error', reject);
+    });
+    req.on('error', reject);
+    req.setTimeout(ms, function () {
+      req.destroy(new Error('no answer from ' + url + ' within ' + ms + 'ms'));
+    });
   });
 }
 

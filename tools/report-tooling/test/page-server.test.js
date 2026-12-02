@@ -207,6 +207,37 @@ test('R7-02 (T-0842): a malformed percent escape is a 404 miss, not a process cr
   assert.match(out.stdout, /MALFORMED 404/, 'the malformed escape is a miss, not a crash');
 });
 
+test('R7-08 (T-0842): a proxied live-site request that never answers is bounded, not a hang', async function () {
+  /* cdp.js's getJSON added a socket timeout for exactly this defect ("a listener that accepts
+     and never answers must not hold the run"); start()'s proxy had no bound, so a wedged live
+     connection held the gate open with no verdict. The child process keeps an unfixed hang from
+     wedging the test runner; the watchdog turns "still hanging" into a failure. */
+  var cp = require('node:child_process');
+  var libPath = JSON.stringify(path.join(__dirname, '..', 'lib', 'page-server.js'));
+  var root = JSON.stringify(tmpRoot());
+  var script = 'var net = require("node:net");' +
+    'var hang = net.createServer(function (s) { s.resume(); });' + // accepts, never answers
+    'hang.listen(0, "127.0.0.1", function () {' +
+    '  var PS = require(' + libPath + ');' +
+    '  PS.start({}, { root: ' + root + ', base: "https://127.0.0.1:" + hang.address().port, proxyTimeoutMs: 300 }).then(function (s) {' +
+    '    var http = require("node:http");' +
+    '    http.get(s.origin + "/assets/fonts/theme.woff2", function (res) {' +
+    '      res.resume();' +
+    '      res.on("end", function () { console.log("STATUS " + res.statusCode); console.log("MISSES " + JSON.stringify(s.misses)); process.exit(0); });' +
+    '    }).on("error", function (e) { console.log("CLIENT-ERROR " + e.code); process.exit(0); });' +
+    '  });' +
+    '});';
+  var out = await new Promise(function (resolve) {
+    cp.execFile(process.execPath, ['-e', script], { timeout: 8000 }, function (e, stdout, stderr) {
+      resolve({ e: e, stdout: String(stdout), stderr: String(stderr) });
+    });
+  });
+  assert.ok(!out.e, 'the proxy request must be bounded; the child ' +
+    (out.e && out.e.killed ? 'was still hanging when the watchdog killed it' : 'errored: ' + out.stderr.slice(0, 300)));
+  assert.match(out.stdout, /STATUS 404/, 'a wedged upstream is a miss the gate can name, and the gate keeps running');
+  assert.match(out.stdout, /MISSES \[.*no answer/, 'the miss names the silent upstream');
+});
+
 test('opts.files serves a path from the given text in place of the working-tree file (a gate control serves one mutated script)', async () => {
   const S = require('../lib/page-server.js');
   const http = require('node:http');

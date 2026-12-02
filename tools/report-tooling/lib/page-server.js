@@ -84,7 +84,10 @@ function start(pages, opts) {
         misses.push(url);
         res.writeHead(404); return res.end('not found');
       }
-      return https.get(base + url, function (up) {
+      // A live connection that accepts and never answers must not hold the gate open with no
+      // verdict: cdp.js's getJSON added this bound for the same defect (T-0842 R7-08).
+      var proxyTimeoutMs = opts.proxyTimeoutMs || 5000;
+      var preq = https.get(base + url, function (up) {
         if (up.statusCode !== 200) {
           up.resume();
           misses.push(url + ' (live ' + up.statusCode + ')');
@@ -92,10 +95,18 @@ function start(pages, opts) {
         }
         res.writeHead(200, { 'content-type': up.headers['content-type'] || contentType(url) });
         up.pipe(res);
-      }).on('error', function (e) {
+      });
+      preq.setTimeout(proxyTimeoutMs, function () {
+        preq.destroy(new Error('no answer from ' + base + url + ' within ' + proxyTimeoutMs + 'ms'));
+      });
+      preq.on('error', function (e) {
+        // After the head was written the miss cannot become a 404 any more; drop the transfer,
+        // so the browser reports a failed request rather than a dead gate.
+        if (res.headersSent) { try { res.destroy(); } catch (e2) { /* already gone */ } return; }
         misses.push(url + ' (proxy failed: ' + e.message + ')');
         res.writeHead(404); res.end('not found');
       });
+      return preq;
     });
 
     // T-0500.1.7.6 finding 6 (review_731d8e368b194a90): a listen the machine refuses (EPERM, EADDRINUSE) emits 'error' asynchronously, and
