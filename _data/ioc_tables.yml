@@ -6029,10 +6029,10 @@
   feed_url: "/ioc-feeds/inkognito-russian-vpn-phishing-185-221-196-118-20260516-iocs.json"
   report_url: "/reports/inkognito-russian-vpn-phishing-185-221-196-118-20260516/"
   detection_url: "/hunting-detections/inkognito-russian-vpn-phishing-185-221-196-118-20260516-detections"
-  total: 83
+  total: 82
   untyped: 40
   counts:
-    domain: 60
+    domain: 59
     ipv4: 10
     pattern: 3
     sha256: 3
@@ -6166,12 +6166,6 @@
       context: null
       confidence: null
       action: null
-      fp_risk: null
-    - type: "domain"
-      value: "bigass.monster"
-      context: "Drop-and-recapture tradecraft; post-2025-10-21 registrant 'REDACTED FOR PRIVACY' could plausibly be a different actor. Treat as probable-operator, not confirmed."
-      confidence: "MODERATE"
-      action: "BLOCK"
       fp_risk: null
     - type: "domain"
       value: "bikaf.ru"
@@ -6539,8 +6533,11 @@
       confidence: "HIGH"
       action: null
       fp_risk: null
-  never_block_total: 0
+  never_block_total: 1
   never_block_rows:
+    - type: "domain"
+      value: "bigass.monster"
+      context: "VPN brand front (drop-caught mid-2024, operator control not established; re-registered DYNADOT 2025-10-21 after brief lapse). 16 subdomains including swe, 2spb, msk, ger, hel, spb, full Russia + Nordics + DACH VPN node coverage."
 "inv-2026-080-cyberstrike-ad-workbench":
   slug: "inv-2026-080-cyberstrike-ad-workbench"
   page_url: "/ioc-feeds/inv-2026-080-cyberstrike-ad-workbench/"
@@ -16006,10 +16003,10 @@
   feed_url: "/ioc-feeds/opendirectory-79-137-192-3-20260515-iocs.json"
   report_url: "/reports/opendirectory-79-137-192-3-20260515/"
   detection_url: "/hunting-detections/opendirectory-79-137-192-3-20260515-detections"
-  total: 86
-  untyped: 144
+  total: 85
+  untyped: 143
   counts:
-    domain: 17
+    domain: 16
     filename: 16
     ipv4: 14
     md5: 4
@@ -16124,12 +16121,6 @@
       confidence: "HIGH"
       action: "MONITOR"
       fp_risk: "Aeza managed-DNS used by many customers; not unique to this operator"
-    - type: "domain"
-      value: "bigass.monster"
-      context: null
-      confidence: "HIGH"
-      action: "BLOCK"
-      fp_risk: null
     - type: "domain"
       value: "bikaf.ru"
       context: null
@@ -16538,8 +16529,11 @@
       confidence: "DEFINITE"
       action: "BLOCK"
       fp_risk: null
-  never_block_total: 0
+  never_block_total: 1
   never_block_rows:
+    - type: "domain"
+      value: "bigass.monster"
+      context: "VPN brand front (Cloudflare-fronted; ger. sub on Aeza 79.137.203.87); operator control of the name is not established (lapsed and recaptured 2025)"
 "quasar-xworm-powershell.json":
   slug: "quasar-xworm-powershell"
   page_url: "/ioc-feeds/quasar-xworm-powershell/"

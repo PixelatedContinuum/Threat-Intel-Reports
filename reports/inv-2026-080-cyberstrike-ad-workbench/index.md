@@ -520,7 +520,7 @@ Of the 14 hashes, 9 are files the operator built or wrote and 1 is its own compi
 | `/tmp/pwned_root.txt` | Root proof file written by the operator's PwnKit module | HIGH | Hunt |
 | `cyberstrike` | Domain account the DNS plugin would create if loaded, the platform's own name | HIGH | Hunt in directory and account-creation events |
 | `pentest@cyberstrike` | Comment on the operator's ed25519 and RSA-4096 SSH keys | HIGH | Hunt in `authorized_keys`; the feed also carries the ed25519 public key |
-| `fr[.]bastaniqifi[.]ir` | Passive-DNS name that pointed at the operator's address; the record exists, the link to the operator is not established | HIGH | Hunt only, never block |
+| `fr[.]bastaniqifi[.]ir` | Passive-DNS name that pointed at the operator's address; the record exists, the link to the operator is not established | HIGH that the record exists; operator link not established | Hunt only, never block |
 
 Two things are deliberately left out of the indicator buckets. A domain of a prior tenant of the address, unrelated to the operator, is left out of the feed entirely, because blocking it would hit an innocent third party. A third party's loader host, found injected into a map-plugin export the operator took from a victim-side website, is also excluded: it is another actor's earlier modification of that site, not this operator's, and it occurs in no operator tooling.
 

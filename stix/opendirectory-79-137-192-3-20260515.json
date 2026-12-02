@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--d0d205cb-83cb-42a0-823e-59c8a277d14c",
+    "id": "bundle--e4913eab-1525-4d4f-9221-b165f802ee3c",
     "objects": [
         {
             "type": "identity",
@@ -501,36 +501,6 @@
             "x_opencti_detection": false,
             "x_opencti_main_observable_type": "Domain-Name",
             "x_opencti_score": 60
-        },
-        {
-            "type": "domain-name",
-            "spec_version": "2.1",
-            "id": "domain-name--16c79d9b-c40e-5671-830e-a72db367c2c1",
-            "value": "bigass.monster"
-        },
-        {
-            "type": "indicator",
-            "spec_version": "2.1",
-            "id": "indicator--deda0c9e-47d4-5e42-8d46-577b34fafb82",
-            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
-            "created": "2026-09-19T20:28:00.877039Z",
-            "modified": "2026-10-17T16:27:51.591999Z",
-            "name": "domain: bigass.monster",
-            "description": "VPN brand front (Cloudflare-fronted; ger. sub on Aeza 79.137.203.87)",
-            "indicator_types": [
-                "malicious-activity"
-            ],
-            "pattern": "[domain-name:value = 'bigass.monster']",
-            "pattern_type": "stix",
-            "pattern_version": "2.1",
-            "valid_from": "2026-05-15T00:00:00Z",
-            "confidence": 80,
-            "object_marking_refs": [
-                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
-            ],
-            "x_opencti_detection": true,
-            "x_opencti_main_observable_type": "Domain-Name",
-            "x_opencti_score": 80
         },
         {
             "type": "domain-name",
@@ -1662,6 +1632,12 @@
             "x_opencti_detection": true,
             "x_opencti_main_observable_type": "StixFile",
             "x_opencti_score": 95
+        },
+        {
+            "type": "domain-name",
+            "spec_version": "2.1",
+            "id": "domain-name--16c79d9b-c40e-5671-830e-a72db367c2c1",
+            "value": "bigass.monster"
         },
         {
             "type": "indicator",
@@ -3117,20 +3093,6 @@
             "modified": "2026-09-19T20:28:00.91133Z",
             "relationship_type": "indicates",
             "source_ref": "indicator--8a9986c4-d0fb-59bd-8d50-17c40ffb15e1",
-            "target_ref": "malware--eddf9215-1ace-5eed-ad46-bba0f13b9bdf",
-            "object_marking_refs": [
-                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
-            ]
-        },
-        {
-            "type": "relationship",
-            "spec_version": "2.1",
-            "id": "relationship--80fc41d7-5bcd-5be5-8cfb-936c31898555",
-            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
-            "created": "2026-09-19T20:28:00.911438Z",
-            "modified": "2026-09-19T20:28:00.911438Z",
-            "relationship_type": "indicates",
-            "source_ref": "indicator--deda0c9e-47d4-5e42-8d46-577b34fafb82",
             "target_ref": "malware--eddf9215-1ace-5eed-ad46-bba0f13b9bdf",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -11710,7 +11672,7 @@
             "id": "report--11bf7544-c216-50a4-bf64-e2aa27a28014",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:00.971717Z",
-            "modified": "2026-10-11T14:08:33.953152Z",
+            "modified": "2026-12-02T15:19:20.51801Z",
             "name": "Multi-Cluster Open-Directory Tenancy on 79.137.192.3 — Rhadamanthys MaaS Customer Loader, BellaMain Turkish PhaaS, and Inkognito VPN/Phishing",
             "report_types": [
                 "threat-report"
@@ -11749,8 +11711,6 @@
                 "indicator--7ab1df1b-bc03-544c-91b0-15ab10659bc1",
                 "domain-name--376af92b-b8ad-5b00-a94b-6f010e210baa",
                 "indicator--8a9986c4-d0fb-59bd-8d50-17c40ffb15e1",
-                "domain-name--16c79d9b-c40e-5671-830e-a72db367c2c1",
-                "indicator--deda0c9e-47d4-5e42-8d46-577b34fafb82",
                 "domain-name--f37a6f82-44a7-57ad-b581-f00997cd164c",
                 "indicator--fdddef0f-a21b-5312-be81-1c9168a2814b",
                 "domain-name--d4446b3f-014d-5ac3-a1bd-18f40b6c9906",
@@ -11827,6 +11787,7 @@
                 "indicator--cb1ced5e-8ce2-5a01-bcd8-c67bfa2749db",
                 "file--a771c71e-a691-586b-be08-94b3a1308c67",
                 "indicator--6ea87d8f-b64a-5056-bedb-8a4cb23b4eaa",
+                "domain-name--16c79d9b-c40e-5671-830e-a72db367c2c1",
                 "indicator--705dccdf-08c2-58c7-a71c-e0821cdef9ae",
                 "indicator--362bfbf0-3ec8-5be0-a0ee-a2127e256d19",
                 "indicator--518113f3-18e1-503f-bee9-3971b67438eb",
@@ -11910,7 +11871,6 @@
                 "relationship--c7285a1c-e4f4-50bb-b020-10303c95766a",
                 "relationship--be74a076-7a0d-5232-8daa-6fdcf2be78ea",
                 "relationship--43367703-fb03-54b0-8ebf-843d13d035f1",
-                "relationship--80fc41d7-5bcd-5be5-8cfb-936c31898555",
                 "relationship--1de9066a-d94b-55cc-a411-1f8c34d25563",
                 "relationship--ddf6de6e-8748-5e75-82ff-e8b4b4173026",
                 "relationship--2dfa040f-25b5-58f6-a833-e1983e3b2648",

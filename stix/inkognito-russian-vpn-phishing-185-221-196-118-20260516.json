@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--cea758aa-6de2-4361-9a8a-fae99b0860c8",
+    "id": "bundle--15323a2f-3d7d-4210-b30d-d90fcf3bcdd9",
     "objects": [
         {
             "type": "identity",
@@ -501,36 +501,6 @@
             "x_opencti_detection": true,
             "x_opencti_main_observable_type": "Domain-Name",
             "x_opencti_score": 80
-        },
-        {
-            "type": "domain-name",
-            "spec_version": "2.1",
-            "id": "domain-name--16c79d9b-c40e-5671-830e-a72db367c2c1",
-            "value": "bigass.monster"
-        },
-        {
-            "type": "indicator",
-            "spec_version": "2.1",
-            "id": "indicator--deda0c9e-47d4-5e42-8d46-577b34fafb82",
-            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
-            "created": "2026-09-19T20:27:56.871815Z",
-            "modified": "2026-10-17T16:27:46.999572Z",
-            "name": "domain: bigass.monster",
-            "description": "Drop-and-recapture tradecraft; post-2025-10-21 registrant 'REDACTED FOR PRIVACY' could plausibly be a different actor. Treat as probable-operator, not confirmed.",
-            "indicator_types": [
-                "malicious-activity"
-            ],
-            "pattern": "[domain-name:value = 'bigass.monster']",
-            "pattern_type": "stix",
-            "pattern_version": "2.1",
-            "valid_from": "2026-05-16T00:00:00Z",
-            "confidence": 60,
-            "object_marking_refs": [
-                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
-            ],
-            "x_opencti_detection": true,
-            "x_opencti_main_observable_type": "Domain-Name",
-            "x_opencti_score": 60
         },
         {
             "type": "domain-name",
@@ -1607,6 +1577,12 @@
             }
         },
         {
+            "type": "domain-name",
+            "spec_version": "2.1",
+            "id": "domain-name--16c79d9b-c40e-5671-830e-a72db367c2c1",
+            "value": "bigass.monster"
+        },
+        {
             "type": "indicator",
             "spec_version": "2.1",
             "id": "indicator--0041d26f-d917-57ff-b07b-4e98a7ea3c10",
@@ -2621,7 +2597,7 @@
             "id": "report--65f0c20d-2226-5d96-a2ae-82136af527b6",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:56.900084Z",
-            "modified": "2026-09-19T20:27:56.900084Z",
+            "modified": "2026-12-02T15:19:20.117687Z",
             "name": "Inkognito — Russian-Speaking Multi-Product Fraud Operator (INK VPN, INK Lens 467+ Brand-Impersonation Phishing Library, BEC Burn Domains, CryptOne Fake Exchange)",
             "report_types": [
                 "threat-report"
@@ -2660,8 +2636,6 @@
                 "indicator--9c998569-8338-5c6e-90e8-98f12dde935a",
                 "domain-name--937d62d6-0966-5407-8b58-aa9c1cbd8e59",
                 "indicator--513dd4a2-03aa-5354-b8b7-f37850ee7413",
-                "domain-name--16c79d9b-c40e-5671-830e-a72db367c2c1",
-                "indicator--deda0c9e-47d4-5e42-8d46-577b34fafb82",
                 "domain-name--f37a6f82-44a7-57ad-b581-f00997cd164c",
                 "indicator--fdddef0f-a21b-5312-be81-1c9168a2814b",
                 "domain-name--13c0d6fb-947f-58f4-828f-4b82bd8cb8e3",
@@ -2735,6 +2709,7 @@
                 "file--e978f1e0-7da2-5c67-826d-820a4f6b7789",
                 "file--64f30a94-1abe-5057-967f-6f728e54e4f0",
                 "file--1c84bef1-cf10-52b3-afe3-7c42dbef0aac",
+                "domain-name--16c79d9b-c40e-5671-830e-a72db367c2c1",
                 "indicator--0041d26f-d917-57ff-b07b-4e98a7ea3c10",
                 "indicator--f20dc337-162d-5207-8ed7-cf61ee6d2955",
                 "indicator--694886d6-f410-5d77-848a-6f12a9132c89",

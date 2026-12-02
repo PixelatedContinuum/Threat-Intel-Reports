@@ -91,14 +91,14 @@
     <text x="710" y="778" font-size="14" fill="#fb923c">Named-actor: INSUFFICIENT</text>
   </g>
 
-  <!-- =========== Seven-dimension overlap-failure band (grey side-rail) =========== -->
+  <!-- =========== Five-dimension overlap-failure band (grey side-rail) =========== -->
   <g filter="url(#treeShadow)">
     <rect x="60" y="830" width="880" height="200" rx="8" fill="#1a1a1a" stroke="#2a2a2a" stroke-width="1"/>
     <rect x="60" y="830" width="6" height="200" rx="3" fill="#6b7280"/>
-    <text x="80" y="864" font-size="18" font-weight="700" fill="#ffffff">7 dimensions tested for cross-cluster operator overlap  →  zero overlap on any:</text>
-    <text x="80" y="898" font-size="16" fill="#e5e5e5">①  Telegram identifiers   ②  Operator pseudonyms   ③  Registrar / DNS / SOA pattern</text>
-    <text x="80" y="924" font-size="16" fill="#e5e5e5">④  Language artifacts   ⑤  Payment processors   ⑥  Malware family   ⑦  Production-C2 hosting (different ASN per cluster)</text>
-    <text x="80" y="962" font-size="17" fill="#fb923c" font-weight="700">Cross-cluster operational linkage:  LOW  (actively rebutted, not absent)</text>
+    <text x="80" y="864" font-size="18" font-weight="700" fill="#ffffff">5 operator-level dimensions tested for cross-cluster overlap  →  zero overlap on any:</text>
+    <text x="80" y="898" font-size="16" fill="#e5e5e5">①  Telegram identifiers   ②  Operator pseudonyms   ③  Language artifacts</text>
+    <text x="80" y="924" font-size="16" fill="#e5e5e5">④  Payment processors   ⑤  Malware family   (registrar/DNS and C2 hoster: context, not counted)</text>
+    <text x="80" y="962" font-size="17" fill="#fb923c" font-weight="700">Cross-cluster operational linkage:  not linked  (actively rebutted, not absent)</text>
     <text x="80" y="996" font-size="15" fill="#cccccc">Original §22.10 BellaMain ↔ Inkognito MODERATE-confidence linkage signals reassessed as multi-tenant Aeza-rental artifacts.</text>
   </g>
 

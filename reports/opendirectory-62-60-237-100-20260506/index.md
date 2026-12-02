@@ -1474,7 +1474,7 @@ The sanctions context matters. AS210644 was sanctioned by the US Treasury Office
 
 AS210558 is **Spamhaus DROP-listed**. Spamhaus DROP is a list of presumed-malicious infrastructure that legitimate networks publish-and-block by policy. The listing means routine network-perimeter rules at most defenders' organizations would already be blocking traffic to/from this IP regardless of campaign-specific detection.
 
-The IP `185[.]241[.]208[.]129` recurs across three Hunters Ledger investigations (this campaign and two prior). AS210558 is shared bulletproof hosting where many operators co-tenant, and the ASN counts for nothing under our linkage rule; I have no evidence the same occupant held the address across those windows, so the recurrence is a co-location to pivot from, not an operator overlap. Operator overlap is not established.
+The IP `185[.]241[.]208[.]129` recurs across three Hunters Ledger investigations (this campaign and two prior). AS210558 is shared bulletproof hosting where many operators co-tenant, and the ASN counts for nothing under the linkage rule I apply; I have no evidence the same occupant held the address across those windows, so the recurrence is a co-location to pivot from, not an operator overlap. Operator overlap is not established.
 
 ### 8.3 Second-Stage Payload Server: 109[.]120[.]137[.]6 (H2nexus)
 

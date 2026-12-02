@@ -3,7 +3,11 @@
     "campaign_slug": "opendirectory-79-137-192-3-20260515",
     "campaign_title": "Multi-Cluster Open-Directory Tenancy on 79.137.192.3: BellaMain PhaaS, Inkognito Phishing, and a Rhadamanthys MaaS-Customer Loader",
     "primary_family": "Rhadamanthys",
-    "malware_families": ["Rhadamanthys", "BellaMain (PhaaS)", "Inkognito (operator brand)"],
+    "malware_families": [
+      "Rhadamanthys",
+      "BellaMain (PhaaS)",
+      "Inkognito (operator brand)"
+    ],
     "report_date": "2026-05-15",
     "analyst": "The Hunters Ledger",
     "confidence": "HIGH",
@@ -392,13 +396,6 @@
         "purpose": "Long-term VPN brand front (Outline-based, 2023-08, present)",
         "infrastructure": "193.46.56.182 / Stark TR (since 2023-11)",
         "confidence": "DEFINITE",
-        "action": "BLOCK"
-      },
-      {
-        "value": "bigass.monster",
-        "cluster": "B",
-        "purpose": "VPN brand front (Cloudflare-fronted; ger. sub on Aeza 79.137.203.87)",
-        "confidence": "HIGH",
         "action": "BLOCK"
       },
       {
@@ -845,5 +842,16 @@
         "yara_rule_path": "Notes/cotenant-tofsee-detection.yar"
       }
     ]
-  }
+  },
+  "hunt_only_never_block": [
+    {
+      "value": "bigass.monster",
+      "cluster": "B",
+      "purpose": "VPN brand front (Cloudflare-fronted; ger. sub on Aeza 79.137.203.87); operator control of the name is not established (lapsed and recaptured 2025)",
+      "confidence": "LOW",
+      "action": "HUNT",
+      "notes": "Operator control of the name is not established: hunt only, do not block.",
+      "category": "author-marked never-block"
+    }
+  ]
 }

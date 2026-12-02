@@ -302,14 +302,6 @@
         "action": "BLOCK"
       },
       {
-        "value": "bigass.monster",
-        "purpose": "VPN brand front (drop-caught mid-2024, operator control not established; re-registered DYNADOT 2025-10-21 after brief lapse). 16 subdomains including swe, 2spb, msk, ger, hel, spb, full Russia + Nordics + DACH VPN node coverage.",
-        "first_seen": "2024-07-09",
-        "confidence": "MODERATE",
-        "action": "BLOCK",
-        "notes": "Drop-and-recapture tradecraft; post-2025-10-21 registrant 'REDACTED FOR PRIVACY' could plausibly be a different actor. Treat as probable-operator, not confirmed."
-      },
-      {
         "value": "ger.bigass.monster",
         "purpose": "German VPN node on Aeza 79.137.203.87.",
         "confidence": "HIGH",
@@ -670,5 +662,16 @@
         "still_valid": "The other two operator fingerprints in this feed, the custom X-Admin-Token header and Yandex Webmaster ID 98466329, were base-rate tested at the same time and both returned zero against a passing control."
       }
     ]
-  }
+  },
+  "hunt_only_never_block": [
+    {
+      "value": "bigass.monster",
+      "purpose": "VPN brand front (drop-caught mid-2024, operator control not established; re-registered DYNADOT 2025-10-21 after brief lapse). 16 subdomains including swe, 2spb, msk, ger, hel, spb, full Russia + Nordics + DACH VPN node coverage.",
+      "first_seen": "2024-07-09",
+      "confidence": "LOW",
+      "action": "HUNT",
+      "notes": "Drop-and-recapture; post-2025-10-21 registrant 'REDACTED FOR PRIVACY' could be a different actor. Operator control of the name is not established: hunt only, do not block.",
+      "category": "author-marked never-block"
+    }
+  ]
 }
