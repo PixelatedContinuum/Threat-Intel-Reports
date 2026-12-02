@@ -20,7 +20,7 @@
    sponsor early access are untouched.
 
    Exit codes match the sibling gates in this directory:
-     0  PASS         no embargoed report has an IOC feed in the repo
+     0  PASS         no embargoed report has an IOC feed or STIX bundle in the repo
      1  FAIL         at least one does
      2  NOT CHECKED  something could not be determined; never folded into PASS
 */
@@ -111,6 +111,17 @@ dirs.forEach(function (dir) {
   if (fs.existsSync(abs) || isTracked(rel)) {
     problems.push(rel + '  (report ' + dir + ' is embargo: true)');
   }
+  /* The campaign's STIX bundle is exactly the same shape of exposure: a static JSON in this
+     PUBLIC repo, browsable whatever the site serves, carrying the campaign's indicators.
+     A campaign flipped to embargo while its bundle stayed in place passed every gate before
+     this; the FAIL text below argues from the file's nature, and that argument covers the
+     bundle verbatim. Checked exists-or-tracked, same as the feed, so a git-rm'd but
+     working-tree-present bundle is still caught. */
+  var srel = 'stix/' + slug + '.json';
+  var sabs = path.join(REPO, 'stix', slug + '.json');
+  if (fs.existsSync(sabs) || isTracked(srel)) {
+    problems.push(srel + '  (report ' + dir + ' is embargo: true)');
+  }
 });
 
 if (notChecked.length) {
@@ -122,12 +133,13 @@ if (notChecked.length) {
 }
 
 if (problems.length) {
-  console.log('FAIL  ' + problems.length + ' embargoed campaign(s) have an IOC feed in this repo');
+  console.log('FAIL  ' + problems.length + ' embargoed campaign(s) have an IOC feed or STIX bundle in this repo');
   problems.forEach(function (p) { console.log('   FAIL  ' + p); });
   console.log('');
-  console.log('This repository is PUBLIC. An IOC feed is a static file: it cannot be unlisted,');
-  console.log('cannot be noindexed, and is browsable in the repo whatever the site serves.');
-  console.log('Keep it in the vault until go-live, then stage it when the embargo lifts:');
+  console.log('This repository is PUBLIC. An IOC feed and a STIX bundle are static files:');
+  console.log('they cannot be unlisted, cannot be noindexed, and are browsable in the repo');
+  console.log('whatever the site serves.');
+  console.log('Keep them in the vault until go-live, then stage them when the embargo lifts:');
   console.log('   git rm --cached <path>   and remove the local copy from this repo');
   process.exit(1);
 }
@@ -142,5 +154,5 @@ if (scanned === 0) {
 }
 
 console.log('PASS  ' + scanned + ' report(s) scanned, ' + embargoed +
-  ' embargoed, none with an IOC feed in the repo');
+  ' embargoed, none with an IOC feed or STIX bundle in the repo');
 process.exit(0);
