@@ -38,7 +38,6 @@ var STATE_FILE = path.join(FEED_DIR, '_state.json');
 var MANIFEST_FILE = path.join(FEED_DIR, 'manifest.json');
 var HASHES_FILE = path.join(FEED_DIR, 'hashes.csv');
 var CHANGELOG_FILE = path.join(FEED_DIR, 'changelog.md');
-var STIX_DIR = path.join(ROOT, 'stix');
 
 var SITE = 'https://the-hunters-ledger.com';
 /* uuid5(NAMESPACE_DNS, 'the-hunters-ledger.com/feeds/misp'). Fixed for the life
@@ -461,7 +460,7 @@ function changelogCovers(changelogText, slug) {
 
 module.exports = {
   ROOT: ROOT, FEED_DIR: FEED_DIR, STATE_FILE: STATE_FILE, MANIFEST_FILE: MANIFEST_FILE,
-  HASHES_FILE: HASHES_FILE, CHANGELOG_FILE: CHANGELOG_FILE, STIX_DIR: STIX_DIR,
+  HASHES_FILE: HASHES_FILE, CHANGELOG_FILE: CHANGELOG_FILE,
   SITE: SITE, NAMESPACE: NAMESPACE, ORGC: ORGC, IDS_SCORE: IDS_SCORE,
   uuid5: uuid5, eventUuid: eventUuid, attributeUuid: attributeUuid, md5: md5, slugOf: slugOf,
   safeText: safeText, hasAstral: hasAstral, GALAXY_FILE: path.join(__dirname, '..', 'data', 'misp-galaxy-attack-pattern.tsv'),

@@ -304,7 +304,6 @@ function build(actors, reports, catalogByUrl, opts) {
   actors.forEach(function (a) { known[a.id] = a; });
 
   var entries = [];
-  var published = {};
   actors.forEach(function (a) {
     var rows = {};
     var named = a.kind === 'named';
@@ -417,7 +416,6 @@ function build(actors, reports, catalogByUrl, opts) {
       tactics: tacticsOf(attack, opts.tacticOrder)
     };
     entries.push(entry);
-    published[a.id] = true;
   });
 
   /* A designation a published report names with no entry would link nowhere.

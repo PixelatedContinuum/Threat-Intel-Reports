@@ -34,8 +34,6 @@ try {
 /* The page-to-event join the layouts read, written beside the feed but outside it. */
 var DATA_KEY = '_data/misp_events.yml';
 
-var KEEP = { 'index.md': 1, 'changelog.md': 1, '_state.json': 1, 'manifest.json': 1, 'hashes.csv': 1 };
-
 function readState() {
   try { return JSON.parse(fs.readFileSync(M.STATE_FILE, 'utf8')); } catch (e) { return null; }
 }
@@ -163,7 +161,7 @@ function run(opts) {
   };
 }
 
-module.exports = { run: run, KEEP: KEEP, DATA_KEY: DATA_KEY, existingEventFiles: existingEventFiles };
+module.exports = { run: run, DATA_KEY: DATA_KEY, existingEventFiles: existingEventFiles };
 
 if (require.main === module) {
   var dry = process.argv.indexOf('--dry-run') !== -1;
