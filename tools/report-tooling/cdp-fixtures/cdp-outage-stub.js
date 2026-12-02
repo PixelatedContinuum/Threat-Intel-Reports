@@ -97,7 +97,9 @@ function withFakeGet(real) {
   });
   m.get = function (url, opts, cb) {
     if (typeof opts === 'function') cb = opts;
-    var req = { on: function () { return req; } };
+    // setTimeout and destroy: the gates bound their pre-browser fetch with req.setTimeout
+    // (T-0842 R7-08); the stub answers at once, so the timer is never armed.
+    var req = { on: function () { return req; }, setTimeout: function () { return req; }, destroy: function () { return req; } };
     process.nextTick(function () {
       var res = {
         statusCode: 200, headers: {},
