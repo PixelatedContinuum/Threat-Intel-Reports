@@ -91,9 +91,10 @@ function fetchText(url) {
 
    A report with no tier markers lets every register-switch check pass by finding
    nothing to hide, and a report that declares no figure_nav turns three chip
-   checks into NOT CHECKED. 17 of the corpus declare figure_nav and 41 carry
-   tiers, so one with both is easy to find and is the only kind that verifies
-   anything. Scoring prefers both, then depth. */
+   checks into NOT CHECKED. Measured 2026-12-01: 21 of the 66 reports declare
+   figure_nav and all 66 carry tier markers, so one with both is easy to find
+   and is the only kind that verifies anything. Scoring prefers both, then
+   depth. */
 function pickSlug() {
   if (slug) return slug;
   var cat;
@@ -6101,6 +6102,10 @@ async function main() {
       });
     } else {
       // ---------- the register switch ----------
+      /* T-0842 R6-06: measured 2026-12-01, 66 of 66 published reports carry an
+         hl-tab line, so this branch runs only for a report authored without tab
+         lines. It is the documented fallback for one, and deleting it would leave
+         a future untabbed report with no register-switch gate, so it stays. */
       var vs = await page.computed('.hl-viewswitch', ['display']);
       check('the register switch is BUILT and painted, not just declared',
         vs && vs._present && vs.display !== 'none' && vs._w > 50,
