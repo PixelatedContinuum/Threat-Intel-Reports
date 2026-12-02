@@ -153,22 +153,26 @@ test('a stopped generator (old file, origin no fresher) is the stale class alone
 test('an old file against a fresh origin is a clone that needs pulling: NOT CHECKED (exit 2), never FAIL', function () {
   var r = run(null, OLD, FRESH);
   assert.equal(r.code, 2, r.out);
-  assert.equal(r.last, 'WIRE-VERDICT page=PASS data=NOT_CHECKED stale=NOT_CHECKED');
+  /* T-0842 (card R8-05): wire.yml was never examined, so the VEDAS sub-check never ran
+     and the page class says NOT CHECKED too, not PASS-by-default. */
+  assert.equal(r.last, 'WIRE-VERDICT page=NOT_CHECKED data=NOT_CHECKED stale=NOT_CHECKED');
 });
 
 test('an old file with origin unreadable is NOT CHECKED (exit 2), never a pass', function () {
   var r = run(null, OLD);
   assert.equal(r.code, 2, r.out);
-  assert.equal(r.last, 'WIRE-VERDICT page=PASS data=NOT_CHECKED stale=NOT_CHECKED');
+  assert.equal(r.last, 'WIRE-VERDICT page=NOT_CHECKED data=NOT_CHECKED stale=NOT_CHECKED');
 });
 
 test('no wire.yml: the page is still checked, and a broken page is FAIL (exit 1), not hidden behind NOT CHECKED', function () {
   var ok = run(null, null);
   assert.equal(ok.code, 2, ok.out);
-  assert.equal(ok.last, 'WIRE-VERDICT page=PASS data=NOT_CHECKED stale=NOT_CHECKED');
+  // T-0842 (card R8-05): same honest page class when the VEDAS sub-check could not run.
+  assert.equal(ok.last, 'WIRE-VERDICT page=NOT_CHECKED data=NOT_CHECKED stale=NOT_CHECKED');
   var broken = run(edit('wire/vulns.xml', '{{ site.title | xml_escape }}: The Wire, nKEVs', '{{ site.title | strip }}: The Wire, nKEVs'), null);
   assert.equal(broken.code, 1, broken.out);
-  assert.equal(broken.last, 'WIRE-VERDICT page=FAIL data=NOT_CHECKED stale=NOT_CHECKED');
+  assert.equal(broken.last, 'WIRE-VERDICT page=FAIL data=NOT_CHECKED stale=NOT_CHECKED',
+    'a real page FAIL still outranks the unexamined sub-check');
 });
 
 test('a page file that is absent is NOT CHECKED (exit 2), never a pass', function () {

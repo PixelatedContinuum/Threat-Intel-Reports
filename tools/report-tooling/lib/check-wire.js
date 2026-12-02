@@ -1068,8 +1068,13 @@ function verdict(status, reason, problems, warnings, counts, vulnWarnings, cveWa
     status: status,
     data: parts ? parts.data : (status === 'NOT CHECKED' ? 'NOT CHECKED' : status),
     stale: parts ? parts.stale : (status === 'NOT CHECKED' ? 'NOT CHECKED' : status),
-    // A value fault filed under the page class (see check()); PASS when none.
-    valuePage: parts && parts.page ? parts.page : 'PASS',
+    /* A value fault filed under the page class (see check()). T-0842 (card R8-05):
+       absent `parts` means wire.yml was never examined (absent file, no items, a
+       clone behind origin, origin unreadable), so the VEDAS sub-check never ran and
+       defaults to NOT CHECKED, never PASS, so a local reader of page=PASS is never
+       told a check happened that did not. CI is unaffected: the workflow fetches
+       wire.yml before the gate, so `parts` is always present there. */
+    valuePage: parts && parts.page ? parts.page : 'NOT CHECKED',
     reason: reason || null,
     problems: problems || [],
     warnings: warnings || [],

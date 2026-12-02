@@ -85,6 +85,22 @@ test('a fresh local file never consults origin', function () {
   assert.equal(r.status, 'PASS');
 });
 
+/* T-0842 (card R8-05): valuePage is the VEDAS sub-check of the page class. On every
+   early return (absent wire.yml, no items, a clone behind origin, origin unreadable)
+   no item was ever examined, so an out-of-range VEDAS was never tested: NOT CHECKED,
+   never PASS-by-default, so a local reader of page=PASS is never told a check ran
+   that did not. CI is unaffected (the workflow fetches wire.yml before the gate). */
+test('valuePage is NOT CHECKED on every early return that never examined wire.yml, and real when it did', function () {
+  var behind = CW.check(doc({ generated_at: '2026-08-19T02:00:00Z' }), SOURCES, NOW,
+    { generated_at: '2026-08-19T11:45:00Z' });
+  assert.equal(behind.valuePage, 'NOT CHECKED', 'the behind-clone path returns before the items loop');
+  var unreadable = CW.check(doc({ generated_at: '2026-08-19T02:00:00Z' }), SOURCES, NOW, null);
+  assert.equal(unreadable.valuePage, 'NOT CHECKED');
+  assert.equal(CW.check(null, SOURCES, NOW).valuePage, 'NOT CHECKED');
+  assert.equal(CW.check(doc(), SOURCES, NOW).valuePage, 'PASS',
+    'a run that examined wire.yml reports the sub-check it ran');
+});
+
 test('a transient run of misses still passes', function () {
   // 45 minutes old: three missed 15-minute runs, still inside the one-hour
   // threshold, so a blip on the generator does not fail somebody else's publish.
