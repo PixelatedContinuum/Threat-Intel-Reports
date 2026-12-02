@@ -16,8 +16,9 @@
      stats          the stats strip: every cell's number and label fit the cell
      lists          the link lists: every link 44px tall, title and count do not overlap
    Every check has a CONTROL run against the same expression on a copy of the page with one defect injected (a 700px nowrap box in the
-   stats strip, a 40px section heading, an overlong unbreakable word in a stat cell, a 30px list column). A control that does not fail
-   fails the gate: the check was then reading nothing.
+   stats strip, a 40px section heading, an overlong unbreakable word in a stat cell, a 30px list column, a 40px box that hides overflow
+   round long text, the lead title pushed below its panel). A control that does not fail fails the gate: the check was then reading
+   nothing; a control that could not measure fails too, with the reason.
 
    Exit 0 PASS, 1 FAIL, 2 NOT CHECKED. Run: HL_SITE_DIR=<built _site> node check-browser-home.js [--shots <dir>]
    Env: HL_CHROME, HL_SITE_DIR (or HL_SITE_BASE=http://127.0.0.1:PORT for a server you started). */
@@ -85,6 +86,10 @@ var CONTROLS = [
   { name: 'stats', expr: 'stats', inject: 'var b=document.querySelector(".c3-home .c3-stats b");b.textContent="Unbreakablewordthatislongerthananystatcell";b.style.whiteSpace="nowrap";b.style.display="block"' },
   { name: 'rows', expr: 'rows', inject: 'var t=document.querySelector(".c3-home .c3-row__t");t.style.whiteSpace="nowrap";t.style.width="2000px";t.style.display="block"' },
   { name: 'lists', expr: 'lists', inject: 'var a=document.querySelector(".c3-home .c3-cols a");a.style.minHeight="0";a.style.height="20px";a.style.padding="0"' },
+  /* T-0842 R7-06: clip and lead had no control although the gate measures them; the clip injection is the sweep gate's own
+     working control (check-browser-sweep.js), the lead injection moves the panel's title below the panel rect. */
+  { name: 'clip', expr: 'clip', inject: 'var d=document.createElement("div");d.style.cssText="width:40px;height:20px;overflow:hidden;white-space:nowrap;position:absolute;top:0;left:0";d.textContent="Text that cannot fit in forty pixels";document.body.appendChild(d)' },
+  { name: 'lead', expr: 'lead', inject: 'var h=document.querySelector(".c3-home .c3-lead .c3-lead__h");if(h){h.style.position="relative";h.style.top="600px"}' },
   { name: 'hang', expr: 'hang', inject: 'var p=document.querySelector(".c3-home .c3-stats span");p.style.display="block";p.style.height="4px";p.style.overflow="visible";p.textContent="a label that is much taller than its four pixel box and hangs out of it"' }
 ];
 
@@ -118,7 +123,7 @@ function judge(kind, m) {
   if (kind === 'overflow') return { ok: SWEEP.overflowOk(m), n: m.painted, unit: 'painted elements', detail: SWEEP.overflowDetail(m) };
   if (kind === 'clip') return { ok: m.clipped.length === 0, n: m.runs, unit: 'text runs', detail: SWEEP.clipDetail(m) };
   if (kind === 'hang') {
-    if (m.notChecked) return { ok: false, n: 0, unit: 'elements', detail: m.notChecked };
+    if (m.notChecked) return { ok: false, notChecked: true, n: 0, unit: 'elements', detail: m.notChecked };
     var v = BOXFIT.verdict([Object.assign({ label: 'home' }, m)], 'hang');
     return { ok: v.ok, n: m.measured, unit: 'elements under .c3-home', detail: v.detail };
   }
@@ -127,6 +132,7 @@ function judge(kind, m) {
   return { ok: m.bad.length === 0 && !m.missing, n: m.n, unit: unit, detail: (m.bad.length ? m.bad.slice(0, 5).join(' | ') : 'none') + extra };
 }
 
+var KINDS = ['overflow', 'clip', 'hang', 'heads', 'kicker', 'lead', 'rows', 'stats', 'lists'];
 var NAMES = {
   overflow: 'no horizontal scroll and no box outside the viewport',
   clip: 'no text clipped by an ancestor that hides overflow',
@@ -139,6 +145,18 @@ var NAMES = {
   lists: 'each link list entry is 44px tall, title clear of count'
 };
 
+/* T-0842 R7-06: the control row's verdict, pure so it is testable without a browser. A control measurement that came back
+   notChecked is a control that did not fail — the row FAILs with the reason, never "failed as designed" on a measurement
+   that read nothing (the hang control used to pass that way, with a false [n=1]). */
+function controlRow(cj) {
+  return {
+    pass: !cj.ok && !cj.notChecked,
+    n: Math.max(cj.n, 1), unit: 'measurements',
+    detail: cj.notChecked ? 'the control could not measure: ' + String(cj.detail).slice(0, 120)
+      : cj.ok ? 'the control did NOT fail: this check reads nothing' : 'failed as designed: ' + String(cj.detail).slice(0, 120)
+  };
+}
+
 async function main() {
   var srv = null, origin = BASE;
   if (SITE_DIR) {
@@ -148,7 +166,6 @@ async function main() {
   var page;
   try { page = await CDP.open(origin + '/', { width: 1440, height: 900 }); } catch (e) { if (srv) srv.close(); if (e.notChecked) notChecked(e.message); throw e; }
   console.log('browser: ' + page.label);
-  var KINDS = ['overflow', 'clip', 'hang', 'heads', 'kicker', 'lead', 'rows', 'stats', 'lists'];
   var VPS = [[1440, 900], [390, 844]];
   var controlFailed = [];
   try {
@@ -166,9 +183,9 @@ async function main() {
         await load(page, origin + '/');
         await page.evaluate('(function(){' + CONTROLS[c].inject + '})()');
         await CDP.sleep(150);
-        var cj = judge(CONTROLS[c].expr, await measure(page, CONTROLS[c].expr));
+        var cr = controlRow(judge(CONTROLS[c].expr, await measure(page, CONTROLS[c].expr)));
         var ctlName = 'control at ' + w + 'px: ' + CONTROLS[c].name + ' fails on a copy with the defect injected';
-        chk(ctlName, !cj.ok, Math.max(cj.n, 1), 'measurements', cj.ok ? 'the control did NOT fail: this check reads nothing' : 'failed as designed: ' + cj.detail.slice(0, 120));
+        chk(ctlName, cr.pass, cr.n, cr.unit, cr.detail);
       }
     }
   } finally {
@@ -180,4 +197,7 @@ async function main() {
   process.exit(V.code);
 }
 
-main().catch(function (e) { notChecked('the home gate errored before finishing: ' + e.message); });
+if (require.main === module) main().catch(function (e) { notChecked('the home gate errored before finishing: ' + e.message); });
+/* requireable for the control-set tests (test/check-browser-home.test.js), the shape check-browser-hero.js already has;
+   requiring the module runs nothing: main() only runs when this file is the script. */
+module.exports = { judge: judge, controlRow: controlRow, CONTROLS: CONTROLS, KINDS: KINDS, NAMES: NAMES };
