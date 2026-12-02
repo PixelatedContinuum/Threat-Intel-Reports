@@ -187,12 +187,12 @@ test('a stop leaves a receipt with overall exit 1 or 2 that the pre-push hook wo
   } finally { h.cleanup(); }
 });
 
-test('golive is not built here: it says so and exits 2 without running anything; a missing node is NOT CHECKED, not a pass', () => {
+test('a missing node is NOT CHECKED, not a pass; golive is its own arm (publish-golive.test.js), and --push is not a go-live option', () => {
   const h = H.mk();
   try {
-    let r = h.run(['golive', h.slug, '--out', h.out]);
+    let r = h.run(['golive', h.slug, '--out', h.out, '--push']);
     assert.strictEqual(r.status, 2);
-    assert.match(r.stdout, /not built/);
+    assert.match(r.stderr, /no --push for a go-live/);
     assert.strictEqual(h.log().length, 0);
     r = h.run(['preview', h.slug, '--out', h.out], { HL_NODE: '/nonexistent/node' });
     assert.strictEqual(r.status, 2, r.stdout);

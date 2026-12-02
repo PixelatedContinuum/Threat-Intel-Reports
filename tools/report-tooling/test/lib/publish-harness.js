@@ -52,6 +52,16 @@ if w:
     os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, 'a').write('changed by ' + name + '\\n')
 rc = int(os.environ.get('STUB_RC_' + name, '0'))
+seq = os.environ.get('STUB_SEQ_' + name)
+if seq:
+    f = os.path.join(os.environ['STUB_STATE'], name + '.n')
+    try:
+        n = int(open(f).read())
+    except Exception:
+        n = 0
+    open(f, 'w').write(str(n + 1))
+    lst = [int(x) for x in seq.split(',')]
+    rc = lst[min(n, len(lst) - 1)]
 print('stub ' + name + ' exit ' + str(rc))
 sys.exit(rc)
 `;
@@ -168,4 +178,104 @@ function mk(opts) {
   };
 }
 
-module.exports = { mk, SLUG, REPORT };
+/* ---- the go-live fixture (T-0945): a COMMITTED preview, the parked catalog block in its real shape, a vault with the
+   detection copy and both IOC feeds, a STIX repo (a clone of its own throwaway bare remote) holding the preview bundle, and
+   stubs for every generator and gate the go-live arm calls. REAL: publish.sh, lib/publish-receipt.js, lib/golive-flip.js,
+   lib/golive-request.js, check-preview-files.js. The stubs log their arguments like the preview's. The throwaway remotes are
+   exposed (remote, stixRemote) so a test can prove no ref moved. */
+const GOLIVE_NODE_TOOLS = ['generate-ioc-index', 'check-ioc-index', 'generate-ioc-tables', 'check-ioc-tables', 'generate-actors', 'link-actors',
+  'check-actors', 'generate-xref', 'check-xref', 'generate-misp-feed', 'check-misp-feed', 'generate-stix-manifest', 'check-stix-manifest'];
+
+const CATALOG_PARKED = 'entries:\n  # ===== PENDING GO-LIVE: demo (uncomment at launch) =====\n  # Withheld on purpose: an unlisted PREVIEW.\n' +
+  '  #  - title: "Demo Campaign Report"\n  #    date: 2026-11-17\n  #    severity: high\n  #    tags: [Open Dir, C2]\n' +
+  '  #    report_url: /reports/' + SLUG + '/\n  #    cover_label: "Demo"\n  #    detection_url: /hunting-detections/' + SLUG + '-detections\n' +
+  '  #    ioc_url: /ioc-feeds/' + SLUG + '-iocs.json\n  # ==========================================================\n' +
+  '  - title: "An older report"\n    date: 2026-01-01\n    severity: low\n    report_url: /reports/older/\n    stix_url: /stix/older.json\n';
+const GOLIVE_REPORT = '---\ntitle: "Demo Campaign Report"\ndate: \'2026-11-17\'\npermalink: /reports/' + SLUG + '/\nhide: true\nunlisted: true\nsitemap: false\n' +
+  'preview_cover_label: "Demo"   # preview only\npreview_severity: high\ndetection_page: /hunting-detections/' + SLUG + '-detections\n' +
+  'ioc_feed: /ioc-feeds/' + SLUG + '-iocs.json\n---\n## 1. Executive Summary\n{: .hl-tier-1}\n{: .hl-tab-overview}\n\nText.\n';
+const SITE_PY = `import pathlib, zipfile
+def add_catalog_stix_url(catalog_text, slug, indent="    "):
+    v = f"/stix/{slug}.json"
+    if f"stix_url: {v}" in catalog_text: return catalog_text
+    t = f"report_url: /reports/{slug}/"; out = []
+    for ln in catalog_text.split("\\n"):
+        out.append(ln)
+        if ln.strip() == t: out.append(f"{indent}stix_url: {v}")
+    return "\\n".join(out)
+def add_front_matter_field(md, field, value):
+    return md.replace("\\n---\\n", f"\\n{field}: {value}\\n---\\n", 1)
+def build_site_zip(stix_dir, zip_path):
+    files = sorted(p for p in pathlib.Path(stix_dir).glob("*.json") if p.name != "manifest.json")
+    with zipfile.ZipFile(zip_path, "w") as z:
+        for p in files: z.write(p, p.name)
+    return len(files)
+`;
+
+function mkGolive(opts) {
+  opts = opts || {};
+  const h = mk(opts);
+  const { root, wf, site, tools, vault } = h;
+  const stixDir = path.join(wf, 'repos', 'hunters-ledger-stix');
+  const stixRemote = path.join(root, 'stix-remote.git');
+  // real files of the go-live arm, and its stubs
+  ['lib/golive-flip.js', 'lib/golive-request.js'].forEach((f) => w(path.join(tools, f), fs.readFileSync(path.join(TOOLS, f), 'utf8')));
+  GOLIVE_NODE_TOOLS.forEach((t) => w(path.join(tools, t + '.js'), NODE_STUB));
+  const py = (rel, name) => w(path.join(wf, rel), PY_STUB.replace('__NAME__', name));
+  w(path.join(tools, 'update-metrics.py'), PY_STUB.replace('__NAME__', 'update-metrics'));
+  w(path.join(site, 'tools', 'social-card', 'generate_card.py'), PY_STUB.replace('__NAME__', 'generate_card'));
+  w(path.join(site, 'tools', 'social-card', 'ensure_thumbnail.py'), PY_STUB.replace('__NAME__', 'ensure_thumbnail'));
+  py('.claude/scripts/disclosure_outcomes.py', 'disclosure_outcomes');
+  py('.claude/scripts/check_sponsor_interests.py', 'check_sponsor_interests');
+  py('Projects/detection-feeds/check_feed_shipped.py', 'check_feed_shipped');
+  w(path.join(wf, 'Projects/detection-feeds/generate_suricata_feed.py'), PY_STUB.replace('__NAME__', 'generate_suricata_feed') +
+    "\nout = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out'); os.makedirs(out, exist_ok=True)\n" +
+    "open(os.path.join(out, 'hunters-ledger.rules'), 'w').write('alert tcp any any -> any any (msg:\"demo\"; sid:3500001;)\\n')\n");
+  // PY_STUB exits before the lines above; move the exit to the end for this one
+  const gp = path.join(wf, 'Projects/detection-feeds/generate_suricata_feed.py');
+  fs.writeFileSync(gp, fs.readFileSync(gp, 'utf8').replace('sys.exit(rc)\n', '').replace(/$/, 'if os.environ.get("STUB_SIDMAP"): open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sid-map.json"), "a").write("x")\nsys.exit(rc)\n'));
+  w(path.join(wf, 'Projects/detection-feeds/validate-feed.sh'),
+    '#!/usr/bin/env bash\necho "validate_feed $*" >> "$STUB_LOG"\nrc=${STUB_RC_validate_feed:-0}\necho "validate-feed stub exit $rc"; exit $rc\n', 0o755);
+  w(path.join(wf, 'Projects/detection-feeds/sid-map.json'), '{}\n');
+  w(path.join(wf, 'Projects/report-to-stix/report_to_stix/site.py'), SITE_PY);
+  // the vault: detection copy (flags), IOC feeds, a stage-6.8 record
+  w(path.join(vault, 'ioc-feeds', SLUG + '-iocs.json'), '{"metadata":{"tlp":"CLEAR"}}\n');
+  w(path.join(vault, 'research', SLUG, 'stage6.8-adversarial-pass.md'), '# pass\nVerdict: SETTLED BY LEAD (demo)\n');
+  // the site: the preview committed, catalog parked, IOC feed marked stricter, tables fixture
+  w(path.join(site, 'reports', SLUG, 'index.md'), GOLIVE_REPORT);
+  w(path.join(vault, 'reports', SLUG, 'index.md'), GOLIVE_REPORT);
+  w(path.join(site, '_data', 'catalog.yml'), CATALOG_PARKED);
+  w(path.join(site, 'ioc-feeds', SLUG + '-iocs.json'), '{"metadata":{"tlp":"AMBER+STRICT"}}\n');
+  w(path.join(site, '_data', 'ioc_tables.yml'), '"' + SLUG + '":\n  slug: "' + SLUG + '"\n  page_url: "/ioc-feeds/' + SLUG + '/"\n  feed_url: "/ioc-feeds/' + SLUG + '-iocs.json"\n');
+  w(path.join(site, 'feeds', 'suricata', 'hunters-ledger.rules'), '# old\n');
+  w(path.join(site, 'stix', 'older.json'), '{}\n');
+  g(site, ['add', '-A']);
+  g(site, ['commit', '-q', '-m', 'preview', '--no-verify']);
+  g(site, ['push', '-q', '--no-verify', 'origin', 'main']);
+  // the STIX repo: its own remote, the preview bundle and index committed
+  g(root, ['init', '-q', '--bare', '-b', 'main', stixRemote]);
+  fs.rmSync(stixDir, { recursive: true, force: true });
+  spawnSync('git', ['clone', '-q', stixRemote, stixDir], { encoding: 'utf8' });
+  g(stixDir, ['checkout', '-q', '-b', 'main']);
+  g(stixDir, ['config', 'user.email', 't@example.invalid']); g(stixDir, ['config', 'user.name', 't']);
+  w(path.join(stixDir, 'bundles', SLUG + '.json'), '{"type":"bundle","preview":true}\n');
+  w(path.join(stixDir, 'collection', 'index.json'), JSON.stringify({ name: 'hunters-ledger', description: 'Hunters Ledger campaign STIX 2.1 bundles', bundles: [SLUG + '.json'] }, null, 2));
+  g(stixDir, ['add', '-A']); g(stixDir, ['commit', '-q', '-m', 'preview bundle']); g(stixDir, ['push', '-q', 'origin', 'main']);
+  const env = h.env();
+  env.HL_STIX_REPO = stixDir;
+  env.STUB_REPO_WRITE_generate = stixDir;
+  ['generate_card', 'ensure_thumbnail', 'update-metrics', 'disclosure_outcomes', 'generate_suricata_feed'].forEach((n) => { env['STUB_REPO_WRITE_' + n] = site; });
+  const refs = (dir) => g(dir, ['for-each-ref', '--format=%(refname) %(objectname)']);
+  const git = (cwd, args) => g(cwd, args);
+  return Object.assign(h, {
+    stix: stixDir, stixRemote, git, refs,
+    run(args, extra) {
+      return spawnSync('bash', [path.join(tools, 'publish.sh')].concat(args), { cwd: site, encoding: 'utf8', env: Object.assign({}, process.env, env, extra || {}) });
+    },
+    golive(extraArgs, extraEnv) {
+      return this.run(['golive', SLUG, '--out', h.out, '--vault-dir', path.join(vault, 'reports', SLUG), '--keys', 'a,b'].concat(extraArgs || []), extraEnv);
+    }
+  });
+}
+
+module.exports = { mk, mkGolive, SLUG, REPORT, NODE_STUB, PY_STUB };

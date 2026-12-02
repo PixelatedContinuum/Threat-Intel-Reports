@@ -58,7 +58,7 @@ function buildReceipt(o) {
   var accepted = steps.filter(function (s) { return s.verdict === 'NOT CHECKED' && s.accepted; }).map(function (s) { return s.id; });
   return {
     schema: 1,
-    kind: 'preview',
+    kind: o.kind || 'preview',
     slug: o.slug,
     vault_slug: o.vaultSlug || o.slug,
     report_path: 'reports/' + o.slug + '/index.md',
@@ -77,7 +77,8 @@ function buildReceipt(o) {
     overall_exit: o.overallExit,
     overall_verdict: o.overallExit === 0 ? (accepted.length ? 'PASS WITH ACCEPTED NOT CHECKED' : 'PASS') : (o.overallExit === 1 ? 'FAIL' : 'NOT CHECKED'),
     utc: o.utc || new Date().toISOString(),
-    site_head: o.siteHead || null
+    site_head: o.siteHead || null,
+    golive: o.golive || undefined
   };
 }
 
@@ -92,7 +93,7 @@ function writeReceipt(o) {
   var iocRel = ioc && /\.json$/.test(ioc) ? 'ioc-feeds/' + ioc.split('/').pop() : null;
   var r = buildReceipt({
     slug: slug, vaultSlug: o.vaultSlug, steps: parseSteps(o.stepsTsv), overallExit: o.overallExit,
-    keepGoing: o.keepGoing, reportSha: sha256File(repIdx),
+    keepGoing: o.keepGoing, kind: o.kind, golive: o.golive, reportSha: sha256File(repIdx),
     detectionPath: detRel && fs.existsSync(path.join(repo, detRel)) ? detRel : null,
     detectionSha: detRel ? sha256File(path.join(repo, detRel)) : null,
     iocPath: iocRel && fs.existsSync(path.join(repo, iocRel)) ? iocRel : null,
@@ -102,6 +103,9 @@ function writeReceipt(o) {
   var body = JSON.stringify(r, null, 2) + '\n';
   fs.mkdirSync(o.out, { recursive: true });
   fs.writeFileSync(path.join(o.out, 'receipt.json'), body);
+  // Only a preview receipt feeds the pre-push hook (a push that ADDS a report). A go-live receipt is the run folder's record
+  // alone: a copy under hl-receipts/<slug>.json would overwrite the preview receipt the hook may still need.
+  if (o.kind && o.kind !== 'preview') return { receipt: r, copy: null, error: null };
   var common = git(repo, ['rev-parse', '--git-common-dir']);
   if (common == null) return { receipt: r, copy: null, error: 'git rev-parse --git-common-dir failed in ' + repo };
   var dir = path.join(path.resolve(repo, common), 'hl-receipts');
@@ -117,16 +121,17 @@ if (require.main === module) {
   var a = process.argv.slice(2), opt = {};
   for (var i = 0; i < a.length; i += 2) opt[a[i].replace(/^--/, '')] = a[i + 1];
   if (!opt.repo || !opt.slug || !opt.out || opt['overall-exit'] == null) {
-    console.error('usage: node publish-receipt.js --repo DIR --slug S --out DIR --steps TSV --overall-exit N [--vault-slug V] [--keep-going 0|1]');
+    console.error('usage: node publish-receipt.js --repo DIR --slug S --out DIR --steps TSV --overall-exit N [--vault-slug V] [--keep-going 0|1] [--kind preview|golive] [--golive JSON]');
     process.exit(2);
   }
   var tsv = '';
   try { tsv = fs.readFileSync(opt.steps, 'utf8'); } catch (e) { tsv = ''; }
   var res = writeReceipt({
     repo: path.resolve(opt.repo), slug: opt.slug, out: path.resolve(opt.out), stepsTsv: tsv,
-    overallExit: Number(opt['overall-exit']), vaultSlug: opt['vault-slug'], keepGoing: opt['keep-going'] === '1'
+    overallExit: Number(opt['overall-exit']), vaultSlug: opt['vault-slug'], keepGoing: opt['keep-going'] === '1',
+    kind: opt.kind, golive: opt.golive ? JSON.parse(fs.readFileSync(opt.golive, 'utf8')) : undefined
   });
   console.log('receipt: ' + path.join(path.resolve(opt.out), 'receipt.json'));
   if (res.error) { console.error('NOT CHECKED  ' + res.error); process.exit(3); }
-  console.log('copy:    ' + res.copy);
+  console.log('copy:    ' + (res.copy || '(none: a go-live receipt is the run folder record only)'));
 }
