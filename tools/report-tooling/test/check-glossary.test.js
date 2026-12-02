@@ -28,6 +28,20 @@ test('a body with nothing to mark still passes', () => {
   assert.strictEqual(r.marks, 0);
 });
 
+/* R3-05: the control plants one term in a scratch section of its own, in the
+   same markTerms pass, and removes it before the marks are counted, so the
+   caller's body and counts never see it. */
+test('the planted control term never reaches the caller: no scratch nodes remain and the count is unchanged', () => {
+  const dom = new JSDOM('<body><h2>A</h2><p>Credentials came from LSASS memory.</p></body>');
+  const doc = dom.window.document;
+  const before = doc.body.children.length;
+  const r = CG.glossaryProblems(doc.body, doc, TERMS);
+  assert.strictEqual(r.status, 'PASS', r.problems.join(' | '));
+  assert.strictEqual(doc.body.children.length, before, 'the scratch h2 and p are removed');
+  assert.strictEqual(r.marks, 1, 'the planted term\'s mark is not counted');
+  assert.strictEqual(doc.body.textContent.indexOf('LSASS LSASS'), -1, 'no leftover planted text');
+});
+
 /* The regression this module exists for. If the matcher ever loses an exclusion,
    a definition surfaces inside a rule body and this must be a hard FAIL. */
 test('a mark planted inside a pre block is a FAIL', () => {

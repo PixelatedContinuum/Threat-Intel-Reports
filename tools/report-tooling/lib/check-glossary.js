@@ -92,7 +92,36 @@ function glossaryProblems(body, doc, terms) {
     return { status: 'NOT CHECKED', reason: 'term file yielded no entries', marks: 0, problems: [] };
   }
 
+  /* Control, in the same pass: a term planted in a scratch section of its own.
+     A matcher that silently marks nothing — a shipped glossary.js that no-ops,
+     a body the selector read wrongly — would otherwise come back PASS with
+     marks 0, indistinguishable from a body that genuinely carries no term
+     (T-0842 R3-05). A non-once_per_report term is preferred so the body above
+     the scratch cannot have consumed it; the scratch h2 and p are removed
+     before the marks are counted, so the caller never sees them. */
+  var scratchH = null, scratchP = null;
+  if (doc && typeof doc.createElement === 'function') {
+    var ctlTerm = (list.filter(function (t) { return t.term && !t.once_per_report; })[0] || list[0]);
+    scratchH = doc.createElement('h2');
+    scratchP = doc.createElement('p');
+    scratchP.textContent = ' ' + ctlTerm.term + ' ';
+    body.appendChild(scratchH);
+    body.appendChild(scratchP);
+  }
+
   G.markTerms(body, list, doc);
+
+  var ctlHit = scratchP ? scratchP.querySelectorAll('.hl-gloss').length > 0 : null;
+  if (scratchH) body.removeChild(scratchH);
+  if (scratchP) body.removeChild(scratchP);
+  if (ctlHit === false) {
+    return {
+      status: 'NOT CHECKED', marks: 0, problems: [],
+      reason: 'the glossary matcher marked nothing, including a term planted in ' +
+        'this run, so no body was checked: a defect in assets/js/glossary.js or ' +
+        '_data/glossary.yml, not in this report'
+    };
+  }
 
   var marks = body.querySelectorAll('.hl-gloss');
   var bad = [];
