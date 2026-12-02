@@ -1142,6 +1142,27 @@ test('retired reason cannot return to page or include, and tooling copy is pinne
   });
 });
 
+/* T-0842 (card R8-02): the displayed-label count is defined twice - the template's
+   `limit: 2` and the gate's DISPLAYED_LABELS - with no pin tying them. The template's
+   form is pinned here, so a changed limit or a rewritten loop fails the page gate and
+   forces DISPLAYED_LABELS to be revisited with it: the uncoloured-label check slices
+   DISPLAYED_LABELS, so a template that draws three while the gate checks two would
+   render the grey-chip regression the check exists for and still pass. */
+test('the template still draws exactly the gate\'s DISPLAYED_LABELS: the labels loop keeps its limit: 2', function () {
+  var page = readReal('wire/index.md');
+  var inc = realIncludes();
+  assert.equal(CW.checkPage(page, inc).status, 'PASS', 'control: the real page passes');
+  var bad = page.replace('for l in i.labels limit: 2', 'for l in i.labels limit: 3');
+  assert.notEqual(bad, page, 'the mutation changed the page');
+  var r = CW.checkPage(bad, inc);
+  assert.equal(r.status, 'FAIL', 'a changed label limit must fail the page gate');
+  assert.match(r.problems.join(' '), /labels limit: 2/);
+  // And dropping the loop entirely loses the pin the same way.
+  var gone = page.replace(' limit: 2', '');
+  assert.notEqual(gone, page, 'the removal changed the page');
+  assert.match(CW.checkPage(gone, inc).problems.join(' '), /labels limit: 2/);
+});
+
 test('the feed: the real wire/cves.xml passes; an unescaped output, a PoC word, a lost cve.now qualifier or a wrong source fails', function () {
   var xml = readReal('wire/cves.xml');
   var ok = CW.checkCvesFeed(xml);

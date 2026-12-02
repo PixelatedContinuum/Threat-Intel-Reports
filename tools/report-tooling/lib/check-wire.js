@@ -1902,7 +1902,13 @@ function checkDayLayout(src, includes, extraRoots) {
    'assign np_evd = r.event | default: r.added', '{{ ev_legend }}', 'r.evidence < r.added',
    // T-0665: the Just published rows: the filter chip, its count from the rows, the data-sig token, the marker strip and the legend key.
    'data-sig="fresh">Just published', 'assign c_fresh = c_fresh | plus: 1', 'fresh{% endif %}', 'class="hl-vuln__pick hl-vuln__fresh"',
-   'hl-pick__score hl-pick__score--fresh" title="Just published.', 'hl-pick__score--fresh">Just published</span></dt><dd>'
+   'hl-pick__score hl-pick__score--fresh" title="Just published.', 'hl-pick__score--fresh">Just published</span></dt><dd>',
+   // T-0842 (card R8-02): the displayed-label count is defined twice - this template
+   // form and the gate's DISPLAYED_LABELS (the uncoloured-label check slices it) - and
+   // the pin ties them: a changed limit or a rewritten loop fails here and forces the
+   // constant to be revisited with it, so the gate never checks two labels the page
+   // no longer draws (or passes three it never checked).
+   'for l in i.labels limit: 2'
   ].forEach(function (pin) { if (!src.includes(pin)) out.push('Wire layout lost: ' + pin); });
   // T-0665: a Just published row stays in its day, so the fold policy must skip it, as it skips a pick.
   if (includes && typeof includes['wire-fold-keys.html'] === 'string' && includes['wire-fold-keys.html'].indexOf('fold_row.fresh == true') === -1) {
