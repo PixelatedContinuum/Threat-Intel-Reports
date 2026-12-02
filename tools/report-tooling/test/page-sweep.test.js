@@ -31,3 +31,40 @@ test('the in-page expressions are self-contained function calls', function () {
     assert.doesNotThrow(function () { new Function('return ' + e); });
   });
 });
+
+/* T-0842 R7-12: overflowProbe skipped position:fixed boxes before o.painted and outside every excluded count, so a fixed
+   banner wider than the viewport was in no denominator and invisible to the overflow row — while box-fit, measuring the
+   same pages, at least counts its fixed exclusion. jsdom has no layout, so the boxes are DECLARED (data-box, data-cs),
+   the box-fit test suite's own pattern: the probe's own logic is real, the geometry is stipulated. */
+var JSDOM;
+function sweepPage(html) {
+  JSDOM = JSDOM || require('jsdom').JSDOM;
+  var dom = new JSDOM('<body>' + html + '</body>', { runScripts: 'outside-only' });
+  var w = dom.window, E = w.Element.prototype;
+  var box = function (el) { var v = el.getAttribute('data-box'); return v ? v.split(',').map(Number) : null; };
+  E.getBoundingClientRect = function () { var b = box(this) || [0, 0, 0, 0]; return { left: b[0], top: b[1], right: b[2], bottom: b[3], width: b[2] - b[0], height: b[3] - b[1] }; };
+  Object.defineProperty(w.document.documentElement, 'clientWidth', { configurable: true, value: 390 });
+  Object.defineProperty(w.document.documentElement, 'scrollWidth', { configurable: true, get: function () { return 390; } });
+  Object.defineProperty(w.document.body, 'scrollWidth', { configurable: true, get: function () { return 390; } });
+  w.getComputedStyle = function (el) { return Object.assign({ display: 'block', visibility: 'visible', position: 'static', overflowX: 'visible' }, JSON.parse(el.getAttribute('data-cs') || '{}')); };
+  return { run: function () { return JSON.parse(JSON.stringify(w.eval(W.OVERFLOW_EXPR))); }, close: function () { w.close(); } };
+}
+test('a position:fixed box wider than the viewport is counted as excluded, never silently dropped from the overflow row (T-0842 R7-12)', function () {
+  var f = sweepPage('<div class="banner" data-cs=\'{"position":"fixed"}\' data-box="0,0,2400,30">fixed banner</div><p data-box="0,0,100,20">x</p>');
+  try {
+    var o = f.run();
+    assert.equal(o.fixed, 1, 'the fixed box is counted');
+    assert.equal(o.painted, 1, 'it is not in the painted denominator either');
+    assert.equal(o.escaped.length, 0);
+    assert.match(W.overflowDetail(o), /1 position:fixed/, 'the detail names the exclusion');
+  } finally { f.close(); }
+});
+test('control: the same 2400px box without position:fixed still escapes and faults the row (T-0842 R7-12)', function () {
+  var f = sweepPage('<div class="banner" data-box="0,0,2400,30">banner</div><p data-box="0,0,100,20">x</p>');
+  try {
+    var o = f.run();
+    assert.equal(o.escaped.length, 1);
+    assert.equal(W.overflowOk(o), false);
+    assert.equal(o.fixed || 0, 0, 'nothing but the fixed box is counted as fixed');
+  } finally { f.close(); }
+});

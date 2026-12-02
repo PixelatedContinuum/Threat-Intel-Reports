@@ -7,6 +7,7 @@
    overflow   page-level horizontal scroll (scrollWidth of html and body past the viewport), and every painted element whose box leaves
               the viewport sideways and is not inside a scroller the reader can scroll (overflow auto or scroll). `overflow-x: clip` on the
               theme's html keeps scrollWidth equal to the viewport while a too-wide box is silently cut, so the boxes are read as well.
+              position:fixed boxes are excluded and counted: they are placed against the viewport, not against the page's boxes.
    clip       text clipped by an ancestor that hides overflow: the text run's rect lies outside the ancestor's padding box by more than 1px
               and no scroller sits between them. Excluded with a count: aria-hidden subtrees (decoration), text-overflow: ellipsis with
               nowrap (the reader sees the cut), clip-rect screen-reader text.
@@ -16,14 +17,17 @@
 
 function overflowProbe() {
   var vw = document.documentElement.clientWidth;
-  var o = { vw: vw, scrollX: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - vw, painted: 0, escaped: [], inScroller: 0, ariaHidden: 0 };
+  var o = { vw: vw, scrollX: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - vw, painted: 0, escaped: [], inScroller: 0, ariaHidden: 0, fixed: 0 };
   var all = document.body.querySelectorAll('*');
   function sig(e) { var c = String(e.getAttribute('class') || '').split(/\s+/).filter(Boolean).slice(0, 2).join('.'); return e.tagName.toLowerCase() + (c ? '.' + c : ''); }
   for (var i = 0; i < all.length; i++) {
     var e = all[i];
     if (/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|LINK|META|BR|WBR|HEAD)$/.test(e.tagName)) continue;
     var c = getComputedStyle(e);
-    if (c.display === 'none' || c.visibility === 'hidden' || c.position === 'fixed') continue;
+    if (c.display === 'none' || c.visibility === 'hidden') continue;
+    /* T-0842 R7-12: a fixed box is placed against the viewport, not against the page's boxes; it is excluded from the
+       row and COUNTED, never silently dropped from the denominator (box-fit counts its own fixed exclusion too). */
+    if (c.position === 'fixed') { o.fixed++; continue; }
     var r = e.getBoundingClientRect();
     if (r.width < 1 || r.height < 1) continue;
     o.painted++;
@@ -180,7 +184,7 @@ var CONTRAST_EXPR = '(' + contrastProbe.toString() + ')()';
 function overflowOk(o) { return !!o && o.scrollX <= 0 && o.escaped.length === 0; }
 function overflowDetail(o) {
   return 'viewport ' + o.vw + 'px, document wider by ' + Math.max(0, o.scrollX) + 'px, ' + o.escaped.length + ' box(es) outside it' + (o.escaped.length ? ': ' + o.escaped.slice(0, 4).join(' | ') : '') +
-    '; ' + o.inScroller + ' inside a scroller or clipping box, ' + o.ariaHidden + ' decorative (aria-hidden)';
+    '; ' + o.inScroller + ' inside a scroller or clipping box, ' + o.ariaHidden + ' decorative (aria-hidden), ' + (o.fixed || 0) + ' position:fixed (placed against the viewport, not counted)';
 }
 function clipDetail(o) {
   return o.clipped.length ? o.clipped.length + ' clipped text run(s): ' + o.clipped.slice(0, 4).join(' | ') : '0 clipped; ' + o.ellipsis + ' ellipsis cut(s) by design, ' + o.ariaHidden + ' decorative runs, ' + o.srOnly + ' screen-reader-only runs left out';
