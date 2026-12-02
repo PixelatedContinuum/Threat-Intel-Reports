@@ -190,7 +190,7 @@ document.addEventListener('DOMContentLoaded', function () {
   {%- assign _atk = site.data.detection_attack[_atk_key] -%}
   {%- if _atk and _atk.rows.size > 0 %}
 <details class="hl-teardown">
-<summary>MITRE ATT&amp;CK coverage — {{ _atk.total }} technique{% if _atk.total != 1 %}s{% endif %} across {{ _atk.tactics }} tactic{% if _atk.tactics != 1 %}s{% endif %}</summary>
+<summary>MITRE ATT&amp;CK coverage: {{ _atk.total }} technique{% if _atk.total != 1 %}s{% endif %} across {{ _atk.tactics }} tactic{% if _atk.tactics != 1 %}s{% endif %}</summary>
 <table>
 <thead><tr><th>Tactic / Technique</th><th>Name</th><th>Rules</th></tr></thead>
 <tbody>
@@ -202,7 +202,7 @@ document.addEventListener('DOMContentLoaded', function () {
 </tbody>
 </table>
 {%- if _atk.unresolved.size > 0 %}
-<p><em>Not shown: {{ _atk.unresolved | join: ", " }} — carried by a rule in this
+<p><em>Not shown: {{ _atk.unresolved | join: ", " }}. Each is carried by a rule in this
 file but not present in the ATT&amp;CK release these tables were built from, so
 the coverage above is narrower than the rule set.</em></p>
 {%- endif %}
