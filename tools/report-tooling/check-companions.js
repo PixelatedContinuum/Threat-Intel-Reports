@@ -32,6 +32,10 @@ catch (e) {
 
 if (r.status === 'NOT CHECKED') {
   console.log('NOT CHECKED  ' + r.reason);
+  /* The lib computes the readable reports' FAILs before it knows some report
+     was unreadable and returns them beside the reason; print them rather than
+     dropping them on this path (T-0842 R3-06). */
+  (r.problems || []).forEach(function (p) { console.log('   FAIL  ' + p); });
   process.exit(2);
 }
 console.log(r.status + '  ' + root + '  (' + r.counts.values + ' companion values in ' +

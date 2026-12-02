@@ -85,3 +85,18 @@ test('a tree with no reports directory is NOT CHECKED', () => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'hl-comp-'));
   try { assert.strictEqual(run(d).status, 2); } finally { fs.rmSync(d, { recursive: true, force: true }); }
 });
+
+/* T-0842 R3-06: the CLI printed only the NOT CHECKED reason and dropped the
+   lib's `problems`, so with one unparseable report in the tree the FAILs
+   already found in the readable reports were computed and never shown. */
+test('a NOT CHECKED run still prints the FAILs it found in the readable reports', () => {
+  withRepo(GOODFM.replace('a-detections/', 'no-such-page/'), (d) => {
+    fs.mkdirSync(path.join(d, 'reports', 'broken'), { recursive: true });
+    fs.writeFileSync(path.join(d, 'reports', 'broken', 'index.md'), 'no front matter here\n');
+    const r = run(d);
+    assert.strictEqual(r.status, 2, r.stdout);
+    assert.match(r.stdout, /^NOT CHECKED  1 report\(s\) could not be read/);
+    assert.match(r.stdout, /FAIL  a\/index\.md: detection_page \/hunting-detections\/no-such-page\//,
+      'the computed FAIL is shown, not swallowed by the NOT CHECKED line');
+  });
+});
