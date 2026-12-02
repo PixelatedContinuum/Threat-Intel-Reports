@@ -163,7 +163,13 @@ async function main() {
             await closeAll();
           }
           tally.pagesDone++;
-        } catch (e) { tally.errors.push(pages[pi] + ': ' + String(e.message || e).slice(0, 100)); }
+        } catch (e) {
+          /* T-0842 R7-04: a notChecked-tagged error is the gate's own instrument failing (cdp.js failPending); rethrow it to the
+             outer handler (NOT CHECKED, exit 2) instead of folding it into tally.errors, where the first row read a browser
+             outage as the site's panels failing. A page-threw error from evaluate is a genuine defect and stays. */
+          if (e && e.notChecked) throw e;
+          tally.errors.push(pages[pi] + ': ' + String(e.message || e).slice(0, 100));
+        }
       }
       console.log('\n' + w + ' px: ' + tally.pagesDone + ' of ' + pages.length + ' pages driven, ' + tally.openings + ' panel openings, ' + tally.absent + ' buttons absent, ' + tally.hidden + ' buttons hidden');
       var summarise = function (list) { return list.length ? list.length + ' failed; first ' + Math.min(list.length, 6) + ': ' + list.slice(0, 6).join(' | ') : 'none'; };
