@@ -223,6 +223,13 @@ if [ "$RENDER_OK" = 1 ]; then
       HTTPS_PORT="$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).https)' "$OUT/ready.json")"
     else
       SERVER_WHY="$(node -e 'try{console.log(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).error)}catch(e){console.log("the local server did not start")}' "$OUT/ready.json" 2>/dev/null)"
+      # The server was started by this run and is ours to stop (the header's contract: stopped
+      # on exit, on error and on kill). It may still be fetching the live theme assets, pre-
+      # listen, with nothing ever going to SIGTERM it: blanking the pid without killing it
+      # abandons the process. SIGTERM ends it (gate-server installs its own SIGTERM handler
+      # only once it listens), and the wait reaps it.
+      kill -TERM "$SERVER_PID" 2>/dev/null
+      wait "$SERVER_PID" 2>/dev/null
       SERVER_PID=""
     fi
   fi
