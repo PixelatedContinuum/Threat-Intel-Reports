@@ -48,7 +48,7 @@ function stagedPaths() {
     cwd: ROOT, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024
   }).split('\0').filter(Boolean);
   // Newly ADDED paths only (T-0838): a new report must declare its tabs, an edited one is not asked to.
-  var add = cp.execSync('git diff --cached --name-only -z --diff-filter=A', {
+  var add = cp.execSync('git diff --cached --no-renames --name-only -z --diff-filter=A', {
     cwd: ROOT, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024
   }).split('\0').filter(Boolean);
   return { all: all.concat(del), existing: all, added: add };

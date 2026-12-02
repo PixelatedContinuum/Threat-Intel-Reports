@@ -57,9 +57,9 @@ function addedReports(repo, localSha, remoteSha, remoteName) {
   if (ZERO.test(localSha)) return [];
   var names;
   if (!ZERO.test(remoteSha) && hasCommit(repo, remoteSha)) {
-    names = nulList(gitText(repo, ['diff', '--name-only', '-z', '--diff-filter=A', remoteSha, localSha]));
+    names = nulList(gitText(repo, ['diff', '--name-only', '-z', '--no-renames', '--diff-filter=A', remoteSha, localSha]));
   } else {
-    var args = ['log', '--diff-filter=A', '--name-only', '-z', '--format=', localSha, '--not'];
+    var args = ['log', '--no-renames', '--diff-filter=A', '--name-only', '-z', '--format=', localSha, '--not'];
     args.push(remoteName && !/[:/]/.test(remoteName) ? '--remotes=' + remoteName : '--remotes');
     names = nulList(gitText(repo, args));
   }

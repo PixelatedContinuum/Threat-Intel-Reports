@@ -203,6 +203,28 @@ test('editing an already-published report adds nothing and passes without a rece
   } finally { fs.rmSync(r.root, { recursive: true, force: true }); }
 });
 
+test('a RENAME of a pushed draft into reports/<slug>/index.md is an addition: refused with no receipt (review r1 finding A1)', () => {
+  const r = mkRepos('real');
+  try {
+    const BIG = '---\ntitle: T\n---\n' + 'a long enough line so rename detection pairs these files\n'.repeat(12);
+    fs.mkdirSync(path.join(r.work, 'drafts'));
+    fs.writeFileSync(path.join(r.work, 'drafts', 'foo.md'), BIG);
+    must(r.work, ['add', '-A']);
+    must(r.work, ['commit', '-q', '-m', 'draft']);
+    assert.strictEqual(git(r.work, ['push', 'origin', 'main']).status, 0, 'seed push of the draft (no report yet)');
+    fs.mkdirSync(path.join(r.work, 'reports', 'foo'), { recursive: true });
+    must(r.work, ['mv', 'drafts/foo.md', 'reports/foo/index.md']);
+    must(r.work, ['commit', '-q', '-m', 'rename into reports']);
+    // control: git itself sees this as a rename, so --diff-filter=A alone would have missed it
+    assert.match(must(r.work, ['diff', '--name-status', 'HEAD~1', 'HEAD']), /^R\d+\s+drafts\/foo\.md\s+reports\/foo\/index\.md/m);
+    const p = git(r.work, ['push', 'origin', 'main']);
+    assert.notStrictEqual(p.status, 0, 'a rename into reports/ must be refused with no receipt: ' + p.stdout + p.stderr);
+    assert.match(p.stderr, /reports\/foo\/index\.md/, p.stderr);
+    writeReceipt(r.work, 'foo', { report_sha256: sha256(BIG) });
+    assert.strictEqual(git(r.work, ['push', 'origin', 'main']).status, 0, 'control: the same push passes with a matching receipt');
+  } finally { fs.rmSync(r.root, { recursive: true, force: true }); }
+});
+
 test('a NEW BRANCH carrying an unreceipted report is refused (the remote tip is all zeros)', () => {
   const r = mkRepos('real');
   try {

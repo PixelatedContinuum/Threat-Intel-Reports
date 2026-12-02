@@ -67,6 +67,21 @@ test('an EDIT of an already committed untagged report gets no tabs row (not "new
   } finally { PS.rmRoot(root); }
 });
 
+test('a staged RENAME into reports/<slug>/index.md is a new report: routed to check-tabs --require (review r1 finding A1)', () => {
+  const BIGU = UNTAGGED + 'a long enough line so rename detection pairs these files\n'.repeat(12);
+  const root = scratch({ 'drafts/a.md': BIGU }, [], ['drafts/a.md']);
+  try {
+    PS.write(root, 'reports/a/index.md', BIGU);
+    PS.git(root, ['rm', '-q', '--cached', 'drafts/a.md']);
+    PS.git(root, ['add', 'reports/a/index.md']);
+    // control: git reports this staged change as a rename
+    assert.match(PS.git(root, ['diff', '--cached', '--name-status']).stdout, /^R\d+\s+drafts\/a\.md\s+reports\/a\/index\.md/m);
+    const r = PS.hook(root);
+    assert.match(rowOf(r.stdout, 'new report tabs: reports/a/index.md'), /^\s*FAIL\s/, r.stdout);
+    assert.strictEqual(r.status, 1);
+  } finally { PS.rmRoot(root); }
+});
+
 const CATALOG = (kind) => 'entries:\n  - title: "A"\n    date: 2026-12-01\n    severity: high\n    tags: [Open Dir]\n' +
   '    report_url: /reports/a/\n' + (kind ? '    kind: ' + kind + '\n' : '');
 const THREAT_REPORT = FM + '**Campaign Identifier:** X<br>\n**Threat Level:** HIGH\n\n## 1. Executive Summary\n{: .hl-tier-1}\n\nText.\n';
