@@ -110,8 +110,13 @@ function loadExceptions() {
   catch (e) { return {}; }
 }
 
+/* The report's folder name, from either shape a caller labels a report with: the
+   source path (`reports/<slug>/index.md`) or the published URL
+   (`https://.../reports/<slug>/`). Without the second, the exceptions file could
+   never apply on the DOM path even in principle (T-0842 R3-07). */
 function reportKey(label) {
-  var m = String(label || '').replace(/\\/g, '/').match(/([^/]+)\/index\.md$/);
+  var s = String(label || '').replace(/\\/g, '/');
+  var m = s.match(/([^/]+)\/index\.md$/) || s.match(/\/reports\/([^/]+)\/?$/);
   return m ? m[1] : null;
 }
 
@@ -276,8 +281,16 @@ function checkDom(doc, label) {
     });
   }
   var r = validate(headings);
-  return verdict(r.status, r.reason, r.problems, r.marked, r.byTier, r.unmarked,
-                 r.sequence, r.advisories);
+  var v = verdict(r.status, r.reason, r.problems, r.marked, r.byTier, r.unmarked,
+                  r.sequence, r.advisories);
+  /* Accepted exceptions apply on the DOM path too (T-0842 R3-07): a URL check
+     printed as ADVISORY a shape T-0213 had already reviewed and accepted, which
+     is the exact noise the exceptions file exists to keep out of the list. The
+     label here is a URL, which reportKey now reads. */
+  var applied = applyExceptions(r.sequence, label);
+  v.advisories = applied.advisories;
+  v.accepted = applied.accepted;
+  return v;
 }
 
 module.exports = {

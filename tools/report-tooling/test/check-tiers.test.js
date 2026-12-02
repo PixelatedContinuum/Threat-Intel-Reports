@@ -172,3 +172,35 @@ test('a recorded exception moves the advisory from advisories to accepted, with 
     assert.match(renamed.advisories.join(' '), /no longer matches/);
   } finally { fs.readFileSync = orig; }
 });
+
+/* T-0842 R3-07: the DOM path (the URL check after push, and check-report.js's
+   post-push roll-up) never applied the accepted-exceptions file, so an advisory
+   T-0213 had already reviewed printed again with no ACCEPTED line. reportKey now
+   reads the /reports/<slug>/ URL shape too, and checkDom applies the exceptions
+   exactly as checkMarkdown does. */
+test('the DOM path applies the accepted-exceptions file too, keyed from a URL label', function () {
+  var d = new JSDOM('<div class="hl-post-content">' +
+    '<h2 class="hl-tier-1">BLUF</h2><p>x</p>' +
+    '<h2 class="hl-tier-3">Teardown</h2><p>x</p>' +
+    '<h2 class="hl-tier-2">Reference</h2><p>x</p></div>').window.document;
+  var fs = require('node:fs');
+  var orig = fs.readFileSync;
+  fs.readFileSync = function (p) {
+    if (String(p).indexOf('tier-advisory-exceptions.json') !== -1) {
+      return JSON.stringify({ 'demo-report': { section: 'Teardown', reason: 'intentional for the test' } });
+    }
+    return orig.apply(this, arguments);
+  };
+  try {
+    var r = CT.checkDom(d, 'https://the-hunters-ledger.com/reports/demo-report/');
+    assert.deepStrictEqual(r.advisories, [], 'the accepted advisory does not print again');
+    assert.strictEqual(r.accepted.length, 1);
+    assert.strictEqual(r.accepted[0].reason, 'intentional for the test');
+    // Control: a URL that names no recorded exception still prints the advisory.
+    var other = CT.checkDom(d, 'https://the-hunters-ledger.com/reports/another-report/');
+    assert.strictEqual(other.advisories.length, 1);
+    assert.deepStrictEqual(other.accepted, []);
+    // Control: a path label keeps working on the DOM path as before.
+    assert.strictEqual(CT.checkDom(d).advisories.length, 1, 'no label: every advisory stays open');
+  } finally { fs.readFileSync = orig; }
+});
