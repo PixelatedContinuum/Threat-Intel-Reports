@@ -5883,6 +5883,23 @@ async function waitForStableInputs(page) {
   }
 }
 
+/* PURE (T-0842 R6-02): the class of the console-triage row. waitForStableInputs
+   bounds the read only by DOM-count stability, which is not script or network
+   quiescence, so a page that hit the deadline may not have delivered a late
+   module's error yet, and a clean triage read there was a PASS that measured
+   "errors so far", not a quiet page. The row is NOT CHECKED in exactly that
+   case. An error that WAS read still FAILs whatever the settle did, because it
+   was observed; the NOT CHECKED never hides a finding. */
+function consoleErrorRowVerdict(settled, failingCount, waitedMs, reads) {
+  if (!settled && !failingCount) {
+    return { notChecked: true, ok: false,
+      detail: 'the page never reached two agreeing input reads in ' + waitedMs + 'ms (' + reads +
+        ' reads), so a late script error may not have arrived yet; 0 failing error(s) were read, ' +
+        'but this read was bounded by DOM stability, not by a quiet page' };
+  }
+  return { notChecked: false, ok: failingCount === 0 };
+}
+
 /* Defect 2, mine, from wiring this an hour ago: one blocked request yields
    TWO console-triage records (a network failure and a console log entry),
    so the same excluded URL printed its full multi-sentence reason twice in
@@ -6001,14 +6018,23 @@ async function main() {
     });
     /* Both buckets fail. An unexplained THIRD-PARTY error is not waved through:
        exclusion is by name, so an origin nobody has named is a thing to look at
-       rather than a thing to assume is someone else's problem. */
+       rather than a thing to assume is someone else's problem. T-0842 R6-02: the
+       row's class comes from consoleErrorRowVerdict, so a page that never settled
+       records NOT CHECKED instead of a clean pass (the DEADLINE HIT flag printed
+       above is consumed here, not only displayed). */
     var failing = triaged.firstParty.concat(triaged.unexplained);
-    check('no script error blocked the report modules', failing.length === 0,
-      failing.length ? failing.length + ' failing error(s), first 3: ' +
-        TRIAGE.renderFailing(failing).slice(0, 3).join(' | ') +
-        (srv.misses.length ? '  [assets not served: ' + srv.misses.join(', ') + ']' : '')
-        : 'clean: 0 first-party, 0 unexplained, ' + triaged.excluded.length +
-          ' third-party error(s) excluded by name');
+    var cev = consoleErrorRowVerdict(settleResult.settled, failing.length,
+      settleResult.waitedMs, settleResult.reads);
+    if (cev.notChecked) {
+      check('NOT CHECKED: no script error blocked the report modules', false, cev.detail);
+    } else {
+      check('no script error blocked the report modules', cev.ok,
+        failing.length ? failing.length + ' failing error(s), first 3: ' +
+          TRIAGE.renderFailing(failing).slice(0, 3).join(' | ') +
+          (srv.misses.length ? '  [assets not served: ' + srv.misses.join(', ') + ']' : '')
+          : 'clean: 0 first-party, 0 unexplained, ' + triaged.excluded.length +
+            ' third-party error(s) excluded by name');
+    }
 
     // ---------- the register switch, or the tabs that replace it ----------
     var tabbed = isTabbedHtml(html);
@@ -6414,6 +6440,7 @@ if (require.main === module) {
     targetRowVerdict: targetRowVerdict,
     chromeTargetFloorVerdict: chromeTargetFloorVerdict,
     chromeTextFloorVerdict: chromeTextFloorVerdict,
+    consoleErrorRowVerdict: consoleErrorRowVerdict,
     attackStripVerdict: attackStripVerdict,
     attackStripControlHtml: attackStripControlHtml,
     ATTACK_STRIP_EXPR: ATTACK_STRIP_EXPR,
