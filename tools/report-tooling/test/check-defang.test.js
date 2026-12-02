@@ -275,7 +275,12 @@ test('allow file aliases: a copy whose folder name differs reads the site slug\'
     fs.writeFileSync(path.join(dir, '_aliases.txt'), '# header\nvault-name  site-name  # the vault folder name of the site report\n');
     var r = cli([rep, '--allow-dir', dir]);
     assert.strictEqual(r.status, 0, r.stdout);
-    assert.match(r.stdout, /\(alias of site-name\)/);
+    /* R2-09 (T-0842): the note exists to state the mapping the reader cannot
+       see: which FOLDER was scanned and which site slug it was mapped to. It
+       used to name the allow file twice — ".../site-name.txt (alias of
+       site-name)" — and never the scanned folder. */
+    assert.match(r.stdout, /\(vault-name is an alias of the site slug site-name\)/,
+      'the note must name the scanned folder and the site slug');
     fs.writeFileSync(path.join(dir, '_aliases.txt'), 'vault-name  site-name\n');
     assert.strictEqual(cli([rep, '--allow-dir', dir]).status, 2);
   });

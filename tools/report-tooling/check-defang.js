@@ -279,7 +279,10 @@ function autoAllow(target, dir) {
     });
   }
   var f = path.join(dir, site + '.txt');
-  if (fs.existsSync(f)) { files.push(f); note = f + (site !== slug ? ' (alias of ' + site + ')' : ''); }
+  /* R2-09 (T-0842): the note states the mapping the reader cannot see — which FOLDER was
+     scanned, which site slug it was mapped to. It used to name the allow file twice
+     (".../<site>.txt (alias of <site>)") and never the scanned folder. */
+  if (fs.existsSync(f)) { files.push(f); note = f + (site !== slug ? ' (' + slug + ' is an alias of the site slug ' + site + ')' : ''); }
   else note = 'none at ' + f + ' (built-in list only)';
   return { files: files, note: note, slug: slug };
 }
