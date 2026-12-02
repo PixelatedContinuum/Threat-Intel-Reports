@@ -84,7 +84,7 @@
    bare multi-tenant allow entry) and its defanged twin must come back clean, or the run is NOT CHECKED. A missing or implausible TLD
    snapshot is NOT CHECKED too.
 
-   WHAT IT CANNOT SEE (the PASS line says so): deliberate obfuscation by the author (comment and continuation tricks, srcset or
+   WHAT IT CANNOT SEE (the PASS line says so): deliberate obfuscation by the author (comment and continuation tricks,
    entity-encoded schemes, mixed-encoding dot segments, numeric or hex IPv4 hosts); an IPv6 form outside the shape above (no decimal digit,
    a dotted IPv4 tail, fewer than three colons inside brackets such as `[::1]`); a domain whose last label is not in the IANA snapshot (the snapshot
    dates from its first line; refresh it by hand); a command whose first token is not in COMMANDS or a cmdlet; indented (4-space)
@@ -961,7 +961,7 @@ function main() {
     process.exit(1);
   }
   console.log('PASS  no un-defanged indicator outside .hl-copy blocks, link targets included, and no attacker command line without a bracketed command token; ' + summary +
-    '; CANNOT SEE: deliberate obfuscation by the author (comment and line-continuation tricks, srcset or entity-encoded schemes, mixed-encoding dot segments, numeric or hex IPv4 hosts: the lint guards honest mistakes, not evasion); an IPv6 form outside the shape the render defangs (no decimal digit, a dotted IPv4 tail, fewer than three colons inside brackets such as `[::1]`); a domain whose last label is not in the IANA snapshot (' + getTlds().count + ' names); a command whose first token is not in COMMANDS; indented (4-space) code; Liquid/include output; the rendered page; whether an allowed name is really benign (the allow file is the reviewer\'s claim)');
+    '; CANNOT SEE: deliberate obfuscation by the author (comment and line-continuation tricks, entity-encoded schemes, mixed-encoding dot segments, numeric or hex IPv4 hosts: the lint guards honest mistakes, not evasion); an IPv6 form outside the shape the render defangs (no decimal digit, a dotted IPv4 tail, fewer than three colons inside brackets such as `[::1]`); a domain whose last label is not in the IANA snapshot (' + getTlds().count + ' names); a command whose first token is not in COMMANDS; indented (4-space) code; Liquid/include output; the rendered page; whether an allowed name is really benign (the allow file is the reviewer\'s claim)');
   process.exit(0);
 }
 
