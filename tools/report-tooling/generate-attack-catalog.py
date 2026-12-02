@@ -68,8 +68,17 @@ try:
 except Exception as exc:  # noqa: BLE001 - any import failure is the same outcome
     die("pySigma did not import (%s)" % exc)
 
-data = mitre._load_mitre_attack_data()
-version = data["mitre_attack_version"]
+# T-0842 R4-09: the loader is an underscore-PRIVATE API, so a pySigma refactor
+# may rename or remove it. That is the same "could not run" condition as a
+# missing install, and it must surface as the documented NOT CHECKED exit 2,
+# not as an AttributeError traceback (exit 1) that reads as a content failure.
+try:
+    data = mitre._load_mitre_attack_data()
+    version = data["mitre_attack_version"]
+    names = data["mitre_attack_techniques"]
+    mapping = data["mitre_attack_techniques_tactics_mapping"]
+except Exception as exc:  # noqa: BLE001 - any load failure is the same outcome
+    die("pySigma's ATT&CK data did not load (%s)" % exc)
 names = data["mitre_attack_techniques"]
 mapping = data["mitre_attack_techniques_tactics_mapping"]
 
