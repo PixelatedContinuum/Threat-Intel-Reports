@@ -120,6 +120,53 @@ test('THE NOT-TYPED COUNT IS REPORTED, so an omission cannot look like completen
   assert.ok(r.untyped >= 2, 'expected the two commands counted as not typed, got ' + r.untyped);
 });
 
+test('T-0842 R4-02: a value over the 300-char row cap that WOULD have typed is counted, not vanished', function () {
+  // The cap drops the value before any typing, so a long URL used to vanish
+  // with no row and no not-typed count while the search index (which has no
+  // cap) kept it: two public surfaces disagreeing about whether the value
+  // exists. Counted only when it would have been a row (it classifies or is
+  // host-shaped), so the page's honesty number still excludes prose.
+  var longUrl = 'https://evilc2operator.example/' + 'a'.repeat(290);
+  assert.ok(longUrl.length > 300, 'fixture must be over the cap');
+  var r = X.summarise({ n: [longUrl] });
+  assert.equal(r.rows.length, 0);
+  assert.ok(r.untyped >= 1, 'expected the over-cap URL counted as not typed, got ' + r.untyped);
+});
+
+test('T-0842 R4-02 control: over-cap PROSE is still not counted, the page number must not inflate', function () {
+  // The corpus's 212 over-cap strings are all prose descriptions. Counting
+  // them would inflate the not-typed number the page prints with text that
+  // never wanted to be an indicator.
+  var prose = 'This entry documents the operator\'s own triage of the campaign and ' +
+    'explains at length why no individual value below is separately blockable, ' +
+    'because every address in this bucket belongs to a shared hosting range ' +
+    'used by unrelated tenants for ordinary business sites, and because the ' +
+    'hosting provider in question has already been notified through the ' +
+    'standard abuse channel with no response within the disclosure window.';
+  assert.ok(prose.length > 300, 'fixture must be over the cap');
+  var r = X.summarise({ notes: [prose] });
+  assert.equal(r.rows.length, 0);
+  assert.equal(r.untyped, 0);
+});
+
+test('T-0842 R4-04: benign-suppressed values are counted, not silently dropped', function () {
+  // The index side prints its suppressed count; the tables side dropped the
+  // value with no row and no counter anywhere. A feed that starts publishing
+  // 8.8.8.8 in an indicator bucket must be visible in the pipeline's output.
+  var r = X.summarise({ n: ['8.8.8.8', '185.49.126.140'] });
+  assert.equal(r.rows.length, 1);
+  assert.equal(r.suppressed, 1, 'expected the benign value counted as suppressed');
+});
+
+test('T-0842 R4-04 control: the never-block walk suppresses nothing, so it counts nothing', function () {
+  // github.com inside hunt_only_never_block is there to be shown, not
+  // filtered; the suppression count belongs to the ordinary walk alone.
+  var r = X.summarise({ hunt_only_never_block: [{ value: 'github.com',
+                                                  context: 'Shared platform, do not block' }] });
+  assert.equal(r.suppressed, 0);
+  assert.equal(r.neverBlockRows.length, 1);
+});
+
 test('an empty feed yields no rows and says nothing was typed', function () {
   var r = X.summarise({});
   assert.deepEqual(r.rows, []);

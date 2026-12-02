@@ -130,7 +130,8 @@ function run(opts) {
   return {
     status: 'PASS', reason: null, problems: [],
     tables: slugs.length, rows: rows, yaml: text,
-    stubs: wrote, removed: removed, skipped: built.skipped
+    stubs: wrote, removed: removed, skipped: built.skipped,
+    suppressed: built.suppressed || 0
   };
 }
 
@@ -145,6 +146,10 @@ if (require.main === module) {
   if (r.skipped) {
     console.log('   skipped: ' + r.skipped.embargoed + ' embargoed, ' +
       r.skipped.unknown + ' unknown, ' + r.skipped.empty + ' with nothing typed');
+  }
+  if (r.suppressed) {
+    console.log('   suppressed: ' + r.suppressed + ' benign value(s) ' +
+      '(public resolvers, RFC1918, major platforms)');
   }
   if (r.stubs && r.stubs.length) console.log('   stubs written: ' + r.stubs.length);
   if (r.removed && r.removed.length) {

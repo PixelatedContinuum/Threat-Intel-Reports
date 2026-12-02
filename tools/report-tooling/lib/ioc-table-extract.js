@@ -619,7 +619,7 @@ function runWalk(root, roleKeys, roleMaxLen, exempt, suppressBenign) {
      Infinity) is the original code path, untouched by the declared-kind, port or
      label rules, so its behaviour is provably unchanged. */
   var enhanced = roleMaxLen !== Infinity;
-  var byKey = {}, order = [], untyped = 0;
+  var byKey = {}, order = [], untyped = 0, suppressed = 0;
   /* Walk order, kept for the row assembly below. */
   var seq = 0;
 
@@ -627,7 +627,18 @@ function runWalk(root, roleKeys, roleMaxLen, exempt, suppressBenign) {
     seq++;
     if (typeof raw !== 'string') return;
     var s = raw.trim();
-    if (!s || s.length > 300) return;
+    if (!s) return;
+    if (s.length > 300) {
+      /* T-0842 R4-02: the row cap drops the value before any typing, so it
+         would otherwise vanish with no row and no count while the search
+         index (no cap) keeps it -- two public surfaces disagreeing about
+         whether the value exists. Counted ONLY when the value would have been
+         a row (it classifies or is host-shaped): the corpus's over-cap
+         strings are all prose today, and counting prose would inflate the
+         page's not-typed number with text that never wanted to be typed. */
+      if (C.classify(s) || hostType(s)) untyped++;
+      return;
+    }
 
     /* A certificate serial is a row wherever the feed writes it, and in both
        walks (D7; see SERIAL_KEYS). It is declared first because the resolved type
@@ -685,7 +696,14 @@ function runWalk(root, roleKeys, roleMaxLen, exempt, suppressBenign) {
 
     var atomic = C.classify(s);
     if (atomic) {
-      if (suppressBenign && B.isBenign(atomic.type, atomic.value)) return;   // 8.8.8.8 and friends
+      if (suppressBenign && B.isBenign(atomic.type, atomic.value)) {
+        /* T-0842 R4-04: counted, not silently returned. The index side prints
+           its suppressed count; the tables side dropped the value with no row
+           and no counter anywhere, so a feed starting to publish 8.8.8.8 in
+           an indicator bucket was invisible in this pipeline's output. */
+        suppressed++;
+        return;                                       // 8.8.8.8 and friends
+      }
       var av = atomic.value;
       /* No role text on a hash entry: its filename is the most useful label. */
       var useRole = role;
@@ -874,12 +892,14 @@ function runWalk(root, roleKeys, roleMaxLen, exempt, suppressBenign) {
     var d = typeRank(a.type) - typeRank(b.type);
     return d !== 0 ? d : (a.value < b.value ? -1 : a.value > b.value ? 1 : 0);
   });
-  return { rows: rows, untyped: untyped, keys: order.slice() };
+  return { rows: rows, untyped: untyped, keys: order.slice(), suppressed: suppressed };
 }
 
-/* Returns { rows, untyped, neverBlockRows }. `untyped` counts values that
+/* Returns { rows, untyped, neverBlockRows, suppressed }. `untyped` counts values that
    looked like they could have been an indicator and were not typed, so the
-   page can state the omission.
+   page can state the omission; `suppressed` counts benign values the ordinary
+   walk dropped (8.8.8.8 and friends), so the generator's note can state that
+   omission too instead of dropping it with no counter anywhere (T-0842 R4-04).
 
    `neverBlockRows` is the feed's `hunt_only_never_block` bucket, walked
    separately with its own role preference (NB_ROLE_KEYS) so its reason text
@@ -903,7 +923,7 @@ function summarise(feed) {
   var nbRoot = (feed && typeof feed === 'object') ? feed.hunt_only_never_block : null;
   var nb = (nbRoot != null)
     ? runWalk(nbRoot, NB_ROLE_KEYS, NB_ROLE_MAXLEN, null, false)
-    : { rows: [], untyped: 0, keys: [] };
+    : { rows: [], untyped: 0, keys: [], suppressed: 0 };
 
   var nbKeySet = {};
   nb.keys.forEach(function (k) { nbKeySet[k] = true; });
@@ -914,7 +934,8 @@ function summarise(feed) {
              context: r.context || 'No reason recorded in the feed' };
   });
 
-  return { rows: rows, untyped: ordinary.untyped, neverBlockRows: neverBlockRows };
+  return { rows: rows, untyped: ordinary.untyped, neverBlockRows: neverBlockRows,
+           suppressed: ordinary.suppressed };
 }
 
 function extract(feed) { return summarise(feed).rows; }

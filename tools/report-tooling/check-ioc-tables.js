@@ -303,5 +303,9 @@ if (gen.skipped) {
   console.log('   note  skipped ' + gen.skipped.embargoed + ' embargoed, ' +
     gen.skipped.unknown + ' unknown, ' + gen.skipped.empty + ' with nothing typed');
 }
+if (gen.suppressed) {
+  console.log('   note  suppressed ' + gen.suppressed + ' benign value(s) ' +
+    '(public resolvers, RFC1918, major platforms)');
+}
 lossLines.forEach(function (l) { console.log(l); });
 process.exit(0);

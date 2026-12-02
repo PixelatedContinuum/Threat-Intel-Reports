@@ -70,6 +70,13 @@ test('per-type counts are emitted, so the filter can label itself', function () 
   assert.deepEqual(r.tables.live.counts, { ipv4: 1, domain: 1, sha256: 1 });
 });
 
+test('T-0842 R4-04: the suppressed count is threaded onto build() for the generator to print', function () {
+  var r = T.build({ 'x-iocs.json': { n: ['8.8.8.8', '185.49.126.140'] } },
+                  { 'x-iocs.json': 'published' }, {});
+  assert.equal(r.tables.x.rows.length, 1);
+  assert.equal(r.suppressed, 1, 'expected the benign value counted at build level');
+});
+
 test('the URL slug drops -iocs and the extension', function () {
   assert.equal(T.slugOf('cloudsync-91-197-98-188-iocs.json'), 'cloudsync-91-197-98-188');
   assert.equal(T.slugOf('AdvancedRouterScanner.json'), 'AdvancedRouterScanner');

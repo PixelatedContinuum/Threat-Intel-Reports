@@ -69,7 +69,7 @@ function esc(s) {
    meta:   { file -> catalog entry }. */
 function build(feeds, status, meta) {
   var out = {}, problems = [], skipped = { embargoed: 0, unknown: 0, empty: 0 };
-  var bySlug = {};
+  var bySlug = {}, suppressed = 0;
 
   Object.keys(feeds).sort().forEach(function (file) {
     var st = (status || {})[file] || 'unknown';
@@ -94,6 +94,11 @@ function build(feeds, status, meta) {
        true if the walk ever widens. */
     var s = X.summarise(FP.strip(feeds[file]).feed);
     var nbRows = s.neverBlockRows || [];
+    /* Carried for the generator's and checker's printed notes (T-0842 R4-04),
+       never emitted into the YAML: the layout renders nothing for it, and a
+       new manifest field would stale every feed block against the committed
+       file. */
+    suppressed += s.suppressed || 0;
     if (!s.rows.length && !nbRows.length) { skipped.empty++; return; }
 
     /* Counts drive the type-filter chips on the ordinary table only. The
@@ -135,7 +140,7 @@ function build(feeds, status, meta) {
     };
   });
 
-  return { tables: out, problems: problems, skipped: skipped };
+  return { tables: out, problems: problems, skipped: skipped, suppressed: suppressed };
 }
 
 function toYaml(tables) {
