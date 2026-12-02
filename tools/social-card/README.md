@@ -46,12 +46,14 @@ Facebook Sharing Debugger) after deploy.
 
 - `cardlib.py` — data extraction + Pillow rendering + thumbnail insertion (the library)
 - `generate_card.py`, `ensure_thumbnail.py` — CLIs
-- `SpaceGrotesk.ttf` — brand display font (SIL OFL 1.1), build-time only, not served
+- Fonts: the shared brand faces under `docs/brand/fonts/ttf` (`HLSerif-*`, `HLSans-*`,
+  `HLMono-*`), build-time only, not served (the T-0563 brand-font move)
 - Requires: Python 3, Pillow, PyYAML
 
 ## Changing the design
 
-Palette / fonts / layout constants and `render_card` live in `cardlib.py` and mirror the
-site's `assets/css/custom.scss` tokens. Edit, then `generate_card.py --all` to re-render.
+Palette / fonts / layout constants and `render_card` live in `cardlib.py`, read from the
+shared brand tokens `docs/brand/tokens.json` (colors, radii, severity, grid) and the brand
+faces above. Edit, then `generate_card.py --all` to re-render.
 Reference mockups and the full design spec are in the workflow repo at
 `Projects/hunters-ledger-site/preview-mockups/`.
