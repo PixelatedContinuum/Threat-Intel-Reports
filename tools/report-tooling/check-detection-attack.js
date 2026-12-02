@@ -41,9 +41,10 @@ var OUT = path.join(ROOT, '_data', 'detection_attack.yml');
 var GEN = null;
 var AC = null;
 var CATALOG = null;
+var yaml = null;
 var DEPS_REASON = null;
 try {
-  require('js-yaml');
+  yaml = require('js-yaml');
   GEN = require('./generate-detection-attack.js');
   AC = require(path.join(ROOT, 'assets', 'js', 'attack-coverage.js'));
   CATALOG = require(path.join(__dirname, 'lib', 'attack-catalog.js'));
@@ -71,11 +72,15 @@ function main() {
     process.exit(1);
   }
 
-  var built, text, catalog;
+  var built, text, catalog, detFiles;
   try {
     built = GEN.build();
     text = GEN.render(built);
     catalog = built.catalog;
+    /* T-0842 R4-08: inside the try, so an absent corpus directory is NOT
+       CHECKED with a verdict line (CI's gate loop reads exit 2 as a warning
+       and anything else as FAILED content) rather than a raw stack trace. */
+    detFiles = fs.readdirSync(path.join(ROOT, 'hunting-detections'));
   } catch (e) {
     // A malformed or absent catalog is the gate's own problem, not the
     // author's content being wrong, so it is NOT CHECKED rather than FAIL.
@@ -116,16 +121,41 @@ function main() {
         those agree by construction, and when they disagree the page simply
         renders no table: no error, no strip, and every gate still green. That
         is precisely how the card slug broke. Mirror the Liquid here and assert
-        every detection page resolves. */
-  var detDir = path.join(ROOT, 'hunting-detections');
-  var missingKey = fs.readdirSync(detDir)
+        every detection page resolves.
+
+        T-0842 R4-08: a page with no entry can be two different things, and the
+        manifest tells them apart. A page whose manifest rules carry no ATT&CK
+        IDs is coverage-free - generate-detection-attack.js returns early for
+        it by design - and accusing it of a key-derivation bug pointed the
+        reader at the layout for a defect that was never there. Only a page
+        with no manifest entry at all (or an empty one) is a derivation
+        problem. */
+  var missingKey = detFiles
     .filter(function (f) { return /\.md$/.test(f) && f !== 'index.md'; })
     .map(function (f) { return f.split('/').pop().replace(/\.md$/, ''); })
     .filter(function (key) { return !built.pages[key]; });
-  if (missingKey.length) {
-    problems.push(missingKey.length + ' detection page(s) derive a data key with ' +
+  var manifest = null;
+  try {
+    manifest = yaml.load(fs.readFileSync(path.join(ROOT, '_data',
+      'detection_manifests.yml'), 'utf8')) || {};
+  } catch (e) { manifest = null; }   // undistinguishable: the generic remedy below
+  var noCoverage = [], noEntry = [];
+  missingKey.forEach(function (key) {
+    var rules = manifest && manifest[key];
+    if (Array.isArray(rules) && rules.length) noCoverage.push(key);
+    else noEntry.push(key);
+  });
+  if (noCoverage.length) {
+    problems.push(noCoverage.length + ' detection page(s) carry rules with no ' +
+      'ATT&CK coverage, so the layout renders no table and no strip for them: ' +
+      noCoverage.join(', ') + '. That is the page\'s own state, not a key ' +
+      'derivation bug: add coverage (**ATT&CK Coverage:** under each rule) or ' +
+      'record the exception.');
+  }
+  if (noEntry.length) {
+    problems.push(noEntry.length + ' detection page(s) derive a data key with ' +
       'no entry in ' + path.basename(OUT) + ', so the layout renders no table ' +
-      'and no strip for them: ' + missingKey.join(', ') +
+      'and no strip for them: ' + noEntry.join(', ') +
       '. Either the generator skipped them or the Liquid key rule in ' +
       '_layouts/post.html no longer matches this one.');
   }
