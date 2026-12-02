@@ -1,0 +1,25 @@
+#!/bin/sh
+# The receipt gate (T-0838 P2). All logic is in prepush.js so it can be unit-tested; this shim only locates node.
+#
+# A push that ADDS a reports/<slug>/index.md must carry a receipt for the bytes it adds: the file
+# $(git rev-parse --git-common-dir)/hl-receipts/<slug>.json, written by
+#     bash tools/report-tooling/publish.sh preview <slug> --out DIR
+# whose report_sha256 equals the blob being pushed and whose overall_exit is 0. A push that adds no
+# report passes untouched.
+#
+# Activate per clone, with the pre-commit gate:   git config core.hooksPath tools/git-hooks
+# Per-clone activation is why the unattended Wire timer on LXC-102 (tools/wire/push-wire-data.sh, a push to
+# the wire-data branch from its own clone, hooksPath unset) is not gated by this file.
+#
+# When node is missing the receipt cannot be read, and this hook REFUSES the push (unlike pre-commit, which
+# warns and allows): the only thing it guards is a public push of a new report, every machine that publishes
+# one already needs node for the gates, and an allow here would make a missing interpreter a way round the
+# gate. `git push --no-verify` is the escape and is never part of a publish.
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "pre-push  NOT CHECKED  node is not on PATH, so no receipt could be read." >&2
+  echo "          REFUSED: a push that may add a report needs its receipt checked. Install node, or unset core.hooksPath for this clone." >&2
+  exit 1
+fi
+
+exec node "$(git rev-parse --show-toplevel)/tools/git-hooks/prepush.js" "$@"

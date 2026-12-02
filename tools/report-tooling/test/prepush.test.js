@@ -1,0 +1,275 @@
+'use strict';
+
+/* T-0838 P2 (C4, card S8-16(2)): the pre-push receipt gate, run as git runs it. A throwaway work repo
+   pushes to a throwaway BARE remote (never a real one), with the real tools/git-hooks/pre-push and
+   prepush.js copied in and core.hooksPath pointed at them.
+
+   Cases: a push adding reports/<slug>/index.md is REFUSED with no receipt, with a receipt for other
+   bytes (the report was edited after its checks), with a receipt whose overall exit is not 0, and from
+   a new branch; it is ALLOWED with a receipt for exactly the blob pushed. A push that adds no report,
+   and one that only edits an already-published report, pass with no receipt. A missing node and an
+   unreadable range are NOT CHECKED and REFUSE (the decision is in prepush.js and pre-push).
+
+   THE CONTROL: refusalHolds() is the assertion the refusal tests rest on. The control test runs it
+   against the real hook (must hold) and against a hook that always exits 0 (must NOT hold), so a hook
+   that allows everything cannot satisfy these tests. HL_PREPUSH_MUTANT=1 swaps the real hook for the
+   always-allow one in the whole file: the refusal tests then fail, which is the proof.
+
+   Scratch lives under HL_TEST_SCRATCH (default: the OS temp dir). */
+
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const { spawnSync } = require('node:child_process');
+
+const HOOKS = path.join(__dirname, '..', '..', 'git-hooks');
+const MUTANT = process.env.HL_PREPUSH_MUTANT === '1';
+const ALLOW_ALL = '#!/bin/sh\nexit 0\n';
+
+function sh(cwd, cmd, args, env) {
+  return spawnSync(cmd, args, { cwd, encoding: 'utf8', env: Object.assign({}, process.env, env || {}) });
+}
+function git(cwd, args, env) {
+  const r = sh(cwd, 'git', args, env);
+  return r;
+}
+function must(cwd, args) {
+  const r = git(cwd, args);
+  assert.strictEqual(r.status, 0, 'git ' + args.join(' ') + ': ' + r.stderr);
+  return r.stdout.trim();
+}
+function sha256(s) { return crypto.createHash('sha256').update(s).digest('hex'); }
+
+/* hookKind: 'real' | 'allow-all'. Returns { work, remote, root } with main pushed once (no report in it). */
+function mkRepos(hookKind) {
+  const base = process.env.HL_TEST_SCRATCH || os.tmpdir();
+  fs.mkdirSync(base, { recursive: true });
+  const root = fs.mkdtempSync(path.join(base, 'hl-prepush-'));
+  const remote = path.join(root, 'remote.git');
+  const work = path.join(root, 'work');
+  fs.mkdirSync(work);
+  must(root, ['init', '-q', '--bare', remote]);
+  must(work, ['init', '-q', '-b', 'main']);
+  must(work, ['config', 'user.email', 't@example.invalid']);
+  must(work, ['config', 'user.name', 't']);
+  must(work, ['remote', 'add', 'origin', remote]);
+  const hd = path.join(work, 'tools', 'git-hooks');
+  fs.mkdirSync(hd, { recursive: true });
+  if (hookKind === 'allow-all' || MUTANT) {
+    fs.writeFileSync(path.join(hd, 'pre-push'), ALLOW_ALL, { mode: 0o755 });
+  } else {
+    fs.copyFileSync(path.join(HOOKS, 'pre-push'), path.join(hd, 'pre-push'));
+    fs.copyFileSync(path.join(HOOKS, 'prepush.js'), path.join(hd, 'prepush.js'));
+    fs.chmodSync(path.join(hd, 'pre-push'), 0o755);
+  }
+  must(work, ['config', 'core.hooksPath', 'tools/git-hooks']);
+  fs.writeFileSync(path.join(work, 'README.md'), 'one\n');
+  must(work, ['add', '-A']);
+  must(work, ['commit', '-q', '-m', 'base']);
+  const first = git(work, ['push', '-q', 'origin', 'main']);
+  assert.strictEqual(first.status, 0, 'seed push: ' + first.stderr);
+  return { root, work, remote };
+}
+
+function addReport(work, slug, body) {
+  const p = path.join(work, 'reports', slug);
+  fs.mkdirSync(p, { recursive: true });
+  fs.writeFileSync(path.join(p, 'index.md'), body);
+  must(work, ['add', '-A']);
+  must(work, ['commit', '-q', '-m', 'Add report: ' + slug]);
+}
+
+function writeReceipt(work, slug, fields) {
+  const common = path.resolve(work, must(work, ['rev-parse', '--git-common-dir']));
+  fs.mkdirSync(path.join(common, 'hl-receipts'), { recursive: true });
+  fs.writeFileSync(path.join(common, 'hl-receipts', slug + '.json'),
+    JSON.stringify(Object.assign({ slug: slug, overall_exit: 0 }, fields)));
+}
+
+const BODY = '---\ntitle: T\n---\nbody one\n';
+
+/* The assertion the refusal tests rest on: with NO receipt, pushing a new report is refused, the push
+   did not reach the remote, and the message names the slug and the publish.sh command. */
+function refusalHolds(hookKind) {
+  const r = mkRepos(hookKind);
+  try {
+    addReport(r.work, 'foo', BODY);
+    const p = git(r.work, ['push', 'origin', 'main']);
+    const reached = git(r.root, ['--git-dir', r.remote, 'rev-parse', '--verify', 'main']).stdout.trim() === must(r.work, ['rev-parse', 'HEAD']);
+    return p.status !== 0 && !reached && /foo/.test(p.stderr) && /publish\.sh preview foo/.test(p.stderr);
+  } finally { fs.rmSync(r.root, { recursive: true, force: true }); }
+}
+
+test('control: the refusal assertion holds for the real hook and does NOT hold for a hook that always exits 0', () => {
+  assert.strictEqual(refusalHolds('real'), !MUTANT, 'the real hook (or its mutant under HL_PREPUSH_MUTANT=1)');
+  assert.strictEqual(refusalHolds('allow-all'), false, 'an always-allow hook must not satisfy the refusal assertion');
+});
+
+test('a new report with no receipt is refused, names the slug and the publish.sh command, and does not reach the remote', () => {
+  const r = mkRepos('real');
+  try {
+    addReport(r.work, 'foo', BODY);
+    const p = git(r.work, ['push', 'origin', 'main']);
+    assert.notStrictEqual(p.status, 0, p.stdout + p.stderr);
+    assert.match(p.stderr, /REFUSED/, p.stderr);
+    assert.match(p.stderr, /reports\/foo\/index\.md/, p.stderr);
+    assert.match(p.stderr, /publish\.sh preview foo --out/, p.stderr);
+    const remoteTip = git(r.root, ['--git-dir', r.remote, 'rev-parse', 'main']).stdout.trim();
+    assert.notStrictEqual(remoteTip, must(r.work, ['rev-parse', 'HEAD']), 'the refused push must not have moved the remote');
+  } finally { fs.rmSync(r.root, { recursive: true, force: true }); }
+});
+
+test('a receipt for the exact bytes pushed, overall exit 0, allows the push', () => {
+  const r = mkRepos('real');
+  try {
+    addReport(r.work, 'foo', BODY);
+    writeReceipt(r.work, 'foo', { report_sha256: sha256(BODY) });
+    const p = git(r.work, ['push', 'origin', 'main']);
+    assert.strictEqual(p.status, 0, p.stderr);
+    assert.match(p.stdout + p.stderr, /1 new report\(s\) in this push, each with a receipt/, p.stdout + p.stderr);
+    assert.strictEqual(git(r.root, ['--git-dir', r.remote, 'rev-parse', 'main']).stdout.trim(), must(r.work, ['rev-parse', 'HEAD']));
+  } finally { fs.rmSync(r.root, { recursive: true, force: true }); }
+});
+
+test('a receipt for DIFFERENT bytes (the report was edited after its checks) refuses and says so', () => {
+  const r = mkRepos('real');
+  try {
+    addReport(r.work, 'foo', BODY);
+    writeReceipt(r.work, 'foo', { report_sha256: sha256(BODY) });
+    fs.writeFileSync(path.join(r.work, 'reports', 'foo', 'index.md'), BODY + 'a late edit\n');
+    must(r.work, ['commit', '-q', '-am', 'edit after the checks']);
+    const p = git(r.work, ['push', 'origin', 'main']);
+    assert.notStrictEqual(p.status, 0, p.stdout + p.stderr);
+    assert.match(p.stderr, /changed after its checks ran/, p.stderr);
+  } finally { fs.rmSync(r.root, { recursive: true, force: true }); }
+});
+
+test('a receipt whose overall exit is not 0 (a stop) refuses, even with the right bytes', () => {
+  for (const code of [1, 2]) {
+    const r = mkRepos('real');
+    try {
+      addReport(r.work, 'foo', BODY);
+      writeReceipt(r.work, 'foo', { report_sha256: sha256(BODY), overall_exit: code, overall_verdict: code === 1 ? 'FAIL' : 'NOT CHECKED' });
+      const p = git(r.work, ['push', 'origin', 'main']);
+      assert.notStrictEqual(p.status, 0, 'overall exit ' + code + ': ' + p.stdout + p.stderr);
+      assert.match(p.stderr, new RegExp('overall exit ' + code), p.stderr);
+    } finally { fs.rmSync(r.root, { recursive: true, force: true }); }
+  }
+});
+
+test('an unreadable receipt and a receipt for another slug refuse', () => {
+  const r = mkRepos('real');
+  try {
+    addReport(r.work, 'foo', BODY);
+    const common = path.resolve(r.work, must(r.work, ['rev-parse', '--git-common-dir']));
+    fs.mkdirSync(path.join(common, 'hl-receipts'), { recursive: true });
+    fs.writeFileSync(path.join(common, 'hl-receipts', 'foo.json'), '{not json');
+    let p = git(r.work, ['push', 'origin', 'main']);
+    assert.notStrictEqual(p.status, 0);
+    assert.match(p.stderr, /not readable JSON/, p.stderr);
+    writeReceipt(r.work, 'foo', { slug: 'bar', report_sha256: sha256(BODY) });
+    p = git(r.work, ['push', 'origin', 'main']);
+    assert.notStrictEqual(p.status, 0);
+    assert.match(p.stderr, /names slug "bar"/, p.stderr);
+  } finally { fs.rmSync(r.root, { recursive: true, force: true }); }
+});
+
+test('a push that adds no report passes with no receipt (control for the refusals)', () => {
+  const r = mkRepos('real');
+  try {
+    fs.writeFileSync(path.join(r.work, 'README.md'), 'two\n');
+    must(r.work, ['commit', '-q', '-am', 'docs']);
+    const p = git(r.work, ['push', 'origin', 'main']);
+    assert.strictEqual(p.status, 0, p.stderr);
+    assert.match(p.stdout + p.stderr, /no new report in this push/, p.stdout + p.stderr);
+  } finally { fs.rmSync(r.root, { recursive: true, force: true }); }
+});
+
+test('editing an already-published report adds nothing and passes without a receipt; so does a figure beside a new report', () => {
+  const r = mkRepos('real');
+  try {
+    addReport(r.work, 'foo', BODY);
+    writeReceipt(r.work, 'foo', { report_sha256: sha256(BODY) });
+    assert.strictEqual(git(r.work, ['push', 'origin', 'main']).status, 0);
+    fs.writeFileSync(path.join(r.work, 'reports', 'foo', 'index.md'), BODY + 'edit\n');
+    fs.writeFileSync(path.join(r.work, 'reports', 'foo', 'fig.svg'), '<svg/>');
+    must(r.work, ['add', '-A']);
+    must(r.work, ['commit', '-q', '-m', 'edit and figure']);
+    const p = git(r.work, ['push', 'origin', 'main']);
+    assert.strictEqual(p.status, 0, p.stderr);
+  } finally { fs.rmSync(r.root, { recursive: true, force: true }); }
+});
+
+test('a NEW BRANCH carrying an unreceipted report is refused (the remote tip is all zeros)', () => {
+  const r = mkRepos('real');
+  try {
+    must(r.work, ['checkout', '-q', '-b', 'preview']);
+    addReport(r.work, 'foo', BODY);
+    const p = git(r.work, ['push', 'origin', 'preview']);
+    assert.notStrictEqual(p.status, 0, p.stdout + p.stderr);
+    assert.match(p.stderr, /reports\/foo\/index\.md/, p.stderr);
+    writeReceipt(r.work, 'foo', { report_sha256: sha256(BODY) });
+    assert.strictEqual(git(r.work, ['push', 'origin', 'preview']).status, 0);
+  } finally { fs.rmSync(r.root, { recursive: true, force: true }); }
+});
+
+test('a receipt in a LINKED WORKTREE is read from the common dir, not the worktree', () => {
+  const r = mkRepos('real');
+  try {
+    const wt = path.join(r.root, 'wt');
+    must(r.work, ['worktree', 'add', '-q', '-b', 'pub', wt]);
+    addReport(wt, 'foo', BODY);
+    let p = git(wt, ['push', 'origin', 'pub:main']);
+    assert.notStrictEqual(p.status, 0, 'no receipt yet: ' + p.stdout + p.stderr);
+    writeReceipt(r.work, 'foo', { report_sha256: sha256(BODY) });   // written beside the MAIN checkout's .git
+    p = git(wt, ['push', 'origin', 'pub:main']);
+    assert.strictEqual(p.status, 0, p.stderr);
+  } finally { fs.rmSync(r.root, { recursive: true, force: true }); }
+});
+
+test('node missing: NOT CHECKED and the push is REFUSED (the decision: a gate that fails open on a missing interpreter is bypassed by it)', () => {
+  if (MUTANT) return;
+  const r = mkRepos('real');
+  try {
+    // a PATH holding git and nothing else: no node, so the shim cannot run prepush.js
+    const bin = path.join(r.root, 'bin');
+    fs.mkdirSync(bin);
+    const gitPath = spawnSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).stdout.trim();
+    fs.symlinkSync(gitPath, path.join(bin, 'git'));
+    fs.writeFileSync(path.join(r.work, 'README.md'), 'three\n');
+    must(r.work, ['commit', '-q', '-am', 'docs']);
+    const p = git(r.work, ['push', 'origin', 'main'], { PATH: bin });
+    assert.notStrictEqual(p.status, 0, p.stdout + p.stderr);
+    assert.match(p.stderr, /NOT CHECKED\s+node is not on PATH/, p.stderr);
+    assert.match(p.stderr, /REFUSED/, p.stderr);
+  } finally { fs.rmSync(r.root, { recursive: true, force: true }); }
+});
+
+test('a pushed range that cannot be read (a sha git does not have) is NOT CHECKED and REFUSED, never allowed', () => {
+  if (MUTANT) return;
+  const r = mkRepos('real');
+  try {
+    const bogus = 'deadbeef'.repeat(5);
+    const p = spawnSync(process.execPath, [path.join(r.work, 'tools', 'git-hooks', 'prepush.js'), 'origin'], {
+      cwd: r.work, encoding: 'utf8', input: 'refs/heads/main ' + bogus + ' refs/heads/main ' + '0'.repeat(40) + '\n'
+    });
+    assert.strictEqual(p.status, 1, p.stdout + p.stderr);
+    assert.match(p.stderr, /NOT CHECKED/, p.stderr);
+    assert.match(p.stderr, /REFUSED/, p.stderr);
+  } finally { fs.rmSync(r.root, { recursive: true, force: true }); }
+});
+
+test('deleting a branch and pushing a tag are not looked at', () => {
+  if (MUTANT) return;
+  const r = mkRepos('real');
+  try {
+    must(r.work, ['tag', 'v1']);
+    assert.strictEqual(git(r.work, ['push', 'origin', 'v1']).status, 0);
+    must(r.work, ['branch', 'tmp']);
+    assert.strictEqual(git(r.work, ['push', 'origin', 'tmp']).status, 0);
+    assert.strictEqual(git(r.work, ['push', 'origin', '--delete', 'tmp']).status, 0);
+  } finally { fs.rmSync(r.root, { recursive: true, force: true }); }
+});

@@ -129,10 +129,25 @@ which `runCheck()` cannot spawn); the glossary is owed, not runnable.
 | `stix/*.json`, `stix/*.zip`, `stix/manifest.json`, `_data/catalog.yml` | `check-stix-manifest.js` | the manifest stale against a bundle, the zip or the catalog |
 | `_data/families.yml`, `_data/attack_index.yml`, `_data/family_index.yml`, `_data/detection_attack.yml`, `_data/actors.yml`, `_data/actors_index.yml`, `assets/data/attack-navigator-layer.json`, `techniques/*/index.md`, `families/*/index.md`, `_data/catalog.yml`, `reports/*/index.md`, `hunting-detections/*.md`, `ioc-feeds/*.json`, the ATT&CK TSV | `check-xref.js` | an index, the layer or a page stale, a vocabulary entry nothing published matches |
 | `reports/*/index.md` | `check-report.js` on the changed reports only | orphaned figure-nav anchors, partly-marked tiers, broken strip |
+| `_data/catalog.yml` | `check-catalog-kind.js` | a catalog `kind` that no layout reads, or that disagrees with its report's header (T-0838; a parked, commented entry is not parsed until go-live) |
+| a NEWLY ADDED `reports/*/index.md` (not an edit) | `check-tabs.js --require` | a new report that declares no tabs (T-0838; `check-report.js` reads tabs without `--require`) |
 | `reports/*.md` | `check-companions.js --root` | a report's `detection_page`, `ioc_feed` or `stix_bundle` naming something that does not exist |
 | `reports/<slug>/index.md`, `hunting-detections/<slug>-detections.md`, `ioc-feeds/<slug>-iocs.json`, `stix/<slug>.json`, a resolved `assets/images/<slug>/` | `check_victim_naming.py` (`--publish`; cross-repo Python, `/usr/bin/python3`), per campaign | a published name the campaign declared a victim |
 | `ioc-feeds/*.json`, `stix/*.json` | `check_bundle_safety.py` (cross-repo Python, `/usr/bin/python3`) | a value a feed marks unblockable sitting in a live Indicator SDO of a published bundle |
 | `_data/glossary.yml` | nothing runnable | prints the post-push sweep as owed |
+
+### The preview driver and the pre-push receipt gate (T-0838)
+
+    bash tools/report-tooling/publish.sh preview <slug> --out <run folder> [--vault-dir <vault report folder>] [--keys k1,k2] [--push]
+
+runs the checks of a report preview in order (the list is in the script's header), stops on the first FAIL (exit 1) or
+NOT CHECKED (exit 2), and writes `<out>/receipt.json` and a copy at `$(git rev-parse --git-common-dir)/hl-receipts/<slug>.json`:
+the report's sha256, each step's verdict and exit, the overall exit, the UTC time and the site HEAD. The copy is inside `.git`, never in
+the tracked tree. `tools/git-hooks/pre-push` refuses a push whose range ADDS a `reports/<slug>/index.md` unless that receipt names the
+slug, records overall exit 0 and carries the sha256 of the blob being pushed (an edit after the checks changes the sha, so it needs a
+new run). A push that adds no report passes untouched. When node is missing, or the pushed range cannot be read, the hook is NOT CHECKED
+and refuses. Like pre-commit it is per-clone (`core.hooksPath`), so the Wire timer's push to `wire-data` from its own clone is not gated.
+Tests: `test/publish-preview.test.js` (stubbed tools), `test/prepush.test.js` (throwaway repo and bare remote), `test/preview-files.test.js`.
 
 `_data/wire.yml` is no longer committed (it lives on the `wire-data` branch and the Pages
 workflow copies it in at build time), so the wire gate and a local Jekyll preview both need

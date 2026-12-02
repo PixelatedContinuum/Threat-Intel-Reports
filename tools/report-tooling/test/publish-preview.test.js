@@ -1,0 +1,284 @@
+'use strict';
+
+/* T-0838 P2 (C3): publish.sh preview, with stubbed tools (test/lib/publish-harness.js: the real publish.sh,
+   receipt writer and preview-file preconditions; every other gate a stub that logs its call and exits
+   with the code the test sets). Nothing real is run: no Jekyll, no browser, no network.
+
+   Proved here: the steps run in the documented order; EVERY step is wired, so a FAIL (exit 1) at it
+   stops the run with exit 1 and a NOT CHECKED (exit 2) with exit 2, and no later step runs; the receipt
+   is written when the run stops; a generator that rewrites a file is named; the receipt has the shape
+   the pre-push hook reads; --push stages the explicit file set only, commits, and pushes to the
+   throwaway remote through the REAL pre-push hook, which accepts it on the driver's own receipt. */
+
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const { spawnSync } = require('node:child_process');
+const H = require('./lib/publish-harness.js');
+
+const ORDER = ['0a-check-record', '0-preview-files', '1a-check-report', '1b-generate-manifests', '1b-check-manifest', '1c-figure-nav',
+  '1d-tiers', '1d-tabs-site', '1d-tabs-vault', '1e-wire-pull', '1e-check-wire', '1h-ioc-feeds', '1h5-generate-attack', '1h5-check-attack',
+  'align-offline', '6-stix-generate', '6-bundle-safety', '6-bundle-staleness', '1i-victim-naming', '5-victim-publish', '5-uta-log',
+  '5-gates-vault', '5-gates-site', '5-companions', '5-catalog-kind', '5-defang'];
+
+const sha = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+const lastLine = (s) => s.trim().split('\n').pop();
+function withVault(h) { return ['preview', h.slug, '--out', h.out, '--vault-dir', path.join(h.vault, 'reports', h.slug), '--keys', 'a,b']; }
+
+test('every step runs, in the documented order, and the last line is one verdict line; exit 0', () => {
+  const h = H.mk();
+  try {
+    const r = h.run(withVault(h));
+    assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+    assert.deepStrictEqual(h.stepIds(), ORDER);
+    assert.match(lastLine(r.stdout), /^publish preview demo-campaign: PASS  \(26 steps run: 26 PASS, 0 FAIL, 0 NOT CHECKED/, r.stdout);
+    // each step's verdict, exit and last line are in steps.log
+    const log = fs.readFileSync(path.join(h.out, 'steps.log'), 'utf8');
+    assert.match(log, /PASS\s+exit=0\s+1a-check-report\s+stub check-report exit 0/, log);
+    // the real argument lists: 0a carries the keys, the gate script gets --out and the vault copy as baseline
+    const calls = h.log().join('\n');
+    assert.match(calls, /case_ledger check-record demo-campaign --keys=a,b/);
+    assert.match(calls, /new-report-gates .*demo-campaign --out .*gates-site --baseline-md .*index\.md/);
+    assert.match(calls, /check_victim_naming_publish --slug demo-campaign --site .* --publish/);
+  } finally { h.cleanup(); }
+});
+
+test('without --vault-dir the vault-only steps are absent and the count says so (25)', () => {
+  const h = H.mk();
+  try {
+    const r = h.run(['preview', h.slug, '--out', h.out]);
+    assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+    assert.deepStrictEqual(h.stepIds(), ORDER.filter((i) => i !== '1d-tabs-vault' && i !== '5-gates-vault'));
+    assert.match(fs.readFileSync(path.join(h.out, 'steps.log'), 'utf8'), /note: no --keys given/);
+  } finally { h.cleanup(); }
+});
+
+// [step id, env that makes it exit N, call number or null]
+const WIRED = [
+  ['0a-check-record', 'STUB_RC_case_ledger'], ['1a-check-report', 'STUB_RC_check-report'],
+  ['1b-generate-manifests', 'STUB_RC_generate-detection-manifests'], ['1b-check-manifest', 'STUB_RC_check-detection-manifest'],
+  ['1c-figure-nav', 'STUB_RC_check-figure-nav'], ['1d-tiers', 'STUB_RC_check-tiers'],
+  ['1d-tabs-site', 'STUB_SEQ_check-tabs', '#N,0'], ['1d-tabs-vault', 'STUB_SEQ_check-tabs', '0,#N'],
+  ['1e-check-wire', 'STUB_RC_check-wire'], ['1h-ioc-feeds', 'STUB_RC_check-ioc-feeds'],
+  ['1h5-generate-attack', 'STUB_RC_generate-detection-attack'], ['1h5-check-attack', 'STUB_RC_check-detection-attack'],
+  ['align-offline', 'STUB_RC_verify_detection_alignment'], ['6-stix-generate', 'STUB_RC_generate'],
+  ['6-bundle-safety', 'STUB_RC_check_bundle_safety'], ['6-bundle-staleness', 'STUB_RC_check_bundle_staleness'],
+  ['1i-victim-naming', 'STUB_RC_check_victim_naming'], ['5-victim-publish', 'STUB_RC_check_victim_naming_publish'],
+  ['5-gates-vault', 'STUB_SEQ_new_report_gates', '#N,0'], ['5-gates-site', 'STUB_SEQ_new_report_gates', '0,#N'],
+  ['5-companions', 'STUB_RC_check-companions'], ['5-catalog-kind', 'STUB_RC_check-catalog-kind'], ['5-defang', 'STUB_RC_check-defang']
+];
+
+for (const code of [1, 2]) {
+  test('each wired step stops the run: exit ' + code + ' at it gives overall ' + code + ', no later step runs, and the receipt is written', () => {
+    const h = H.mk();
+    try {
+      WIRED.forEach((w, i) => {
+        const out = path.join(h.root, 'out-' + code + '-' + i);
+        fs.writeFileSync(path.join(h.root, 'stub.log'), '');
+        fs.rmSync(path.join(h.root, 'state'), { recursive: true, force: true }); fs.mkdirSync(path.join(h.root, 'state'));
+        const env = {}; env[w[1]] = w[2] ? w[2].replace('#N', String(code)) : String(code);
+        const r = spawnSync('bash', [path.join(h.tools, 'publish.sh')].concat(withVault(Object.assign({}, h, { out: out }))),
+          { cwd: h.site, encoding: 'utf8', env: Object.assign({}, process.env, h.env(), env) });
+        assert.strictEqual(r.status, code, w[0] + ': ' + r.stdout + r.stderr);
+        const ids = fs.readFileSync(path.join(out, 'steps.log'), 'utf8').split('\n').filter((l) => /^\d\d:\d\d:\d\d\S*\s+\S/.test(l)).map((l) => l.split(/\s{2,}/)[3]);
+        assert.strictEqual(ids[ids.length - 1], w[0], 'the run must end at ' + w[0] + ', got ' + ids.join(','));
+        assert.deepStrictEqual(ids, ORDER.slice(0, ORDER.indexOf(w[0]) + 1), 'no step after ' + w[0] + ' may have run');
+        const rc = JSON.parse(fs.readFileSync(path.join(out, 'receipt.json'), 'utf8'));
+        assert.strictEqual(rc.overall_exit, code, w[0]);
+        assert.strictEqual(rc.steps[rc.steps.length - 1].verdict, code === 1 ? 'FAIL' : 'NOT CHECKED');
+        assert.match(lastLine(r.stdout), new RegExp('^publish preview demo-campaign: ' + (code === 1 ? 'FAIL' : 'NOT CHECKED')), r.stdout);
+      });
+    } finally { h.cleanup(); }
+  });
+}
+
+test('an exit that is neither 0 nor 2 (here 3, or a crash 139) is a FAIL, never a pass; the wire fetch failing is NOT CHECKED, not FAIL', () => {
+  const h = H.mk();
+  try {
+    let r = h.run(withVault(h), { 'STUB_RC_check-report': '3' });
+    assert.strictEqual(r.status, 1);
+    assert.match(fs.readFileSync(path.join(h.out, 'steps.log'), 'utf8'), /FAIL\s+exit=1\s+1a-check-report/);
+    const out2 = path.join(h.root, 'out2');
+    r = h.run(['preview', h.slug, '--out', out2], { 'STUB_RC_wire-pull': '1' });
+    assert.strictEqual(r.status, 2, r.stdout);
+    assert.match(fs.readFileSync(path.join(out2, 'steps.log'), 'utf8'), /NOT CHECKED\s+exit=2\s+1e-wire-pull/);
+  } finally { h.cleanup(); }
+});
+
+test('the authoring preconditions are real: a live catalog entry, or a report without unlisted: true, FAILs at step 0 and nothing else runs', () => {
+  const h = H.mk();
+  try {
+    fs.appendFileSync(path.join(h.site, '_data', 'catalog.yml'), '  - title: "Demo"\n    report_url: /reports/' + h.slug + '/\n');
+    let r = h.run(['preview', h.slug, '--out', h.out]);
+    assert.strictEqual(r.status, 1, r.stdout);
+    assert.deepStrictEqual(h.stepIds(), ['0a-check-record', '0-preview-files']);
+    assert.match(fs.readFileSync(path.join(h.out, 'steps', '0-preview-files.txt'), 'utf8'), /catalog: a LIVE entry/);
+    fs.writeFileSync(path.join(h.site, '_data', 'catalog.yml'), 'entries:\n  #  - title: "Demo"\n  #    report_url: /reports/' + h.slug + '/\n');
+    const rp = path.join(h.site, 'reports', h.slug, 'index.md');
+    fs.writeFileSync(rp, fs.readFileSync(rp, 'utf8').replace('unlisted: true\n', ''));
+    r = h.run(['preview', h.slug, '--out', path.join(h.root, 'o2')]);
+    assert.strictEqual(r.status, 1);
+    assert.match(fs.readFileSync(path.join(h.root, 'o2', 'steps', '0-preview-files.txt'), 'utf8'), /`unlisted: true` missing/);
+  } finally { h.cleanup(); }
+});
+
+test('--keep-going runs every step after a stop; the overall exit is the worst verdict (FAIL beats NOT CHECKED) and the receipt says keep_going', () => {
+  const h = H.mk();
+  try {
+    const r = h.run(withVault(h).concat(['--keep-going']), { 'STUB_RC_check-tiers': '2', 'STUB_RC_check-wire': '1' });
+    assert.strictEqual(r.status, 1, r.stdout);
+    assert.deepStrictEqual(h.stepIds(), ORDER);
+    const rc = h.receipt();
+    assert.strictEqual(rc.keep_going, true);
+    assert.strictEqual(rc.overall_exit, 1);
+    assert.deepStrictEqual(rc.denominator, { steps_run: 26, pass: 24, fail: 1, not_checked: 1 });
+  } finally { h.cleanup(); }
+});
+
+test('a generator that rewrites a file is named in its step line and in the receipt', () => {
+  const h = H.mk();
+  try {
+    const r = h.run(withVault(h), { 'STUB_WRITE_generate-detection-attack': '_data/detection_attack.yml' });
+    assert.strictEqual(r.status, 0, r.stdout);
+    const log = fs.readFileSync(path.join(h.out, 'steps.log'), 'utf8');
+    assert.match(log, /1h5-generate-attack\s+stub generate-detection-attack exit 0 \[rewrote: _data\/detection_attack\.yml\]/, log);
+    const step = h.receipt().steps.find((s) => s.id === '1h5-generate-attack');
+    assert.deepStrictEqual(step.changed_files, ['_data/detection_attack.yml']);
+    // control: a step that rewrote nothing names nothing
+    assert.deepStrictEqual(h.receipt().steps.find((s) => s.id === '1b-generate-manifests').changed_files, []);
+  } finally { h.cleanup(); }
+});
+
+test('the receipt has the shape the pre-push hook reads: slug, sha256 of the bytes, steps with verdict and exit, overall exit, UTC time, site HEAD; and a copy sits in the git common dir', () => {
+  const h = H.mk();
+  try {
+    const r = h.run(withVault(h));
+    assert.strictEqual(r.status, 0, r.stdout);
+    const rc = h.receipt();
+    const rep = path.join(h.site, 'reports', h.slug, 'index.md');
+    assert.strictEqual(rc.slug, h.slug);
+    assert.strictEqual(rc.report_sha256, sha(rep));
+    assert.strictEqual(rc.detection_sha256, sha(path.join(h.site, 'hunting-detections', h.slug + '-detections.md')));
+    assert.strictEqual(rc.ioc_feed_sha256, sha(path.join(h.site, 'ioc-feeds', h.slug + '-iocs.json')));
+    assert.strictEqual(rc.overall_exit, 0);
+    assert.strictEqual(rc.overall_verdict, 'PASS');
+    assert.match(rc.utc, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d+Z$/);
+    assert.strictEqual(rc.site_head, spawnSync('git', ['rev-parse', 'HEAD'], { cwd: h.site, encoding: 'utf8' }).stdout.trim());
+    assert.ok(rc.steps.every((s) => ['PASS', 'FAIL', 'NOT CHECKED'].indexOf(s.verdict) !== -1 && Number.isInteger(s.exit) && typeof s.last_line === 'string'));
+    const copy = path.join(h.site, '.git', 'hl-receipts', h.slug + '.json');
+    assert.strictEqual(fs.readFileSync(copy, 'utf8'), fs.readFileSync(path.join(h.out, 'receipt.json'), 'utf8'));
+    const tracked = spawnSync('git', ['ls-files', '--others', '--exclude-standard'], { cwd: h.site, encoding: 'utf8' }).stdout;
+    assert.doesNotMatch(tracked, /hl-receipts|receipt\.json/, 'a receipt must never be in the tracked tree: ' + tracked);
+  } finally { h.cleanup(); }
+});
+
+test('a stop leaves a receipt with overall exit 1 or 2 that the pre-push hook would refuse; editing the report afterwards changes its sha', () => {
+  const h = H.mk();
+  try {
+    h.run(withVault(h), { 'STUB_RC_check-report': '1' });
+    const rc = h.receipt();
+    assert.strictEqual(rc.overall_exit, 1);
+    const rep = path.join(h.site, 'reports', h.slug, 'index.md');
+    assert.strictEqual(rc.report_sha256, sha(rep));
+    fs.appendFileSync(rep, 'a late edit\n');
+    assert.notStrictEqual(rc.report_sha256, sha(rep));
+  } finally { h.cleanup(); }
+});
+
+test('golive is not built here: it says so and exits 2 without running anything; a missing node is NOT CHECKED, not a pass', () => {
+  const h = H.mk();
+  try {
+    let r = h.run(['golive', h.slug, '--out', h.out]);
+    assert.strictEqual(r.status, 2);
+    assert.match(r.stdout, /not built/);
+    assert.strictEqual(h.log().length, 0);
+    r = h.run(['preview', h.slug, '--out', h.out], { HL_NODE: '/nonexistent/node' });
+    assert.strictEqual(r.status, 2, r.stdout);
+    assert.match(lastLine(r.stdout), /NOT CHECKED/);
+  } finally { h.cleanup(); }
+});
+
+// ---- the --push arm, against the throwaway clone and its local bare remote ----
+function remoteTip(h) { return spawnSync('git', ['--git-dir', h.remote, 'rev-parse', 'main'], { encoding: 'utf8' }).stdout.trim(); }
+
+test('--push after a PASS: stages the explicit preview set only, commits "Add report: <title>", pushes through the real pre-push hook on the driver\'s own receipt, then runs the post-push tab check; the browser step is skipped by flag and says so', () => {
+  const h = H.mk();
+  try {
+    fs.writeFileSync(path.join(h.site, 'unrelated.txt'), 'wip\n');                       // untracked WIP must stay out
+    fs.appendFileSync(path.join(h.site, '_data', 'metrics.yml'), 'reports: 2\n');         // a go-live file must stay out
+    const before = remoteTip(h);
+    const r = h.run(withVault(h).concat(['--push', '--no-browser']), { 'STUB_WRITE_generate-detection-manifests': '_data/detection_manifests.yml' });
+    assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+    assert.notStrictEqual(remoteTip(h), before, 'the push must have reached the throwaway remote');
+    const head = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: h.site, encoding: 'utf8' }).stdout.trim();
+    assert.strictEqual(remoteTip(h), head);
+    const subject = spawnSync('git', ['log', '-1', '--format=%s'], { cwd: h.site, encoding: 'utf8' }).stdout.trim();
+    assert.strictEqual(subject, 'Add report: Demo Campaign Report');
+    const files = spawnSync('git', ['show', '--name-only', '--format=', 'HEAD'], { cwd: h.site, encoding: 'utf8' }).stdout.trim().split('\n').sort();
+    assert.deepStrictEqual(files, ['_data/detection_manifests.yml', 'hunting-detections/demo-campaign-detections.md', 'ioc-feeds/demo-campaign-iocs.json', 'reports/demo-campaign/index.md']);
+    assert.match(spawnSync('git', ['status', '--porcelain'], { cwd: h.site, encoding: 'utf8' }).stdout, /unrelated\.txt/);
+    assert.match(spawnSync('git', ['status', '--porcelain'], { cwd: h.site, encoding: 'utf8' }).stdout, /_data\/metrics\.yml/);
+    // post-push: the tab check ran against the live URL with --against; the browser step did not run
+    const calls = h.log().join('\n');
+    assert.match(calls, /check-tabs-live https:\/\/example\.invalid\/reports\/demo-campaign\/ --against .*index\.md/);
+    assert.doesNotMatch(calls, /verify-browser-report/);
+    const log = fs.readFileSync(path.join(h.out, 'steps.log'), 'utf8');
+    assert.match(log, /SKIPPED\s+post-check-browser\s+--no-browser given: verify:browser:report was NOT RUN/);
+    assert.match(lastLine(r.stdout), /post-push browser pass NOT RUN \(--no-browser\)/);
+  } finally { h.cleanup(); }
+});
+
+test('--push without --no-browser runs the browser step (a stub here: no browser in tests)', () => {
+  const h = H.mk();
+  try {
+    const r = h.run(withVault(h).concat(['--push']));
+    assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+    assert.match(h.log().join('\n'), /verify-browser-report demo-campaign --md .* --shots /);
+  } finally { h.cleanup(); }
+});
+
+test('--push after a stop: nothing is staged, committed or pushed, and the line says --push was not run', () => {
+  const h = H.mk();
+  try {
+    const before = remoteTip(h);
+    const headBefore = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: h.site, encoding: 'utf8' }).stdout.trim();
+    const r = h.run(withVault(h).concat(['--push', '--no-browser']), { 'STUB_RC_check-defang': '2' });
+    assert.strictEqual(r.status, 2, r.stdout);
+    assert.strictEqual(remoteTip(h), before);
+    assert.strictEqual(spawnSync('git', ['rev-parse', 'HEAD'], { cwd: h.site, encoding: 'utf8' }).stdout.trim(), headBefore);
+    assert.strictEqual(spawnSync('git', ['diff', '--cached', '--name-only'], { cwd: h.site, encoding: 'utf8' }).stdout.trim(), '');
+    assert.match(lastLine(r.stdout), /--push NOT RUN/);
+  } finally { h.cleanup(); }
+});
+
+test('the pre-push hook refuses a push the driver did not clear: with no receipt in the common dir, the same commit is refused (control for the pass above)', () => {
+  const h = H.mk();
+  try {
+    const g = (a) => spawnSync('git', a, { cwd: h.site, encoding: 'utf8' });
+    g(['add', '--', 'reports/' + h.slug, 'hunting-detections', 'ioc-feeds']);
+    g(['commit', '-q', '--no-verify', '-m', 'by hand']);
+    const p = g(['push', 'origin', 'HEAD']);
+    assert.notStrictEqual(p.status, 0, p.stdout + p.stderr);
+    assert.match(p.stderr, /REFUSED/);
+    assert.match(p.stderr, /publish\.sh preview demo-campaign/);
+  } finally { h.cleanup(); }
+});
+
+test('post-push: NOT CHECKED while Pages is still building is retried (bounded), then passes; if it never answers the run ends NOT CHECKED after the push', () => {
+  let h = H.mk();
+  try {
+    const r = h.run(withVault(h).concat(['--push', '--no-browser']), { 'STUB_SEQ_check-tabs-live': '2,2,0' });
+    assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+    assert.match(fs.readFileSync(path.join(h.out, 'steps.log'), 'utf8'), /post-check-tabs-live: exit 2 on try 1 of 3/);
+    assert.strictEqual(h.log().filter((l) => /^check-tabs-live/.test(l)).length, 3);
+  } finally { h.cleanup(); }
+  h = H.mk();
+  try {
+    const r = h.run(withVault(h).concat(['--push', '--no-browser']), { 'STUB_RC_check-tabs-live': '2' });
+    assert.strictEqual(r.status, 2, r.stdout);
+    assert.strictEqual(h.log().filter((l) => /^check-tabs-live/.test(l)).length, 3, 'bounded by HL_POST_PUSH_TRIES');
+    assert.match(lastLine(r.stdout), /THE PUSH HAPPENED/);
+  } finally { h.cleanup(); }
+});

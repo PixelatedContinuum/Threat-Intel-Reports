@@ -49,7 +49,7 @@ test('a catalog edit routes to the index, the viewer tables AND the tag gate',
     // Publication status gates the first two; the tag vocabulary gates the third,
     // because the catalog is the only place a retired spelling can come back.
     var p = SG.plan(['_data/catalog.yml']);
-    assert.deepEqual(ids(p), ['actors', 'ioc-index', 'ioc-tables', 'misp', 'stix-manifest', 'tags', 'xref']);
+    assert.deepEqual(ids(p), ['actors', 'catalog-kind', 'ioc-index', 'ioc-tables', 'misp', 'stix-manifest', 'tags', 'xref']);
   });
 
 test('a vocabulary edit routes to the tag gate, not the catalog alone', function () {
@@ -144,7 +144,7 @@ test('a mixed commit queues every check it touches, deduplicated', function () {
     'README.md'
   ], { existing: ['reports/one/index.md', 'reports/two/index.md'] });
   assert.deepEqual(ids(p),
-    ['actors', 'detection-attack', 'embargo-artifacts', 'feed-attack', 'feed-hygiene', 'ioc-index',
+    ['actors', 'catalog-kind', 'detection-attack', 'embargo-artifacts', 'feed-attack', 'feed-hygiene', 'ioc-index',
      'ioc-tables', 'manifest', 'misp', 'stix-manifest', 'tags', 'wire', 'xref']);
   assert.deepEqual(p.reports.sort(), ['reports/one/index.md', 'reports/two/index.md']);
   assert.equal(p.owed.length, 1);
@@ -251,3 +251,30 @@ test('the MISP feed routes on its own files, a STIX bundle, a detection page, a 
   assert.deepEqual(ids(SG.plan(['feeds/suricata/changelog.md', 'stix/index.md', 'assets/css/custom.scss'])), []);
 });
 
+
+
+/* T-0838 P2, S8-16(4): a NEWLY ADDED report index routes to `check-tabs.js --require`, and a staged catalog
+   routes to `check-catalog-kind.js`. The control of each is the neighbour that must not route. */
+test('a newly added report index is listed in newReports; an edited one is not (control)', function () {
+  var staged = ['reports/new/index.md', 'reports/old/index.md'];
+  var p = SG.plan(staged, { existing: staged, added: ['reports/new/index.md'] });
+  assert.deepEqual(p.newReports, ['reports/new/index.md']);
+  assert.deepEqual(p.reports.sort(), staged);          // both still go to check-report.js, as before
+  assert.deepEqual(SG.plan(staged, { existing: staged }).newReports, [], 'no added list: nothing is "new"');
+});
+
+test('a figure or sub-page added beside a report is not a new report', function () {
+  var staged = ['reports/new/figure.svg', 'reports/new/part-2.md'];
+  assert.deepEqual(SG.plan(staged, { existing: staged, added: staged }).newReports, []);
+});
+
+test('a deleted new-looking report index is not asked for tabs (no markdown left to read)', function () {
+  var p = SG.plan(['reports/gone/index.md'], { existing: [], added: ['reports/gone/index.md'] });
+  assert.deepEqual(p.newReports, []);
+});
+
+test('a staged catalog routes to check-catalog-kind.js; a report edit alone does not', function () {
+  assert.ok(ids(SG.plan(['_data/catalog.yml'])).indexOf('catalog-kind') !== -1);
+  assert.equal(SG.CHECKS['catalog-kind'].cmd, 'check-catalog-kind.js');
+  assert.ok(ids(SG.plan(['reports/a/index.md'], { existing: ['reports/a/index.md'] })).indexOf('catalog-kind') === -1);
+});

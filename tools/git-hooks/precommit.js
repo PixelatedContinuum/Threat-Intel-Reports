@@ -47,7 +47,11 @@ function stagedPaths() {
   var del = cp.execSync('git diff --cached --name-only -z --diff-filter=D', {
     cwd: ROOT, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024
   }).split('\0').filter(Boolean);
-  return { all: all.concat(del), existing: all };
+  // Newly ADDED paths only (T-0838): a new report must declare its tabs, an edited one is not asked to.
+  var add = cp.execSync('git diff --cached --name-only -z --diff-filter=A', {
+    cwd: ROOT, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024
+  }).split('\0').filter(Boolean);
+  return { all: all.concat(del), existing: all, added: add };
 }
 
 function runCheck(c) {
@@ -298,11 +302,11 @@ function checkReports(files) {
     process.exit(0);
   }
 
-  var p = SG.plan(staged.all, { existing: staged.existing });
+  var p = SG.plan(staged.all, { existing: staged.existing, added: staged.added });
 
   var wantCompanions = wantsCompanions(staged.existing);
 
-  if (!p.checks.length && !p.reports.length && !p.owed.length && !p.wantBundleSafety &&
+  if (!p.checks.length && !p.reports.length && !p.newReports.length && !p.owed.length && !p.wantBundleSafety &&
       !wantCompanions && !stagedSlugs(staged.all).length) {
     say('machinery gate  nothing staged that carries machinery (' +
       staged.all.length + ' path(s) checked against the routing rules)');
@@ -319,6 +323,11 @@ function checkReports(files) {
     results.push({ label: 'report companion links', status: cc.status, text: cc.text });
   }
   if (p.reports.length) results = results.concat(checkReports(p.reports));
+  // check-tabs.js --require on a newly added report (T-0838, S8-16(4)): exit 1 FAIL blocks, exit 2 NOT CHECKED warns.
+  p.newReports.forEach(function (f) {
+    var tc = runCheck({ cmd: 'check-tabs.js', args: ['--require', path.join(ROOT, f)] });
+    results.push({ label: 'new report tabs: ' + f, status: tc.status, text: tc.text });
+  });
   results = results.concat(checkVictimNaming(stagedSlugs(staged.all)));
   results = results.concat(checkBundleSafety(p.wantBundleSafety));
 

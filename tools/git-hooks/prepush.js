@@ -1,0 +1,157 @@
+#!/usr/bin/env node
+'use strict';
+
+/* The pre-push receipt gate (T-0838 P2, card S8-16(2)).
+
+   A preview is a PUBLIC push: every byte of it is in a public repository from the push on. The
+   gate script (new-report-gates.sh) and the other preview checks were run by nothing but the
+   person, so a report could be pushed with its gates unrun. This hook makes the push itself ask
+   for the proof: for each pushed branch, if the range ADDS a reports/<slug>/index.md, a receipt
+   written by `publish.sh preview` must exist in the git common dir (never in the tracked tree),
+   name that slug, say overall_exit 0, and carry the sha256 of the blob being pushed. A report
+   edited after its checks ran therefore has no receipt for its bytes and is refused.
+
+   A push that adds no report passes untouched (a change to an already-published report is the
+   go-live skill's own row, not this gate's). Tags and branch deletions are not looked at.
+
+   Anything the hook cannot determine, a git failure or an unreadable receipt, is NOT CHECKED, and
+   here NOT CHECKED REFUSES: the pre-commit hook allows on NOT CHECKED so an absent node_modules
+   does not become a permanent --no-verify habit, but this hook guards the one irreversible step
+   (a public push), and its question is cheap to answer. It says so in the message.
+
+   Git calls it as `pre-push <remote name> <remote url>` with one line per pushed ref on stdin:
+   `<local ref> <local sha> <remote ref> <remote sha>`. */
+
+var fs = require('node:fs');
+var path = require('node:path');
+var crypto = require('node:crypto');
+var cp = require('node:child_process');
+
+var ZERO = /^0+$/;
+var REPORT = /^reports\/([^/]+)\/index\.md$/;
+
+function git(repo, args, opts) {
+  var r = cp.spawnSync('git', args, Object.assign({ cwd: repo, maxBuffer: 256 * 1024 * 1024 }, opts || {}));
+  if (r.error) throw new Error('git ' + args.join(' ') + ': ' + r.error.message);
+  return r;
+}
+
+function gitText(repo, args) {
+  var r = git(repo, args, { encoding: 'utf8' });
+  if (r.status !== 0) throw new Error('git ' + args.join(' ') + ' exited ' + r.status + ': ' + String(r.stderr || '').trim());
+  return r.stdout;
+}
+
+function nulList(s) { return String(s).split('\0').filter(Boolean); }
+
+function hasCommit(repo, sha) {
+  return git(repo, ['cat-file', '-e', sha + '^{commit}'], { encoding: 'utf8' }).status === 0;
+}
+
+/* The report index paths this push adds. With a known remote tip the answer is the net diff from
+   the tip to the pushed commit. With a new branch, or a tip this clone does not have, every
+   commit not reachable from a remote-tracking ref of this remote is walked and the files it adds are
+   collected: conservative (a file added and removed inside the range still counts), never lenient.
+   A path counts only if it exists at the pushed commit. */
+function addedReports(repo, localSha, remoteSha, remoteName) {
+  if (ZERO.test(localSha)) return [];
+  var names;
+  if (!ZERO.test(remoteSha) && hasCommit(repo, remoteSha)) {
+    names = nulList(gitText(repo, ['diff', '--name-only', '-z', '--diff-filter=A', remoteSha, localSha]));
+  } else {
+    var args = ['log', '--diff-filter=A', '--name-only', '-z', '--format=', localSha, '--not'];
+    args.push(remoteName && !/[:/]/.test(remoteName) ? '--remotes=' + remoteName : '--remotes');
+    names = nulList(gitText(repo, args));
+  }
+  var seen = {}, out = [];
+  names.forEach(function (n) {
+    if (!REPORT.test(n) || seen[n]) return;
+    seen[n] = true;
+    if (git(repo, ['cat-file', '-e', localSha + ':' + n], { encoding: 'utf8' }).status === 0) out.push(n);
+  });
+  return out.sort();
+}
+
+function blobSha256(repo, commit, p) {
+  var r = git(repo, ['cat-file', 'blob', commit + ':' + p]);
+  if (r.status !== 0) throw new Error('git cat-file blob ' + commit + ':' + p + ' exited ' + r.status);
+  return crypto.createHash('sha256').update(r.stdout).digest('hex');
+}
+
+/* { ok: true } or { ok: false, why }: the receipt for this slug covers these bytes. */
+function receiptVerdict(commonDir, slug, sha) {
+  var file = path.join(commonDir, 'hl-receipts', slug + '.json');
+  var text;
+  try { text = fs.readFileSync(file, 'utf8'); }
+  catch (e) { return { ok: false, file: file, why: 'no receipt at ' + file }; }
+  var rcpt;
+  try { rcpt = JSON.parse(text); }
+  catch (e) { return { ok: false, file: file, why: 'the receipt at ' + file + ' is not readable JSON (' + e.message + ')' }; }
+  if (rcpt.slug !== slug) return { ok: false, file: file, why: 'the receipt names slug ' + JSON.stringify(rcpt.slug) + ', not ' + slug };
+  if (rcpt.overall_exit !== 0) {
+    return { ok: false, file: file, why: 'the receipt records overall exit ' + rcpt.overall_exit + ' (' + (rcpt.overall_verdict || 'not PASS') + '), so the preview checks did not all pass' };
+  }
+  if (!rcpt.report_sha256) return { ok: false, file: file, why: 'the receipt carries no report_sha256' };
+  if (rcpt.report_sha256 !== sha) {
+    return { ok: false, file: file, why: 'the receipt covers sha256 ' + String(rcpt.report_sha256).slice(0, 12) +
+      '..., the blob being pushed is ' + sha.slice(0, 12) + '...: the report changed after its checks ran' };
+  }
+  return { ok: true, file: file };
+}
+
+/* Everything the hook decides, over a list of pushed refs. Returns { refuse: [lines], allowed: n }. */
+function evaluate(repo, commonDir, remoteName, refs) {
+  var refuse = [], checked = 0;
+  refs.forEach(function (ref) {
+    if (!/^refs\/heads\//.test(ref.remoteRef) && !/^refs\/heads\//.test(ref.localRef)) return;
+    addedReports(repo, ref.localSha, ref.remoteSha, remoteName).forEach(function (p) {
+      checked++;
+      var slug = REPORT.exec(p)[1];
+      var v = receiptVerdict(commonDir, slug, blobSha256(repo, ref.localSha, p));
+      if (!v.ok) refuse.push({ slug: slug, path: p, why: v.why, ref: ref.remoteRef });
+    });
+  });
+  return { refuse: refuse, checked: checked };
+}
+
+function parseRefs(text) {
+  return String(text).split('\n').filter(function (l) { return l.trim(); }).map(function (l) {
+    var f = l.trim().split(/\s+/);
+    return { localRef: f[0], localSha: f[1], remoteRef: f[2], remoteSha: f[3] };
+  });
+}
+
+module.exports = { addedReports: addedReports, receiptVerdict: receiptVerdict, evaluate: evaluate, parseRefs: parseRefs, blobSha256: blobSha256 };
+
+if (require.main === module) {
+  var remoteName = process.argv[2] || '';
+  var repo, common, refs;
+  try {
+    repo = gitText(process.cwd(), ['rev-parse', '--show-toplevel']).trim();
+    common = path.resolve(repo, gitText(repo, ['rev-parse', '--git-common-dir']).trim());
+    refs = parseRefs(fs.readFileSync(0, 'utf8'));
+  } catch (e) {
+    process.stderr.write('pre-push  NOT CHECKED  ' + e.message + '\n' +
+      '          REFUSED: whether this push adds a report could not be determined, and an unanswered question is not a pass here.\n');
+    process.exit(1);
+  }
+  var res;
+  try { res = evaluate(repo, common, remoteName, refs); }
+  catch (e) {
+    process.stderr.write('pre-push  NOT CHECKED  ' + e.message + '\n' +
+      '          REFUSED: the pushed range could not be read, so whether it adds a report is unknown.\n');
+    process.exit(1);
+  }
+  if (res.refuse.length) {
+    res.refuse.forEach(function (r) {
+      process.stderr.write('pre-push  REFUSED  this push adds ' + r.path + ' with no receipt for its bytes: ' + r.why + '\n' +
+        '          Run the preview checks, which leave the receipt:  bash tools/report-tooling/publish.sh preview ' + r.slug +
+        ' --out <run folder> [--vault-dir <vault report folder>]\n');
+    });
+    process.stderr.write('          ' + res.refuse.length + ' new report(s) lack a receipt. `git push --no-verify` is never part of a publish.\n');
+    process.exit(1);
+  }
+  process.stdout.write('pre-push  ' + (res.checked ? res.checked + ' new report(s) in this push, each with a receipt for its bytes' :
+    'no new report in this push (' + refs.length + ' ref(s) looked at); nothing to check') + '\n');
+  process.exit(0);
+}

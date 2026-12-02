@@ -75,6 +75,12 @@ var CHECKS = {
     cmd: 'check-actors.js',
     why: '_data/actors.yml, its generated index, an actor page or its Navigator layer, the catalog, a report or a detection page is staged'
   },
+  'catalog-kind': {
+    id: 'catalog-kind',
+    label: 'catalog kind',
+    cmd: 'check-catalog-kind.js',
+    why: '_data/catalog.yml is staged (T-0838, S8-16(4): it was in neither the hook nor CI)'
+  },
   tags: {
     id: 'tags',
     label: 'catalog tags',
@@ -111,6 +117,9 @@ var OWED_GLOSSARY =
    manifest stale, but a deleted report has no markdown left to read. */
 function plan(paths, opts) {
   opts = opts || {};
+  var added = {};
+  (opts.added || []).map(norm).forEach(function (p) { added[p] = true; });
+  var newReports = {};
   var list = (paths || []).map(norm).filter(Boolean);
   var present = opts.existing ? null : true;
   var existing = {};
@@ -174,6 +183,10 @@ function plan(paths, opts) {
        Theft" while four published entries still said "Credential Theft", with
        the gate never asked. */
     if (p === '_data/catalog.yml' || p === '_data/tags.yml') want.tags = true;
+    /* The catalog's `kind` field (T-0838, S8-16(4)): an entry whose report is a vulnerability research
+       report must carry kind: vuln-research and the reverse. The gate ran in neither this hook nor CI;
+       it costs one yaml read. A parked (commented) entry is not parsed, so it passes until go-live. */
+    if (p === '_data/catalog.yml') want['catalog-kind'] = true;
     /* The actor index derives from the hand-written record, the catalog (which
        says which reports are published), every report (its mentions and its
        ATT&CK table) and the detection pages (their mentions), and writes stub
@@ -237,6 +250,11 @@ function plan(paths, opts) {
     // Only the report body carries the machinery. A figure beside it does not.
     var m = /^reports\/[^/]+\/index\.md$/.exec(p);
     if (m && onDisk(p)) reports[p] = true;
+    /* A NEWLY ADDED report must declare its tabs (T-0838, S8-16(4)): check-report.js, which the hook runs
+       on every staged report, reads tabs without --require, so an untagged new report passed the hook and
+       failed only inside new-report-gates.sh. An edit to a published report is not routed here: a report
+       published before the tabbed layout declares none and would FAIL a gate it was never written for. */
+    if (m && added[p] && onDisk(p)) newReports[p] = true;
   });
 
   var checks = Object.keys(CHECKS)
@@ -244,7 +262,7 @@ function plan(paths, opts) {
     .map(function (k) { return CHECKS[k]; });
 
   return { checks: checks, reports: Object.keys(reports), owed: owed,
-           wantBundleSafety: wantBundleSafety };
+           wantBundleSafety: wantBundleSafety, newReports: Object.keys(newReports).sort() };
 }
 
 module.exports = { plan: plan, CHECKS: CHECKS };
