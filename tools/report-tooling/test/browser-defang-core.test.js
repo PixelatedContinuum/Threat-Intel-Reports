@@ -41,6 +41,17 @@ test('S1 gate-ledger (check-browser-wire.js): a zero denominator is NOT CHECKED,
   assert.deepStrictEqual([clean.verdict().verdict, clean.verdict().code], ['PASS', 0], 'control: only passes with a denominator is PASS');
 });
 
+test('S1 gate-ledger: a run that recorded no check at all is NOT CHECKED (exit 2), never PASS — the run-level zero rule (T-0842 R7-03)', () => {
+  /* The row-level rule above already says a check that examined none is NOT CHECKED; the run
+     that examined nothing must not read as a clean PASS at exit 0 either. check-browser-sweep.js
+     reaches this for real: `--only <typo>` matches none of its three ONLY guards, records no row,
+     and printed PASS at exit 0 over "of 0 checks". */
+  const L = LEDGER.makeLedger();
+  const v = L.verdict();
+  assert.deepStrictEqual([v.verdict, v.code, v.total, v.passes, v.fails, v.notChecked], ['NOT CHECKED', 2, 0, 0, 0, 0],
+    'the run-level mirror of the row-level zero rule the header documents');
+});
+
 /* ---- S6: which captures are exact by decision 5 ---- */
 test('S6 captureExempt: a share is never exempt (detection page included); a copy or download is exempt only from a rule block, or from the picker on a detection page', () => {
   // the review probe: a raw share title on a detection page was exempt and the identical title on a report page was judged

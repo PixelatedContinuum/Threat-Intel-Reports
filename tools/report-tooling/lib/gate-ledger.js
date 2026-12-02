@@ -9,7 +9,9 @@
                                      examined, and writing n=1 for every probe would fill the [n=] column with a constant and hide the true zero. It is PASS or FAIL only; a check that
                                      could not run is `skipped`, which keeps NOT CHECKED meaning "not exercised", never "examined nothing".
    skipped(name, why)                a check that could not run: NOT CHECKED.
-   verdict()                         FAIL (exit 1) if any check FAILed, else NOT CHECKED (exit 2) if any was NOT CHECKED, else PASS (exit 0). A FAIL outranks a NOT CHECKED. */
+   verdict()                         FAIL (exit 1) if any check FAILed, else NOT CHECKED (exit 2) if any was NOT CHECKED, else PASS (exit 0). A FAIL outranks a NOT CHECKED.
+                                     A run that recorded no check at all is NOT CHECKED too, never a PASS over "of 0 checks": nothing was examined (T-0842 R7-03; a typo'd
+                                     check-browser-sweep.js --only value reaches it, matching none of that gate's ONLY guards). */
 
 function makeLedger(log) {
   var checks = [];
@@ -36,6 +38,9 @@ function makeLedger(log) {
     log('         ' + why);
   }
   function verdict() {
+    // The run-level zero rule: a run with no recorded check examined nothing, so it is NOT
+    // CHECKED (the row-level rule above, held by the run as well).
+    if (!checks.length) return { verdict: 'NOT CHECKED', code: 2, fails: 0, notChecked: 0, passes: 0, total: 0 };
     var fails = checks.filter(function (c) { return c.verdict === 'FAIL'; }).length;
     var ncs = checks.filter(function (c) { return c.verdict === 'NOT CHECKED'; }).length;
     return { verdict: fails ? 'FAIL' : ncs ? 'NOT CHECKED' : 'PASS', code: fails ? 1 : ncs ? 2 : 0, fails: fails, notChecked: ncs, passes: checks.length - fails - ncs, total: checks.length };
