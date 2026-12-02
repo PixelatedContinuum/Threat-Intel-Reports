@@ -31,6 +31,20 @@ where no tactic resolves, so they correctly produce no strip.
   as producing a strip.
 - Any other technique table with no Tactic column at all. A strip that is entirely Unmapped is
   noise rather than honesty.
+- A tactic-SUMMARY table: a Tactic header whose cells declare zero technique IDs anywhere.
+  The one corpus instance is PULSAR-RAT's "ATT&CK Tactic Coverage Analysis"
+  (`Tactic | Techniques Observed | Coverage Level | Business Impact`), whose middle column
+  holds counts (3, 4, 3, 4), never IDs. A `check-report.js` scoping decision rather than a
+  strip-parser one, recorded here because this is the file's home for decided
+  not-a-mapping-table cases. Formerly the OPEN item in Known limits, "left failing on
+  purpose rather than relaxed unilaterally"; decided in commit 5609622 ("report tooling:
+  skip tactic-summary tables that declare no technique IDs"), which skips such a table
+  outright, exactly as a non-candidate: not counted in `tables`, unable to fail rule 1.
+  Safe because formatting can never hide an ID from the raw cell scan — emphasis markers
+  are non-word characters, so `\bT1204\b` still matches inside `**T1204.002**` — so a table
+  with genuinely zero declared IDs cannot be concealing techniques the parser lost.
+  Measured 2026-12-01: `node check-report.js reports/PULSAR-RAT/index.md` PASSes —
+  1 table in scope, 47 techniques, 0 unmapped — with the summary table still in the report.
 
 ## How the publish gate scopes all of this
 
@@ -58,15 +72,6 @@ always parsed correctly and only the markdown path lost the table. Cell-level in
 - `rowspan="0"` (span to end of section) is treated as `1`. Not present in the corpus.
 - `confidenceColumnIndex` reads the header row's own cells, so a header using `rowspan` would
   desynchronise it from grid columns. No corpus table does this today.
-- **OPEN, one corpus false positive.** A tactic-SUMMARY table has a Tactic column but no
-  technique IDs at all, so it is pulled in as a candidate and then fails for yielding no
-  techniques. The only instance is PULSAR-RAT's "ATT&CK Tactic Coverage Analysis"
-  (`Tactic | Techniques Observed | Coverage Level | Business Impact`), where the middle column
-  holds counts (3, 4, 3, 4) rather than IDs. That report is correct as written and its real
-  mapping table parses all 47 techniques with nothing missing. Distinguishing it from a genuine
-  total failure needs a decision, not an improvised rule: the discriminator would be that the
-  table declares zero technique IDs, so nothing can have been lost. Left failing on purpose
-  rather than relaxed unilaterally.
 - The local markdown path and the live path can legitimately disagree when a report's raw HTML
   is malformed. `reports/quasar-xworm-powershell/index.md` line 189 opens its table with curly
   quotes, `<table class=”professional-table”>`. jsdom recovers the table, so the local path reads
