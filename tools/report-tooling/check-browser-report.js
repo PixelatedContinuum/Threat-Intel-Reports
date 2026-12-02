@@ -2938,21 +2938,25 @@ async function attackStripRows(page, url, html) {
     if (v.notChecked) check('NOT CHECKED: ' + label, false, v.detail);
     else check(label, v.ok, v.detail);
   }
-  /* The control: the same page with attack-coverage.js removed. The row above must FAIL on it, or the row cannot see a missing strip. */
+  /* The control: the same page with attack-coverage.js removed. The row above must FAIL on it, or the row cannot see a missing strip.
+     T-0842 R6-03: a page without the tag records its own NOT CHECKED and the controls BELOW still run -- the moment the tag disappears
+     from the layout is exactly the moment they are worth the most, and each already guards its own "cannot build" case. */
   var cname = 'control: the strip row FAILS on a copy of the page without attack-coverage.js';
   var ctl = attackStripControlHtml(html);
-  if (!ctl) { check('NOT CHECKED: ' + cname, false, 'the fetched page has no attack-coverage.js script tag to remove, so there is no strip to take away'); return; }
-  var cpath = new URL(url).pathname + '__no-attack-strip/';
-  var csrv = await SERVER.start({ [cpath]: ctl }, { root: ROOT, base: BASE });
-  try {
-    await setViewport(page, 1280, 900);
-    if (!(await gotoAndWait(page, csrv.origin + cpath + '#tab-' + stripTab))) { check('NOT CHECKED: ' + cname, false, 'the tab controller never built on the control copy'); return; }
-    await CDP.sleep(250);
-    var cv = attackStripVerdict(JSON.parse(await page.evaluate(ATTACK_STRIP_EXPR)));
-    if (cv.notChecked) check('NOT CHECKED: ' + cname, false, cv.detail);
-    else check(cname, !cv.ok && /has no coverage strip|has no Navigator layer button/.test(cv.why.join(' ')), 'the row said: ' + (cv.ok ? 'PASS (it cannot see a missing strip)' : cv.why.join('; ')));
-  } finally {
-    csrv.close();
+  if (!ctl) { check('NOT CHECKED: ' + cname, false, 'the fetched page has no attack-coverage.js script tag to remove, so there is no strip to take away'); }
+  else {
+    var cpath = new URL(url).pathname + '__no-attack-strip/';
+    var csrv = await SERVER.start({ [cpath]: ctl }, { root: ROOT, base: BASE });
+    try {
+      await setViewport(page, 1280, 900);
+      if (!(await gotoAndWait(page, csrv.origin + cpath + '#tab-' + stripTab))) { check('NOT CHECKED: ' + cname, false, 'the tab controller never built on the control copy'); return; }
+      await CDP.sleep(250);
+      var cv = attackStripVerdict(JSON.parse(await page.evaluate(ATTACK_STRIP_EXPR)));
+      if (cv.notChecked) check('NOT CHECKED: ' + cname, false, cv.detail);
+      else check(cname, !cv.ok && /has no coverage strip|has no Navigator layer button/.test(cv.why.join(' ')), 'the row said: ' + (cv.ok ? 'PASS (it cannot see a missing strip)' : cv.why.join('; ')));
+    } finally {
+      csrv.close();
+    }
   }
   /* The partial-loss control (review F3): the strip of the LAST mapping table is not drawn and every other strip is. With two or more
      mapping tables this is a partial loss, the case a row that measured only the first strip could not see; with one it is the same
@@ -6443,6 +6447,7 @@ if (require.main === module) {
     consoleErrorRowVerdict: consoleErrorRowVerdict,
     attackStripVerdict: attackStripVerdict,
     attackStripControlHtml: attackStripControlHtml,
+    attackStripRows: attackStripRows,
     ATTACK_STRIP_EXPR: ATTACK_STRIP_EXPR,
     BOX_CONTROLS: BOX_CONTROLS,
     boxFitRows: boxFitRows,
