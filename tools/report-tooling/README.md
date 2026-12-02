@@ -168,8 +168,14 @@ to `_data/tags.yml` deliberately rather than pushed into a near-miss of an exist
 `node generate-ioc-tables.js` writes `_data/ioc_tables.yml` and one stub page per PUBLISHED
 feed under `ioc-feeds/<slug>/`, and REMOVES a stub whose feed is no longer published.
 `node check-ioc-tables.js` gates both by regenerate-and-diff. Only published feeds get a
-page: the three embargoed campaigns keep their raw JSON, which is live-but-unlisted by
-design, and gain no rendered surface.
+page: a parked campaign (a commented-out catalog block, today the one
+`opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116` unlisted
+preview, T-0646) keeps its raw JSON, which is live-but-unlisted by design, and gains no
+rendered surface. Parked feeds are counted by the commented `ioc_url:` entries carrying a
+real feed path (`rg -n '^\s*#\s*ioc_url: /ioc-feeds/' _data/catalog.yml`; the file's header
+comments mention `ioc_url` too and are not entries). An `embargo: true` campaign is a
+different state, not a parked one: its feed and its STIX bundle may not sit in the repo at
+all (`check-embargo-artifacts.js`).
 
 It also enforces design v4 check 5, "IOC tables lose nothing": the regenerated table is
 compared row by row with the previously published one (`--against <file>`, or `git show
