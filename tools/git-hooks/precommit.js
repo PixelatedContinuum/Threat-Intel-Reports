@@ -328,6 +328,13 @@ function checkReports(files) {
     say('  ' + r.status.padEnd(12) + r.label);
     if (r.status !== 'PASS' && r.text) {
       r.text.split('\n').forEach(function (l) { say('           ' + l.trim()); });
+    } else if (r.status === 'PASS' && r.text && /^\s*(WARN|note|allowlist)\b/m.test(r.text)) {
+      /* A PASS that carries a warning-by-design must not have it swallowed at its only
+         automatic commit-time caller: check-ioc-feeds-attack.js WARNs about revoked ATT&CK
+         IDs and still exits 0, check-ioc-feeds.js prints its allowlist count on every run,
+         check-tags.js WARNs about unknown vocabulary inside an exit-0 PASS. Any such line in
+         a PASS result prints the whole captured text, so the caveat travels with the PASS. */
+      r.text.split('\n').forEach(function (l) { say('           ' + l.trim()); });
     }
   });
 
