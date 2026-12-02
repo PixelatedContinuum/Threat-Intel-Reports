@@ -100,8 +100,8 @@
     "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design (tier sequence 1123222222222222)."
   },
   "shadow-xworm-opendirectory": {
-    "section": "5. Technical Analysis: Shadow RAT v2.6.4.0",
-    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design (tier sequence 1111233222222222)."
+    "section": "5. Technical Analysis: Shadow RAT v2[.]6[.]4[.]0",
+    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design (tier sequence 1111233222222222). The heading was defanged after the review; the section pin updated to the defanged text (T-0842 R3-01)."
   },
   "sliver-open-directory": {
     "section": "3. Kill Chain Analysis",
