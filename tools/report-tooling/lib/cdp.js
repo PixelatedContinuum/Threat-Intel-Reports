@@ -328,10 +328,12 @@ function startRunBudget() {
   var left = remainingBudgetMs();
   budget.since = Date.now();
   budget.timer = setTimeout(function () {
+    /* T-0842 R7-10: killAll() FIRST, verdict last. killAll's cleanup can print (a profile that cannot be verified
+       empty says so on stderr), and a caller reading the run's tail keeps only the last line: the verdict must be it. */
+    killAll();
     console.log('NOT CHECKED  the browser run did not finish within ' +
       Math.round(envMs('HL_CDP_RUN_TIMEOUT_MS', DEFAULT_RUN_TIMEOUT_MS) / 1000) +
       's (HL_CDP_RUN_TIMEOUT_MS); the browser was killed, so no row it had measured is a verdict');
-    killAll();
     process.exit(2);
   }, Math.max(left, 1));
   budget.timer.unref();

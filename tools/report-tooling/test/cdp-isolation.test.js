@@ -311,6 +311,28 @@ test('a run that hangs past the run budget prints NOT CHECKED, exits 2 and leave
   await assertBrowserGone(info);
 });
 
+/* T-0842 R7-10: the run-budget timer printed its NOT CHECKED verdict BEFORE killAll(), whose cleanup (a profile that
+   cannot be verified empty) prints to stderr after it — so under 2>&1 the verdict was not the last line, against the
+   gate-honesty contract. A holder process whose command line names the profile WITHOUT the pkill backstop's own longer
+   pattern keeps the profile deliberately in place, so the cleanup must complain; the complaint must come first. */
+test('the run-budget verdict is the last line: cleanup that must complain prints before it (T-0842 R7-10)', async function () {
+  var r = startRunner('hang', { HL_CDP_RUN_TIMEOUT_MS: '1500' });
+  var info = await r.info();
+  var holder = childProcess.spawn(process.execPath,
+    ['-e', 'setTimeout(function(){},30000)', '--', '--hl-hold', info.profileDir], { stdio: 'ignore' });
+  try {
+    assert.ok(pidAlive(holder.pid), 'the holder is up before the budget fires');
+    var ex = await r.exited;
+    assert.strictEqual(ex.code, 2);
+    var lines = r.output().split('\n').filter(function (l) { return l.trim(); });
+    assert.match(lines[lines.length - 1], /^NOT CHECKED {2}the browser run did not finish/, 'the verdict must be the last line: ' + r.output());
+    assert.ok(lines.some(function (l) { return /hl-cdp: a process still matches/.test(l); }), 'the cleanup complaint was expected to print: ' + r.output());
+  } finally {
+    holder.kill('SIGKILL');
+    childProcess.spawnSync('rm', ['-rf', info.profileDir]);
+  }
+});
+
 test('a run that closes normally leaves no watchdog behind', async function () {
   var r = startRunner('close');
   var info = await r.info();
