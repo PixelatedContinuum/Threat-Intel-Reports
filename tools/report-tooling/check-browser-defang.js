@@ -158,7 +158,8 @@ var SERIALISE_SRC = '(' + CORE.SERIALISE_FN.toString() + ')';
 function sleep(ms) { return CDP.sleep(ms); }
 
 (async function main() {
-  var data = SITE.loadAllowData(allowData);
+  /* T-0842 R7-14: the allow data is loaded once, by makeScanner below (lib/defang-site.js:331-334); the duplicate
+     load and its unused value were removed. */
   var scanner = SITE.makeScanner(allowData);
   var srv, page;
   try { srv = await SERVER.startDir(siteDir); } catch (e) { notChecked('could not serve ' + siteDir + ': ' + e.message); }
@@ -344,7 +345,8 @@ function sleep(ms) { return CDP.sleep(ms); }
     }
     if ((pi + 1) % 10 === 0) console.log('   ... ' + (pi + 1) + ' of ' + sel.pages.length + ' pages, ' + T.findings.length + ' findings, ' + Math.round((Date.now() - started) / 1000) + ' s');
   }
-  var net = page.networkFailures ? page.networkFailures().length : 0;
+  /* T-0842 R7-14: the network-failure count was computed and never read; the page object still collects it
+     (lib/cdp.js networkFailures) for any caller that wants the blocked-request detail. */
   page.close(); srv.close();
 
   var st = scanner.stats;
