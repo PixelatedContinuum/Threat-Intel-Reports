@@ -50,6 +50,14 @@ console.log('   dead #anchors           ' + c.deadAnchors + ' of ' + c.fragments
   (anchors === 'warn' ? '  (warn only)' : ''));
 console.log('   not judged              ' + c.external + ' external, ' + c.excluded +
   ' /pagefind (no bundle in this build), ' + c.fragmentsSkipped + ' fragment link(s) to a non-HTML target');
+if (c.refreshStubs) {
+  console.log('   refresh stubs           ' + c.refreshStubs +
+    ' meta-refresh stub page(s); their links are still judged, but a reader is redirected before the page paints');
+  (r.refreshStubPages || []).slice(0, 20).forEach(function (p) { console.log('   note stub  ' + p); });
+  if (r.refreshStubPages && r.refreshStubPages.length > 20) {
+    console.log('   ... ' + (r.refreshStubPages.length - 20) + ' more stub page(s) (use --all)');
+  }
+}
 
 function list(label, rows, fmt) {
   if (!rows.length) return;

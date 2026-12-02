@@ -90,6 +90,23 @@ test('a site whose pages hold no internal link is NOT CHECKED, not PASS', () => 
   } finally { fs.rmSync(d, { recursive: true, force: true }); }
 });
 
+test('planted: a meta-refresh stub page is reported by name, and its links are still judged (R3-08)', () => {
+  /* The stubs Set was collected and never read. A stub page is now reported so
+     the human sees why a page that never paints failed; its links stay judged,
+     because a redirect stub's one link IS the redirect, and skipping it would
+     silently stop checking redirect targets. */
+  const d = site(Object.assign({}, GOOD, {
+    'redirects/x/index.html': page('<meta http-equiv="refresh" content="0; url=/reports/a/"><a href="/nope/">dead</a>')
+  }));
+  try {
+    const r = gate(d);
+    assert.strictEqual(r.status, 1, r.stdout);
+    assert.match(r.stdout, /dead links\s+1 of/, 'the dead link on the stub still fails');
+    assert.match(r.stdout, /refresh stubs\s+1 meta-refresh stub page/);
+    assert.match(r.stdout, /note stub  redirects\/x\/index\.html/);
+  } finally { fs.rmSync(d, { recursive: true, force: true }); }
+});
+
 test('the resolver follows the host: /x.json/ is a 404, /x.json serves, /x serves x.html', () => {
   const files = { 'x.json': 1, 'about.html': 1, 'r/index.html': 1 };
   const fsx = { isFile: (r) => !!files[r], isDir: (r) => r === 'r' };

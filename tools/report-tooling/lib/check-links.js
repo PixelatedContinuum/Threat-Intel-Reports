@@ -275,11 +275,15 @@ function check(siteDir, opts) {
     pages: pages.length, internal: internal, external: external, excluded: excluded,
     dead: dead.length, trailing: trailing.length, fragments: fragments,
     fragmentsSkipped: fragmentsSkipped, deadAnchors: deadAnchors.length,
-    controlRows: ctl.rows
+    refreshStubs: stubs.size, controlRows: ctl.rows
   };
   var failing = dead.length > 0 || trailing.length > 0 || (anchorMode === 'fail' && deadAnchors.length > 0);
+  /* The meta-refresh stub pages are reported, not skipped: a redirect stub's one
+     link IS the redirect, so its links stay judged (T-0842 R3-08). The Set below
+     was collected since this gate was written and never read. */
   return verdict(failing ? 'FAIL' : 'PASS', null, {
-    counts: counts, dead: dead, trailing: trailing, deadAnchors: deadAnchors, anchorMode: anchorMode
+    counts: counts, dead: dead, trailing: trailing, deadAnchors: deadAnchors, anchorMode: anchorMode,
+    refreshStubPages: Array.from(stubs)
   });
 }
 
