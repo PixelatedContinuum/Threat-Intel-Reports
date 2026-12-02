@@ -217,7 +217,7 @@ jobs:
 
       # Decision 5 of the site restyle (T-0500.1.7.4, Joseph 2026-11-02): no rendered page shows a raw network indicator or links to actor
       # infrastructure. The gate reads the built _site (check-defang.js --site), report pages included (their title, citation, BibTeX and Continue Reading
-      # cards come from the layout; a report's own text is also gated at its source above).
+      # cards come from the layout; a report's own text is gated at its source by the check-defang.js loop in the Source-side gates step: the render defangs first, so this rendered gate cannot back it up).
       # --records adds the text the search index holds for the Wire rows (T-0548): /pagefind/ is excluded from the page scan, so the records the index step wrote are the gated input.
       # Exit 0 PASS, 1 FAIL (a page the build just produced carries a raw or clickable indicator: fail the job), 2 NOT CHECKED (warn, as the other gates do).
       - name: Gate the rendered pages for raw indicators
@@ -507,6 +507,20 @@ jobs:
             if [ $rc -eq 1 ]; then echo "::error::check-report FAILED for $r"; cat /tmp/cr.txt; fail=1;
             elif [ $rc -ne 0 ]; then echo "::warning::check-report NOT CHECKED (exit $rc) for $r"; cat /tmp/cr.txt; fi
           done
+          echo "::endgroup::"
+          # The source defang lint on every report folder (T-0901, T-0842 R2-01): the markdown a reader will see, index and sub-pages.
+          # The rendered-page gate cannot back this up for a report's own text: the render defangs first.
+          echo "::group::check-defang.js (every report folder, source)"
+          nd=0; np=0; nf=0; nu=0
+          for d in ../../reports/*/; do
+            nd=$((nd+1))
+            rc=0
+            node check-defang.js "$d" > /tmp/cd.txt 2>&1 || rc=$?
+            if [ $rc -eq 0 ]; then np=$((np+1))
+            elif [ $rc -eq 1 ]; then echo "::error::check-defang FAILED for $d"; cat /tmp/cd.txt; fail=1; nf=$((nf+1))
+            else echo "::warning::check-defang NOT CHECKED (exit $rc) for $d"; cat /tmp/cd.txt; nu=$((nu+1)); fi
+          done
+          echo "check-defang source: $nd folders, $np PASS, $nf FAIL, $nu NOT CHECKED"
           echo "::endgroup::"
           exit $fail
       - name: Validate the MISP feed with PyMISP
