@@ -198,13 +198,21 @@ async function runLive() {
        exists only while the real theme sheet is in the cascade, so the baseline
        is proved first and reported NOT CHECKED rather than passed if it is not. */
     var bodyFs = parseFloat(await page.evaluate('getComputedStyle(document.body).fontSize'));
-    var chipFs = await page.evaluate(
-      'getComputedStyle(document.querySelector(".hl-chip-btn")).fontSize');
-    if (bodyFs < 19) {
+    /* T-0842 (card R8-07): the chip is the comparison's baseline, so probe for it before
+       reading its computed style: a page with no topic chip (a redesign, or a corpus with
+       no labels) is a page fact the run names as NOT CHECKED (the decision lives in
+       lib/wire-live.js, the T-0632 pattern), never an evaluate throw into "FAIL gate
+       crashed". */
+    var chipPresent = await page.evaluate('!!document.querySelector(".hl-chip-btn")');
+    if (!chipPresent) {
+      WIRE_LIVE.chipAbsent(L);
+    } else if (bodyFs < 19) {
       L.skipped('the date control is sized in em like its neighbours, not rem',
         'the rem trap needs the real theme cascade: body computed at ' + bodyFs + 'px, expected ' +
         '~20px, and em and rem coincide here, so this check could not tell them apart');
     } else {
+      var chipFs = await page.evaluate(
+        'getComputedStyle(document.querySelector(".hl-chip-btn")).fontSize');
       livePlain('the date control is sized in em like its neighbours, not rem',
         di.fontSize === chipFs,
         'date input ' + di.fontSize + ' vs topic chip ' + chipFs + ' on a ' + bodyFs +

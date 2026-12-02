@@ -37,4 +37,16 @@ function finish(ledger, log) {
   return V.code;
 }
 
-module.exports = { quietDay: quietDay, finish: finish };
+/* T-0842 (card R8-07): a live page with no topic chip (.hl-chip-btn) - a redesign, or a
+   corpus with no labels. The em/rem comparison reads the chip's computed fontSize as
+   its baseline; with no chip the probe threw and the run's top-level handler ended it
+   as "FAIL gate crashed" with no check name. A missing page element is a page fact,
+   not an instrument failure (T-0678) and not a gate crash: the comparison could not
+   run, which is NOT CHECKED with the fact named, the contract's third state. Held here
+   so `npm test` proves the decision without a browser (the T-0632 pattern). */
+function chipAbsent(ledger) {
+  ledger.skipped('the date control is sized in em like its neighbours, not rem',
+    'no topic chip (.hl-chip-btn) on the page, so the em/rem comparison could not run');
+}
+
+module.exports = { quietDay: quietDay, finish: finish, chipAbsent: chipAbsent };

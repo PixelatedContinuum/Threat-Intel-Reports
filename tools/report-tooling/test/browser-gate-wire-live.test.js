@@ -92,3 +92,46 @@ test('T-0632 plain(): a LIVE property check has no denominator and is never NOT 
   assert.ok(h.lines.some(function (l) { return /\[no denominator\]/.test(l); }),
     'the log says the check carries no count, so a reader is not told it covered items it did not');
 });
+
+/* T-0842 (card R8-07): the LIVE chip probe's absence decision, held in lib/wire-live.js
+   (the T-0632 pattern) so `npm test` can prove it without a browser. The probe was
+   `getComputedStyle(document.querySelector(".hl-chip-btn")).fontSize` with no guard:
+   a live page that renders no topic chip (a redesign, or a corpus with no labels) threw,
+   and the run's top-level handler ended it as "FAIL gate crashed" - verdict class FAIL
+   with no check name - where a missing page element is a fact the run must name as NOT
+   CHECKED, the contract's third state, exactly as the T-0678 note separates an
+   instrument failure from a page fact. */
+test('T-0842 a live page with no topic chip names the check NOT CHECKED, never "gate crashed"', function () {
+  var h = harness();
+  ordinaryChecks(h, false);
+  assert.equal(h.L.verdict().code, 0, 'control: the ordinary checks alone are a PASS, so the next line is what changes the verdict');
+
+  LIVE.chipAbsent(h.L);
+
+  var V = h.L.verdict();
+  assert.equal(V.notChecked, 1, 'the chip comparison could not run and says so');
+  assert.equal(V.fails, 0, 'nothing about the page failed');
+  assert.deepEqual([V.verdict, V.code], ['NOT CHECKED', 2]);
+
+  var code = h.finish();
+  assert.equal(code, 2);
+  assert.ok(h.lines.some(function (l) { return /NOT CHECKED {2}the date control is sized in em like its neighbours, not rem/.test(l); }),
+    'the check is named as NOT CHECKED in the run log: ' + h.lines.join('\n'));
+  assert.ok(h.lines.some(function (l) { return /no topic chip \(\.hl-chip-btn\) on the page/.test(l); }),
+    'the reason is printed, not just the state');
+  assert.match(h.lines.join('\n'), /^NOT CHECKED {2}\/wire\/ in a real browser/m,
+    'the summary line leads with NOT CHECKED');
+  assert.doesNotMatch(h.lines.join('\n'), /gate crashed/, 'the old crash line is gone from this path');
+});
+
+test('T-0842 control: the gate hands chip absence to lib/wire-live.js and keeps the same check name when the chip is present', function () {
+  var fs = require('node:fs');
+  var path = require('node:path');
+  var gate = fs.readFileSync(path.join(__dirname, '..', 'check-browser-wire.js'), 'utf8');
+  assert.ok(gate.indexOf('!!document.querySelector(".hl-chip-btn")') > -1,
+    'the LIVE branch probes for the chip before reading its computed style');
+  assert.ok(gate.indexOf('WIRE_LIVE.chipAbsent(L)') > -1,
+    'and hands the absent case to the held decision rather than letting the evaluate throw');
+  assert.ok(gate.indexOf("livePlain('the date control is sized in em like its neighbours, not rem'") > -1,
+    'the present case still runs the comparison under the exact name chipAbsent reports');
+});
