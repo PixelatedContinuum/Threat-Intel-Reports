@@ -1305,6 +1305,35 @@ function targetRowVerdict(rows, docTotal, tabs) {
   return { notChecked: measured === 0, ok: measured > 0 && failed.length === 0 && uncovered === 0, detail: detail };
 }
 
+/* The two aggregate chrome-floor rows over every tab and viewport: the 44 px
+   control floor and the 13 px text floor. PURE for the same reason as
+   targetRowVerdict, and for the defect it fixed (T-0842 R6-01): the 44 px row
+   used to PASS on a zero denominator (targetSmall === 0 with targetStates
+   unmeasured, printed as "0 control measurements across 0 tab/viewport
+   states") while the sibling text row recorded NOT CHECKED for the same
+   case. A row that measured nothing says so, on both floors. The target guard
+   also covers states read with no control found in any of them (total 0),
+   mirroring the text row's `textTotal + textPseudo === 0`. */
+function chromeTargetFloorVerdict(states, total, small) {
+  if (!states || !total) {
+    return { notChecked: true, ok: false,
+      detail: '0 control measurements: no chrome control was found in any tab at any viewport, so this row measured nothing' };
+  }
+  return { notChecked: false, ok: small === 0,
+    detail: total + ' control measurements across ' + states +
+      ' tab/viewport states with dashboard folds open, ' + small + ' under 44' };
+}
+function chromeTextFloorVerdict(states, total, pseudo, smallList) {
+  if (!states || total + pseudo === 0) {
+    return { notChecked: true, ok: false,
+      detail: '0 text nodes or generated labels were measured, so this row measured nothing' };
+  }
+  return { notChecked: false, ok: smallList.length === 0,
+    detail: total + ' chrome text nodes and ' + pseudo + ' generated labels measured across ' + states +
+      ' tab/viewport states with dashboard folds open, ' + smallList.length + ' under 13 px' +
+      (smallList.length ? ': ' + smallList.slice(0, 8).join(' | ') : '') };
+}
+
 /* v6: the selected tab is distinguishable and every tab has its own accent dot, at desktop width where the tab strip shows. */
 /* T-0500.1.10: a report with one tab built a Previous/Next footer with no card in it, an empty <nav aria-label="Read report in order">
    landmark that a screen reader announces and nothing in it. The row reads every navigation landmark in the report page, shown or not
@@ -5532,19 +5561,17 @@ async function tabbedChecks(page, opts) {
       ? ': ' + overflowBad.length + ' of ' + states.length + ' states escape: ' +
         overflowBad.join(' | ')
       : ''));
-  check('every chrome target is at least 44 by 44 px',
-    targetSmall === 0,
-    targetTotal + ' control measurements across ' + targetStates +
-    ' tab/viewport states with dashboard folds open, ' + targetSmall + ' under 44');
-  if (!textStates || textTotal + textPseudo === 0) {
-    check('NOT CHECKED: no chrome text is under 13 px on any tab at any viewport', false,
-      '0 text nodes or generated labels were measured, so this row measured nothing');
+  var targetFloor = chromeTargetFloorVerdict(targetStates, targetTotal, targetSmall);
+  if (targetFloor.notChecked) {
+    check('NOT CHECKED: every chrome target is at least 44 by 44 px', false, targetFloor.detail);
   } else {
-    check('no chrome text is under 13 px on any tab at any viewport',
-      textSmallList.length === 0,
-      textTotal + ' chrome text nodes and ' + textPseudo + ' generated labels measured across ' + textStates +
-      ' tab/viewport states with dashboard folds open, ' + textSmallList.length + ' under 13 px' +
-      (textSmallList.length ? ': ' + textSmallList.slice(0, 8).join(' | ') : ''));
+    check('every chrome target is at least 44 by 44 px', targetFloor.ok, targetFloor.detail);
+  }
+  var textFloor = chromeTextFloorVerdict(textStates, textTotal, textPseudo, textSmallList);
+  if (textFloor.notChecked) {
+    check('NOT CHECKED: no chrome text is under 13 px on any tab at any viewport', false, textFloor.detail);
+  } else {
+    check('no chrome text is under 13 px on any tab at any viewport', textFloor.ok, textFloor.detail);
   }
   await tabLookRows(page, url);
   await landmarkRows(page, url);
@@ -6385,6 +6412,8 @@ if (require.main === module) {
     tabTargetExpr: tabTargetExpr,
     tabReachVerdict: tabReachVerdict,
     targetRowVerdict: targetRowVerdict,
+    chromeTargetFloorVerdict: chromeTargetFloorVerdict,
+    chromeTextFloorVerdict: chromeTextFloorVerdict,
     attackStripVerdict: attackStripVerdict,
     attackStripControlHtml: attackStripControlHtml,
     ATTACK_STRIP_EXPR: ATTACK_STRIP_EXPR,
