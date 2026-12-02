@@ -5,12 +5,14 @@ last_updated: '2026-12-02'
 revisions:
   - date: '2026-12-02'
     note: "I reworded the basis for the same-label domain being distinct from the vendor's domain: the registration-date gap and the separate Cloudflare name-server pairs carry it, and registrar, privacy service and mail setup are not counted."
+  - date: '2026-12-02'
+    note: "After an adversarial review of the published text I narrowed nineteen statements to what the evidence shows: Sliver builds were staged, not shown running; the directory read showed no privileged membership, but delegated rights were not checked; first-served times order deliveries, not the operator's work; the 28 November build was listed, not shown built; the Detection-tier rules' false-positive rate is not measured; the poisoning row is INFERRED; and several counts, credits and wordings were corrected."
 layout: post
 permalink: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
 thumbnail: /assets/images/cards/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116.png
 hide: true
 category: "Active Directory Intrusion"
-description: "An operator ran Sliver and Metasploit sessions on four servers of a Pakistani university, read its whole directory through one valid account, held 328,942 rows of the university's records and staged a public VMware ESXi exploit with scanners aimed at the university's own range."
+description: "An operator ran Metasploit sessions on four servers of a Pakistani university and staged Sliver implants, read its whole directory through one valid account, held 328,942 rows from tables that appear to be the university's and staged a public VMware ESXi exploit with scanners aimed at the university's own range."
 detection_page: /hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/
 ioc_feed: /ioc-feeds/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
 detection_sections:
@@ -22,7 +24,7 @@ detection_sections:
     anchor: "#suricata-signatures"
 ioc_highlights:
   - value: "169[.]58[.]165[.]63"
-    note: "Operator server on Contabo: Sliver C2 on 31337 and 8000, Meterpreter callbacks, open-directory toolkit"
+    note: "Operator server on AS51167 (Contabo, per VirusTotal): Sliver C2 on 31337 and 8000, Meterpreter callbacks, open-directory toolkit"
   - value: "cytomate[.]xyz"
     note: "Front domain registered 2026-09-12; its Cloudflare Origin Certificate sits on the operator server"
   - value: "59eb3f044d9d2811c2664e9cd86bc7d1d39042978125bf043394647c7d343539"
@@ -63,13 +65,13 @@ stix_bundle: /stix/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-univers
 {: .hl-tier-1}
 {: .hl-tab-overview}
 
-An operator I cannot name worked inside a Pakistani university's Windows estate in early November 2026, and the way they did so is the lesson. They ran commands on four of the university's servers through Metasploit sessions (Metasploit is an attack framework security testers also use), captured a local administrator's network logon responses as they crossed the wire, saved registry hives, read the university's entire Active Directory through one valid account, and then staged their next move against the virtualisation layer: a public exploit for VMware ESXi and scanners set to the university's own address range. What lets a defender find this operator is the shape of the work, and a server identity that the builds and stagers point back to: one certificate authority (the signing root that vouches for a server's identity) inside their Sliver implants (Sliver is an open-source command-and-control framework), a front domain (a public-facing name that stands in front of the real server) that borrows a security vendor's name, and a single address. I found no prior public reporting on this host, front or campaign in the search forms I could verify.
+An operator I cannot name worked inside a Pakistani university's Windows estate in early November 2026, and the way they did so is the lesson. They ran commands on four of the university's servers through Metasploit sessions (Metasploit is an attack framework security testers also use), captured a local administrator's network logon responses as they crossed the wire, saved registry hives, read the university's entire Active Directory through one valid account, and then staged their next move against the virtualisation layer: a public exploit for VMware ESXi and scanners set to the university's own address range. What lets a defender find this operator is the shape of the work, and a server identity that the builds and stagers point back to: one certificate authority (the signing root that vouches for a server's identity) inside their Sliver implants (Sliver is an open-source command-and-control framework), a front domain (a public-facing name that stands in front of the real server) that uses a security vendor's name, and a single address. I found no prior public reporting on this host, front or campaign in the search forms I could verify.
 
-- This was a prepared intrusion. Three of the eight Sliver implants carry names the operator chose for the hosts they were meant for, the scanners shipped already pointed at the university's range, and the tools were staged in order over three days. My read is that the operator arrived ready to do a specific job and was doing it.
+- This was a prepared intrusion. Three of the eight Sliver implants carry names the operator chose for the hosts they were meant for, the scanners shipped already pointed at the university's range, and the tools were first served in order over three days (first-served times bound when a file existed, not when the operator placed it). My read is that the operator arrived ready to do a specific job and was doing it.
 - The operator worked from inside the perimeter. Tools were requested from the operator's server by an address registered to the university's own research network, and one implant was built to call a parent inside the university rather than the internet. Most monitoring watches the edge for outside threats, and this operator was positioned not to look like one.
-- The university's records were in the operator's hands. The server held 328,942 rows from five university tables (rows, not people), covering admissions, alumni, degrees and staff records. When and by what route those rows reached the server is not shown.
+- The university's records were in the operator's hands. The server held 328,942 rows from five tables that appear to be the university's (rows, not people; no match to its source tables was made), covering admissions, alumni, degrees and staff records. When and by what route those rows reached the server is not shown.
 - The virtualisation layer looks like the next target. The operator staged a public exploit for an ESXi flaw from 2021, with scanners aimed at the university's range, but nothing I hold shows it fired at any host. My own read, set out with what leaves it open in Section 14, is that this has the shape of the extortion operations hitting universities this year.
-- The operator's side was still running when the server was collected on 16 November 2026: new listeners opened, new files were served the day before, and a poller kept writing its log. At the latest observation, on 28 November, the server was serving a new Sliver build that calls the same address, so the operator was still building implants twelve days later.
+- The operator's side was still running when the server was collected on 16 November 2026: new listeners opened, new files were served the day before, and a poller kept writing its log. At the latest observation, on 28 November, the server listed another Sliver build, which public sandbox runs record contacting the same address, so the server was still in use twelve days later; when that build was made is NOT CHECKED.
 - The first move for any organisation is to look inside the network: for internal hosts that reached the operator's server, for one ordinary account reading the whole directory, and for hypervisors whose SLP service is reachable from the internal network.
 
 From here I grade how far the operator got on each part of the university's estate, walk the attack chain, take the toolkit apart, and give the indicators and 23 detection rules a defender can use now. No named actor is tied to this operator, and I hold no victim-side telemetry, so everything here comes from the operator's own files and server.
@@ -82,9 +84,9 @@ For an organisation outside this case, the risk sits less in this operator's too
 
 An intruder inside the perimeter is harder to see than one outside it. Controls tuned to catch connections from unfamiliar hosting providers do not see an internal address fetching tools as foreign, which is the position this operator took (Section 7).
 
-One ordinary account opened the whole directory. A single domain account with no privileged membership shown was enough to read the user, group and computer objects, 14,038 user rows in all. A directory read of that size is the map an intruder uses to pick the next target, and it needed no administrator rights at all.
+One ordinary account opened the whole directory. A single domain account with no privileged membership shown was enough to read the user, group and computer objects, 14,038 user rows in all. A directory read of that size is the map an intruder uses to pick the next target, and no privileged membership was shown for it; this domain's delegated rights were not checked (Section 9.3).
 
-Personal records on an outside server are leverage whoever holds them. The operator's server held 328,942 rows of the university's admissions, alumni, degree and staff records. I cannot show when or how those rows were collected, so I do not treat this as a breach of record in this intrusion. For the people in those tables the exposure exists either way.
+Personal records on an outside server are leverage whoever holds them. The operator's server held 328,942 rows of what appear to be the university's admissions, alumni, degree and staff records; no match to its source tables was made. I cannot show when or how those rows were collected, so I do not treat this as a breach of record in this intrusion. For the people in those tables the exposure exists either way.
 
 The virtualisation layer is a single point of failure. The operator staged a public exploit for an ESXi flaw that has been fixed since 2021, with scanners that look for the port it attacks across the university's range. An attack that lands on a hypervisor can reach the virtual servers running on it at once. Nothing I hold shows the exploit fired, so this is a staged capability.
 
@@ -92,7 +94,7 @@ The scores below rate the toolkit's technical risk to a defender.
 
 | Risk dimension | Score | Rationale |
 |---|---|---|
-| Data exposure | 7/10 | 328,942 rows of the university's records and 4,739 application login pairs held on the operator server; how they got there is not shown |
+| Data exposure | 7/10 | 328,942 rows of what appear to be the university's records and 4,739 application login pairs held on the operator server; how they got there is not shown |
 | System compromise | 7/10 | Commands run on four servers through Metasploit sessions and the whole directory read through one account; no domain-admin session shown |
 | Persistence difficulty | 4/10 | No persistence shown on any host; a pivot implant and two PowerShell command loops staged |
 | Evasion capability | 6/10 | Five garble-obfuscated Sliver builds, encoded PowerShell, a front domain and an implant that only talks inside the network |
@@ -137,7 +139,7 @@ A second directory on the same server, on port 8091, listed 157 further file nam
 
 The operator's capability is a Sliver command-and-control setup with Metasploit stagers beside it, wrapped around public credential and directory tooling and driven by short operator-written scripts. There is no new malware family here. What the operator brought was assembly: eight Sliver implants built from one server configuration, six Meterpreter-style stagers (small first-stage programs that fetch the real payload), three stock Chisel tunnel builds, two PowerShell command loops, Impacket-based directory and spray tools, Inveigh and bettercap for the local network, and a public VMware ESXi exploit. A NimPlant server banner appeared on the same host on 16 November, though no NimPlant implant is in the corpus.
 
-The case corpus is the operator's own open directory, captured on 14 and 16 November 2026. It lists 393 file entries across its port roots. I hold and triaged 211 of them, which resolve to 195 distinct files. Another 165 were listed with a hash but no bytes could be obtained, and 17 are known by name only. Everything below comes from the 195 held files and the listings, read statically; nothing was executed.
+The case corpus is the operator's own open directory, captured on 14 and 16 November 2026. It lists 393 file entries across its port roots. I hold and triaged 211 of them, which resolve to 195 distinct files. Another 165 were listed but no bytes could be obtained (144 with a SHA-256 in the listing, 21 whose hash the listing failed to give), and 17 are known by name only. Everything below comes from the 195 held files and the listings, read statically; nothing was executed.
 
 The Sliver call is DEFINITE for the three plain builds, whose Sliver protobuf packages sit in the clear, and HIGH for the five garble-obfuscated builds (garble is a Go obfuscator that renames code and encrypts its strings). Those five hide their package names and strings, so the call rests on protobuf accessor names garble cannot rename, the mTLS and yamux transport keywords, and the same certificate authority and signing key recovered from inside them. The garbled builds show the operator went one step past Sliver's defaults. The rest of the configuration did not: the plain builds carry Sliver's stock module-root rewrite, and three of the five garbled builds carry Sliver's own random default names.
 
@@ -148,7 +150,7 @@ The Sliver call is DEFINITE for the three plain builds, whose Sliver protobuf pa
 | Chisel | 3 stock upstream builds | Tunnelling, staged; no server address embedded |
 | PowerShell loops | 2 | An HTTP tasking poll and a raw TCP shell, both hard-coded to the operator server |
 | Credential and directory tools | Impacket scripts, Inveigh, bettercap, Invoke-SMBExec | Directory reads, a spray, LAN capture and staged pass-the-hash |
-| VMware tooling | 1 exploit, 6 scanners | A port of the public CVE-2021-21974 exploit and scanners aimed at the university's range |
+| VMware tooling | 1 exploit, 6 scanners | What appears to be a port of the public CVE-2021-21974 exploit (not compared with upstream) and scanners aimed at the university's range |
 
 ## 5. The Attack Chain
 {: .hl-tier-2}
@@ -167,7 +169,7 @@ The operator's work runs as one chain from a prepared server to a foothold, thro
 | 7. Aim at the virtualisation layer | Staged a port of the public CVE-2021-21974 ESXi exploit, scanners defaulting to the university's address range and a Linux Sliver build; no scan output, exploit reply or ESXi session is held | The exploit and scanner scripts and their first-served times |
 
 <figure style="text-align: center; margin: 2em 0;">
-  <img loading="lazy" src="{{ "/assets/images/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/opendirectory-169-58-165-63-university-intrusion-chain.svg" | relative_url }}" alt="Vertical seven-step chain on a dark background titled Operator Server to University Chain, with the caveat that initial access is not identified and no victim-side telemetry is held. Step 1, orange, SHOWN: the operator server at 169[.]58[.]165[.]63 on Contabo, SSH from 13 August and Sliver from 19 August, Sliver on ports 31337 and 8000, stager ports 4444, 4446, 4447 and 5555, eight Sliver builds, six stagers and a front domain behind Cloudflare. Step 2, red, SHOWN: Metasploit sessions on four servers by 5 November, the same encoded survey on all four inside 8 minutes, initial access not identified. Step 3, red, SHOWN: six NTLMv2 responses captured in 1 h 33 m 54 s, SAM, SYSTEM and SECURITY hives from three servers, no domain-admin credential held. Step 4, red, SHOWN: one valid account read 14,038 user rows, 59 groups and 4 computer accounts; AS-REP probe 0 roastable, Kerberoast no entries, share test 0 of 3,805 pairs. Step 5, yellow, off the chain with no arrow: 328,942 rows from five university tables held on the operator's server, when and how taken not shown. Step 6, yellow, dashed border, STAGED: 105 requests (103 answered) for 41 distinct files from an address in a block registered to the university's research network, a network association only, plus a pivot build configured to dial an internal parent on TCP 9898 with no listener shown. Step 7, deep red, dashed border, STAGED, NOT SHOWN USED: a port of the public CVE-2021-21974 exploit, six scanners and a Linux Sliver build, with no scan output, exploit reply or ESXi session held. A footer lists three hunt starting points.">
+  <img loading="lazy" src="{{ "/assets/images/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/opendirectory-169-58-165-63-university-intrusion-chain.svg" | relative_url }}" alt="Vertical seven-step chain on a dark background titled Operator Server to University Chain, with the caveat that initial access is not identified and no victim-side telemetry is held. Step 1, orange, SHOWN: the operator server at 169[.]58[.]165[.]63 on Contabo's AS (per VirusTotal), SSH from 13 August and Sliver from 19 August, Sliver on ports 31337 and 8000, stager ports 4444, 4446, 4447 and 5555, eight Sliver builds, six stagers and a front domain behind Cloudflare. Step 2, red, SHOWN: Metasploit sessions on four servers by 5 November, the same encoded survey on all four inside 8 minutes, initial access not identified. Step 3, red, SHOWN: six NTLMv2 responses captured in 1 h 33 m 54 s, SAM, SYSTEM and SECURITY hives from three servers, no domain-admin credential held. Step 4, red, SHOWN: one valid account read 14,038 user rows, 59 groups and 4 computer accounts; AS-REP probe 0 roastable, Kerberoast no entries, share test 0 of 3,805 pairs. Step 5, yellow, off the chain with no arrow: 328,942 rows from five university tables held on the operator's server, when and how taken not shown. Step 6, yellow, dashed border, STAGED: 105 requests (103 answered) for 41 distinct files from an address in a block registered to the university's research network, a network association only, plus a pivot build configured to dial an internal parent on TCP 9898 with no listener shown. Step 7, deep red, dashed border, STAGED, NOT SHOWN USED: a port of the public CVE-2021-21974 exploit, six scanners and a Linux Sliver build, with no scan output, exploit reply or ESXi session held. A footer lists three hunt starting points.">
   <figcaption><em>Figure 1: The chain from the operator's server to the university, drawn so that solid borders mark what the operator's own output shows and dashed borders mark what was only staged. The university's records sit beside the chain with no arrow, because this report does not show when or how they reached the server.</em></figcaption>
 </figure>
 
@@ -179,7 +181,7 @@ Read top to bottom, this is a competent, ordered intrusion that leaned on what A
 
 This is the part of the case that struck me most. Attacks on VMware ESXi have been around for years, and I think they still get far less attention as a risk than they deserve, and here is an operator inside a university with a full set of tooling for the hypervisor layer, aimed and staged. The evidence supports something narrower than a purpose-built hypervisor weapon, and I want to be exact about it: the weapon is public, the aim is tailored, and nothing I hold shows it fired.
 
-The exploit, `cve.py`, is a port of the public exploit for CVE-2021-21974, a heap overflow in the OpenSLP service of ESXi 6.7, with offsets for one ESXi build. It takes its target on the command line, and its payload turns the ESXi firewall off and opens a listener. The flaw dates from 2021 and its exploit is public. In February 2023 it was reported as a likely vector of the ESXiArgs ransomware wave: an updated CERT-FR advisory, as TechTarget reported it, said the attackers appeared to have targeted ESXi's SLP service through flaws including this one, which was never presented as confirmed. That history fits an operator with a destructive or extortion end state, and it proves no link to this operator.
+The exploit, `cve.py`, appears to be a port of the public exploit for CVE-2021-21974 (I did not compare it with the upstream code), a heap overflow in the OpenSLP service of ESXi 6.7, with offsets for one ESXi build. It takes its target on the command line, and its payload turns the ESXi firewall off and opens a listener. The flaw dates from 2021 and its exploit is public. In February 2023 it was reported as a likely vector of the ESXiArgs ransomware wave: an updated CERT-FR advisory, as TechTarget reported it, said the attackers appeared to have targeted ESXi's SLP service through flaws including this one, which was never presented as confirmed. That history fits an operator with a destructive or extortion end state, and it proves no link to this operator.
 
 What is tailored is the aim. The operator's VMware scanners default to the university's own address range: one looks for the SLP port the exploit attacks, one for vCenter's ports, and one labels any host with that SLP port open as ESXi. The Linux implant the operator named `esxi_implant` is a garbled Sliver build that calls the operator server over HTTPS on port 8000. Nothing in its bytes names ESXi or VMware, so it is a generic Linux implant whose file name suggests the target (MODERATE).
 
@@ -197,7 +199,7 @@ The first is the tool requests. Between 18:26:54 on 7 November and 19:59:07 on 8
 
 Which device sent those requests, and who operated it, is not shown: a compromised university machine, an insider, an authorised tester and a shared network exit all fit. The requests show delivery to that address, not execution. In the log I hold, that client fetched no Sliver build, Chisel build or stager, though one port of the server has no access log at all.
 
-The second is the pivot implant. `spadc1.exe` is a plain Sliver build of the pivot type. It does not call the operator server at all. It dials a parent implant on an internal university address on TCP port 9898, the port Sliver's own documentation uses in its pivot example, and only works where an upstream implant of the same server is listening there. No such listener is shown, so the parent address is LISTED.
+The second is the pivot implant. `spadc1.exe` is a plain Sliver build of the pivot type. It does not call the operator server at all. It dials a parent implant on an internal address, inferred to be inside the university (MODERATE), on TCP port 9898, the port Sliver's own documentation uses in its pivot example, and only works where an upstream implant of the same server is listening there. No such listener is shown, so the parent address is LISTED.
 
 My read is that both fit an operator trying to look like part of the inside. I have seen this pattern a fair amount in my own cases: an intruder gets in and then works from an internal host, and most security teams and tools are watching the perimeter for outside threats, and an internal machine fetching tools or an internal port relaying implant traffic does not look like one. It is a good way to hide and to confuse an investigation. What I cannot show here is that the operator held a lasting internal position. For a defender the hunt is concrete: internal hosts that reached `169[.]58[.]165[.]63` on ports 8444 or 9002, and internal hosts listening on TCP 9898.
 
@@ -274,7 +276,7 @@ The SHA-256 of every build is in the IOC feed (Section 12).
 | `u218.exe` | Windows x64, garbled | mTLS to port 31337 | `CRUDE_MINT` (Sliver default) |
 | `esxi_implant` | Linux x86-64, garbled | HTTPS to port 8000 | not recovered |
 
-The C2 string sits in plaintext in the two plain builds, and I hold those as DEFINITE that the string is in the file and HIGH that it is the live configuration, since the configuration constructor was not disassembled. The garbled builds hide every literal, and the emulator recovery described above is how their C2 strings were read. That method recovered 256 of 256 literals on a control program built with the same Go and garble versions, which shows it finds what is there, and the CA and signing key it pulled from the garbled builds are byte-identical to the plaintext copies in `sp.exe`, which shows it reads these builds correctly. The garbled builds therefore stay at HIGH rather than DEFINITE, because no second method has re-run the recovery.
+The C2 string sits in plaintext in the two plain builds, and I hold those as DEFINITE that the string is in the file and HIGH that it is the live configuration, since the configuration constructor was not disassembled. The garbled builds hide every literal, and the emulator recovery described above is how their C2 strings were read. That method recovered 256 of 256 literals on a control program built with the same Go version and garble 0.15.0 (the operator's garble version is unknown), which shows it finds what is there, and the CA and signing key it pulled from the garbled builds are byte-identical to the plaintext copies in `sp.exe`, which shows it reads these builds correctly. The garbled builds therefore stay at HIGH rather than DEFINITE, because no second method has re-run the recovery.
 
 The builds are garble 0.15-style, which is why the older public ungarbling tools fail on them. Three of them, `u131`, `u218` and `u237`, have identical per-package function counts across all 262 packages with every name different: three garble runs of one implant source, each presumably with its own configuration (MODERATE). `sliver.exe` was built with the WireGuard transport compiled in, though no WireGuard address or key was among its recovered literals.
 
@@ -380,7 +382,7 @@ The listed SHA-256 of each driver is in the feed's hunt-only bucket (Section 12)
 | `HNOs2Ec.sys` | No match (not listed, not benign) |
 | `MonProcess.sys` | No match (not listed, not benign) |
 
-Three of the four matched entries were added to LOLDrivers between April and July 2026, so a blocklist built from LOLDrivers before then would miss them (MODERATE; no blocklist was tested). The hashes come from the directory listing, not from bytes, so they are MODERATE evidence that the named files existed. A control driver held in the corpus returned no match, as expected, while four real candidates matched, so the lookup can hit. Searching the 57 held script files for the twelve names found no reference, against a control pattern that did find the two Npcap install scripts.
+Three of the four matched entries were added to LOLDrivers between April and July 2026, so a blocklist built from LOLDrivers before then would miss them (MODERATE; no blocklist was tested). The hashes come from the directory listing, not from bytes, so they are MODERATE evidence that the named files existed. A control driver held in the corpus returned no match, as expected, while four real candidates matched, so the lookup can hit. Searching the action descriptions of the 57 held scripts for the twelve names found no reference (46 of those scripts were read only through their descriptions, so a search of the script bodies is NOT CHECKED), against a control pattern that did find the two Npcap install scripts.
 
 </details>
 
@@ -408,7 +410,7 @@ Two full-port sweeps, on 14 and 16 November, found 36 distinct ports open betwee
 | 9000 | A page titled "VPN Portal" from 12 to 16 November, body never captured | Observed; purpose unknown |
 | 8443 | A page titled "canary" from 20 October to 16 November | Observed; purpose unknown |
 
-### The front domain borrowing a vendor's name
+### The front domain using a vendor's name
 
 The server fronts a domain, `cytomate[.]xyz`, with one subdomain, `breach[.]cytomate[.]xyz`. The domain was registered on 12 September 2026 at Namecheap behind a privacy service, sits behind Cloudflare name servers, and gained an apex-and-wildcard public certificate 40 minutes after registration and a second on 28 September. The operator server itself presented the domain's Cloudflare Origin Certificate (SHA-256 `8c7500fae71e868abbb1c9d545419535b4ad6b4c1c9b7d20ab32ac270a89f047`) on port 443 from 14 September to 27 October 2026. An origin certificate is installed by whoever controls the origin, so together with the decoy page on the same host it makes the domain operator-controlled infrastructure, at HIGH.
 
@@ -416,7 +418,7 @@ The name matches a real offensive-security vendor based in Qatar, whose publicly
 
 The domain's own history names no one. Its WHOIS record has been privacy-withheld without a break since creation, one record in all, and the masked registrant email sits on about one domain, so it pivots nowhere; no registrant or person can be named. In DNS it sat on the registrar's parking for about an hour on 12 September, then on Cloudflare alone through 16 November, and passive DNS never shows an origin address. The scanning platform's certificate history is therefore the only source that places the origin certificate on the operator server. `breach[.]cytomate[.]xyz` resolved to Cloudflare 28 times between 30 September and 2 November.
 
-The .xyz domain also shares no registration or DNS account artifact with the vendor's domain: a different registrar, a different privacy service and a different Cloudflare name-server pair. A different name-server pair usually means a different Cloudflare account, which leans against the vendor holding the .xyz, but one organisation can hold several accounts and registrars, so the vendor's role stays INSUFFICIENT. Source: my domain-history lookups, reviewed 17 November 2026.
+The .xyz domain also shares no control artifact I could check with the vendor's domain: the registration dates are six years apart and the two sit in different Cloudflare name-server pairs. Neither shows who holds the .xyz, and one organisation can hold several accounts, so the vendor's role stays INSUFFICIENT. Source: my domain-history lookups, reviewed 17 November 2026.
 
 Four Linux Sliver samples in public sandboxes, first submitted from 29 September, call the front or the server: three call `breach[.]cytomate[.]xyz` and one calls the server on port 8888. None of them is in the corpus, and I hold their tie to this operator at MODERATE. The builds I hold call the server's address, not the front. Two Cloudflare addresses sit in front of the domain; they are shared by unrelated sites and must never be blocked, so a defender blocks the names and the SNI instead.
 
@@ -426,7 +428,7 @@ The operator's side of the server was still current on 16 November 2026. Its Inv
 
 ### Liveness on 28 November
 
-The server was still in use twelve days after collection. On 28 November an open-directory monitor listed one new file on port 8080, the only file added to that directory since 16 November: a Windows Sliver build of 17,812,480 bytes (SHA-256 `70fd4acaa0b1ffa3513979e1e4ad6824e9d8c46819302281e2c17d288add9946`). A public malware repository first saw it on 25 November, 37 of 71 engines flag it, two Sliver YARA rules match it, and its sandbox runs record it contacting the operator server. It is the same size as `sp.exe`, the plain mTLS build. I did not analyse it, so whether it carries the same certificate authority, the same configuration or a new implant name is NOT CHECKED, and it is not counted among the eight builds in Section 9. It shows the operator still building and staging Sliver implants on this server at the end of November; it does not show a new victim, a new capability or that the build ran anywhere.
+The server was still in use twelve days after collection. On 28 November an open-directory monitor listed one new file on port 8080, the only file added to that directory since 16 November: a Windows Sliver build of 17,812,480 bytes (SHA-256 `70fd4acaa0b1ffa3513979e1e4ad6824e9d8c46819302281e2c17d288add9946`). A public malware repository first saw it on 25 November, 37 of 71 engines flag it, two Sliver YARA rules match it, and its sandbox runs record it contacting the operator server. It is the same size as `sp.exe`, the plain mTLS build. I did not analyse it, so whether it carries the same certificate authority, the same configuration or a new implant name is NOT CHECKED, and it is not counted among the eight builds in Section 9. It shows another Sliver build listed on this server at the end of November, its build date NOT CHECKED; it does not show a new victim, a new capability or that the build ran anywhere.
 
 ### What the pivots found, and what is not checked
 
@@ -450,7 +452,7 @@ Two items are still NOT CHECKED: a search for other look-alike domains registere
 
 The operator's behaviour maps to 44 procedure rows, each a distinct technique ID, in 10 tactics of ATT&CK Enterprise v20.0, every ID live. The Status column uses three values. OBSERVED means I hold an operator-side result for the procedure, which includes a retained attempt that failed where the attempt is itself the procedure. INFERRED means the operator's tooling is built or configured to do it but no execution result is held. NOT SHOWN marks a boundary and claims no impact.
 
-The counts are 21 OBSERVED, 22 INFERRED and 1 NOT SHOWN, and row confidence is HIGH on 21 and MODERATE on 23. The NOT SHOWN row is the ESXi exploit: staged, with no target contact. Three OBSERVED rows are attempts that came back empty, the Kerberoast query, the AS-REP probe and the administrative-share test. OBSERVED never means a victim log here, because I hold none; it is always the operator's own record of a result. The Exfiltration row covers the downloaded hive set only, not the university's tables, whose route is not shown.
+The counts are 20 OBSERVED, 23 INFERRED and 1 NOT SHOWN, and row confidence is HIGH on 20 and MODERATE on 24. The NOT SHOWN row is the ESXi exploit: staged, with no target contact. Three OBSERVED rows are attempts that came back empty, the Kerberoast query, the AS-REP probe and the administrative-share test. OBSERVED never means a victim log here, because I hold none; it is always the operator's own record of a result. The Exfiltration row covers the downloaded hive set only, not the university's tables, whose route is not shown.
 
 No technique is mapped for initial access, which is not identified, for persistence, which nothing shows on a university host, or for impact, since no encryption, wiping or ransom artefact is held. Pass-the-hash is left out at LOW: the tooling is staged with no target or credential set. The attack chain above follows these rows stage by stage, and the full table is in the collapse below.
 
@@ -471,7 +473,7 @@ No technique is mapped for initial access, which is not identified, for persiste
 | Defense Impairment / T1553 | Subvert Trust Controls | INFERRED | MODERATE | `certutil -addstore` TrustedPublisher; no result |
 | Credential Access / T1003.002 | Security Account Manager | OBSERVED | HIGH | SAM hives from three servers |
 | Credential Access / T1003.004 | LSA Secrets | INFERRED | MODERATE | SECURITY hive held; extraction not shown |
-| Credential Access / T1557.001 | Name Resolution Poisoning and SMB Relay | OBSERVED | MODERATE | Inveigh: six NTLMv2 captures over SMB held; whether a poisoned lookup, a relay or a credentialed connection brought them is not shown |
+| Credential Access / T1557.001 | Name Resolution Poisoning and SMB Relay | INFERRED | MODERATE | Inveigh: six NTLMv2 captures over SMB held; whether a poisoned lookup, a relay or a credentialed connection brought them is not shown |
 | Credential Access / T1557.002 | ARP Cache Poisoning | INFERRED | MODERATE | bettercap `arp.spoof` launchers; no output |
 | Credential Access / T1040 | Network Sniffing | INFERRED | MODERATE | bettercap `net.sniff`; Npcap set staged |
 | Credential Access / T1555.004 | Windows Credential Manager | OBSERVED | HIGH | `cmdkey /list` output from four servers |
@@ -527,20 +529,20 @@ Nine of the 29 hashes are files the directory listed but no one could obtain, so
 | `a5111c366fad5fdbbc7407419427bf3eacdaedebcaeb590eb79412e3605a304f` | `meter5555_183.exe`, stageless Meterpreter loader | HIGH | Block |
 | `3ae7126587cf73f3cef0cff2a41a799c` | Payload UUID in the stageless loader's configuration | HIGH | Hunt |
 | `20F1D34CD5D8E2ED` | Sliver minisign key id in seven of the eight builds | HIGH | Hunt |
-| `C:\Users\Public\hives\`, `C:\Users\Public\inveigh\`, `C:\Users\Public\npcap131\` | Operator working folders on university hosts | HIGH | Hunt |
+| `C:\Users\Public\hives\`, `C:\Users\Public\inveigh\`, `C:\Users\Public\npcap131\` | Folders the operator's scripts and logs name on university hosts; their creation is not shown | MODERATE | Hunt |
 | Internal listener on TCP 9898 | Where the pivot implant expects its parent | MODERATE | Hunt inside the network |
 
 ## 13. Detection and Hunting Guidance
 {: .hl-tier-2}
 {: .hl-tab-indicators}
 
-The [detection file](/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/) for this case carries 23 rules: 5 YARA (1 detection, 4 hunting), 12 Sigma (3 detection, 9 hunting) and 6 Suricata (1 detection, 5 hunting). The 5 Detection-tier rules are high-fidelity and safe to alert on; the 18 Hunting-tier rules key on the operator's own script and folder names, which a renamed script escapes, so their hits need review. Each YARA rule fires on the sample it was written from, and the Sliver and stager rules fire on nothing in a clean Windows system folder set. No Sigma or Suricata rule has been confirmed against university or sensor telemetry, because the case holds none.
+The [detection file](/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/) for this case carries 23 rules: 5 YARA (1 detection, 4 hunting), 12 Sigma (3 detection, 9 hunting) and 6 Suricata (1 detection, 5 hunting). The 5 Detection-tier rules are alert-grade by design, but their false-positive rate on ordinary logs has not been measured; the 18 Hunting-tier rules key on the operator's own script and folder names, which a renamed script escapes, so their hits need review. Each YARA rule fires on the sample it was written from, and the Sliver and stager rules fire on nothing in a clean Windows system folder set. No Sigma or Suricata rule has been confirmed against university or sensor telemetry, because the case holds none.
 
 The five Detection-tier rules cover the parts of this toolkit that are hardest to change. One YARA rule matches all eight Sliver builds, garbled or plain, on the protobuf accessor names garble leaves in the clear. Three Sigma rules catch a certificate added to the TrustedPublisher store from a user-writable path, bettercap started with its man-in-the-middle modules, and a PowerShell script block that opens a raw TCP stream and runs what it receives. One Suricata rule matches the NimPlant server banner in an HTTP response.
 
 What the case gives a hunter, in order of durability:
 
-- Directory reads at volume by one ordinary account. An LDAP bind that pulls every user, group and computer object in one pass is the step this operator relied on most, and it needs no administrator rights.
+- Directory reads at volume by one ordinary account. An LDAP bind that pulls every user, group and computer object in one pass is the step this operator relied on most, and in this case it was done by an account with no privileged membership shown.
 - Registry hives written to `C:\Users\Public\hives`, and the `reg save` and `esentutl /y /vss` command lines against SAM, SYSTEM and SECURITY. SigmaHQ already has rules for both command lines, so the case's own rule watches the folder.
 - A packet-capture driver installed with `pnputil` from a user-writable folder, after `certutil -urlcache` fetched it from an outside address.
 - Internal clients fetching files from `169[.]58[.]165[.]63` on 8444 or 9002, and any internal host listening on TCP 9898.
@@ -556,7 +558,7 @@ I cannot attribute this operator to a named actor, and I am not creating a track
 
 ### Authorised or not
 
-My working judgment is that this was an unauthorised intrusion, and I hold it at MODERATE. I have been part of purple-team exercises watching red teams work directly, and this does not move like one. Nothing collected separates it, though, from an authorised red team, a breach-and-attack simulation, a teaching exercise, or an authorised deployment that was later misused. The front borrowing a security vendor's name does not settle it either way. The record that would decide it is the university's own: a written statement that no engagement existed, covering internal teams and subcontractors, would raise this; an engagement document naming the host, the dates and the data classes would lower it.
+My working judgment is that this was an unauthorised intrusion, and I hold it at MODERATE. I have been part of purple-team exercises watching red teams work directly, and this does not move like one. Nothing collected separates it, though, from an authorised red team, a breach-and-attack simulation, a teaching exercise, or an authorised deployment that was later misused. The front using a security vendor's name does not settle it either way. The record that would decide it is the university's own: a written statement that no engagement existed, covering internal teams and subcontractors, would raise this; an engagement document naming the host, the dates and the data classes would lower it.
 
 ### My read: an extortion-type operation, possibly caught early
 
@@ -570,7 +572,7 @@ The ESXi path matches how extortion crews end intrusions, and that is as far as 
 
 ### How capable
 
-My read is that this operator is knowledgeable and came prepared. It arrived with what it needed and a plan, and it was executing that plan; this was calculated targeting and execution. The evidence behind that is the per-target builds, the scanners shipped already set to the university's range, the pivot build aimed inside, and three days of staging in order. That is also all it shows. The kit is almost entirely public, Sliver's defaults are left in several builds, and several of its attacks on the directory came back empty.
+My read is that this operator is knowledgeable and came prepared. It arrived with what it needed and a plan, and it was executing that plan; this was calculated targeting and execution. The evidence behind that is the per-target builds, the scanners shipped already set to the university's range, the pivot build aimed inside, and three days of first-served tools in order (ceilings, not upload times). That is also all it shows. The kit is almost entirely public, Sliver's defaults are left in several builds, and several of its attacks on the directory came back empty.
 
 | Hypothesis | Inconsistencies | Where it stands |
 |---|---|---|
@@ -589,7 +591,7 @@ My read is that this operator is knowledgeable and came prepared. It arrived wit
 | No named actor, INSUFFICIENT | The Sliver CA, the origin certificate or a build key found on another operator's server at low prevalence, or a vendor or government report naming this host |
 | Unauthorised intrusion, MODERATE | The university's written statement that no engagement existed would raise it; an engagement document naming the host, dates and data classes would lower it |
 | Motive undetermined, financial leading at LOW | A ransom demand, leak listing or sale tied to the university's tables; or a tasking record for a sponsor |
-| No link to any reported university campaign, INSUFFICIENT | An incident-response report on a university extortion intrusion naming garbled Sliver, Chisel or Invoke-TheHash, or a front domain borrowing a security vendor's name |
+| No link to any reported university campaign, INSUFFICIENT | An incident-response report on a university extortion intrusion naming garbled Sliver, Chisel or Invoke-TheHash, or a front domain using a security vendor's name |
 | The front's tie to the vendor, INSUFFICIENT | The vendor's own statement, or the registrar's account records for `cytomate[.]xyz` |
 
 ## 15. Recommendations
@@ -623,7 +625,7 @@ The case rests on the operator's own files and server: its builds, scripts, logs
 | The operator server held five university table files of 328,942 rows; when, from where and by what route is not shown | HIGH | Per-table record dates and matches against the university's source tables, or a deduplication showing far fewer records |
 | A running poller kept writing on the operator server until at least 16 November, not a person at the keyboard | HIGH | Evidence that the log was replayed or copied rather than written live |
 | `cytomate[.]xyz` is a same-label front distinct from the vendor's publicly associated domain; its owner is not established | HIGH | Vendor or registrar records showing the vendor registered it |
-| Whether the vendor whose name the front uses has any role in it; the .xyz shares no registrar, privacy service or Cloudflare name-server pair with the vendor's domain | INSUFFICIENT | The vendor's own statement, or the registrar's account records for the domain |
+| Whether the vendor whose name the front uses has any role in it; the .xyz was registered six years after the vendor's domain and sits in a different Cloudflare name-server pair; neither shows who holds it | INSUFFICIENT | The vendor's own statement, or the registrar's account records for the domain |
 | The activity is an unauthorised intrusion | MODERATE | The university's written statement that no engagement existed would raise it; an engagement document naming the host, dates and data classes would lower it |
 | No named actor, and no operator link in the measured comparison of my cases | INSUFFICIENT | The Sliver CA, the origin certificate or a build key on another operator's server at low prevalence |
 | No second operator server presents the Sliver CA (last 45 days), the host's SSH keys (since 18 October) or the origin certificate in a commercial scanning platform's records | HIGH for those scans and windows | A server outside those scans or windows presenting any of them |
@@ -644,7 +646,7 @@ The most credible alternative to my working judgment is an authorised engagement
 - Initial access is not identified. No web, VPN or authentication log of the university's is held.
 - Persistence on any university host is NOT CHECKED, not absent: no named search over all 57 script bodies was run.
 - Whether any Sliver build, stager or command loop ever ran on a university host is not shown.
-- The outputs of the host surveys, the bettercap runs, the Zerologon tests, the Administrator brute force and the Oracle login probe are not held.
+- The outputs of the secret-hunt scripts, the bettercap runs, the Zerologon tests, the Administrator brute force and the Oracle login probe are not held.
 - Two infrastructure lookups are still NOT CHECKED: a search for other look-alike domains registered around 12 September 2026, and the vendor domain's history older than the domain-history export reaches. The certificate, SSH-key, WHOIS and DNS lookups are done and are bounded negatives (Section 10).
 - The bytes of the 157 port-8091 names and of 25 further listed files are not obtainable.
 - Beacon intervals, jitter and proxy settings of every Sliver build, `vmupd.exe`'s HTTP profile and any WireGuard configuration are not recovered; the garbled builds' C2 has no second-method confirmation.
@@ -658,7 +660,7 @@ The most credible alternative to my working judgment is an authorised engagement
 
 - BishopFox, Sliver source and documentation: [github.com/BishopFox/sliver](https://github.com/BishopFox/sliver). The module-root rewrite for non-debug builds, certificate backdating and the pivot examples discussed above were read from the source on the default branch, not the operator's version; the CA and minisign handling in Section 9.1 from `server/certs/ca.go` and `server/generate/binaries.go` at commit `cfc3f588`.
 - burrowers, garble: [github.com/burrowers/garble](https://github.com/burrowers/garble), the Go obfuscator whose literal encryption the five garbled builds use; its README describes the `-literals` replacement quoted in Section 9.1.
-- chvancooten, NimPlant: [github.com/chvancooten/NimPlant](https://github.com/chvancooten/NimPlant), whose stock listener returns the 23-byte 404 body and server banner seen on port 8445.
+- chvancooten, NimPlant: [github.com/chvancooten/NimPlant](https://github.com/chvancooten/NimPlant), whose name the server banner seen on port 8445 carries (I did not confirm that banner is NimPlant's default).
 - jpillora, Chisel: [github.com/jpillora/chisel](https://github.com/jpillora/chisel), the upstream source of the three stock tunnel builds.
 - Kevin Robertson, Inveigh: [github.com/Kevin-Robertson/Inveigh](https://github.com/Kevin-Robertson/Inveigh), the LLMNR, NBNS and SMB capture tool.
 - bettercap: [github.com/bettercap/bettercap](https://github.com/bettercap/bettercap), the network attack framework staged with the launcher scripts.
