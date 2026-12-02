@@ -184,6 +184,20 @@ test('a browser that dies mid-command rejects the waiting command NOT CHECKED in
   });
 });
 
+/* T-0842 R7-07: the third launch loop (/json/list) had no try/catch and no tagging, so a browser that died between
+   /json/version and /json/list rejected open() with a plain getJSON error — the same outage that every later command
+   tags notChecked. Home, sweep and hero map an uncaught error to NOT CHECKED, but defang and downloads print
+   "FAIL gate crashed" for an untagged one, so the same browser outage read differently per gate. */
+test('a browser that dies between /json/version and /json/list rejects NOT CHECKED with the exit named, not a plain crash', async function () {
+  await withFake({ HL_FAKE_MODE: 'die-on-list' }, async function () {
+    var before = CDP.liveBrowsers();
+    await assert.rejects(CDP.open('about:blank', { settle: 50 }), function (e) {
+      return e.notChecked === true && /exited \(exit code 5\).*before listing its page targets/.test(e.message);
+    });
+    assert.strictEqual(CDP.liveBrowsers(), before, 'the launch was cleaned up');
+  });
+});
+
 /* ---------- the control that shows the old fault ---------- */
 
 async function startDecoyOn9377() {

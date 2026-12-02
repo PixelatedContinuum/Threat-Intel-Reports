@@ -10,7 +10,10 @@
    was talking to. Like Chrome, a fake that cannot bind its requested port keeps
    running without a debugging port.
 
-   HL_FAKE_MODE: exit-early | no-port-file | wrong-id | hang-eval | die-on-eval
+   HL_FAKE_MODE: exit-early | no-port-file | wrong-id | hang-eval | die-on-eval | die-on-list
+     die-on-list: answers /json/version, then destroys the connection and exits (5) when /json/list is
+       asked — the window between the two probes where a browser death used to escape lib/cdp.js
+       untagged (T-0842 R7-07).
    HL_FAKE_CONN_LOG: a file that gets one line per websocket connection. */
 var http = require('node:http');
 var fs = require('node:fs');
@@ -38,6 +41,7 @@ var server = http.createServer(function (req, res) {
     var shown = mode === 'wrong-id' ? crypto.randomUUID() : browserId;
     res.end(JSON.stringify({ Browser: 'FakeChrome/1.0', webSocketDebuggerUrl: 'ws://127.0.0.1:' + port + '/devtools/browser/' + shown }));
   } else if (req.url === '/json/list') {
+    if (mode === 'die-on-list') { try { res.destroy(); } catch (e) {} process.exit(5); }
     res.end(JSON.stringify([{ type: 'page', title: title, webSocketDebuggerUrl: 'ws://127.0.0.1:' + port + '/devtools/page/P1' }]));
   } else { res.statusCode = 404; res.end('{}'); }
 });

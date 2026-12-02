@@ -677,7 +677,17 @@ async function drive(entry, bin, url, opts, WebSocket, requestedPort, getExit, g
 
   var target = null;
   while (!target) {
-    var list = await getJSON('http://127.0.0.1:' + port + '/json/list', 5000);
+    /* T-0842 R7-07: the same shape as the /json/version loop above — a browser that dies or wedges between the two
+       probes rejects with the notChecked tag every later command already carries, never a plain getJSON error that
+       the defang and downloads gates would print as "FAIL gate crashed". */
+    var list;
+    try { list = await getJSON('http://127.0.0.1:' + port + '/json/list', 5000); }
+    catch (err) {
+      if (getExit()) throw notCheckedError('the browser exited (' + getExit() + ') before listing its page targets.');
+      if (Date.now() > launchDeadline) throw notCheckedError('the browser started but never listed its page targets.');
+      await sleep(100);
+      continue;
+    }
     target = list.filter(function (t) { return t.type === 'page'; })[0];
     if (target) break;
     if (Date.now() > launchDeadline) throw notCheckedError('the browser opened no page target.');
