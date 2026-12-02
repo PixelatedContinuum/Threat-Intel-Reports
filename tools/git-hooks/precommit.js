@@ -163,7 +163,11 @@ function checkVictimNaming(slugs) {
         text: 'the staged diff introduces no token absent from the text it replaced, so it ' +
               'cannot publish a name that was not already published. The gate was not run.' };
     }
-    var r = cp.spawnSync('python3', [VICTIM_GATE, '--slug', slug, '--site', ROOT, '--publish'],
+    // Spawned at the absolute system path, not through PATH, for the same reason as
+    // BUNDLE_PYTHON below: this is a spawned context, and the standing rule is that a
+    // broken or absent mise shim is indistinguishable here from a broken tool. The gate
+    // is stdlib-only, so the system interpreter is enough.
+    var r = cp.spawnSync('/usr/bin/python3', [VICTIM_GATE, '--slug', slug, '--site', ROOT, '--publish'],
       { encoding: 'utf8' });
     if (r.error) {
       return { label: 'victim naming: ' + slug, status: 'NOT CHECKED',
