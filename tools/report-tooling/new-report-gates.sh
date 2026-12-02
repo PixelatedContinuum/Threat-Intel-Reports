@@ -147,11 +147,16 @@ trap 'exit 130' INT TERM HUP
 STEP_TIMEOUT="${HL_GATE_STEP_TIMEOUT:-1200}"
 run_step() { # outfile command...
   local out="$1"; shift
-  if command -v timeout >/dev/null 2>&1; then
-    timeout --kill-after=15 "$STEP_TIMEOUT" "$@" > "$out" 2>&1 &
-  else
-    "$@" > "$out" 2>&1 &
+  if ! command -v timeout >/dev/null 2>&1; then
+    # The header promises every step is bounded by HL_GATE_STEP_TIMEOUT. Without timeout(1)
+    # that promise cannot be kept, and running the step unbounded would void it silently --
+    # a hung step would hold the whole run forever with the rc-124 mapping below unable to
+    # fire. Refuse the step as NOT CHECKED, naming the missing tool.
+    echo "NOT CHECKED  timeout(1) is not on PATH, so this step cannot be bounded and was not run" > "$out"
+    rc=2
+    return
   fi
+  timeout --kill-after=15 "$STEP_TIMEOUT" "$@" > "$out" 2>&1 &
   CHILD_PID=$!
   wait "$CHILD_PID"; rc=$?
   CHILD_PID=""

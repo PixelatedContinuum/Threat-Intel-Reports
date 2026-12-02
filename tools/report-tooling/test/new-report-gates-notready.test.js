@@ -22,7 +22,7 @@ test('a gate-server hung pre-listen is killed when the script gives up on it', a
   try {
     H.makeReport(root);
     const bin = H.makeBin(root);
-    const run = H.runGates(root, bin, hang.port);
+    const run = await H.runGates(root, bin, hang.port);
     assert.strictEqual(run.r.error, undefined, 'the script did not run: ' + run.r.stderr);
 
     // The not-ready path was reached: the server gates are NOT CHECKED, so exit is 2.

@@ -127,6 +127,9 @@ function makeReport(root) {
     '---\ntitle: Cleanup Test\n---\n\nA body with no indicators and no media.\n');
 }
 
+/* Runs the script ASYNC, not spawnSync: the stub live server lives in THIS process, and a
+   synchronous spawn would block the event loop for the whole run, freezing the server the
+   script's gate-server is fetching from. Awaited by every caller. */
 function runGates(root, bin, livePort, extraEnv) {
   const out = sh(path.join(root, 'out'));
   const env = Object.assign({}, process.env, {
@@ -138,11 +141,23 @@ function runGates(root, bin, livePort, extraEnv) {
     HL_CHROME: path.join(root, 'no-such-browser')
   }, extraEnv || {});
   delete env.HL_CDP_RUN_TAG;  // the script sets its own
-  return {
-    out: out,
-    r: spawnSync('bash', [SCRIPT, path.join(root, 'report'), '--out', out],
-      { encoding: 'utf8', env: env, timeout: 120000 })
-  };
+  const { spawn } = require('node:child_process');
+  return new Promise(function (resolve) {
+    const child = spawn('bash', [SCRIPT, path.join(root, 'report'), '--out', out],
+      { env: env });
+    let stdout = '', stderr = '';
+    child.stdout.on('data', function (d) { stdout += d; });
+    child.stderr.on('data', function (d) { stderr += d; });
+    const killer = setTimeout(function () { child.kill('KILL'); }, 120000);
+    child.on('error', function (e) {
+      clearTimeout(killer);
+      resolve({ out: out, r: { error: e, stdout: stdout, stderr: stderr } });
+    });
+    child.on('close', function (code) {
+      clearTimeout(killer);
+      resolve({ out: out, r: { status: code, stdout: stdout, stderr: stderr, error: undefined } });
+    });
+  });
 }
 
 /* gate-server processes this run started, found by the --live port unique to the test run.
