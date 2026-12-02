@@ -192,6 +192,19 @@ test('a crash inside a check still ends with the verdict line, NOT CHECKED on ev
    includes only they name (wire-agent-{list,bucket,bucketof,detail}.html) meet the same escape
    walk the row templates meet. Control: the untouched scratch root (agent pages now copied)
    still exits 0 above. */
+test('a malformed labels value is a data FAIL, never a crash into all-NOT-CHECKED (the build then drops the file)', function () {
+  /* T-0842 (card R8-03): pages.yml drops wire.yml on a data FAIL so /wire/ renders
+     unavailable; the crash path printed page=NOT_CHECKED data=NOT_CHECKED and the build
+     published the malformed file as-is. */
+  var bad = FIXTURE.replace('labels: []', 'labels: one-label');
+  assert.notEqual(bad, FIXTURE, 'the mutation changed the fixture');
+  var r = run(null, bad);
+  assert.equal(r.code, 1, r.out);
+  assert.equal(r.last, 'WIRE-VERDICT page=PASS data=FAIL stale=PASS');
+  assert.match(r.out, /FAIL {2}item 2 .*has labels that are not a list/);
+  assert.doesNotMatch(r.out, /the gate itself threw/, 'the crash handler is the old, inverted behaviour');
+});
+
 test('a wire/agent/*.json outside the hardcoded six is checked: an unescaped value in it is a page FAIL', function () {
   var r = run(function (root) {
     fs.writeFileSync(path.join(root, 'wire', 'agent', 'test.json'), '---\n---\n{"x": {{ r.vendor }}\n');

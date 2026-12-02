@@ -136,6 +136,21 @@ test('counts disagreeing with the items fail', function () {
   assert.match(r.problems.join(' '), /counts/i);
 });
 
+/* T-0842 (card R8-03): a malformed labels value is a data fault, never a gate crash.
+   The crash path inverted the file-drop design: every handled value fault is a data
+   FAIL, which pages.yml answers by dropping wire.yml so /wire/ renders unavailable,
+   but the one shape that crashed the gate printed all-NOT-CHECKED and the build then
+   published the very file a data FAIL would have dropped. */
+test('a labels value that is not a list is a data FAIL naming the item, never a crash', function () {
+  var d = doc();
+  d.items[0].labels = 'one-label';   // a bare YAML word: parsed as a string
+  var r = CW.check(d, SOURCES, NOW);
+  assert.equal(r.status, 'FAIL');
+  assert.match(r.problems.join(' '), /item 1 .*has labels that are not a list/);
+  assert.equal(r.data, 'FAIL');
+  assert.equal(r.valuePage, 'PASS', 'no VEDAS sub-check ran, and none was skipped: page stays clean');
+});
+
 test('a non-https url fails', function () {
   var d = doc();
   d.items[0].url = 'http://x.test/a';

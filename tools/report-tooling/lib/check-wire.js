@@ -1197,7 +1197,16 @@ function check(doc, sources, now, remote) {
     if (key && seen[key]) problems.push(where + ' is a duplicate title');
     if (key) seen[key] = 1;
 
-    (it.labels || []).forEach(function (l) { labelsPresent[String(l)] = 1; });
+    /* T-0842 (card R8-03): a non-list labels value is a data problem, not a crash.
+       Every handled value fault is a data FAIL (which pages.yml answers by dropping
+       the file); a throw here landed in the CLI's crash handler, printed
+       all-NOT-CHECKED and let the build publish the very file a data FAIL drops. */
+    var itLabels = Array.isArray(it.labels) ? it.labels : (hasKey(it, 'labels') ? null : []);
+    if (itLabels === null) {
+      problems.push(where + ' has labels that are not a list');
+    } else {
+      itLabels.forEach(function (l) { labelsPresent[String(l)] = 1; });
+    }
 
     // A digest row's source is VulnCheck, never a feed in wire-sources.yml.
     if (sources && it.source && it.kind !== 'vuln' &&
@@ -1246,7 +1255,8 @@ function check(doc, sources, now, remote) {
      unmapped one is a defect rather than a cosmetic gap. */
   var uncoloured = [];
   items.forEach(function (it) {
-    (it.labels || []).slice(0, DISPLAYED_LABELS).forEach(function (l) {
+    // T-0842 (card R8-03): the non-list case is already a data FAIL above; never slice it.
+    (Array.isArray(it.labels) ? it.labels : []).slice(0, DISPLAYED_LABELS).forEach(function (l) {
       if (!Object.prototype.hasOwnProperty.call(lc, String(l)) &&
           uncoloured.indexOf(String(l)) === -1) {
         uncoloured.push(String(l));
