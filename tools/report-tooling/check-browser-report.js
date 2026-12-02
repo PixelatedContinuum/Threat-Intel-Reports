@@ -1334,6 +1334,26 @@ function chromeTextFloorVerdict(states, total, pseudo, smallList) {
       (smallList.length ? ': ' + smallList.slice(0, 8).join(' | ') : '') };
 }
 
+/* PURE (T-0842 R6-04): the verdict for the real-click chip row. The row was
+   written for tall pages, where a working chip must move scrollY; a report
+   whose content fits one viewport cannot scroll at all, so `after.y !== before`
+   FAILs a fully working chip for geometry the page cannot produce. The outcome
+   the row exists for -- the reader ends up at the target -- is what the sibling
+   row below already asserts (target in view, its teardown open); this row keeps
+   the movement assertion for the tall pages and accepts a target already in
+   view when the page had nowhere to scroll. */
+function chipScrollVerdict(before, after, targetId) {
+  var found = !!(after && after.found);
+  var note = '';
+  if (found && after.y === before) {
+    note = after.inView ? ' (no scroll was needed: the target was already in view)'
+      : ' (the target is not in view and scrollY did not move)';
+  }
+  return { ok: found && (after.y !== before || after.inView),
+    detail: 'scrollY ' + before + ' -> ' + (after ? after.y : '?') + ', target #' + targetId +
+      (found ? note : ' NOT FOUND IN DOM') };
+}
+
 /* v6: the selected tab is distinguishable and every tab has its own accent dot, at desktop width where the tab strip shows. */
 /* T-0500.1.10: a report with one tab built a Previous/Next footer with no card in it, an empty <nav aria-label="Read report in order">
    landmark that a screen reader announces and nothing in it. The row reads every navigation landmark in the report page, shown or not
@@ -6181,10 +6201,8 @@ async function main() {
         'return {found:true,y:Math.round(scrollY),top:Math.round(r.top),' +
         'inView:r.top>-120&&r.top<innerHeight,' +
         'inDetails:!!d,detailsOpen:d?d.open:null};})()');
-      check('a real click on a chip scrolls to its target',
-        after.found && after.y !== before,
-        'scrollY ' + before + ' -> ' + after.y + ', target #' + targetId +
-          (after.found ? '' : ' NOT FOUND IN DOM'));
+      var chipV = chipScrollVerdict(before, after, targetId);
+      check('a real click on a chip scrolls to its target', chipV.ok, chipV.detail);
       check('and the target lands in view, its teardown opened if it was collapsed',
         after.inView === true && after.detailsOpen !== false,
         'target ' + after.top + 'px from the viewport top; enclosing teardown: ' +
@@ -6445,6 +6463,7 @@ if (require.main === module) {
     chromeTargetFloorVerdict: chromeTargetFloorVerdict,
     chromeTextFloorVerdict: chromeTextFloorVerdict,
     consoleErrorRowVerdict: consoleErrorRowVerdict,
+    chipScrollVerdict: chipScrollVerdict,
     attackStripVerdict: attackStripVerdict,
     attackStripControlHtml: attackStripControlHtml,
     attackStripRows: attackStripRows,
