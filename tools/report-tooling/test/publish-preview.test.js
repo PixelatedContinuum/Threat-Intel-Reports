@@ -133,7 +133,7 @@ test('--keep-going runs every step after a stop; the overall exit is the worst v
     const rc = h.receipt();
     assert.strictEqual(rc.keep_going, true);
     assert.strictEqual(rc.overall_exit, 1);
-    assert.deepStrictEqual(rc.denominator, { steps_run: 26, pass: 24, fail: 1, not_checked: 1 });
+    assert.deepStrictEqual(rc.denominator, { steps_run: 26, pass: 24, fail: 1, not_checked: 1, not_applicable: 0 });
   } finally { h.cleanup(); }
 });
 
@@ -210,7 +210,7 @@ test('--push after a PASS: stages the explicit preview set only, commits "Add re
     fs.appendFileSync(path.join(h.site, '_data', 'metrics.yml'), 'reports: 2\n');         // a go-live file must stay out
     const before = remoteTip(h);
     const r = h.run(withVault(h).concat(['--push', '--no-browser']), { 'STUB_WRITE_generate-detection-manifests': '_data/detection_manifests.yml' });
-    assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+    assert.strictEqual(r.status, 2, 'review r1 B1: --no-browser is NOT CHECKED, never a pass: ' + r.stdout + r.stderr);
     assert.notStrictEqual(remoteTip(h), before, 'the push must have reached the throwaway remote');
     const head = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: h.site, encoding: 'utf8' }).stdout.trim();
     assert.strictEqual(remoteTip(h), head);
@@ -225,8 +225,15 @@ test('--push after a PASS: stages the explicit preview set only, commits "Add re
     assert.match(calls, /check-tabs-live https:\/\/example\.invalid\/reports\/demo-campaign\/ --against .*index\.md/);
     assert.doesNotMatch(calls, /verify-browser-report/);
     const log = fs.readFileSync(path.join(h.out, 'steps.log'), 'utf8');
-    assert.match(log, /SKIPPED\s+post-check-browser\s+--no-browser given: verify:browser:report was NOT RUN/);
-    assert.match(lastLine(r.stdout), /post-push browser pass NOT RUN \(--no-browser\)/);
+    assert.match(log, /NOT CHECKED\s+exit=2\s+post-check-browser\s+--no-browser given: verify:browser:report was NOT RUN/);
+    assert.match(lastLine(r.stdout), /^publish preview demo-campaign: NOT CHECKED /);
+    assert.match(lastLine(r.stdout), /post-push browser pass NOT RUN \(--no-browser\): NOT CHECKED, not a pass/);
+    assert.doesNotMatch(lastLine(r.stdout), /THE PUSH HAPPENED and a post-push step did not pass/);
+    const rc = h.receipt();
+    assert.strictEqual(rc.overall_exit, 2);
+    assert.strictEqual(rc.overall_verdict, 'NOT CHECKED');
+    assert.strictEqual(rc.steps.find((x) => x.id === 'post-check-browser').verdict, 'NOT CHECKED');
+    assert.strictEqual(rc.steps.find((x) => x.id === 'push-push').verdict, 'PASS');
   } finally { h.cleanup(); }
 });
 
@@ -269,7 +276,7 @@ test('the pre-push hook refuses a push the driver did not clear: with no receipt
 test('post-push: NOT CHECKED while Pages is still building is retried (bounded), then passes; if it never answers the run ends NOT CHECKED after the push', () => {
   let h = H.mk();
   try {
-    const r = h.run(withVault(h).concat(['--push', '--no-browser']), { 'STUB_SEQ_check-tabs-live': '2,2,0' });
+    const r = h.run(withVault(h).concat(['--push']), { 'STUB_SEQ_check-tabs-live': '2,2,0' });
     assert.strictEqual(r.status, 0, r.stdout + r.stderr);
     assert.match(fs.readFileSync(path.join(h.out, 'steps.log'), 'utf8'), /post-check-tabs-live: exit 2 on try 1 of 3/);
     assert.strictEqual(h.log().filter((l) => /^check-tabs-live/.test(l)).length, 3);
@@ -280,5 +287,134 @@ test('post-push: NOT CHECKED while Pages is still building is retried (bounded),
     assert.strictEqual(r.status, 2, r.stdout);
     assert.strictEqual(h.log().filter((l) => /^check-tabs-live/.test(l)).length, 3, 'bounded by HL_POST_PUSH_TRIES');
     assert.match(lastLine(r.stdout), /THE PUSH HAPPENED/);
+  } finally { h.cleanup(); }
+});
+
+// ---- T-0838 F1: review r1 findings B1, A2, B3 ----
+test('B1: --no-browser records post-check-browser as NOT CHECKED in steps.log and the receipt and exits 2; control: without the flag the same run exits 0', () => {
+  let h = H.mk();
+  try {
+    const r = h.run(withVault(h).concat(['--push', '--no-browser']));
+    assert.strictEqual(r.status, 2, r.stdout);
+    assert.match(fs.readFileSync(path.join(h.out, 'steps.log'), 'utf8'), /NOT CHECKED\s+exit=2\s+post-check-browser/);
+    assert.strictEqual(h.receipt().steps.find((x) => x.id === 'post-check-browser').verdict, 'NOT CHECKED');
+    assert.doesNotMatch(h.log().join('\n'), /verify-browser-report/);
+  } finally { h.cleanup(); }
+  h = H.mk();
+  try {
+    const r = h.run(withVault(h).concat(['--push']));
+    assert.strictEqual(r.status, 0, r.stdout);
+    assert.strictEqual(h.receipt().overall_exit, 0);
+  } finally { h.cleanup(); }
+});
+
+const ADVISORY = '---\ntitle: "Demo Advisory"\npermalink: /reports/demo-campaign/\nunlisted: true\nsitemap: false\ndetection_page: /hunting-detections/demo-campaign-detections\n---\n' +
+  '**Advisory:** CVE-2026-0001 in Example 1.0\n**Highest Severity:** HIGH\n\n## 1. Executive Summary\n{: .hl-tier-1}\n{: .hl-overview}\n\nText.\n';
+const STIX_STEPS = ['6-stix-generate', '6-bundle-safety', '6-bundle-staleness'];
+function asAdvisory(h) {
+  fs.writeFileSync(path.join(h.site, 'reports', h.slug, 'index.md'), ADVISORY);
+  fs.writeFileSync(path.join(h.vault, 'reports', h.slug, 'index.md'), ADVISORY);
+  fs.rmSync(path.join(h.site, 'ioc-feeds'), { recursive: true });
+}
+
+test('A2: a feedless vulnerability research report records the three Step 6 STIX steps NOT APPLICABLE (not run, not PASS, not counted) and exits 0; control: a threat report runs them', () => {
+  let h = H.mk();
+  try {
+    asAdvisory(h);
+    const r = h.run(withVault(h));
+    assert.strictEqual(r.status, 0, r.stdout);
+    const calls = h.log().join('\n');
+    assert.doesNotMatch(calls, /^generate |^check_bundle_safety |^check_bundle_staleness /m, 'the STIX tools must not be called: ' + calls);
+    const log = fs.readFileSync(path.join(h.out, 'steps.log'), 'utf8');
+    STIX_STEPS.forEach((id) => assert.match(log, new RegExp('NOT APPLICABLE\\s+exit=0\\s+' + id + '\\s+vulnerability research report'), id));
+    const rc = h.receipt();
+    STIX_STEPS.forEach((id) => assert.strictEqual(rc.steps.find((x) => x.id === id).verdict, 'NOT APPLICABLE'));
+    assert.deepStrictEqual(rc.denominator, { steps_run: 23, pass: 23, fail: 0, not_checked: 0, not_applicable: 3 });
+    assert.strictEqual(rc.overall_exit, 0);
+    assert.match(lastLine(r.stdout), /PASS  \(23 steps run: 23 PASS, 0 FAIL, 0 NOT CHECKED, 3 NOT APPLICABLE/);
+    // the steps either side still ran
+    assert.ok(rc.steps.some((x) => x.id === 'align-offline' && x.verdict === 'PASS') && rc.steps.some((x) => x.id === '1i-victim-naming' && x.verdict === 'PASS'));
+  } finally { h.cleanup(); }
+  h = H.mk();
+  try {
+    const r = h.run(withVault(h));
+    assert.strictEqual(r.status, 0, r.stdout);
+    assert.match(h.log().join('\n'), /^generate .*demo-campaign/m);
+    assert.ok(h.receipt().steps.filter((x) => STIX_STEPS.indexOf(x.id) !== -1).every((x) => x.verdict === 'PASS'));
+    assert.strictEqual(h.receipt().denominator.not_applicable, 0);
+  } finally { h.cleanup(); }
+});
+
+test('A2: an Advisory header on a report that has a vault IOC feed, or a Threat Level line, is a threat report: the STIX steps run (the mixed-header guard)', () => {
+  for (const variant of ['vault-feed', 'threat-level']) {
+    const h = H.mk();
+    try {
+      asAdvisory(h);
+      if (variant === 'vault-feed') {
+        fs.mkdirSync(path.join(h.vault, 'ioc-feeds'), { recursive: true });
+        fs.writeFileSync(path.join(h.vault, 'ioc-feeds', h.slug + '-iocs.json'), '{}\n');
+      } else {
+        const p = path.join(h.site, 'reports', h.slug, 'index.md');
+        fs.writeFileSync(p, ADVISORY.replace('**Highest Severity:** HIGH', '**Threat Level:** HIGH'));
+      }
+      const r = h.run(withVault(h));
+      assert.strictEqual(r.status, 0, variant + ': ' + r.stdout);
+      assert.ok(h.receipt().steps.filter((x) => STIX_STEPS.indexOf(x.id) !== -1).every((x) => x.verdict === 'PASS'), variant);
+    } finally { h.cleanup(); }
+  }
+});
+
+test('B3: without --accept-victim-not-checked a NOT CHECKED victim gate stops the run (exit 2); with it the run continues, the step stays NOT CHECKED, the receipt lists it, the exit is 0 and pre-push accepts the receipt', () => {
+  let h = H.mk();
+  try {
+    const r = h.run(withVault(h), { STUB_RC_check_victim_naming: '2' });
+    assert.strictEqual(r.status, 2, r.stdout);
+    assert.strictEqual(h.stepIds().pop(), '1i-victim-naming');
+    assert.deepStrictEqual(h.receipt().accepted_not_checked, []);
+  } finally { h.cleanup(); }
+  h = H.mk();
+  try {
+    const r = h.run(withVault(h).concat(['--accept-victim-not-checked', '--push', '--no-browser']),
+      { STUB_RC_check_victim_naming: '2', STUB_RC_check_victim_naming_publish: '2' });
+    // the push arm ran: the real pre-push hook accepted the receipt
+    assert.notStrictEqual(spawnSync('git', ['--git-dir', h.remote, 'rev-parse', 'main'], { encoding: 'utf8' }).stdout.trim(), '');
+    const rc = h.receipt();
+    assert.deepStrictEqual(rc.accepted_not_checked, ['1i-victim-naming', '5-victim-publish']);
+    ['1i-victim-naming', '5-victim-publish'].forEach((id) => assert.strictEqual(rc.steps.find((x) => x.id === id).verdict, 'NOT CHECKED', id));
+    assert.match(fs.readFileSync(path.join(h.out, 'steps.log'), 'utf8'), /NOT CHECKED\s+exit=2\s+1i-victim-naming .*accepted/);
+    assert.strictEqual(h.stepIds().length >= 26, true);
+    assert.match(lastLine(r.stdout), /accepted NOT CHECKED \(--accept-victim-not-checked\): 1i-victim-naming 5-victim-publish/);
+    assert.strictEqual(r.status, 2, r.stdout);
+  } finally { h.cleanup(); }
+  h = H.mk();
+  try {
+    const r = h.run(withVault(h).concat(['--accept-victim-not-checked', '--push']),
+      { STUB_RC_check_victim_naming: '2', STUB_RC_check_victim_naming_publish: '2' });
+    assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+    const head = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: h.site, encoding: 'utf8' }).stdout.trim();
+    assert.strictEqual(spawnSync('git', ['--git-dir', h.remote, 'rev-parse', 'main'], { encoding: 'utf8' }).stdout.trim(), head, 'pre-push accepted the receipt and the push landed');
+    const rc = h.receipt();
+    assert.strictEqual(rc.overall_exit, 0);
+    assert.strictEqual(rc.overall_verdict, 'PASS WITH ACCEPTED NOT CHECKED');
+    assert.deepStrictEqual(rc.accepted_not_checked, ['1i-victim-naming', '5-victim-publish']);
+    assert.match(lastLine(r.stdout), /^publish preview demo-campaign: PASS .*accepted NOT CHECKED \(--accept-victim-not-checked\): 1i-victim-naming 5-victim-publish/);
+  } finally { h.cleanup(); }
+});
+
+test('B3: the flag accepts only the victim steps: another NOT CHECKED step still gives exit 2, and a victim FAIL (exit 1) is never accepted', () => {
+  let h = H.mk();
+  try {
+    const r = h.run(withVault(h).concat(['--accept-victim-not-checked']), { STUB_RC_check_victim_naming: '2', 'STUB_RC_check-defang': '2' });
+    assert.strictEqual(r.status, 2, r.stdout);
+    assert.deepStrictEqual(h.receipt().accepted_not_checked, ['1i-victim-naming']);
+    assert.strictEqual(h.stepIds().pop(), '5-defang');
+  } finally { h.cleanup(); }
+  h = H.mk();
+  try {
+    const r = h.run(withVault(h).concat(['--accept-victim-not-checked']), { STUB_RC_check_victim_naming: '1' });
+    assert.strictEqual(r.status, 1, r.stdout);
+    assert.strictEqual(h.stepIds().pop(), '1i-victim-naming');
+    const r2 = h.run(withVault(h).concat(['--accept-victim-not-checked']), { 'STUB_RC_check-tiers': '2' });
+    assert.strictEqual(r2.status, 2, 'the flag does not widen to other steps');
   } finally { h.cleanup(); }
 });

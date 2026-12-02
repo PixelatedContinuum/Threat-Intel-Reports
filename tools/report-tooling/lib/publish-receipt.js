@@ -30,13 +30,16 @@ function git(repo, args) {
 }
 
 /* `steps.tsv`: one line per step, tab separated: id, verdict, exit, last line, changed files joined
-   by a space. The driver writes it as it goes. */
+   by a space, and 1 when the step is a NOT CHECKED the person accepted (--accept-victim-not-checked). The driver
+   writes it as it goes. A verdict is PASS, FAIL, NOT CHECKED or NOT APPLICABLE (a step that does not apply to the
+   report's kind: not counted in steps_run, never a PASS). */
 function parseSteps(tsv) {
   return String(tsv || '').split('\n').filter(function (l) { return l.trim(); }).map(function (l) {
     var f = l.split('\t');
     return {
       id: f[0], verdict: f[1], exit: Number(f[2]), last_line: f[3] || '',
-      changed_files: (f[4] || '').split(' ').filter(Boolean)
+      changed_files: (f[4] || '').split(' ').filter(Boolean),
+      accepted: f[5] === '1'
     };
   });
 }
@@ -52,6 +55,7 @@ function frontValue(text, key) {
 function buildReceipt(o) {
   var steps = o.steps || [];
   var count = function (v) { return steps.filter(function (s) { return s.verdict === v; }).length; };
+  var accepted = steps.filter(function (s) { return s.verdict === 'NOT CHECKED' && s.accepted; }).map(function (s) { return s.id; });
   return {
     schema: 1,
     kind: 'preview',
@@ -64,10 +68,14 @@ function buildReceipt(o) {
     ioc_feed_path: o.iocPath || null,
     ioc_feed_sha256: o.iocSha || null,
     steps: steps,
-    denominator: { steps_run: steps.length, pass: count('PASS'), fail: count('FAIL'), not_checked: count('NOT CHECKED') },
+    denominator: {
+      steps_run: steps.length - count('NOT APPLICABLE'), pass: count('PASS'), fail: count('FAIL'),
+      not_checked: count('NOT CHECKED'), not_applicable: count('NOT APPLICABLE')
+    },
+    accepted_not_checked: accepted,
     keep_going: !!o.keepGoing,
     overall_exit: o.overallExit,
-    overall_verdict: o.overallExit === 0 ? 'PASS' : (o.overallExit === 1 ? 'FAIL' : 'NOT CHECKED'),
+    overall_verdict: o.overallExit === 0 ? (accepted.length ? 'PASS WITH ACCEPTED NOT CHECKED' : 'PASS') : (o.overallExit === 1 ? 'FAIL' : 'NOT CHECKED'),
     utc: o.utc || new Date().toISOString(),
     site_head: o.siteHead || null
   };
