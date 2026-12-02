@@ -534,11 +534,13 @@ if (require.main === module) {
             ', tiers ' + (r.tiers || {}).status +
             ', revisions ' + (r.revisions || {}).status
         : r.problems.join('; ');
-      console.log(r.status.padEnd(12) + r.path + '   ' + tail);
-      if (verbose && r.problems.length) r.problems.forEach(function (p) { console.log('    ' + p); });
+      /* Detail before the verdict, never after it: the contract's rule is that
+         the verdict is the last line (gate-honesty-contract.md), so a caller
+         keeping only the tail still reads it (R2-04, T-0842). */
       // D24 item 2: the tier SHAPE, not just the verdict. The gate can say every marker is
       // present and still not tell you that a teardown sits third. The sequence prints in
       // verbose; the shape advisories print always because they are rare and load-bearing.
+      if (verbose && r.problems.length) r.problems.forEach(function (p) { console.log('    ' + p); });
       var tiers = r.tiers || {};
       if (verbose && tiers.sequence && tiers.sequence.length) {
         console.log('    tier sequence: ' + tiers.sequence.map(function (s) {
@@ -547,6 +549,7 @@ if (require.main === module) {
       }
       (tiers.advisories || []).forEach(function (a) { console.log('    ADVISORY: ' + a); });
       (tiers.accepted || []).forEach(function (a) { console.log('    ACCEPTED: ' + a.reason); });
+      console.log(r.status.padEnd(12) + r.path + '   ' + tail);
     }
     process.exit(r.status === 'PASS' ? 0 : r.status === 'FAIL' ? 1 : 2);
   })();

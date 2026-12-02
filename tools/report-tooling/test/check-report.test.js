@@ -478,3 +478,34 @@ test('a report the gate could not read reports the glossary as NOT CHECKED too',
   assert.strictEqual(r.status, 'NOT CHECKED');
   assert.strictEqual(r.glossary.status, 'NOT CHECKED');
 });
+
+/* R2-04 (T-0842): the gate-honesty contract's rule is that the verdict is the
+   LAST line. This CLI printed the status line first and the ADVISORY/ACCEPTED
+   tier lines after it, so `tail -1` of a run with advisories carried no verdict
+   token. The fixture is a PASS whose tier shape raises exactly one advisory
+   (a Tier 3 section before any Tier 2), and the gate runs from its real place
+   in the tree so the tier checker is present. */
+test('the CLI ends on its verdict line, with advisories printed before it', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hl-report-cli-'));
+  try {
+    const md = path.join(root, 'fixture.md');
+    fs.writeFileSync(md, [
+      '---', 'title: "t"', '---', '',
+      '## Executive Summary', '{: .hl-tier-1}', '', 'text', '',
+      '## Deep Teardown Material', '{: .hl-tier-3}', '', 'text', ''
+    ].join('\n') + '\n', 'utf8');
+    const r = spawnSync(process.execPath, [path.join(TOOLING, 'check-report.js'), md],
+      { encoding: 'utf8' });
+    assert.strictEqual(r.status, 0,
+      'the fixture is a PASS: a Tier 3 section before any Tier 2 is advisory, not failure');
+    const lines = r.stdout.split('\n').filter((l) => l.trim());
+    assert.match(lines[lines.length - 1], /^PASS/,
+      'the verdict is the last line, per the gate-honesty contract');
+    assert.doesNotMatch(lines[lines.length - 1], /ADVISORY|ACCEPTED/,
+      'detail must not trail the verdict');
+    assert.match(lines[lines.length - 2], /ADVISORY/,
+      'the advisory prints before the verdict');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

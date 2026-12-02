@@ -114,6 +114,36 @@ test('a tab line under an h3 FAILS: tabs work on chapters, so no panel is drawn'
   assert.strictEqual(r.tagged, 2);
 });
 
+/* R2-04 (T-0842): the gate-honesty contract's rule is that the verdict is the
+   LAST line, so a caller keeping only the tail still reads it. This CLI printed
+   the status line first and the tab sequence and ADVISORY lines after it, so
+   `tail -1` of a run with advisories carried no verdict token. Exercised at
+   CLI level: the fixture is a PASS that carries a sequence and one advisory. */
+test('the CLI ends on its verdict line, with the sequence and advisories printed before it', function () {
+  var cp = require('node:child_process');
+  var fsp = require('node:fs');
+  var os = require('node:os');
+  var p = require('node:path');
+  var root = fsp.mkdtempSync(p.join(os.tmpdir(), 'hl-tabs-cli-'));
+  try {
+    var md = p.join(root, 'fixture.md');
+    fsp.writeFileSync(md, doc('## One Section\n{: .hl-tab-overview}\n\ntext\n'), 'utf8');
+    var r = cp.spawnSync(process.execPath, [p.join(__dirname, '..', 'check-tabs.js'), md],
+      { encoding: 'utf8' });
+    assert.strictEqual(r.status, 0, 'the fixture is a PASS: a tab line with no tier line is accepted');
+    var lines = r.stdout.split('\n').filter(function (l) { return l.trim(); });
+    assert.ok(lines.length >= 3, 'the run must carry a sequence line and an advisory as detail');
+    assert.match(lines[lines.length - 1], /^PASS/,
+      'the verdict is the last line, per the gate-honesty contract');
+    assert.doesNotMatch(lines[lines.length - 1], /ADVISORY|tab sequence/,
+      'detail must not trail the verdict');
+    assert.match(lines[lines.length - 2], /ADVISORY/,
+      'the advisory prints before the verdict');
+  } finally {
+    fsp.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('a tab line with no tier line is accepted but raises an advisory', function () {
   var r = CT.checkMarkdown(doc('## A\n{: .hl-tab-overview}\n\nx\n\n## B\n{: .hl-tab-chain}\n\nx\n'));
   assert.strictEqual(r.status, 'PASS', JSON.stringify(r.problems));

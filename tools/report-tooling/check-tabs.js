@@ -435,13 +435,17 @@ if (require.main === module) {
         return r.byTab[t] > 0;
       }).map(function (t) { return t + ' ' + r.byTab[t]; }).join(', ') + ')')
       : r.status === 'NOT CHECKED' ? r.reason : r.problems.join('; ');
-    console.log(r.status.padEnd(12) + ' ' + label + '   ' + tail);
+    /* Detail before the verdict, never after it: the contract's rule is that the
+       verdict is the last line (gate-honesty-contract.md), so a caller keeping
+       only the tail still reads it (R2-04, T-0842). check-defang.js and
+       check-report-text.js already end on their verdict and are the model. */
     if (r.sequence && r.sequence.length) {
       console.log('  tab sequence (document order): ' + r.sequence.map(function (s) {
         return s.tab + ' ' + s.text;
       }).join(' | '));
     }
     (r.advisories || []).forEach(function (a) { console.log('  ADVISORY: ' + a); });
+    console.log(r.status.padEnd(12) + ' ' + label + '   ' + tail);
   }
 
   (async function () {
