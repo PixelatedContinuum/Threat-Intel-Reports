@@ -1017,7 +1017,11 @@
   // drawn from (a second mapping table, or a report with a strip and no heat map) is left where it is. The strip is found as the last one before the table with no other table between them.
   function coverageStripToHeatMap(fig, table) {
     var tables = Array.from(document.querySelectorAll('table')), strip = null;
-    Array.from(document.querySelectorAll('.hl-attack')).forEach(function (s) {
+    // T-0862.1: a strip names its own table (data-hl-attack-for, set by attack-coverage.js). Two mapping tables in one teardown put both strips above it, where
+    // position picked the last one, the second table's: its button moved to the heat map and the heat-mapped table's own strip stayed. Position is the fallback only.
+    var own = table.getAttribute('data-hl-attack-id');
+    if (own) strip = document.querySelector('.hl-attack[data-hl-attack-for="' + own + '"]');
+    if (!strip && !own) Array.from(document.querySelectorAll('.hl-attack')).forEach(function (s) {
       if (!(s.compareDocumentPosition(table) & 4)) return;   // the strip is before the table
       var next = tables.find(function (t) { return s.compareDocumentPosition(t) & 4; });
       if (next === table) strip = s;

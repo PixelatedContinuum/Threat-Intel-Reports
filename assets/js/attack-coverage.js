@@ -434,6 +434,7 @@
     var reportTitle = (doc.querySelector('h1') || {}).textContent || doc.title || '';
     reportTitle = reportTitle.replace(/\s+/g, ' ').trim();
 
+    var tableNo = 0;
     findMappingTables(body).forEach(function (table) {
       var parsed = parseTable(table);
       parsed.label = labelForTable(table);
@@ -442,6 +443,11 @@
 
       var anchor = insertionPointFor(table);
       anchor.parentNode.insertBefore(strip, anchor);
+      // T-0862.1: two mapping tables in one teardown put both strips above it, so position alone cannot say which strip is whose.
+      // Each strip names its own table; the heat-map move (hl-report-tabs.js) and the browser gate pair by this, not by position.
+      tableNo++;
+      table.setAttribute('data-hl-attack-id', String(tableNo));
+      strip.setAttribute('data-hl-attack-for', String(tableNo));
 
       var detail = strip.querySelector('.hl-attack__detail');
       var groups = groupByTactic(parsed.techniques);

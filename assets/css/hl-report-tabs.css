@@ -354,6 +354,8 @@ a.hl-rv-feat__item:hover .hl-rv-feat__cta, a.hl-rv-featcard__item:hover .hl-rv-f
 .hl-report-page .hl-post-content .hl-rv-source h3 { font-family: var(--hl-font-serif); font-size: 18px !important; font-weight: 600 !important; margin: 36px 0 12px !important; padding-top: 24px !important; border-top: 1px solid var(--rv-line) !important; }
 .hl-report-page .hl-post-content .hl-rv-source > h2 + h3 { margin-top: 0 !important; border-top: 0 !important; padding-top: 0 !important; }
 .hl-report-page .hl-post-content .hl-rv-source h4 { font-family: var(--hl-font-sans); font-size: 16px !important; font-weight: 600 !important; margin: 24px 0 8px !important; }
+/* T-0862.1: inline code in a source heading keeps its side padding but drops the 2px top and bottom, which painted its box 1.2px below the heading's line box (172-105, 45-130, 62-60: the hang row). */
+.hl-report-page .hl-post-content .hl-rv-source :is(h2, h3, h4, h5, h6) code { padding-top: 0; padding-bottom: 0; }
 .hl-report-page .hl-post-content .hl-rv-permalink { display: inline-flex; justify-content: center; align-items: center; margin: -10px 0 -10px 8px; font-size: var(--rv-fs); font-weight: 400; color: var(--rv-muted) !important; text-decoration: none; } /* the 44px target overlaps the heading's own padding instead of growing the line */
 .hl-report-page .hl-post-content hr { border: 0 !important; height: 1px; background: var(--rv-line) !important; margin: 24px 0 !important; }
 .hl-report-page .hl-post-content blockquote {

@@ -2805,10 +2805,15 @@ function attackTablesInPage(TACTICS) {
     var hx = nx && list.filter(function (y) { return y.table === nx; })[0];
     if (hx) hx.heatFig = f;
   });
+  /* T-0862.1: a strip that names its table (data-hl-attack-for, attack-coverage.js) pairs with that table only; a strip that names none (an older page, or a control's injected strip) pairs by
+     position as before. Two mapping tables in one teardown put both strips above it, where position gave the first table the second table's strip. */
   list.filter(function (x) { return x.mapped; }).forEach(function (x) {
-    var block = x.table.closest('.hl-rv-source'), best = null;
+    var block = x.table.closest('.hl-rv-source'), best = null, own = x.table.getAttribute('data-hl-attack-id');
     strips.forEach(function (s) {
       if (used.indexOf(s) !== -1 || !block || !block.contains(s)) return;
+      var sfor = s.getAttribute('data-hl-attack-for');
+      if (sfor) { if (own && sfor === own) best = s; return; }
+      if (best && best.getAttribute('data-hl-attack-for')) return;   /* the table's own strip wins over a positional one */
       if (s.compareDocumentPosition(x.table) & Node.DOCUMENT_POSITION_FOLLOWING) best = s;
     });
     if (best) { used.push(best); x.strip = best; }
@@ -2820,8 +2825,10 @@ var ATTACK_STRIP_EXPR = '(async function(){var T=(' + attackTablesInPage.toStrin
   'async function dlOf(btn){var dl=null;if(btn){var cap=null,old=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){cap={href:this.href,download:this.download};};' +
   'try{btn.click();}finally{HTMLAnchorElement.prototype.click=old;}' +
   'if(cap){try{var j=JSON.parse(await (await fetch(cap.href)).text());dl={file:cap.download,techniques:(j.techniques||[]).length,domain:j.domain||null};}catch(e){dl={file:cap.download,error:String(e)};}}else dl={error:"clicking the button offered no file"};}return dl;}' +
-  'async function measureHeat(f){var src=f.querySelector(":scope > .hl-fig-src"),exp=src?[].slice.call(src.querySelectorAll(".hl-attack__export")):[],btn=exp[0]||null;' +
-  'return {exportCount:exp.length,exportVisible:btn?T.vis(btn):false,exportText:btn?btn.textContent.trim():null,download:await dlOf(btn),loose:document.querySelectorAll(".hl-attack__export").length-exp.length};}' +
+    /* T-0862.1: a loose button is one outside the heat map's source line that is not in another table's own strip (data-hl-attack-for naming a different table): that strip's button is its table's, not a stray copy of this one */
+  'async function measureHeat(f,own){var src=f.querySelector(":scope > .hl-fig-src"),exp=src?[].slice.call(src.querySelectorAll(".hl-attack__export")):[],btn=exp[0]||null;' +
+  'var loose=[].slice.call(document.querySelectorAll(".hl-attack__export")).filter(function(b){if(exp.indexOf(b)!==-1)return false;var st=b.closest(".hl-attack"),sf=st&&st.getAttribute("data-hl-attack-for");return !(sf&&own&&sf!==own);}).length;' +
+  'return {exportCount:exp.length,exportVisible:btn?T.vis(btn):false,exportText:btn?btn.textContent.trim():null,download:await dlOf(btn),loose:loose};}' +
   'async function measure(st){var exp=[].slice.call(st.querySelectorAll(".hl-attack__export")),btn=exp[0]||null,dl=await dlOf(btn);' +
   'var cnt=(st.querySelector(".hl-attack__count")||{}).textContent||"",n=cnt.match(/(\\d+) techniques/);' +
   'return {chrome:st.hasAttribute("data-rv-chrome"),segs:st.querySelectorAll(".hl-attack__seg").length,techniques:n?Number(n[1]):0,count:cnt,visible:T.vis(st),' +
@@ -2830,7 +2837,7 @@ var ATTACK_STRIP_EXPR = '(async function(){var T=(' + attackTablesInPage.toStrin
   /* T-0500.1.11: a strip is drawn beside its mapping table, in whichever tab holds that table. A strip in a tab that is not selected is not painted,
      so the tab that holds the table is selected before its strip is measured (the old row measured every strip with the Attack chain tab open). */
   'if((x.strip||x.heatFig)&&x.panel&&location.hash!=="#"+x.panel){location.hash="#"+x.panel;await new Promise(function(r){setTimeout(r,300);});}' +
-  'tables.push({index:x.index,label:x.label,panel:x.panel,rows:x.rows,withId:x.withId,mapped:x.mapped,ids:x.ids,idRows:x.idRows,strip:x.strip?await measure(x.strip):null,heat:x.heatFig?await measureHeat(x.heatFig):null});}' +
+  'tables.push({index:x.index,label:x.label,panel:x.panel,rows:x.rows,withId:x.withId,mapped:x.mapped,ids:x.ids,idRows:x.idRows,strip:x.strip?await measure(x.strip):null,heat:x.heatFig?await measureHeat(x.heatFig,x.table.getAttribute("data-hl-attack-id")):null});}' +
   'return JSON.stringify({sourceBlocks:T.blocks,tablesRead:T.tablesRead,stripsOnPage:T.strips.length,unpaired:T.unpaired,inline:T.inline,tables:tables});})()';
 function attackStripVerdict(m) {
   if (!m) return { notChecked: true, ok: false, detail: 'nothing was measured' };
