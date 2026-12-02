@@ -348,7 +348,18 @@ module.exports = {
 };
 
 if (require.main === module) {
-  var idx = build(readFeeds(FEED_DIR), fs.readFileSync(CATALOG, 'utf8'), readUnlisted(REPORT_DIR));
+  /* Exit codes match the other gates: 0 PASS, 1 FAIL, 2 NOT CHECKED
+     (T-0842 R4-05). The CLI used to write the index and exit 0 whatever the
+     state, so a manual run of a half-completed go-live looked clean while
+     leaving the conflicted index on disk. A corpus with no feeds builds
+     nothing and writes nothing: an empty index is NOT CHECKED, never a pass. */
+  var feeds = readFeeds(FEED_DIR);
+  if (!Object.keys(feeds).length) {
+    console.log('NOT CHECKED  no feeds found under ' + FEED_DIR +
+      ', so this run built nothing.');
+    process.exit(2);
+  }
+  var idx = build(feeds, fs.readFileSync(CATALOG, 'utf8'), readUnlisted(REPORT_DIR));
   var stamp = process.env.HL_INDEX_STAMP || new Date().toISOString().replace(/\.\d+Z$/, 'Z');
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, render(idx, stamp));
@@ -375,5 +386,9 @@ if (require.main === module) {
       console.log('    ' + x.slug + ': catalog says ' + x.catalog +
         ', front matter says ' + x.front_matter);
     });
+    /* The index is still WRITTEN above: a conflict withholds the feed
+       (fail-safe direction), and the checker gates it either way. The exit
+       code is what tells the operator the run was not clean. */
+    process.exit(1);
   }
 }
