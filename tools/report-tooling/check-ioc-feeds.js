@@ -77,13 +77,20 @@ files.forEach(function (f) {
 });
 
 /* A run that could not read part of the corpus verified less than it looks like it
-   did, so it says so rather than reporting a clean sweep of what it managed. */
-if (unreadable.length) {
+   did, so it says so rather than reporting a clean sweep of what it managed. In FIX mode
+   this exit is DEFERRED to after the FIXED summary below: by the time it fires, every
+   readable feed has already been rewritten on disk, and silencing the account of that
+   partial rewrite (moved, REMOVED, per file) on exactly the path where one happened is
+   the one place the operator needs the record most (T-0851 P2 relied on --fix output to
+   account for every removal). */
+function unreadableExit() {
   console.log('NOT CHECKED  ' + unreadable.length + ' feed(s) could not be parsed, so ' +
     'this run did not cover the whole corpus:');
   unreadable.forEach(function (u) { console.log('   ' + u); });
   process.exit(2);
 }
+
+if (!FIX && unreadable.length) unreadableExit();
 
 /* The allowlist is silent by construction (a suppressed finding never reaches `problems`),
    so a count nobody sees is not a control, it is an unmonitored exception mechanism that
@@ -111,6 +118,8 @@ if (FIX) {
       console.log('      REMOVED  ' + m.host + '   (' + m.category + ')');
     });
   });
+  // The honest coverage verdict still ends the run at exit 2 -- after the account, not before.
+  if (unreadable.length) unreadableExit();
   process.exit(0);
 }
 
