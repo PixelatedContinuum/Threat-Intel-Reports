@@ -39,6 +39,13 @@ function run(mutate, wireYml, originYml) {
     ].forEach(function (f) { copy(path.join(SITE, f), path.join(root, f)); });
     fs.readdirSync(path.join(SITE, '_includes')).filter(function (n) { return /^wire-.*\.html$/.test(n); })
       .forEach(function (n) { copy(path.join(SITE, '_includes', n), path.join(root, '_includes', n)); });
+    // T-0842 (card R8-01): the agent HTML pages are page roots the gate walks, so the
+    // scratch root must carry them or every run would report them NOT CHECKED.
+    fs.readdirSync(path.join(SITE, 'wire', 'agent')).filter(function (n) { return /\.html$/.test(n); })
+      .forEach(function (n) { copy(path.join(SITE, 'wire', 'agent', n), path.join(root, 'wire', 'agent', n)); });
+    fs.readdirSync(path.join(SITE, 'wire', 'agent', 'detail')).forEach(function (n) {
+      copy(path.join(SITE, 'wire', 'agent', 'detail', n), path.join(root, 'wire', 'agent', 'detail', n));
+    });
     var tool = path.join(root, 'tools', 'report-tooling');
     copy(path.join(TOOLING, 'check-wire.js'), path.join(tool, 'check-wire.js'));
     copy(path.join(TOOLING, 'lib', 'check-wire.js'), path.join(tool, 'lib', 'check-wire.js'));
@@ -177,6 +184,35 @@ test('a crash inside a check still ends with the verdict line, NOT CHECKED on ev
   });
   assert.equal(r.code, 2, r.out);
   assert.equal(r.last, 'WIRE-VERDICT page=NOT_CHECKED data=NOT_CHECKED stale=NOT_CHECKED');
+});
+
+/* T-0842 (card R8-01): the Wire agent surface under the gate. The JSON half of AGENT_FILES is
+   derived from the directory, so a seventh wire/agent/*.json the exporter writes is checked
+   rather than silently outside the gate; and the agent HTML pages are walk roots, so the four
+   includes only they name (wire-agent-{list,bucket,bucketof,detail}.html) meet the same escape
+   walk the row templates meet. Control: the untouched scratch root (agent pages now copied)
+   still exits 0 above. */
+test('a wire/agent/*.json outside the hardcoded six is checked: an unescaped value in it is a page FAIL', function () {
+  var r = run(function (root) {
+    fs.writeFileSync(path.join(root, 'wire', 'agent', 'test.json'), '---\n---\n{"x": {{ r.vendor }}\n');
+  });
+  assert.equal(r.code, 1, r.out);
+  assert.equal(r.last, 'WIRE-VERDICT page=FAIL data=PASS stale=PASS');
+  assert.match(r.out, /FAIL {2}wire\/agent\/test\.json/);
+});
+
+test('the agent includes meet the escape walk: an unescaped value in wire-agent-bucket.html is a page FAIL', function () {
+  var r = run(edit('_includes/wire-agent-bucket.html', '{{ page.letters | escape }}', '{{ page.letters }}'));
+  assert.equal(r.code, 1, r.out);
+  assert.equal(r.last, 'WIRE-VERDICT page=FAIL data=PASS stale=PASS');
+  assert.match(r.out, /_includes\/wire-agent-bucket\.html prints \{\{ page\.letters \}\} without escape/);
+});
+
+test('a bare count in an agent include is allowed only while its forcing pin still holds', function () {
+  var r = run(edit('_includes/wire-agent-bucket.html', '{%- assign bb_k = 0 -%}', ''));
+  assert.equal(r.code, 1, r.out);
+  assert.equal(r.last, 'WIRE-VERDICT page=FAIL data=PASS stale=PASS');
+  assert.match(r.out, /\{\{ bb_k \}\} bare, but the pin that forces it to a number/);
 });
 
 /* M37, third half. `check-defang.js --site` without `--records` skips the search-record text, so it

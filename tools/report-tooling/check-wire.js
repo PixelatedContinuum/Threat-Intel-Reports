@@ -34,8 +34,19 @@ var DETAILS_NKEV = path.join(ROOT, 'wire', 'details-nkev.json');
 var DETAILS_CVES = path.join(ROOT, 'wire', 'details-cves.json');
 var DETAILS_ROW_INCLUDE = path.join(ROOT, '_includes', 'wire-details-row.html');
 var DETAILS_JS = path.join(ROOT, 'assets', 'js', 'wire-details.js');
-/* T-0651: the Wire agent feed (wire/agent/*.json) and its two row includes, held to the same jsonify rule. */
-var AGENT_FILES = ['index.json', 'summary.json', 'kevs.json', 'cves.json', 'news.json', 'all.json'].map(function (f) { return ['wire/agent/' + f, path.join(ROOT, 'wire', 'agent', f)]; })
+/* T-0651: the Wire agent feed (wire/agent/*.json) and its three feed includes, held to
+   the same jsonify rule. T-0842 (card R8-01): the JSON half is derived from the
+   directory rather than a hardcoded six, so a seventh file the exporter writes is
+   checked instead of silently sitting outside the gate; an unreadable wire/agent/ is
+   a NOT CHECKED row in the details loop below, never a pass. */
+var AGENT_DIR = path.join(ROOT, 'wire', 'agent');
+var agentJson = null;
+try {
+  agentJson = fs.readdirSync(AGENT_DIR).filter(function (n) { return /\.json$/.test(n); }).sort();
+} catch (e) {
+  agentJson = null; // absent or unreadable: nothing about the agent feed was verified
+}
+var AGENT_FILES = (agentJson || []).map(function (f) { return ['wire/agent/' + f, path.join(AGENT_DIR, f)]; })
   .concat([['_includes/wire-agent-row.html', path.join(ROOT, '_includes', 'wire-agent-row.html')], ['_includes/wire-agent-brief.html', path.join(ROOT, '_includes', 'wire-agent-brief.html')], ['_includes/wire-agent-select.html', path.join(ROOT, '_includes', 'wire-agent-select.html')]]);
 
 var yaml, CW;
@@ -73,6 +84,9 @@ process.on('uncaughtException', function (e) {
 function load(p) {
   try { return yaml.load(fs.readFileSync(p, 'utf8')); }
   catch (e) { return null; }
+}
+function readOr(p) {
+  try { return fs.readFileSync(p, 'utf8'); } catch (e) { return null; }
 }
 
 /* What origin holds, which is the only thing that can say whether an old local
@@ -167,7 +181,23 @@ try { incNames = fs.readdirSync(INCLUDES).filter(function (n) { return /^wire-.*
 incNames.forEach(function (n) {
   try { includes[n] = fs.readFileSync(path.join(INCLUDES, n), 'utf8'); } catch (e) { /* left absent: the page gate says NOT CHECKED */ }
 });
-var p = CW.checkPage(pageSrc, includes);
+/* T-0842 (card R8-01): the agent HTML pages are page roots too: the include walk in
+   checkPage starts from each wire/agent/*.html and wire/agent/detail/*.html, so the
+   four includes only they name meet the same escape walk and pins the row templates
+   meet. A page that could not be read is a NOT CHECKED problem line, never a silent
+   pass, and an unreadable wire/agent/ says so once for the whole surface. */
+var agentPages = agentJson === null
+  ? [{ name: 'wire/agent/', src: null }]
+  : fs.readdirSync(AGENT_DIR).filter(function (n) { return /\.html$/.test(n); }).sort()
+      .map(function (n) { return { name: 'wire/agent/' + n, src: readOr(path.join(AGENT_DIR, n)) }; });
+try {
+  agentPages = agentPages.concat(fs.readdirSync(path.join(AGENT_DIR, 'detail')).sort().map(function (n) {
+    return { name: 'wire/agent/detail/' + n, src: readOr(path.join(AGENT_DIR, 'detail', n)) };
+  }));
+} catch (e) {
+  agentPages.push({ name: 'wire/agent/detail/', src: null }); // unreadable: NOT CHECKED row, never a pass
+}
+var p = CW.checkPage(pageSrc, includes, agentPages);
 console.log(p.status + '  ' + PAGE + (p.status === 'PASS' ? '  (day derived once, cache-bust present)' : ''));
 if (p.reason) console.log('   ' + p.reason);
 p.problems.forEach(function (x) { console.log('   FAIL  ' + x); });
@@ -195,16 +225,15 @@ tc.problems.forEach(function (x) { console.log('   FAIL  ' + x); });
 /* The Details surface (T-0532 part S): the two JSON pages and the row include they
    share are held to jsonify for every value; the renderer to no markup sink; the
    page to the toggles, the wrapper and the versioned data-details URLs. */
-function readOr(pathF) {
-  try { return fs.readFileSync(pathF, 'utf8'); } catch (e) { return null; }
-}
 var detailsChecks = [
   ['wire/details-nkev.json', CW.checkDetailsJsonPage(readOr(DETAILS_NKEV)), '(every value emitted through jsonify)'],
   ['wire/details-cves.json', CW.checkDetailsJsonPage(readOr(DETAILS_CVES)), '(every value emitted through jsonify)'],
   ['_includes/wire-details-row.html', CW.checkDetailsJsonPage(readOr(DETAILS_ROW_INCLUDE)), '(every value emitted through jsonify)'],
   ['assets/js/wire-details.js', CW.checkDetailsScript(readOr(DETAILS_JS)), '(text nodes and validated hrefs only)'],
   ['page: Details structure', CW.checkDetailsPage(pageSrc), '(nKEV and CVEs toggles first in the row, none on headlines, the wrapper filter item, versioned data-details)']
-].concat(AGENT_FILES.map(function (a) { return [a[0], CW.checkDetailsJsonPage(readOr(a[1])), '(every value emitted through jsonify)']; }));
+].concat(agentJson === null ? [['wire/agent/ (the directory)', { status: 'NOT CHECKED',
+      reason: 'wire/agent/ is absent or unreadable, so no agent JSON page was verified.', problems: [] }]] : [])
+  .concat(AGENT_FILES.map(function (a) { return [a[0], CW.checkDetailsJsonPage(readOr(a[1])), '(every value emitted through jsonify)']; }));
 var pageStatuses = [p.status, tc.status, fd.status, fvn.status, r.valuePage];
 detailsChecks.forEach(function (c) {
   console.log(c[1].status + '  ' + c[0] + (c[1].status === 'PASS' ? '  ' + c[2] : ''));

@@ -1328,7 +1328,7 @@ function check(doc, sources, now, remote) {
    `src` is the text of wire/index.md, or null when it could not be read. This
    pins template STRUCTURE, not rendered output; that a reader's browser then
    filters correctly is the browser check. */
-function checkPage(src, includes) {
+function checkPage(src, includes, agentPages) {
   if (src === null || src === undefined) {
     return verdict('NOT CHECKED', 'wire/index.md is absent or unreadable, so ' +
       'nothing was verified about how the page derives each row\'s day.');
@@ -1375,7 +1375,7 @@ function checkPage(src, includes) {
   if (!src.includes('data-wire-layout="days"')) {
     problems.push('the page lost data-wire-layout="days", the marker of the day layout every pin below is written for');
   }
-  problems = problems.concat(checkDayLayout(src, includes));
+  problems = problems.concat(checkDayLayout(src, includes, agentPages));
   problems = problems.concat(checkTabNav(src));
   problems = problems.concat(checkNkevRow(src));
   problems = problems.concat(checkHeadlineRow(src));
@@ -1583,8 +1583,54 @@ var INCLUDE_LINKS = {
     /^href="https:\/\/github\.com\/projectdiscovery\/nuclei-templates\/blob\/main\//, /^href="https:\/\/github\.com\/cisagov\/SIGMA_Rules\/blob\/develop\//,
     /^href="https:\/\/www\.snort\.org\/rule_docs\//
   ],
-  'wire-vuln-news.html': [/^href="\{\{ '\/wire\/' \| relative_url \}\}\?q=/]
+  'wire-vuln-news.html': [/^href="\{\{ '\/wire\/' \| relative_url \}\}\?q=/],
+  /* T-0842 (card R8-01): the agent surface's includes, reached by walking the
+     wire/agent/*.html pages. Their links are the same classes /wire/ links:
+     the detail pages (by bucket slug), NVD, the row on /wire/ itself, and the
+     exploitation citations VulnCheck gives (the exporter's https shape). */
+  'wire-agent-list.html': [/^href="\{\{ '\/wire\/agent\/detail\/' \| relative_url \}\}/],
+  'wire-agent-bucket.html': [/^href="\{\{ '\/wire\/agent\/detail\/' \| relative_url \}\}/],
+  'wire-agent-detail.html': [
+    /^href="https:\/\/nvd\.nist\.gov\/vuln\/detail\//,
+    /^href="\{\{ '\/wire\/' \| relative_url \}\}/,
+    /^href="\{\{ rp\.url \| escape \}\}"/
+  ]
 };
+
+/* T-0842 (card R8-01): the agent includes' bare prints, allowed only while the thing
+   that makes each one safe is still pinned where it is forced, in the NKEV_FORCED style.
+   bb_k/bb_c are forced numbers (assign 0, incremented with plus: 1); d_more is forced
+   with plus: 0; bk_slug is a literal bucket name assigned in wire-agent-bucketof.html by
+   the include this file itself names before its rows print; b.slug is committed site data
+   (_data/wire_agent_buckets.yml) the loop must still walk; bb_kev/bb_cve are captured rows
+   built from wire-agent-detail.html's escaped outputs, the wire-fold.html exception's class.
+   Returns true when the print is allowed, a string (the problem) when its pin broke, and
+   false when the print was never one of the agent surface's. */
+function agentBarePin(name, inner, clean, includes) {
+  if (name === 'wire-agent-bucket.html') {
+    if (inner === 'bb_kev' || inner === 'bb_cve') return true;
+    if (inner === 'bb_k' || inner === 'bb_c') {
+      return new RegExp('\\{%-?\\s*assign\\s+' + inner + '\\s*=\\s*0\\s*-?%\\}').test(clean) ? true :
+        'the pin that forces it to a number (assign ' + inner + ' = 0, incremented with plus: 1) changed or is missing in _includes/' + name;
+    }
+    if (inner === 'b.slug') {
+      return /for b in site\.data\.wire_agent_buckets/.test(clean) ? true :
+        'it is committed site data (_data/wire_agent_buckets.yml) only while the loop still walks site.data.wire_agent_buckets';
+    }
+  }
+  if (name === 'wire-agent-detail.html' && inner === 'd_more') {
+    return /\{%-?\s*assign\s+d_more\s*=\s*dr\.reports_more\s*\|\s*plus:\s*0\s*-?%\}/.test(clean) ? true :
+      'the pin that forces it to a number (assign d_more = dr.reports_more | plus: 0) changed or is missing in _includes/' + name;
+  }
+  if (name === 'wire-agent-list.html' && inner === 'bk_slug') {
+    var bo = includes && includes['wire-agent-bucketof.html'];
+    return typeof bo === 'string' &&
+      /\{%-?\s*assign\s+bk_slug\s*=\s*"other"\s*-?%\}/.test(bo) &&
+      /include wire-agent-bucketof\.html vendor=r\.vendor/.test(clean) ? true :
+        'it is a literal bucket name only while _includes/wire-agent-bucketof.html still assigns it and this file still includes that before its rows print';
+  }
+  return false;
+}
 
 /* The CVEs Atom feed (review F4 and F3). Every output is escaped for XML or is a number, a site constant
    or a date the Atom date filter formats; nothing mentions a GitHub proof of concept; the feed says scores
@@ -1808,7 +1854,7 @@ module.exports = { checkHeadlineRow: checkHeadlineRow, check: check, checkPage: 
   VULNS_STALE_HOURS: VULNS_STALE_HOURS };
 
 
-function checkDayLayout(src, includes) {
+function checkDayLayout(src, includes, extraRoots) {
   var out = [];
   var panels = src.match(/<details class="hl-wire-explanation"[\s\S]*?<\/details>/g) || [];
   panels.forEach(function (panel, i) { out = out.concat(checkVedasCopy(panel, i ? 'CVEs explanation' : 'nKEVs explanation')); });
@@ -1906,7 +1952,17 @@ function checkDayLayout(src, includes) {
       var clean = inc.replace(/\{%-?\s*comment\s*-?%\}[\s\S]*?\{%-?\s*endcomment\s*-?%\}/g, '');
       // Only captured, already-audited row HTML may bypass escaping here.
       unescapedOutputs(clean).filter(function (m) {
-        return !(name === 'wire-fold.html' && /^\{\{ (?:member_html|row_html) \}\}$/.test(m));
+        if (name === 'wire-fold.html' && /^\{\{ (?:member_html|row_html) \}\}$/.test(m)) return false;
+        var inner = m.replace(/^\{\{-?\s*/, '').replace(/\s*-?\}\}$/, '');
+        /* T-0842 (card R8-01): the agent feed's JSON includes (wire-agent-row/brief) are
+           checkDetailsJsonPage's surface, held by AGENT_FILES to | jsonify on every value;
+           they are not held to this walk's escape rule as well. A bare, non-jsonify print
+           in them still falls through and fails. */
+        if ((name === 'wire-agent-row.html' || name === 'wire-agent-brief.html') && /\|\s*jsonify\b/.test(inner)) return false;
+        var pin = agentBarePin(name, inner, clean, includes);
+        if (pin === true) return false;
+        if (typeof pin === 'string') { out.push('_includes/' + name + ' prints ' + m + ' bare, but ' + pin); return false; }
+        return true;
       }).forEach(function (m) { out.push('_includes/'+name+' prints '+m+' without escape'); });
       if (/\bpocs?\b|proof[- ]of[- ]concept/i.test(clean)) out.push('_includes/'+name+' mentions a GitHub proof of concept outside the nomi index chip');
       if (/nomi_poc|crit_noauth_kev_product|w_ab/.test(clean)) out.push('_includes/'+name+' carries a retired reason');
@@ -1917,6 +1973,18 @@ function checkDayLayout(src, includes) {
     });
   }
   walk(src);
+  /* T-0842 (card R8-01): the wire/agent/*.html pages are walk roots too, so the
+     includes only they name (wire-agent-{list,bucket,bucketof,detail}.html) meet this
+     same walk and the pins above. A root that could not be read is NOT CHECKED, never
+     a pass; the includes it would have reached stay checked if another root reaches
+     them, because `seen` never records a root it did not walk. */
+  (extraRoots || []).forEach(function (pg) {
+    if (typeof pg.src !== 'string') {
+      out.push('NOT CHECKED: ' + pg.name + ' could not be read, so the templates it names were not verified');
+      return;
+    }
+    walk(pg.src);
+  });
   ["a ProjectDiscovery Nuclei template", "Nuclei templates come from ProjectDiscovery's template index; ET Open rules come from Emerging Threats' Suricata ruleset.",
    'the tooling reasons together admitted 53 CVEs, eight later listed on VulnCheck KEV; Nuclei accounted for seven of 34.'
   ].forEach(function (pin) { if (!c.includes(pin)) out.push('CVEs explanation lost tooling copy: '+pin); });
