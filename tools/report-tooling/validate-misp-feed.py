@@ -4,7 +4,9 @@
 Every event file is loaded through MISPEvent.from_dict, which rejects an unknown
 attribute type or a category the type does not allow; the manifest entry is
 compared with what PyMISP would write for the same event; and hashes.csv is
-recomputed with PyMISP's own hash_values and compared line for line.
+recomputed with PyMISP's own hash_values and compared as sets, after rejecting
+duplicate lines on disk (the recomputation never emits a line twice, so a
+duplicate is a hand edit a set comparison alone would let pass silently).
 
 Exit codes: 0 PASS, 1 FAIL, 2 NOT CHECKED (PyMISP missing or feed absent).
 """
@@ -21,12 +23,19 @@ except Exception as e:  # noqa: BLE001
 
 try:
     manifest = json.load(open(os.path.join(FEED, 'manifest.json')))
-    hashes = set(l.strip() for l in open(os.path.join(FEED, 'hashes.csv')) if l.strip())
+    disk = [l.strip() for l in open(os.path.join(FEED, 'hashes.csv')) if l.strip()]
 except OSError as e:
     print('NOT CHECKED  feed is absent: %s' % e)
     sys.exit(2)
 
 problems, events, attrs, lines = [], 0, 0, set()
+dupes = sorted(set(l for l in disk if disk.count(l) > 1))
+if dupes:
+    problems.append('hashes.csv has duplicate line(s) (a hand edit; the recomputed '
+                    'hashes never repeat a line): ' + ', '.join(dupes[:3]) +
+                    (' and %d more' % (len(dupes) - 3) if len(dupes) > 3 else ''))
+hashes = set(disk)
+
 for uuid, entry in manifest.items():
     p = os.path.join(FEED, uuid + '.json')
     try:
