@@ -50,9 +50,19 @@ function slugOf(file) {
   return String(file).replace(/\.json$/i, '').replace(/-iocs$/i, '');
 }
 
+/* C0 control characters (except tab, and the newline/CR handled above) are not
+   legal inside a YAML double-quoted scalar: one such character in one feed
+   value made the whole generated file unloadable, and the no-loss gate then
+   reported a comparison error that pointed at the comparison, not the feed
+   (T-0842 R4-10). Escaped with YAML \xNN escapes AFTER the backslash escape,
+   so the backslash each escape introduces is not itself doubled. A tab is
+   legal YAML and stays literal. */
 function esc(s) {
   return '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"')
-    .replace(/\n/g, ' ').replace(/\r/g, '') + '"';
+    .replace(/\n/g, ' ').replace(/\r/g, '')
+    .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, function (ch) {
+      return '\\x' + ('0' + ch.charCodeAt(0).toString(16)).slice(-2);
+    }) + '"';
 }
 
 /* feeds: { 'x-iocs.json': parsedJson }. status: { file -> published|embargoed|unknown }.

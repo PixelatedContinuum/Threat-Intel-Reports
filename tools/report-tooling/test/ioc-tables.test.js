@@ -135,6 +135,32 @@ test('a backslash in a path survives YAML, which is why paths are typed at all',
   assert.equal(doc.x.rows[0].type, 'path');
 });
 
+test('T-0842 R4-10: a feed value carrying a raw control character still yields LOADABLE YAML', function () {
+  // One C0 character in one feed value used to make the whole generated file
+  // unloadable, and the no-loss gate then reported a comparison error that
+  // pointed at the comparison rather than at the feed. esc() escapes C0
+  // characters (except tab, newline and CR, already handled) with YAML
+  // \xNN escapes, so the value round-trips instead of breaking the file.
+  var yaml = require('js-yaml');
+  var r = T.build({ 'x-iocs.json': { a: [{ value: '185.49.126.140',
+                                           context: 'C2\x02server' }] } },
+                  { 'x-iocs.json': 'published' }, {});
+  var doc = yaml.load(T.toYaml(r.tables));
+  assert.equal(doc.x.rows[0].context, 'C2\x02server',
+    'the control character must round-trip, not break the file');
+});
+
+test('T-0842 R4-10 control: a tab still loads and is not escaped away', function () {
+  // A literal tab inside a double-quoted scalar is legal YAML (verified
+  // against js-yaml), so the fix must not touch it.
+  var yaml = require('js-yaml');
+  var r = T.build({ 'x-iocs.json': { a: [{ value: '185.49.126.140',
+                                           context: 'C2\tserver' }] } },
+                  { 'x-iocs.json': 'published' }, {});
+  var doc = yaml.load(T.toYaml(r.tables));
+  assert.equal(doc.x.rows[0].context, 'C2\tserver');
+});
+
 test('output is stable across runs, so a regeneration diffs cleanly', function () {
   assert.equal(T.toYaml(T.build(feeds(), STATUS, META).tables),
                T.toYaml(T.build(feeds(), STATUS, META).tables));
