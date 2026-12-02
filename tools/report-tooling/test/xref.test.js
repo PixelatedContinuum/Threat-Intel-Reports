@@ -172,6 +172,23 @@ test('buildAttack indexes published reports, published detection pages and actor
   assert.equal(ix.max_score, 3);
 });
 
+test('buildAttack counts an actor technique id the catalog does not know into unresolved, never drops it', function () {
+  /* R3-03: the actor loop did only `if (!cat.byId[t.id]) return;`, so a typo'd
+     or retired id in an `attack:` list in _data/actors_index.yml vanished with
+     no note while the same typo in a report was named in the gate's output. */
+  const ACT = { actors: [
+    { id: 'UTA-2026-002', attack: [{ id: 'T1059.001' }, { id: 'T8888' }] },
+    { id: 'UTA-2026-009', attack: [{ id: 'T8888' }] }
+  ] };
+  const ix = X.buildAttack(reports(), CATALOG, DET_ATTACK, ACT,
+    { attack: attack, catalog: CAT, tacticOrder: ORDER, tacticSlug: X.familySlug });
+  // Counted once per actor that carries it, de-duplicated by technique in the
+  // list, exactly as the reports and detection loops count theirs.
+  assert.deepEqual(ix.unresolved, [{ id: 'T8888', mentions: 2 }, { id: 'T9999', mentions: 1 }]);
+  assert.ok(ix.techniques.every(function (t) { return t.id !== 'T8888'; }),
+    'no page is created for an unresolved id');
+});
+
 test('buildAttack lists a multi-tactic technique under each of its tactics, in strip order', function () {
   const ix = X.buildAttack(reports(), CATALOG, DET_ATTACK, ACTORS_INDEX,
     { attack: attack, catalog: CAT, tacticOrder: ORDER, tacticSlug: X.familySlug });

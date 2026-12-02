@@ -267,7 +267,11 @@ function buildAttack(reports, catalogByUrl, detectionAttack, actorsIndex, opts) 
 
   ((actorsIndex && actorsIndex.actors) || []).forEach(function (a) {
     (a.attack || []).forEach(function (t) {
-      if (!cat.byId[t.id]) return;
+      /* An id the catalog does not know is counted, never dropped. The reports
+         and detection loops above count theirs into `unresolved`, and a typo in
+         an actor's `attack:` list vanishing with no note is the exact
+         silent-drop this file's header promises never happens (T-0842 R3-03). */
+      if (!cat.byId[t.id]) { unresolved[t.id] = (unresolved[t.id] || 0) + 1; return; }
       var e = entry(t.id);
       if (e.actors.indexOf(a.id) === -1) e.actors.push(a.id);
     });
