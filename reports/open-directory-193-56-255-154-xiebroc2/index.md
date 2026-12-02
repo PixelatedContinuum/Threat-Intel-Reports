@@ -4,7 +4,7 @@ date: '2026-04-03'
 last_updated: '2026-12-02'
 revisions:
   - date: '2026-12-02'
-    note: "Recalibrated attribution in the summary and sections 6, 7 and 11: the second server at 92.60.75.103 is no longer linked to this operator (a Covenant default panel and an open directory are not an operator link), and UTA-2026-002 is held at MODERATE, about 70 percent, on two build-environment characteristics."
+    note: "Recalibrated attribution in the summary and sections 6, 7 and 11: the second server at 92[.]60[.]75[.]103 is no longer linked to this operator (a Covenant default panel and an open directory are not an operator link), and UTA-2026-002 is held at MODERATE, about 70 percent, on two build-environment characteristics."
 layout: post
 permalink: /reports/open-directory-193-56-255-154-xiebroc2/
 thumbnail: /assets/images/cards/open-directory-193-56-255-154-xiebroc2.png
