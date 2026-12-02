@@ -360,7 +360,12 @@ if [ "$PUSH" = 1 ]; then
       else PUSH_NOTE="; THE PUSH HAPPENED and a post-push step did not pass: if an unlisted check failed, revert and push the revert at once, then tell Joseph (preview-and-go-live.md)$PUSH_NOTE"; fi
     fi
     # the receipt now also carries the post-push steps (and the final overall exit); the push already happened, the hook read the first one
-    finish_receipt "$OVERALL" || log "NOT CHECKED  the receipt could not be rewritten after the push arm: see $OUT/receipt.txt"
+    # a failed rewrite leaves the pre-push receipt on disk, stale: NOT CHECKED, never folded into a PASS (a FAIL stays a FAIL)
+    if ! finish_receipt "$OVERALL"; then
+      log "NOT CHECKED  the receipt could not be rewritten after the push arm: see $OUT/receipt.txt"
+      [ "$OVERALL" = 0 ] && OVERALL=2
+      PUSH_NOTE="$PUSH_NOTE; the receipt rewrite after the push FAILED: receipt.json is stale (it predates the post-push steps), NOT CHECKED"
+    fi
     [ "$STEPS_TSV" ] && "$NODE" -e 'var fs=require("fs");var o=process.argv[1];fs.writeFileSync(o+"/push.json",JSON.stringify({steps:fs.readFileSync(o+"/steps.tsv","utf8").split("\n").filter(Boolean).filter(function(l){return /^(push-|post-)/.test(l)}).map(function(l){var f=l.split("\t");return {id:f[0],verdict:f[1],exit:Number(f[2]),last_line:f[3]}}),overall_exit:Number(process.argv[2])},null,2)+"\n")' "$OUT" "$OVERALL" 2>/dev/null
   fi
 fi

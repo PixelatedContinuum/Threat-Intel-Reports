@@ -418,3 +418,54 @@ test('B3: the flag accepts only the victim steps: another NOT CHECKED step still
     assert.strictEqual(r2.status, 2, 'the flag does not widen to other steps');
   } finally { h.cleanup(); }
 });
+
+// ---- T-0964: T-0838 sol r2 finding, publish.sh post-push receipt rewrite ----
+// The harness's copy of lib/publish-receipt.js is swapped for a wrapper that runs the real writer on the first call
+// (the pre-push receipt the hook reads) and fails on the second (the rewrite after the push arm).
+const FAIL_SECOND_RECEIPT = `'use strict';
+var fs = require('fs'), path = require('path'), cp = require('child_process');
+var f = path.join(process.env.STUB_STATE, 'receipt.n'), n = 0;
+try { n = Number(fs.readFileSync(f, 'utf8')); } catch (e) { n = 0; }
+fs.writeFileSync(f, String(n + 1));
+if (n >= 1) { console.error('NOT CHECKED  simulated receipt write failure'); process.exit(3); }
+var r = cp.spawnSync(process.execPath, [path.join(__dirname, 'publish-receipt-real.js')].concat(process.argv.slice(2)), { stdio: 'inherit' });
+process.exit(r.status == null ? 1 : r.status);
+`;
+function failSecondReceipt(h) {
+  const lib = path.join(h.tools, 'lib');
+  fs.renameSync(path.join(lib, 'publish-receipt.js'), path.join(lib, 'publish-receipt-real.js'));
+  fs.writeFileSync(path.join(lib, 'publish-receipt.js'), FAIL_SECOND_RECEIPT);
+}
+
+test('T-0964: the receipt rewrite after a pushed PASS fails: the run ends NOT CHECKED (exit 2), never PASS; the stale receipt is named; a FAIL stays a FAIL; control: the same run with a working writer exits 0', () => {
+  let h = H.mk();
+  try {
+    failSecondReceipt(h);
+    const before = spawnSync('git', ['--git-dir', h.remote, 'rev-parse', 'main'], { encoding: 'utf8' }).stdout.trim();
+    const r = h.run(withVault(h).concat(['--push']));
+    assert.strictEqual(r.status, 2, r.stdout + r.stderr);
+    assert.strictEqual(Number(fs.readFileSync(path.join(h.env().STUB_STATE, 'receipt.n'), 'utf8')), 2, 'the writer was called twice');
+    assert.notStrictEqual(spawnSync('git', ['--git-dir', h.remote, 'rev-parse', 'main'], { encoding: 'utf8' }).stdout.trim(), before, 'the push landed on the first receipt');
+    assert.match(r.stdout, /NOT CHECKED\s+the receipt could not be rewritten after the push arm/);
+    assert.match(lastLine(r.stdout), /: NOT CHECKED /);
+    assert.match(lastLine(r.stdout), /receipt rewrite after the push FAILED: receipt\.json is stale/);
+    // the receipt on disk is the pre-push one: overall 0 and no post-push steps, which is why the exit must not be 0
+    const rc = h.receipt();
+    assert.strictEqual(rc.overall_exit, 0);
+    assert.ok(!rc.steps.some((x) => /^post-/.test(x.id)));
+    assert.strictEqual(JSON.parse(fs.readFileSync(path.join(h.out, 'push.json'), 'utf8')).overall_exit, 2);
+  } finally { h.cleanup(); }
+  h = H.mk();
+  try {
+    failSecondReceipt(h);
+    const r = h.run(withVault(h).concat(['--push']), { 'STUB_RC_verify-browser-report': '1' });
+    assert.strictEqual(r.status, 1, 'a post-push FAIL stays exit 1 when the rewrite also fails: ' + r.stdout);
+    assert.match(lastLine(r.stdout), /: FAIL /);
+  } finally { h.cleanup(); }
+  h = H.mk();
+  try {
+    const r = h.run(withVault(h).concat(['--push']));
+    assert.strictEqual(r.status, 0, r.stdout);
+    assert.ok(h.receipt().steps.some((x) => x.id === 'post-check-browser'), 'control: the working writer rewrites the receipt with the post-push steps');
+  } finally { h.cleanup(); }
+});
