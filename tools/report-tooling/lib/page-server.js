@@ -67,8 +67,10 @@ function start(pages, opts) {
 
       var rel = decodeURIComponent(url).replace(/^\/+/, '');
       var file = path.join(root, rel);
-      // Never serve outside the repo, whatever the request says.
-      var inRepo = file.indexOf(root) === 0;
+      // Never serve outside the repo, whatever the request says. The separator is part of the
+      // comparison: a sibling whose name merely extends the root (<root>-sibling) is outside it,
+      // the same rule startDir() below and the overlay check already enforce.
+      var inRepo = file.indexOf(root + path.sep) === 0;
       if (inRepo && fs.existsSync(file) && !fs.statSync(file).isDirectory()) {
         res.writeHead(200, { 'content-type': contentType(file) });
         return fs.createReadStream(file).pipe(res);

@@ -133,6 +133,43 @@ test('a proxy failure is recorded as a named miss, not a silent success', async 
   } finally { srv.close(); }
 });
 
+test('R7-01 (T-0842): a sibling directory whose name merely extends the root is refused, not served', async function () {
+  /* The stated guarantee is "never serve outside the repo, whatever the request says",
+     but `indexOf(root) === 0` accepts any path that string-extends the root, so a
+     <root>-sibling directory lives "inside" it. startDir() in the same file already
+     compares against `root + path.sep`; start() must too. A raw socket is the client
+     here because http.get normalizes `..` (and %2e%2e) client-side, so the defect is
+     only reachable by a client that writes the request line itself. */
+  var net = require('node:net');
+  function rawGet(origin, p) {
+    var port = parseInt(origin.split(':')[2], 10);
+    return new Promise(function (resolve, reject) {
+      var s = net.connect(port, '127.0.0.1', function () {
+        s.write('GET ' + p + ' HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n');
+      });
+      var b = '';
+      s.setEncoding('utf8');
+      s.on('data', function (d) { b += d; });
+      s.on('end', function () { resolve({ status: parseInt(b.split(' ')[1], 10), body: b.split('\r\n\r\n')[1] }); });
+      s.on('error', reject);
+    });
+  }
+  var root = tmpRoot();
+  var sib = root + '-sibling';
+  fs.mkdirSync(sib);
+  fs.writeFileSync(path.join(sib, 'secret.txt'), 'SIBLING-SECRET\n');
+  var srv = await PS.start({}, { root: root });
+  try {
+    var suffix = path.basename(root) + '-sibling/secret.txt';
+    var raw = await rawGet(srv.origin, '/../' + suffix);
+    assert.equal(raw.status, 404, 'a raw .. traversal must not be served (got ' + raw.status + ' ' + JSON.stringify(raw.body) + ')');
+    var enc = await rawGet(srv.origin, '/%2e%2e/' + suffix);
+    assert.equal(enc.status, 404, 'a percent-encoded .. traversal must not be served either');
+    var ok = await get(srv.origin, '/assets/js/local.js');
+    assert.equal(ok.status, 200, 'control: a legitimate asset inside the root is still served');
+  } finally { srv.close(); }
+});
+
 test('opts.files serves a path from the given text in place of the working-tree file (a gate control serves one mutated script)', async () => {
   const S = require('../lib/page-server.js');
   const http = require('node:http');
