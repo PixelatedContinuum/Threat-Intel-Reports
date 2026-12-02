@@ -505,7 +505,24 @@ if (require.main === module) {
       console.error('usage: node check-report.js <report.md | https://url> [--json] [--verbose]');
       process.exit(2);
     }
-    var r = /^https?:\/\//.test(target) ? await checkUrl(target) : checkFile(target);
+    /* R2-03 (T-0842): a RUNTIME fault, not a load fault. The guards above stop a
+       dependency that will not load from exiting 1, but a bug thrown mid-check
+       (in parseTable, extractTables, jsdom) used to propagate to Node's default
+       handler here: exit 1, raw stack, and the FAIL code's meaning ("this
+       report's ATT&CK content is wrong") applied to the gate's own crash. The
+       hook caller wraps this in its own try/catch; the CLI and CI path did not.
+       A gate that died mid-check has verified nothing, so it answers NOT
+       CHECKED, names the fault, and exits 2. Under --json the verdict goes to
+       stderr so a stdout parser never mistakes it for a report. */
+    var r;
+    try {
+      r = /^https?:\/\//.test(target) ? await checkUrl(target) : checkFile(target);
+    } catch (e) {
+      var crash = 'gate error: ' +
+        String((e && e.message) || e || 'unknown error').split('\n')[0].trim();
+      (asJson ? console.error : console.log)('NOT CHECKED'.padEnd(12) + target + '   ' + crash);
+      process.exit(2);
+    }
     if (asJson) {
       console.log(JSON.stringify(r, function (k, v) { return k === 'layer' ? undefined : v; }, 2));
     } else {

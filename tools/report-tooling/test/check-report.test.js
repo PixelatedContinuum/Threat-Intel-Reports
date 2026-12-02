@@ -406,6 +406,59 @@ test('a dependency that resolves but exports nothing usable is NOT CHECKED too',
   }
 });
 
+/* R2-03 (T-0842): a RUNTIME fault inside the check itself. The two tests above
+   cover faults at load time, which the dependency guard converts to NOT CHECKED.
+   The CLI dispatch had no equivalent guard, so a TypeError thrown mid-check (a
+   bug in parseTable, extractTables or jsdom) propagated to Node's default
+   handler and exited 1 with a raw stack. Exit 1 is the FAIL code, so a gate
+   crash read as "this report's ATT&CK content is wrong", and pages.yml printed
+   "check-report FAILED for <report>". The hook compensates with its own
+   try/catch; the CLI and CI path did not. A gate that died mid-check has not
+   verified anything, so it answers NOT CHECKED, naming the fault, and exits 2.
+   Exercised for real: the copied attack-coverage.js loads cleanly (every
+   require-time guard passes, including TACTIC_SLUGS), then its parseTable
+   throws when checkDom first calls it. */
+test('a crash while checking is NOT CHECKED and exits 2, never a FAIL against the report', () => {
+  const t = buildTempGate();
+  try {
+    fs.appendFileSync(
+      path.join(t.root, 'assets', 'js', 'attack-coverage.js'),
+      '\nmodule.exports.parseTable = function () {\n' +
+        '  throw new TypeError("injected runtime fault in parseTable");\n' +
+        '};\n',
+      'utf8'
+    );
+    const env = { NODE_PATH: path.join(TOOLING, 'node_modules') };
+    const r = runGate(t.gate, [t.report], env);
+    assert.strictEqual(r.status, 2,
+      'exit 2 is NOT CHECKED; 1 would accuse the report and 0 would clear it');
+    assert.match(r.stdout, /^NOT CHECKED/m, 'the verdict line leads the output');
+    assert.match(r.stdout, /gate error: injected runtime fault in parseTable/,
+      'the reason must name the fault that was caught');
+    assert.doesNotMatch(r.stderr, /injected runtime fault/,
+      'the crash must be caught, not thrown at the operator');
+
+    // Same fault under --json: the verdict goes to stderr so stdout stays parseable.
+    const j = runGate(t.gate, [t.report, '--json'], env);
+    assert.strictEqual(j.status, 2);
+    assert.match(j.stderr, /^NOT CHECKED/m);
+
+    /* Vacuity guard. Without this, a gate that caught nothing and always exited 2
+       would satisfy every assertion above. The SAME copied gate, with the
+       throwing parseTable left out, has to check the report and clear it. */
+    const t2 = buildTempGate();
+    try {
+      const ok = runGate(t2.gate, [t2.report], env);
+      assert.strictEqual(ok.status, 0, 'with no injected fault the same gate must actually run');
+      assert.match(ok.stdout, /^PASS/);
+    } finally {
+      fs.rmSync(t2.root, { recursive: true, force: true });
+    }
+  } finally {
+    fs.rmSync(t.root, { recursive: true, force: true });
+  }
+});
+
 /* The markdown path sees only extracted tables, so it has none of the pre, a or
    heading elements the glossary exclusion list is about. Reporting PASS there
    would claim a check that never ran. */
