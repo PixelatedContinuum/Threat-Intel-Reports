@@ -306,7 +306,7 @@ function checkReports(files) {
 
   var wantCompanions = wantsCompanions(staged.existing);
 
-  if (!p.checks.length && !p.reports.length && !p.newReports.length && !p.owed.length && !p.wantBundleSafety &&
+  if (!p.checks.length && !p.reports.length && !p.newReports.length && !p.defangSlugs.length && !p.owed.length && !p.wantBundleSafety &&
       !wantCompanions && !stagedSlugs(staged.all).length) {
     say('machinery gate  nothing staged that carries machinery (' +
       staged.all.length + ' path(s) checked against the routing rules)');
@@ -327,6 +327,11 @@ function checkReports(files) {
   p.newReports.forEach(function (f) {
     var tc = runCheck({ cmd: 'check-tabs.js', args: ['--require', path.join(ROOT, f)] });
     results.push({ label: 'new report tabs: ' + f, status: tc.status, text: tc.text });
+  });
+  // Source defang lint per report folder (T-0901, R2-01): exit 1 FAIL blocks, 2 or other NOT CHECKED warns (runCheck's mapping).
+  p.defangSlugs.forEach(function (slug) {
+    var dc = runCheck({ cmd: 'check-defang.js', args: [path.join(ROOT, 'reports', slug)] });
+    results.push({ label: 'report defang: reports/' + slug, status: dc.status, text: dc.text });
   });
   results = results.concat(checkVictimNaming(stagedSlugs(staged.all)));
   results = results.concat(checkBundleSafety(p.wantBundleSafety));

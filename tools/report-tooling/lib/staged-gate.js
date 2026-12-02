@@ -126,7 +126,7 @@ function plan(paths, opts) {
   if (opts.existing) opts.existing.map(norm).forEach(function (p) { existing[p] = true; });
   function onDisk(p) { return present === true ? true : !!existing[p]; }
 
-  var want = {}, reports = {}, owed = [], wantBundleSafety = false;
+  var want = {}, reports = {}, defang = {}, owed = [], wantBundleSafety = false;
 
   list.forEach(function (p) {
     if (/^hunting-detections\/.+\.md$/.test(p) || p === '_data/detection_manifests.yml') {
@@ -250,6 +250,11 @@ function plan(paths, opts) {
     // Only the report body carries the machinery. A figure beside it does not.
     var m = /^reports\/[^/]+\/index\.md$/.exec(p);
     if (m && onDisk(p)) reports[p] = true;
+    /* The source defang lint (T-0901, card R2-01) reads a whole report folder, index and sub-pages, so any staged,
+       on-disk .md under reports/<slug>/ routes its slug here, not only index.md. CI runs the lint only on rendered
+       pages, which the render has already defanged. */
+    var dm = /^reports\/([^/]+)\/.+\.md$/.exec(p);
+    if (dm && onDisk(p)) defang[dm[1]] = true;
     /* A NEWLY ADDED report must declare its tabs (T-0838, S8-16(4)): check-report.js, which the hook runs
        on every staged report, reads tabs without --require, so an untagged new report passed the hook and
        failed only inside new-report-gates.sh. An edit to a published report is not routed here: a report
@@ -262,7 +267,8 @@ function plan(paths, opts) {
     .map(function (k) { return CHECKS[k]; });
 
   return { checks: checks, reports: Object.keys(reports), owed: owed,
-           wantBundleSafety: wantBundleSafety, newReports: Object.keys(newReports).sort() };
+           wantBundleSafety: wantBundleSafety, newReports: Object.keys(newReports).sort(),
+           defangSlugs: Object.keys(defang).sort() };
 }
 
 module.exports = { plan: plan, CHECKS: CHECKS };

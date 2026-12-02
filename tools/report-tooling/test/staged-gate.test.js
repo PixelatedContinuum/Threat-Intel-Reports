@@ -278,3 +278,13 @@ test('a staged catalog routes to check-catalog-kind.js; a report edit alone does
   assert.equal(SG.CHECKS['catalog-kind'].cmd, 'check-catalog-kind.js');
   assert.ok(ids(SG.plan(['reports/a/index.md'], { existing: ['reports/a/index.md'] })).indexOf('catalog-kind') === -1);
 });
+
+test('defangSlugs: any staged, on-disk .md under reports/<slug>/ names its slug once; deleted, non-md and non-report paths name none (T-0901)', function () {
+  var p = SG.plan(['reports/a/index.md', 'reports/a/notes.md', 'reports/b/sub/page.md',
+    'reports/c/index.md', 'reports/d/fig.png', 'README.md', 'notes/reports/e/x.md'],
+    { existing: ['reports/a/index.md', 'reports/a/notes.md', 'reports/b/sub/page.md',
+      'reports/d/fig.png', 'README.md', 'notes/reports/e/x.md'] });
+  // reports/c/index.md is staged but not on disk (a deletion): no folder left to scan.
+  assert.deepEqual(p.defangSlugs, ['a', 'b']);
+  assert.deepEqual(SG.plan(['README.md']).defangSlugs, []);
+});
