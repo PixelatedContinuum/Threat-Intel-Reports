@@ -96,7 +96,7 @@ function run(opts) {
   var text = T.toYaml(built.tables);
 
   var have = existingStubs();
-  var wanted = {}, wrote = [], removed = [];
+  var wanted = {}, wrote = [], removed = [], stale = [];
   slugs.forEach(function (k) { wanted[built.tables[k].slug] = true; });
 
   if (!opts.dryRun) {
@@ -122,7 +122,18 @@ function run(opts) {
     });
   } else {
     slugs.forEach(function (k) {
-      if (!have[built.tables[k].slug]) wrote.push(built.tables[k].slug);
+      if (!have[built.tables[k].slug]) { wrote.push(built.tables[k].slug); return; }
+      /* T-0842 R4-03: existence alone proves nothing about content. A stub
+         whose bytes drifted from what this generator would write (a hand
+         edit, or a partial run that wrote the yml and failed before the
+         stub) served stale front matter while every check passed, because
+         only the yml half was compared byte for byte. The dry run now
+         compares the stub's bytes too, exactly as a real run would before
+         rewriting them. */
+      var p = path.join(FEED_DIR, built.tables[k].slug, 'index.md');
+      var cur = null;
+      try { cur = fs.readFileSync(p, 'utf8'); } catch (e) { cur = null; }
+      if (cur !== T.stub(k, built.tables[k])) stale.push(built.tables[k].slug);
     });
     Object.keys(have).forEach(function (s) { if (!wanted[s]) removed.push(s); });
   }
@@ -131,7 +142,7 @@ function run(opts) {
     status: 'PASS', reason: null, problems: [],
     tables: slugs.length, rows: rows, yaml: text,
     stubs: wrote, removed: removed, skipped: built.skipped,
-    suppressed: built.suppressed || 0
+    suppressed: built.suppressed || 0, stale: stale
   };
 }
 

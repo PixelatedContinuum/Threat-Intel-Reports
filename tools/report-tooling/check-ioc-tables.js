@@ -10,7 +10,9 @@
    This generator writes TWO things, so both are checked. A manifest that matches
    while a stub is missing serves a 404 from a listing card; a stub that survives
    after its campaign went back under embargo serves a rendered page for content
-   that is supposed to be off every listing. The second is the one that matters.
+   that is supposed to be off every listing; a stub whose BYTES drifted from the
+   regenerated body serves stale front matter while the yml is current. The
+   second is the one that matters.
 
    THE NO-LOSS HALF (design v4 check 5, 2026-10-29). Regenerate-and-diff catches a
    STALE table; it cannot catch a CORRECT AND NARROWER regeneration, which is the
@@ -274,6 +276,13 @@ if (gen.status !== 'FAIL') {
   (gen.stubs || []).forEach(function (s) {
     problems.push('missing stub page for "' + s + '": a listing card would 404. ' +
       'Run `node generate-ioc-tables.js`.');
+  });
+  /* T-0842 R4-03: a stub that exists but whose bytes differ from what the
+     generator would write serves stale front matter while the yml is current.
+     The header's "both are checked" now covers content, not just presence. */
+  (gen.stale || []).forEach(function (s) {
+    problems.push('stale stub page for "' + s + '": its content does not match ' +
+      'what the generator would write. Run `node generate-ioc-tables.js`.');
   });
   (gen.removed || []).forEach(function (s) {
     problems.push('DISCLOSURE: a stub page for "' + s + '" is still on disk but the feed ' +
