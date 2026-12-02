@@ -170,6 +170,43 @@ test('R7-01 (T-0842): a sibling directory whose name merely extends the root is 
   } finally { srv.close(); }
 });
 
+test('R7-02 (T-0842): a malformed percent escape is a 404 miss, not a process crash', async function () {
+  /* start() decoded the request URL with no guard, so a raw `/%` killed the whole gate
+     with a URIError and no verdict, while startDir() below already wrapped the identical
+     call. The request is made in a child process because on unfixed code it kills the
+     process that made it, and that process must not be the test runner. */
+  var cp = require('node:child_process');
+  var libPath = JSON.stringify(path.join(__dirname, '..', 'lib', 'page-server.js'));
+  var root = JSON.stringify(tmpRoot());
+  var script = 'var PS = require(' + libPath + ');' +
+    'PS.start({}, { root: ' + root + ' }).then(function (s) {' +
+    '  var net = require("node:net");' +
+    '  var port = parseInt(s.origin.split(":")[2], 10);' +
+    '  var done = 0;' +
+    '  function ask(p, tag) {' +
+    '    var sock = net.connect(port, "127.0.0.1", function () {' +
+    '      sock.write("GET " + p + " HTTP/1.1\\r\\nHost: 127.0.0.1\\r\\nConnection: close\\r\\n\\r\\n");' +
+    '    });' +
+    '    var b = "";' +
+    '    sock.setEncoding("utf8");' +
+    '    sock.on("data", function (d) { b += d; });' +
+    '    sock.on("end", function () { console.log(tag + " " + (b.split(" ")[1] || "?")); if (++done === 2) { s.close(); } });' +
+    '    sock.on("error", function (e) { console.log(tag + " SOCK-ERROR " + e.code); if (++done === 2) { s.close(); } });' +
+    '  }' +
+    '  ask("/assets/js/local.js", "CONTROL");' +
+    '  ask("/%", "MALFORMED");' +
+    '}).catch(function (e) { console.log("SERVER-REJECTED " + e.message); process.exit(3); });';
+  var out = await new Promise(function (resolve) {
+    cp.execFile(process.execPath, ['-e', script], { timeout: 15000 }, function (e, stdout, stderr) {
+      resolve({ e: e, stdout: String(stdout), stderr: String(stderr) });
+    });
+  });
+  assert.ok(!out.e, 'the server process must survive a malformed percent escape; it exited ' +
+    JSON.stringify(out.e && out.e.code) + ' stderr: ' + out.stderr.slice(0, 400));
+  assert.match(out.stdout, /CONTROL 200/, 'control: a well-formed request is still served');
+  assert.match(out.stdout, /MALFORMED 404/, 'the malformed escape is a miss, not a crash');
+});
+
 test('opts.files serves a path from the given text in place of the working-tree file (a gate control serves one mutated script)', async () => {
   const S = require('../lib/page-server.js');
   const http = require('node:http');

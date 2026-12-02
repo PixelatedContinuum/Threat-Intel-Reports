@@ -65,8 +65,12 @@ function start(pages, opts) {
         return res.end(files[url]);
       }
 
-      var rel = decodeURIComponent(url).replace(/^\/+/, '');
-      var file = path.join(root, rel);
+      // A malformed percent escape is a miss, never a crash: startDir() wraps the identical call,
+      // and an unhandled URIError here killed the whole gate with no verdict (T-0842 R7-02).
+      var rel;
+      try { rel = decodeURIComponent(url); } catch (e) { rel = null; }
+      if (rel === null) { misses.push(url); res.writeHead(404); return res.end('not found'); }
+      var file = path.join(root, rel.replace(/^\/+/, ''));
       // Never serve outside the repo, whatever the request says. The separator is part of the
       // comparison: a sibling whose name merely extends the root (<root>-sibling) is outside it,
       // the same rule startDir() below and the overlay check already enforce.
