@@ -351,3 +351,38 @@ test('T-0842 RV-S2: a truncated edge walk beside a real short bar still FAILs on
   assert.match(v.detail, /1 fault\(s\) in 1 place\(s\)/);
   assert.match(v.detail, /NOT MEASURED: 2 accent edge walk\(s\) truncated at the 1500-node cap/);
 });
+
+/* T-0842 RV-S3 (review round 1; F13's proposal, RV-S2's defect class): R7-11 counted paintRects' truncated walk as an exclusion,
+   and RV-S2 made the BAR verdict consume the accent-edge truncation — but the HANG verdict still said ok over the painted boxes it
+   never walked: the truncation reached the output only through the hang row's own 'excluded:' list while the row read PASS, and a
+   partial painted-content walk can only under-report hangs (an unpainted overhang is decided on the rects the walk did see). The
+   hang verdict now consumes the truncation too, mirroring the bar row: an incomplete painted-content walk is NOT CHECKED, and
+   observed hangs still FAIL. */
+test('T-0842 RV-S3: a hang verdict whose painted-content walks stopped at the cap is NOT CHECKED, never PASS over boxes it never walked', () => {
+  const big = (n) => layout('<div class="card" data-box="0,0,100,50" data-sw="250">' + '<span data-box="0,0,40,10">x</span>'.repeat(n) + '</div>');
+  const many = big(1600);
+  try {
+    const v = B.verdict([Object.assign({ label: '1280x900 chain' }, many.run())], 'hang');
+    assert.equal(v.ok, false, 'a truncated walk is not a clean result');
+    assert.equal(v.notChecked, true, 'an incomplete painted-content walk makes the hang verdict NOT CHECKED');
+    assert.match(v.detail, /not every painted box was/);
+    /* the element is painted-walked twice (A's paintedOk for the spill axis and B's unpainted-box list), so two truncated walks are counted */
+    assert.match(v.detail, /NOT MEASURED: 2 painted-content walk\(s\) truncated at the 1500-node cap/, 'the exclusion is named in the hang row\'s own detail');
+    assert.match(v.detail, /excluded: .*2 walk truncated at 1500 nodes/, 'the counted exclusion stays beside it');
+  } finally { many.close(); }
+  const few = big(10);
+  try {
+    const v = B.verdict([Object.assign({ label: '1280x900 chain' }, few.run())], 'hang');
+    assert.equal(v.ok, true, 'control: the complete walk still passes');
+    assert.equal(v.notChecked, undefined);
+    assert.doesNotMatch(v.detail, /NOT MEASURED/);
+  } finally { few.close(); }
+});
+test('T-0842 RV-S3: a truncated painted-content walk beside a real hang still FAILs on the fault it did see, with the truncation named in the detail', () => {
+  const f = { kind: 'spill-x', sig: 'div.a', path: 'div.a', client: 100, scroll: 250, over: 150 };
+  const v = B.verdict([st('1280x900 chain', { excluded: { 'walk truncated at 1500 nodes': 2 } }), st('390x844 chain', { hang: [f] })], 'hang');
+  assert.equal(v.ok, false); assert.equal(v.count, 1);
+  assert.equal(v.notChecked, undefined, 'observed hangs still FAIL, never softened into NOT CHECKED');
+  assert.match(v.detail, /1 fault\(s\) in 1 place\(s\)/);
+  assert.match(v.detail, /NOT MEASURED: 2 painted-content walk\(s\) truncated at the 1500-node cap/);
+});

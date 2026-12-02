@@ -47,7 +47,7 @@
                                  18 places). A bead whose centre lies off the line (left:160%), or one so large that it leaves the container's parent, still faults.
    An unmeasured state is NOT CHECKED, never a pass: a row whose measurement count is zero says so, and the bar verdict says so too
    when an accent edge's content walk stopped at the cap — the truncation is a counted exclusion the verdict consumes, never a clean
-   result over edges it never saw (T-0842 RV-S2). */
+   result over edges it never saw (T-0842 RV-S2), and the hang verdict likewise over a truncated painted-content walk (T-0842 RV-S3). */
 
 /* In the page. Returns one measurement object per call. Kept in ES5 because the other in-page expressions are. */
 function boxFit(opt) {
@@ -328,11 +328,17 @@ function verdict(states, which) {
      now consumes the truncation: named in the bar detail here, and NOT CHECKED below when nothing failed but not every edge
      was measured. Observed failures still FAIL. */
   var trunc = good.reduce(function (a, s) { return a + ((s.excluded || {})['accent edge walk truncated at 1500 nodes'] || 0); }, 0);
+  /* T-0842 RV-S3: paintRects' own 1500-node cap (R7-11) has the shape RV-S2 fixed for the bar row — the truncation reached the
+     output only through the hang row's 'excluded:' list while the row still said ok over the painted boxes it never walked,
+     and a partial painted-content walk can only under-report hangs (an unpainted overhang is decided on the rects the walk did
+     see). The hang verdict consumes the truncation too: named as NOT MEASURED here, and NOT CHECKED below when nothing hung
+     but not every painted box was walked. Observed hangs still FAIL. */
+  var ptrunc = good.reduce(function (a, s) { return a + ((s.excluded || {})['walk truncated at 1500 nodes'] || 0); }, 0);
   if (which === 'bar') {
     var edges = good.reduce(function (a, s) { return a + (s.barsMeasured || 0); }, 0), strips = good.reduce(function (a, s) { return a + (s.stripsMeasured || 0); }, 0);
     detail = edges + ' accent edges and ' + strips + ' pseudo-element strips checked against their blocks (' + unit + ')';
     if (trunc) detail += '; NOT MEASURED: ' + trunc + ' accent edge walk(s) truncated at the 1500-node cap';
-  } else detail = unit + '; excluded: ' + (sumExcluded(good) || 'none');
+  } else { detail = unit + '; excluded: ' + (sumExcluded(good) || 'none'); if (ptrunc) detail += '; NOT MEASURED: ' + ptrunc + ' painted-content walk(s) truncated at the 1500-node cap'; }
   if (bad.length) detail += '; NOT MEASURED: ' + bad.length + ' state(s)';
   if (findings.length) {
     var seen = {}, uniq = [];
@@ -343,6 +349,7 @@ function verdict(states, which) {
      a mixed set passed with the unmeasured ones buried in the detail. viewVerdict() below already enforced it; this mirrors it. */
   if (bad.length) return { notChecked: true, ok: false, count: 0, findings: [], detail: '0 faults in what was measured, but not everything shown was; ' + detail };
   if (which === 'bar' && trunc) return { notChecked: true, ok: false, count: 0, findings: [], detail: '0 faults in what was measured, but not every accent edge was; ' + detail };
+  if (which !== 'bar' && ptrunc) return { notChecked: true, ok: false, count: 0, findings: [], detail: '0 faults in what was measured, but not every painted box was; ' + detail };
   return { ok: true, count: 0, findings: [], detail: '0 faults; ' + detail };
 }
 
