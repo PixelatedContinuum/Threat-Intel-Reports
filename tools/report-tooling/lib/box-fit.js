@@ -45,7 +45,9 @@
                                  container's parent: the process tree's timing bead, a 7px circle on a 3px line, is placed at left:N% and pulled back by half its
                                  own width, so at 0% it hangs 3.5px past the left of the line and on every row 2px above and below it (opendirectory-62, 88 faults in
                                  18 places). A bead whose centre lies off the line (left:160%), or one so large that it leaves the container's parent, still faults.
-   An unmeasured state is NOT CHECKED, never a pass: a row whose measurement count is zero says so. */
+   An unmeasured state is NOT CHECKED, never a pass: a row whose measurement count is zero says so, and the bar verdict says so too
+   when an accent edge's content walk stopped at the cap — the truncation is a counted exclusion the verdict consumes, never a clean
+   result over edges it never saw (T-0842 RV-S2). */
 
 /* In the page. Returns one measurement object per call. Kept in ES5 because the other in-page expressions are. */
 function boxFit(opt) {
@@ -320,9 +322,16 @@ function verdict(states, which) {
   var elements = good.reduce(function (a, s) { return a + s.measured; }, 0);
   var unit = elements + ' element measurements in ' + good.length + ' tab/viewport states with every teardown open';
   var detail;
+  /* T-0842 RV-S2: an accent edge whose content walk stopped at the 1500-node cap is a counted exclusion (R7-11), but the bar
+     verdict used to say ok over the edges it never saw — with every walk truncated it read "0 accent edges ... checked" and PASS,
+     a zero denominator as a clean result, and the exclusion reached the output only through the hang row's detail. The verdict
+     now consumes the truncation: named in the bar detail here, and NOT CHECKED below when nothing failed but not every edge
+     was measured. Observed failures still FAIL. */
+  var trunc = good.reduce(function (a, s) { return a + ((s.excluded || {})['accent edge walk truncated at 1500 nodes'] || 0); }, 0);
   if (which === 'bar') {
     var edges = good.reduce(function (a, s) { return a + (s.barsMeasured || 0); }, 0), strips = good.reduce(function (a, s) { return a + (s.stripsMeasured || 0); }, 0);
     detail = edges + ' accent edges and ' + strips + ' pseudo-element strips checked against their blocks (' + unit + ')';
+    if (trunc) detail += '; NOT MEASURED: ' + trunc + ' accent edge walk(s) truncated at the 1500-node cap';
   } else detail = unit + '; excluded: ' + (sumExcluded(good) || 'none');
   if (bad.length) detail += '; NOT MEASURED: ' + bad.length + ' state(s)';
   if (findings.length) {
@@ -333,6 +342,7 @@ function verdict(states, which) {
   /* T-0842 R7-05: the header's own rule ("an unmeasured state is NOT CHECKED, never a pass") held only when NO state measured;
      a mixed set passed with the unmeasured ones buried in the detail. viewVerdict() below already enforced it; this mirrors it. */
   if (bad.length) return { notChecked: true, ok: false, count: 0, findings: [], detail: '0 faults in what was measured, but not everything shown was; ' + detail };
+  if (which === 'bar' && trunc) return { notChecked: true, ok: false, count: 0, findings: [], detail: '0 faults in what was measured, but not every accent edge was; ' + detail };
   return { ok: true, count: 0, findings: [], detail: '0 faults; ' + detail };
 }
 

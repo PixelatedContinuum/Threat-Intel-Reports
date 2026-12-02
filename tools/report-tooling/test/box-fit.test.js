@@ -318,3 +318,36 @@ test('T-0842 R7-11: an accent edge whose content walk stops at the 1500-node cap
   const few = big(2);
   try { const m = few.run(); assert.equal(m.excluded['accent edge walk truncated at 1500 nodes'], undefined); assert.equal(m.barsMeasured, 1); } finally { few.close(); }
 });
+
+/* T-0842 RV-S2 (review round 1): R7-11 counted the truncated accent-edge walk as an exclusion, but the BAR verdict still said
+   ok over the edges it never saw — with every walk truncated it read "0 accent edges and 0 pseudo-element strips checked" and
+   PASS, a zero denominator as a clean result, and the exclusion reached the output only through the hang row's detail. The bar
+   verdict now consumes the truncation: an incomplete edge measurement is NOT CHECKED, and observed failures still FAIL. */
+test('T-0842 RV-S2: a bar verdict whose edge walks stopped at the cap is NOT CHECKED, never PASS over the edges it never saw', () => {
+  const big = (n) => layout('<div class="bar" data-box="10,10,390,54" style="border-left:3px solid #f00">' + '<span data-box="20,10,380,20">x</span>'.repeat(n) + '</div>');
+  const many = big(1600);
+  try {
+    const v = B.verdict([Object.assign({ label: '1280x900 chain' }, many.run())], 'bar');
+    assert.equal(v.ok, false, 'a truncated walk is not a clean result');
+    assert.equal(v.notChecked, true, 'an incomplete edge measurement makes the bar verdict NOT CHECKED');
+    assert.match(v.detail, /not every accent edge was/);
+    assert.match(v.detail, /NOT MEASURED: 1 accent edge walk\(s\) truncated at the 1500-node cap/, 'the exclusion is printed in the bar row\'s own detail');
+    assert.match(v.detail, /0 accent edges and 0 pseudo-element strips/, 'the real denominator is kept: zero edges measured is said, never hidden behind a PASS');
+  } finally { many.close(); }
+  const few = big(2);
+  try {
+    const v = B.verdict([Object.assign({ label: '1280x900 chain' }, few.run())], 'bar');
+    assert.equal(v.ok, true, 'control: the complete walk still passes');
+    assert.equal(v.notChecked, undefined);
+    assert.doesNotMatch(v.detail, /NOT MEASURED/);
+    assert.match(v.detail, /1 accent edges and 0 pseudo-element strips/);
+  } finally { few.close(); }
+});
+test('T-0842 RV-S2: a truncated edge walk beside a real short bar still FAILs on the fault it did see, with the truncation named in the detail', () => {
+  const f = { kind: 'bar-short', sig: 'a', path: 'nav.hl-rv-nextprev > a', side: 'left', barLen: 44, before: 0, after: 77.6 };
+  const v = B.verdict([st('1280x900 chain', { barsMeasured: 1, excluded: { 'accent edge walk truncated at 1500 nodes': 2 } }), st('390x844 chain', { bars: [f], barsMeasured: 1 })], 'bar');
+  assert.equal(v.ok, false); assert.equal(v.count, 1);
+  assert.equal(v.notChecked, undefined, 'observed failures still FAIL, never softened into NOT CHECKED');
+  assert.match(v.detail, /1 fault\(s\) in 1 place\(s\)/);
+  assert.match(v.detail, /NOT MEASURED: 2 accent edge walk\(s\) truncated at the 1500-node cap/);
+});
