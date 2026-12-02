@@ -236,8 +236,13 @@ function checkDom(doc, label) {
     if (declared) images.push(declared);
   }
 
+  /* Anchors: generated HEADING ids, all six levels — the same set the markdown
+     path builds from KS.headings and the SLUG_HINT describes. The old form took
+     every [id] on the page, which included fact-table and other non-heading
+     ids, so a chip pointed at one FAILed before commit and PASSED after push on
+     the same content (T-0842 R3-09). */
   var anchors = {};
-  var ided = doc.querySelectorAll('[id]');
+  var ided = doc.querySelectorAll('h1[id],h2[id],h3[id],h4[id],h5[id],h6[id]');
   for (var j = 0; j < ided.length; j++) anchors[ided[j].id] = 1;
 
   var r = validate(entries, images, anchors);

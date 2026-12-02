@@ -272,6 +272,27 @@ test('checkDom sees a figure that keys on data-figure-image', function () {
   assert.strictEqual(r.chips, 2);
 });
 
+/* T-0842 R3-09: the DOM path built its anchors from every [id] on the page,
+   which included fact-table and other non-heading ids, while the markdown path
+   (and the SLUG_HINT) held chips to generated heading ids: the same content
+   FAILed before commit and PASSED after push. The DOM path now holds the same
+   set the markdown path does: heading ids, all six levels. */
+test('the DOM path FAILS a chip pointed at a non-heading id, agreeing with the markdown path', function () {
+  var d = new JSDOM('<div class="hl-post-content">' +
+    '<h2 id="alpha-section">Alpha Section</h2>' +
+    '<figure><img src="/assets/images/s/a.svg"><figcaption>c</figcaption></figure>' +
+    '<h2 id="beta-section">Beta Section</h2>' +
+    '<div id="fact-1">a fact table row</div></div>' +
+    '<script type="application/json" id="hl-figure-nav">' +
+    JSON.stringify([{ image: 'a.svg', parts: [
+      { label: 'Alpha', anchor: '#alpha-section' },
+      { label: 'Facts', anchor: '#fact-1' }] }]) + '<\/script>').window.document;
+  var r = CFN.checkDom(d, 'live');
+  assert.strictEqual(r.status, 'FAIL');
+  assert.match(r.problems.join(' '), /#fact-1/);
+  assert.match(r.problems.join(' '), /not a heading/);
+});
+
 test('an img-bearing figure still keys on its image, not on a stray data attribute', function () {
   var d = new JSDOM('<div class="hl-post-content">' +
     '<h2 id="one">One</h2><h2 id="two">Two</h2>' +
