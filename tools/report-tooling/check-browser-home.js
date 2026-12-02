@@ -18,7 +18,8 @@
    Every check has a CONTROL run against the same expression on a copy of the page with one defect injected (a 700px nowrap box in the
    stats strip, a 40px section heading, an overlong unbreakable word in a stat cell, a 30px list column, a 40px box that hides overflow
    round long text, the lead title pushed below its panel). A control that does not fail fails the gate: the check was then reading
-   nothing; a control that could not measure fails too, with the reason.
+   nothing; a control that could not measure, or whose subject was missing so nothing was counted, never passes either: its row carries
+   the reason and its real denominator (T-0842 R7-06, RV-S1).
 
    Exit 0 PASS, 1 FAIL, 2 NOT CHECKED. Run: HL_SITE_DIR=<built _site> node check-browser-home.js [--shots <dir>]
    Env: HL_CHROME, HL_SITE_DIR (or HL_SITE_BASE=http://127.0.0.1:PORT for a server you started). */
@@ -129,7 +130,9 @@ function judge(kind, m) {
   }
   var unit = { heads: 'heading and link texts', kicker: 'kicker parts', lead: 'lead panel parts', rows: 'row parts', stats: 'stat numbers and labels', lists: 'list links' }[kind];
   var extra = kind === 'kicker' ? ' (' + m.rows + ' kicker row(s))' : '';
-  return { ok: m.bad.length === 0 && !m.missing, n: m.n, unit: unit, detail: (m.bad.length ? m.bad.slice(0, 5).join(' | ') : 'none') + extra };
+  /* T-0842 RV-S1: only LEAD_EXPR sets missing, and a judge that failed because its subject was absent must say so: 'none' made
+     the lead CONTROL read 'failed as designed: none', a pass on a measurement that read nothing. */
+  return { ok: m.bad.length === 0 && !m.missing, n: m.n, unit: unit, detail: (m.missing ? 'the lead panel was not on the page' : m.bad.length ? m.bad.slice(0, 5).join(' | ') : 'none') + extra };
 }
 
 var KINDS = ['overflow', 'clip', 'hang', 'heads', 'kicker', 'lead', 'rows', 'stats', 'lists'];
@@ -145,13 +148,18 @@ var NAMES = {
   lists: 'each link list entry is 44px tall, title clear of count'
 };
 
-/* T-0842 R7-06: the control row's verdict, pure so it is testable without a browser. A control measurement that came back
-   notChecked is a control that did not fail — the row FAILs with the reason, never "failed as designed" on a measurement
-   that read nothing (the hang control used to pass that way, with a false [n=1]). */
+/* T-0842 R7-06, RV-S1: the control row's verdict, pure so it is testable without a browser. A control PASSES only when its
+   measurement counted something and the planted defect was actually seen. A measurement that came back notChecked, or that
+   counted nothing because its subject was missing (the lead control on a page with no lead panel: judge fails it, and the row
+   used to read "failed as designed: none" with an invented [n=1]), never passes: the row carries 'could not measure' with the
+   real denominator, which the ledger renders NOT CHECKED at [n=0] — never a PASS, and never a FAIL claiming a measurement. */
 function controlRow(cj) {
+  if (!cj.ok && !(cj.n > 0)) return {
+    pass: false, n: cj.n || 0, unit: 'measurements',
+    detail: 'the control could not measure: ' + String(cj.detail).slice(0, 120)
+  };
   return {
-    pass: !cj.ok && !cj.notChecked,
-    n: Math.max(cj.n, 1), unit: 'measurements',
+    pass: !cj.ok && !cj.notChecked, n: cj.n, unit: 'measurements',
     detail: cj.notChecked ? 'the control could not measure: ' + String(cj.detail).slice(0, 120)
       : cj.ok ? 'the control did NOT fail: this check reads nothing' : 'failed as designed: ' + String(cj.detail).slice(0, 120)
   };

@@ -6,7 +6,12 @@
 
    The gate module is requireable for these tests (its main() runs only when it is the script), the shape
    check-browser-hero.js already has; HL_SITE_BASE is set first because the module checks it at load. The live
-   control runs (each injected defect really failing its measurement) remain the gate's own, in a real browser. */
+   control runs (each injected defect really failing its measurement) remain the gate's own, in a real browser.
+
+   T-0842 RV-S1 (review round 1): judge() also returns ok:false for a measurement whose subject was missing (a page
+   with no lead panel), so the lead CONTROL read "failed as designed: none" with an invented [n=1] and passed,
+   proving a check that had measured nothing. A control now passes only on a positive measurement that saw the
+   defect; anything else carries 'could not measure' and the real denominator. */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -28,14 +33,25 @@ test('every measured kind has a control that must fail, including clip and lead 
   assert.match(lead.inject, /c3-lead__h/, 'the lead control moves the lead panel\'s title out of the panel');
 });
 
-test('a hang measurement that came back notChecked does not pass its control: the control row fails with "could not measure" (T-0842 R7-06)', () => {
+test('a hang measurement that came back notChecked does not pass its control: the row carries "could not measure" and its real denominator (T-0842 R7-06, RV-S1)', () => {
   const j = H.judge('hang', { notChecked: 'no .c3-home on the page' });
   assert.equal(j.notChecked, true, 'judge names the notChecked measurement instead of only ok:false');
   const cr = H.controlRow(j);
-  assert.equal(cr.pass, false, 'a control that could not measure is a control that did not fail: the row FAILs');
+  assert.equal(cr.pass, false, 'a control that could not measure is a control that did not fail: the row never passes');
   assert.match(cr.detail, /the control could not measure: no \.c3-home/);
-  assert.equal(cr.n, 1);
+  assert.equal(cr.n, 0, 'RV-S1: the real denominator is kept — the ledger renders the row NOT CHECKED at [n=0], never an invented [n=1]');
   assert.equal(cr.unit, 'measurements');
+});
+
+test('T-0842 RV-S1: a control whose subject was missing (a page with no lead panel) does not pass on a measurement that read nothing', () => {
+  const j = H.judge('lead', { n: 0, bad: [], missing: true });
+  assert.equal(j.ok, false, 'the lead judge fails a page whose lead panel is missing');
+  assert.equal(j.n, 0);
+  assert.match(j.detail, /lead panel was not on the page/, 'the judge names the missing subject, not "none"');
+  const cr = H.controlRow(j);
+  assert.equal(cr.pass, false, 'a control that measured nothing never reads "failed as designed": the planted defect was not seen');
+  assert.match(cr.detail, /the control could not measure: the lead panel was not on the page/);
+  assert.equal(cr.n, 0, 'the real denominator: a measurement of nothing is reported as zero, never invented up to 1');
 });
 
 test('controlRow: a control that failed as designed passes its row; one that did not fail fails it (controls)', () => {
