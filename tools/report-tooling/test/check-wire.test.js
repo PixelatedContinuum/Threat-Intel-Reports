@@ -60,7 +60,10 @@ test('a stale local file against a fresh origin is NOT CHECKED, never FAIL', fun
     { generated_at: '2026-08-19T11:45:00Z' });
   assert.equal(r.status, 'NOT CHECKED');
   assert.match(r.reason, /behind/i);
-  assert.match(r.reason, /git pull/);
+  /* T-0842 (card R8-04): _data/wire.yml is untracked (.gitignore:20), so git pull and
+     git fetch cannot refresh the working-tree file; the remedy that can is the one the
+     absent-file path two returns earlier already names: npm run wire:pull. */
+  assert.match(r.reason, /npm run wire:pull/);
   // It must not leave the reader thinking the generator is implicated.
   assert.match(r.reason, /healthy/i);
 });
@@ -70,7 +73,9 @@ test('a stale local file with origin unknown is NOT CHECKED, never PASS', functi
   // no verdict to give; the contract's third state is exactly this.
   var r = CW.check(doc({ generated_at: '2026-08-19T02:00:00Z' }), SOURCES, NOW, null);
   assert.equal(r.status, 'NOT CHECKED');
-  assert.match(r.reason, /git fetch/);
+  // T-0842 (card R8-04): git fetch origin reads refs; it never writes the untracked
+  // _data/wire.yml, so the named remedy must be the one that does.
+  assert.match(r.reason, /npm run wire:pull/);
 });
 
 test('a fresh local file never consults origin', function () {

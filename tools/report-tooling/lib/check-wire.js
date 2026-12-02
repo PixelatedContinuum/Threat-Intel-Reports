@@ -1132,7 +1132,11 @@ function check(doc, sources, now, remote) {
       return verdict('NOT CHECKED', 'the local wire.yml is ' + ageH + ' hours ' +
         'old, past the ' + STALE_HOURS + '-hour limit, but origin could not be ' +
         'read, so this run cannot tell a clone that needs pulling from a ' +
-        'generator that has stopped. Run `git fetch origin` and re-run.');
+        /* T-0842 (card R8-04): _data/wire.yml is untracked (.gitignore:20), so no git
+           pull or git fetch writes the working-tree file; the remedy that does is the
+           one the absent-file path already names: npm run wire:pull. */
+        'generator that has stopped. Run `npm run wire:pull` in tools/report-tooling ' +
+        'to refresh the untracked _data/wire.yml from origin/wire-data, then re-run.');
     }
 
     if ((now - rgen) / 3600000 <= STALE_HOURS) {
@@ -1141,8 +1145,10 @@ function check(doc, sources, now, remote) {
          NOT CHECKED rather than a pass, but nothing is wrong with it either. */
       return verdict('NOT CHECKED', 'this clone is behind, and the generator is ' +
         'healthy: the local wire.yml is ' + ageH + ' hours old while origin ' +
-        'holds one generated ' + remote.generated_at + '. Run `git pull` and ' +
-        're-run; nothing here says anything about LXC-102.');
+        /* T-0842 (card R8-04): same as the origin-unreadable path above: git pull cannot
+           refresh the untracked _data/wire.yml. */
+        'holds one generated ' + remote.generated_at + '. Run `npm run wire:pull` in ' +
+        'tools/report-tooling and re-run; nothing here says anything about LXC-102.');
     }
 
     /* Origin is stale too, so pulling would change nothing and the timer is
