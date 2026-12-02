@@ -126,7 +126,10 @@ function judge(kind, m) {
   if (kind === 'hang') {
     if (m.notChecked) return { ok: false, notChecked: true, n: 0, unit: 'elements', detail: m.notChecked };
     var v = BOXFIT.verdict([Object.assign({ label: 'home' }, m)], 'hang');
-    return { ok: v.ok, n: m.measured, unit: 'elements under .c3-home', detail: v.detail };
+    /* T-0842 RV-S4: the hang verdict is NOT CHECKED over a truncated painted-content walk (8304b21), and judge used to
+       drop that on the floor: the ordinary row read FAIL over a partial walk, and the hang CONTROL read "failed as
+       designed" and passed over boxes the walk never saw. The notChecked carries through to both rows below. */
+    return { ok: v.ok, notChecked: v.notChecked, n: m.measured, unit: 'elements under .c3-home', detail: v.detail };
   }
   var unit = { heads: 'heading and link texts', kicker: 'kicker parts', lead: 'lead panel parts', rows: 'row parts', stats: 'stat numbers and labels', lists: 'list links' }[kind];
   var extra = kind === 'kicker' ? ' (' + m.rows + ' kicker row(s))' : '';
@@ -165,6 +168,15 @@ function controlRow(cj) {
   };
 }
 
+/* T-0842 RV-S4: the ordinary row of a measurement. A notChecked verdict — a truncated painted-content walk (8304b21),
+   or a measurement that never ran — is NOT CHECKED, never FAIL presenting a walk the gate did not finish as a defect
+   of the page. Pure (the ledger is passed in) so the row's rendering is testable without a browser, the shape
+   controlRow already has. */
+function ordinaryRow(name, j, ledger) {
+  if (j.notChecked) ledger.skipped(name, j.detail);
+  else ledger.chk(name, j.ok, j.n, j.unit, j.detail);
+}
+
 async function main() {
   var srv = null, origin = BASE;
   if (SITE_DIR) {
@@ -183,7 +195,7 @@ async function main() {
       await load(page, origin + '/');
       for (var k = 0; k < KINDS.length; k++) {
         var j = judge(KINDS[k], await measure(page, KINDS[k]));
-        chk(NAMES[KINDS[k]] + ' at ' + w + 'px', j.ok, j.n, j.unit, j.detail);
+        ordinaryRow(NAMES[KINDS[k]] + ' at ' + w + 'px', j, LEDGER);
       }
       if (shotsDir) { fs.mkdirSync(shotsDir, { recursive: true }); console.log('   shot  ' + await page.screenshot(path.join(shotsDir, 'home-' + w + '.png'))); }
       /* controls: the same expression over a copy with one defect; it must FAIL */
@@ -208,4 +220,4 @@ async function main() {
 if (require.main === module) main().catch(function (e) { notChecked('the home gate errored before finishing: ' + e.message); });
 /* requireable for the control-set tests (test/check-browser-home.test.js), the shape check-browser-hero.js already has;
    requiring the module runs nothing: main() only runs when this file is the script. */
-module.exports = { judge: judge, controlRow: controlRow, CONTROLS: CONTROLS, KINDS: KINDS, NAMES: NAMES };
+module.exports = { judge: judge, controlRow: controlRow, ordinaryRow: ordinaryRow, CONTROLS: CONTROLS, KINDS: KINDS, NAMES: NAMES };

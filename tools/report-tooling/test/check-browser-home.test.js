@@ -21,6 +21,8 @@ const cp = require('node:child_process');
 
 process.env.HL_SITE_BASE = process.env.HL_SITE_BASE || 'http://127.0.0.1:9';
 const H = require('../check-browser-home.js');
+const BOXFIT = require('../lib/box-fit.js');
+const GATELEDGER = require('../lib/gate-ledger.js');
 
 test('every measured kind has a control that must fail, including clip and lead (T-0842 R7-06)', () => {
   const names = H.CONTROLS.map((c) => c.name);
@@ -52,6 +54,52 @@ test('T-0842 RV-S1: a control whose subject was missing (a page with no lead pan
   assert.equal(cr.pass, false, 'a control that measured nothing never reads "failed as designed": the planted defect was not seen');
   assert.match(cr.detail, /the control could not measure: the lead panel was not on the page/);
   assert.equal(cr.n, 0, 'the real denominator: a measurement of nothing is reported as zero, never invented up to 1');
+});
+
+test('T-0842 RV-S4: a truncated painted-content walk (a verdict-level notChecked) never passes the hang control, and the ordinary row reads NOT CHECKED', () => {
+  /* The reviewer's reproduction (round 2, Axis 2): 12 elements measured, no findings, one truncated
+     painted-content walk. box-fit's verdict is NOT CHECKED over it (753d955 bar row, 8304b21 hang row),
+     but judge() dropped the verdict's notChecked, so the hang CONTROL read "failed as designed" and
+     passed over boxes the walk never saw, and the ordinary row read FAIL over a partial walk. */
+  const m = { measured: 12, hang: [], excluded: { 'walk truncated at 1500 nodes': 1 } };
+  const v = BOXFIT.verdict([Object.assign({ label: 'home' }, m)], 'hang');
+  assert.equal(v.notChecked, true, 'the hang verdict is NOT CHECKED over a truncated walk (8304b21)');
+  assert.equal(v.ok, false);
+  const j = H.judge('hang', m);
+  assert.equal(j.notChecked, true, 'judge carries the verdict\'s notChecked through instead of dropping it');
+  assert.equal(j.ok, false);
+  assert.equal(j.n, 12, 'the real denominator is kept');
+  const cr = H.controlRow(j);
+  assert.equal(cr.pass, false, 'a control over a truncated walk never reads "failed as designed": the planted defect may never have been seen');
+  assert.match(cr.detail, /the control could not measure/);
+  assert.equal(cr.n, 12, 'RV-S1: the control row keeps the real denominator too');
+  const log = [];
+  const ledger = GATELEDGER.makeLedger(function (l) { log.push(l); });
+  H.ordinaryRow('no element hangs out of its box (box fit over the home page) at 1440px', j, ledger);
+  assert.match(log.join('\n'), /NOT CHECKED  no element hangs/, 'the ordinary row of a partial walk is NOT CHECKED');
+  assert.doesNotMatch(log.join('\n'), /FAIL/, 'never FAIL claiming a walk it did not finish was a defect of the page');
+  assert.equal(ledger.verdict().verdict, 'NOT CHECKED');
+});
+
+test('T-0842 RV-S4: a complete walk keeps its verdict — a clean page does not fire the control, a real defect does', () => {
+  const clean = { measured: 12, hang: [], excluded: {} };
+  const jc = H.judge('hang', clean);
+  assert.equal(jc.ok, true, 'a complete fault-free walk is ok');
+  assert.notEqual(jc.notChecked, true);
+  const crc = H.controlRow(jc);
+  assert.equal(crc.pass, false, 'a fault-free control did NOT detect its planted defect');
+  assert.match(crc.detail, /did NOT fail: this check reads nothing/);
+  const defect = { measured: 12, hang: [{ kind: 'content-taller', sig: 'span', path: 'p > span', scroll: 40, client: 4 }], excluded: {} };
+  const jd = H.judge('hang', defect);
+  assert.equal(jd.ok, false);
+  assert.notEqual(jd.notChecked, true, 'an observed hang is a FAIL, never a notChecked that would blunt it');
+  const crd = H.controlRow(jd);
+  assert.equal(crd.pass, true, 'a control that saw the planted defect passes');
+  assert.match(crd.detail, /failed as designed/);
+  const log = [];
+  const ledger = GATELEDGER.makeLedger(function (l) { log.push(l); });
+  H.ordinaryRow('no element hangs out of its box (box fit over the home page) at 1440px', jd, ledger);
+  assert.match(log.join('\n'), /FAIL  no element hangs/, 'the ordinary row of a real defect still FAILs');
 });
 
 test('controlRow: a control that failed as designed passes its row; one that did not fail fails it (controls)', () => {
