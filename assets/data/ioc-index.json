@@ -1,11 +1,11 @@
 {
- "generated_at": "2026-12-02T14:26:54Z",
+ "generated_at": "2026-12-02T17:16:48Z",
  "counts": {
-  "indicators": 2243,
+  "indicators": 2239,
   "reports": 64,
-  "multi_report": 149,
+  "multi_report": 148,
   "suppressed_benign": 113,
-  "never_block": 151
+  "never_block": 155
  },
  "coverage": {
   "indexed": [
@@ -1496,8 +1496,7 @@
   ],
   "url:https://openclaw.ai/install.sh": [
    {
-    "report": "ai-agent-frameworks-2026-05-23",
-    "role": "OpenClaw curl-bash installer (pre-whitelisted in Korean operator's Claude Code allowlist)"
+    "report": "ai-agent-frameworks-2026-05-23"
    },
    {
     "report": "korean-claude-openclaw-221.150.15.104",
@@ -4582,20 +4581,6 @@
    }
   ],
   "domain:gr.nodes.unloki.ru": [
-   {
-    "report": "inkognito-russian-vpn-phishing-185-221-196-118-20260516"
-   }
-  ],
-  "domain:bigass.monster": [
-   {
-    "report": "inkognito-russian-vpn-phishing-185-221-196-118-20260516",
-    "role": "Drop-and-recapture tradecraft; post-2025-10-21 registrant 'REDACTED FOR PRIVACY' could plausibly be a different actor. Treat as probable-operator, not confirmed."
-   },
-   {
-    "report": "opendirectory-79-137-192-3-20260515"
-   }
-  ],
-  "domain:ger.bigass.monster": [
    {
     "report": "inkognito-russian-vpn-phishing-185-221-196-118-20260516"
    }
@@ -8462,14 +8447,12 @@
   ],
   "sha256:c0323da18895064aa7b5097885d2e71457e5928bc4ae00f367a28bd40859a7f0": [
    {
-    "report": "opendirectory-216-126-227-49-cve-2026-41940-cpanel-harvester-20260517",
-    "role": "Alien InfoStealer via CVE-2017-0199 on .181. LOW-MODERATE operator-attribution."
+    "report": "opendirectory-216-126-227-49-cve-2026-41940-cpanel-harvester-20260517"
    }
   ],
   "filename:lgt81941.xls": [
    {
-    "report": "opendirectory-216-126-227-49-cve-2026-41940-cpanel-harvester-20260517",
-    "role": "Alien InfoStealer via CVE-2017-0199 on .181. LOW-MODERATE operator-attribution."
+    "report": "opendirectory-216-126-227-49-cve-2026-41940-cpanel-harvester-20260517"
    }
   ],
   "sha256:dea988c96b02dbbcb36ed3edd096d9c7cf50b28feff461e16c9651fe0dd7c474": [
@@ -8479,20 +8462,19 @@
   ],
   "sha256:526bd8c749afe3d281da4e65ec38c96e55748227ed8193e9a20e458381c68278": [
    {
-    "report": "opendirectory-216-126-227-49-cve-2026-41940-cpanel-harvester-20260517",
-    "role": "ADKP downloader (~2.1MB obfuscated JS/VBS) on .181. LOW-MODERATE operator-attribution."
+    "report": "opendirectory-216-126-227-49-cve-2026-41940-cpanel-harvester-20260517"
    }
   ],
   "sha256:6a43ae28b6e6298b7b8f3a7a2afabfc260af20563591a416ab5a04865b5799c5": [
    {
     "report": "opendirectory-216-126-227-49-cve-2026-41940-cpanel-harvester-20260517",
-    "role": "HTA dropper on .181 (1/1 VT scan). LOW-MODERATE operator-attribution."
+    "role": "HTA dropper on .181 (1/1 VT scan). Co-located only, not attributed to this operator."
    }
   ],
   "filename:goodpeopleswellmeans.hta": [
    {
     "report": "opendirectory-216-126-227-49-cve-2026-41940-cpanel-harvester-20260517",
-    "role": "HTA dropper on .181 (1/1 VT scan). LOW-MODERATE operator-attribution."
+    "role": "HTA dropper on .181 (1/1 VT scan). Co-located only, not attributed to this operator."
    }
   ],
   "ipv4:216.126.227.49": [
@@ -10591,16 +10573,6 @@
    }
   ],
   "domain:wireon.work.gd": [
-   {
-    "report": "opendirectory-74-0-42-25-20260316"
-   }
-  ],
-  "domain:ziadxyzhosting.com": [
-   {
-    "report": "opendirectory-74-0-42-25-20260316"
-   }
-  ],
-  "domain:ziadverisontwo.com": [
    {
     "report": "opendirectory-74-0-42-25-20260316"
    }
@@ -14001,10 +13973,23 @@
     "report": "gotenberg-rce-cryptomining-107-175-69-137"
    }
   ],
+  "domain:bigass.monster": [
+   {
+    "report": "inkognito-russian-vpn-phishing-185-221-196-118-20260516"
+   },
+   {
+    "report": "opendirectory-79-137-192-3-20260515"
+   }
+  ],
+  "domain:ger.bigass.monster": [
+   {
+    "report": "inkognito-russian-vpn-phishing-185-221-196-118-20260516"
+   }
+  ],
   "domain:fr.bastaniqifi.ir": [
    {
     "report": "inv-2026-080-cyberstrike-ad-workbench",
-    "role": "unverified tie (neither shown nor excluded)"
+    "role": "record exists; link to the operator not established"
    }
   ],
   "domain:bore.pub": [
@@ -14442,6 +14427,16 @@
   "md5:059917fd7718808bc34be224e415216f": [
    {
     "report": "opendirectory-62-60-237-100-20260506"
+   }
+  ],
+  "domain:ziadxyzhosting.com": [
+   {
+    "report": "opendirectory-74-0-42-25-20260316"
+   }
+  ],
+  "domain:ziadverisontwo.com": [
+   {
+    "report": "opendirectory-74-0-42-25-20260316"
    }
   ],
   "domain:generativelanguage.googleapis.com": [

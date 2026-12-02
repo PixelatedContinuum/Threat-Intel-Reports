@@ -5,8 +5,8 @@
   "zip": {
     "file": "hunters-ledger-stix-bundles.zip",
     "url": "https://the-hunters-ledger.com/stix/hunters-ledger-stix-bundles.zip",
-    "sha256": "2e77bec970869ff0b23a98beff8ad5ad95b3e25f46bf722cd6c18c6b0a29f80c",
-    "bytes": 2111332
+    "sha256": "a97dae37c998fb322c558f5379ed30e5ffc5114a6863164b2df2c9d4ae3787d6",
+    "bytes": 2110955
   },
   "bundles": [
     {
@@ -241,13 +241,13 @@
       "file": "ai-agent-frameworks-2026-05-23.json",
       "url": "https://the-hunters-ledger.com/stix/ai-agent-frameworks-2026-05-23.json",
       "report_url": "https://the-hunters-ledger.com/reports/ai-agent-frameworks-2026-05-23/",
-      "bundle_id": "bundle--952c7e01-bc1c-4b7c-973d-fb36da25cd4d",
+      "bundle_id": "bundle--f12b1b39-2151-4fed-931f-b42a9d76d2f2",
       "report_id": "report--b0d9cd2f-d73f-5e19-a193-66cc1aa0e090",
-      "sha256": "89cdebbbb6278768fd18612a412562593e29c3e1b4b8bcd6e117e585a09b1dc6",
-      "bytes": 1672986,
+      "sha256": "a1f9f5cf69bd7465d80eefd1976ae0955122842364abb0be42761331653c07b5",
+      "bytes": 1673054,
       "objects": 2177,
       "indicators": 88,
-      "modified": "2026-12-01T18:22:21.641657Z"
+      "modified": "2026-12-02T17:13:12.899852Z"
     },
     {
       "slug": "flaskc2-postex-toolkit-67-215-232-25",
@@ -346,13 +346,13 @@
       "file": "opendirectory-216-126-227-49-cve-2026-41940-cpanel-harvester-20260517.json",
       "url": "https://the-hunters-ledger.com/stix/opendirectory-216-126-227-49-cve-2026-41940-cpanel-harvester-20260517.json",
       "report_url": "https://the-hunters-ledger.com/reports/opendirectory-216-126-227-49-cve-2026-41940-cpanel-harvester-20260517/",
-      "bundle_id": "bundle--822735c0-1aa0-478a-a274-73bd00c635ea",
+      "bundle_id": "bundle--846902c0-2ee8-41f8-9b39-ac09a70f629f",
       "report_id": "report--5270d6b2-a916-5d6d-a909-1e8f4252dc72",
-      "sha256": "27565829c8031794258458752bdf1fc380febd79ca3b34ffeb9b81f4609a3b68",
-      "bytes": 331439,
+      "sha256": "b381078dc7811be5da49532376cbd31f8b2dd2237c060767d2c0247c7a0b5f88",
+      "bytes": 331409,
       "objects": 455,
       "indicators": 57,
-      "modified": "2026-10-17T16:28:34.908595Z"
+      "modified": "2026-12-02T12:36:43.246586Z"
     },
     {
       "slug": "bellamain-turkish-phaas-79-137-192-3-20260516",
@@ -361,13 +361,13 @@
       "file": "bellamain-turkish-phaas-79-137-192-3-20260516.json",
       "url": "https://the-hunters-ledger.com/stix/bellamain-turkish-phaas-79-137-192-3-20260516.json",
       "report_url": "https://the-hunters-ledger.com/reports/bellamain-turkish-phaas-79-137-192-3-20260516/",
-      "bundle_id": "bundle--3c909889-3cf9-40e4-a969-f2c00772e9b9",
+      "bundle_id": "bundle--edb013dc-921c-431b-98e2-6c0afcc0c162",
       "report_id": "report--ffb8d174-a8c9-5fc5-b94f-9462fdff65b3",
-      "sha256": "d4212d741ddd4c6099d735859a1ca8243408c609ed02dbd69be231279e96907d",
-      "bytes": 308349,
+      "sha256": "a468d3c7250ffc935ca9ea0cd42b9948aea7c0d24e95ff17d6737f83553fc039",
+      "bytes": 308427,
       "objects": 388,
       "indicators": 24,
-      "modified": "2026-10-17T16:28:29.701252Z"
+      "modified": "2026-12-02T12:34:44.921247Z"
     },
     {
       "slug": "inkognito-russian-vpn-phishing-185-221-196-118-20260516",
@@ -376,13 +376,13 @@
       "file": "inkognito-russian-vpn-phishing-185-221-196-118-20260516.json",
       "url": "https://the-hunters-ledger.com/stix/inkognito-russian-vpn-phishing-185-221-196-118-20260516.json",
       "report_url": "https://the-hunters-ledger.com/reports/inkognito-russian-vpn-phishing-185-221-196-118-20260516/",
-      "bundle_id": "bundle--4d00b55f-8099-4f67-b2fd-e2475293f532",
+      "bundle_id": "bundle--ab8847ec-8154-4fe8-89c4-bf83cc69086d",
       "report_id": "report--65f0c20d-2226-5d96-a2ae-82136af527b6",
-      "sha256": "4c681b4553628f2d87455942d4bd52b9e71ae4cb38fc3f04eab77763c3ae4e4e",
-      "bytes": 134524,
-      "objects": 171,
-      "indicators": 57,
-      "modified": "2026-10-17T16:28:31.349182Z"
+      "sha256": "de6013ee85581a9e56fe1c999713f2f2d6002a732232a5fc0e0d0594e0b9536e",
+      "bytes": 132433,
+      "objects": 169,
+      "indicators": 55,
+      "modified": "2026-12-02T17:13:14.295099Z"
     },
     {
       "slug": "opendirectory-79-137-192-3-20260515",
@@ -391,13 +391,13 @@
       "file": "opendirectory-79-137-192-3-20260515.json",
       "url": "https://the-hunters-ledger.com/stix/opendirectory-79-137-192-3-20260515.json",
       "report_url": "https://the-hunters-ledger.com/reports/opendirectory-79-137-192-3-20260515/",
-      "bundle_id": "bundle--797127a6-e33b-4fa7-aba5-654035b9d182",
+      "bundle_id": "bundle--b2bd7e9b-de3b-420b-b8e1-451a7e87c646",
       "report_id": "report--11bf7544-c216-50a4-bf64-e2aa27a28014",
-      "sha256": "85c20e54dd99a2cb0fb8579a0b4597790b121c1ac4ed50ac326b6a7611367bec",
-      "bytes": 622143,
-      "objects": 809,
-      "indicators": 65,
-      "modified": "2026-10-17T16:28:35.852912Z"
+      "sha256": "50a9847e08954b65f71fd052a66c7488fa9f8b4ec194376a92bb320062dac604",
+      "bytes": 620373,
+      "objects": 807,
+      "indicators": 64,
+      "modified": "2026-12-02T17:13:57.702269Z"
     },
     {
       "slug": "opendirectory-62-60-237-100-20260506",
@@ -526,13 +526,13 @@
       "file": "zerotrace-74-0-42-25-20260316.json",
       "url": "https://the-hunters-ledger.com/stix/zerotrace-74-0-42-25-20260316.json",
       "report_url": "https://the-hunters-ledger.com/reports/zerotrace-74-0-42-25-20260316/",
-      "bundle_id": "bundle--80f91156-7e37-49ee-86f6-e5ef0d1e0a3f",
+      "bundle_id": "bundle--306f5a0d-2c2a-4f9a-b010-7a4a3a19b9da",
       "report_id": "report--6a5d5aeb-1950-5205-a90e-967908691438",
-      "sha256": "8ab689c9a9f0d4f5491ed492da17c64c37d330de22ff08698485cd593aa0bfe3",
-      "bytes": 167497,
-      "objects": 213,
-      "indicators": 39,
-      "modified": "2026-10-17T20:58:00.294068Z"
+      "sha256": "8f159d10ae5cb3fbcefee6c7aac55a68b7497fdf23c47815430613a46ecba594",
+      "bytes": 163655,
+      "objects": 209,
+      "indicators": 37,
+      "modified": "2026-12-02T17:13:14.705972Z"
     },
     {
       "slug": "sliver-open-directory",
