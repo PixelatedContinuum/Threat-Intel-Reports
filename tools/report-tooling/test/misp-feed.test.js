@@ -178,9 +178,15 @@ test('manifest, event JSON and hashes.csv carry the feed-format shape', function
   assert.deepEqual(csv, csv.slice().sort(), 'sorted, so a rebuild is diff-stable');
 });
 
-test('changelogCovers is a plain slug search', function () {
+test('changelogCovers matches a slug only at token boundaries, never as a substring', function () {
   assert.equal(M.changelogCovers('## 2026-10-09: withdrew example\n', 'example'), true);
   assert.equal(M.changelogCovers('', 'example'), false);
+  // R5-04: the slug buried inside a longer token (a heading fragment, a
+  // compound slug or a URL path with text around it) is not an entry.
+  assert.equal(M.changelogCovers('## 2026-10-09: removed x-example-suffix\n', 'example'), false);
+  assert.equal(M.changelogCovers('cleanup of theexample feed\n', 'example'), false);
+  assert.equal(M.changelogCovers('example-suffix was a typo of example\n', 'example'), true);
+  assert.equal(M.changelogCovers('see /reports/example/ for the withdrawn event\n', 'example'), true);
 });
 
 test('galaxy tags take MISP\'s cluster value by technique id; a missing id falls back and is noted', function () {

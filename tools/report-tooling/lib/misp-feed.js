@@ -448,9 +448,15 @@ function eventsYaml(events, entryBySlug, yaml) {
   return head + yaml.dump({ events: rows }, { lineWidth: 100, noRefs: true, sortKeys: false });
 }
 
-/* A withdrawn event is itemised when the changelog names its slug. */
+/* A withdrawn event is itemised when the changelog names its slug as its own
+   token, not buried inside a longer slug, a compound or a URL-free word: a
+   subscriber who matched on it must be able to find the entry. Slugs are
+   lowercase-with-hyphens, so any letter, digit or hyphen touching the match
+   means it is part of a longer token. */
 function changelogCovers(changelogText, slug) {
-  return String(changelogText || '').indexOf(slug) > -1;
+  var quoted = String(slug).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp('(^|[^0-9a-z-])' + quoted + '([^0-9a-z-]|$)', 'i')
+    .test(String(changelogText || ''));
 }
 
 module.exports = {
