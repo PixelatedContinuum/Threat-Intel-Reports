@@ -324,6 +324,9 @@ function verdict(states, which) {
     findings.forEach(function (f) { var k = f.kind + '|' + f.sig + '|' + f.where; if (!seen[k]) { seen[k] = 1; uniq.push(f); } });
     return { ok: false, count: findings.length, findings: findings, detail: findings.length + ' fault(s) in ' + uniq.length + ' place(s): ' + uniq.slice(0, 6).map(describe).join(' | ') + (uniq.length > 6 ? ' | +' + (uniq.length - 6) + ' more' : '') + '; ' + detail };
   }
+  /* T-0842 R7-05: the header's own rule ("an unmeasured state is NOT CHECKED, never a pass") held only when NO state measured;
+     a mixed set passed with the unmeasured ones buried in the detail. viewVerdict() below already enforced it; this mirrors it. */
+  if (bad.length) return { notChecked: true, ok: false, count: 0, findings: [], detail: '0 faults in what was measured, but not everything shown was; ' + detail };
   return { ok: true, count: 0, findings: [], detail: '0 faults; ' + detail };
 }
 

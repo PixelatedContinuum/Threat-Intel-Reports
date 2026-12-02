@@ -124,6 +124,22 @@ test('verdict: the bar row counts edges and strips, and a short bar FAILS with i
   const bad = B.verdict([st('390x844 chain', { bars: [{ kind: 'bar-short', sig: 'a', path: 'nav.hl-rv-nextprev > a', side: 'left', barLen: 44, before: 0, after: 77.6 }, { kind: 'strip-mismatch', sig: 'a::before', path: 'nav > a', side: 'vertical', barLen: 20, hostLen: 138 }] })], 'bar');
   assert.equal(bad.ok, false); assert.match(bad.detail, /its left edge is 44px long and its content lies 0px before and 77\.6px after it/); assert.match(bad.detail, /a vertical strip 20px long on a host 138px long/);
 });
+/* T-0842 R7-05: the header's rule ("an unmeasured state is NOT CHECKED, never a pass") held only when NO state measured; a
+   mixed set (some good, some never built) returned ok:true with the unmeasured ones buried in the detail, and the report
+   gate printed the row PASS. viewVerdict in the same file already enforced the rule; verdict() now mirrors it. */
+test('verdict: a clean measurement over SOME states is NOT CHECKED when others were never measured, never a PASS with the caveat buried (T-0842 R7-05)', () => {
+  const v = B.verdict([st('1280x900 chain', { measured: 50 }), { label: '390x844 chain', notChecked: 'the tab never built' }], 'hang');
+  assert.equal(v.notChecked, true, 'an unmeasured state makes the row NOT CHECKED, the mirror of viewVerdict');
+  assert.equal(v.ok, false);
+  assert.equal(v.count, 0);
+  assert.match(v.detail, /^0 faults in what was measured, but not everything shown was/);
+  assert.match(v.detail, /NOT MEASURED: 1 state\(s\)/);
+});
+test('verdict control: findings in the measured states still FAIL alongside unmeasured ones, never NOT CHECKED (T-0842 R7-05)', () => {
+  const v = B.verdict([st('1280x900 chain', { hang: [{ kind: 'spill-x', sig: 'div.a', path: 'div.a', client: 100, scroll: 250, over: 150 }] }), { label: '390x844', notChecked: 'never built' }], 'hang');
+  assert.equal(v.ok, false); assert.equal(v.notChecked, undefined); assert.equal(v.count, 1);
+});
+
 test('verdict: a repeated fault on the same element is one place', () => {
   const f = { kind: 'bar-short', sig: 'a', path: 'p > a', side: 'left', barLen: 44, before: 0, after: 9 };
   const v = B.verdict([st('390x844 chain', { bars: [f] }), st('390x844 chain', { bars: [f] })], 'bar');
