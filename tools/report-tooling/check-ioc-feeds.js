@@ -63,6 +63,9 @@ files.forEach(function (f) {
 
   if (FIX) {
     var r = H.migrate(doc);
+    // No entry may be lost: moved plus removed must cover exactly what scan() found. Throws
+    // before the feed is rewritten, so a failure leaves the file untouched.
+    H.assertNoLoss(hits, r);
     // Two spaces and a trailing newline, matching the corpus's existing style.
     fs.writeFileSync(path.join(FEED_DIR, f), JSON.stringify(r.feed, null, 2) + '\n', 'utf8');
     changed.push({ file: f, moved: r.moved, removed: r.removed });

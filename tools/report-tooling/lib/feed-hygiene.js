@@ -111,7 +111,8 @@ var VICTIM_CATEGORY = 'bucket-marked target or victim';
 var LOOSE_CATEGORY = 'bucket-marked never-block';
 
 /* The types a LOOSE bucket covers: NETWORK_TYPES plus the hash types. The per-entry loose tier
-   (T-0851) is wider: every classify()-typed value (see `authorMarkedHuntOnly`). */
+   is wider: every value the entry holds, typed or not (T-0851, T-0860; see
+   `authorMarkedHuntOnly`). */
 var HASH_TYPES = { sha256: true, sha1: true, md5: true };
 function looseTypeActedOn(type) { return !!NETWORK_TYPES[type] || !!HASH_TYPES[type]; }
 
@@ -126,6 +127,12 @@ var BUCKET_MARKER_KEYS = ['warning', 'caution', 'note', 'notes', 'description', 
 var NEVER_BLOCK_RX =
   /\bnever block\b|\bdo not block\b|\bdon't block\b|\bvictim-side\b|\bnot for blocking\b|\bdo not use for blocking\b|\bdo not blocklist\b|\bdo not preemptively block\b|\bnotify victim before blocking\b|\bnot a malicious destination\b|\bcontext only\b|\bmust not be blocked\b|\bdo not ingest\b|\bnot indicators of compromise\b|\bdo not place in any block rule\b/;
 
+/* A bucket's own warning that says its values are not involved ("not a threat actor",
+   "confirmed legitimate", "confirmed false positive", "legitimate developer|user|researcher|
+   owner") marks it loose too (T-0860 D2): a container saying so is a never-block warning for
+   the values beneath it. Declared further down with the per-entry not-involved phrases it
+   shares; markerMarking() reads both. */
+
 /* The per-ENTRY never-block phrases (T-0851). The same list `authorMarkedHuntOnly` has always
    used for a domain, URL or IPv4. For any other classified type the phrase "victim-side" is
    left out (D1): those entries describe operator files that ran on a victim, not a bystander's
@@ -138,7 +145,8 @@ var NEVER_BLOCK_ENTRY_RX = phraseRx(ENTRY_PHRASES.slice(0, 3).concat(['victim-si
 var NEVER_BLOCK_ENTRY_RX_NO_VICTIM = phraseRx(ENTRY_PHRASES);
 
 /* The "not involved" phrases (T-0851 D3): the entry's own prose says the value is someone the
-   feed calls uninvolved. Applies to every classified type; `action: BLOCK` outranks it. */
+   feed calls uninvolved. Applies to every value, classified or not; `action: BLOCK` outranks it. Also read on a
+   bucket's own warning text (markerMarking, T-0860 D2). */
 var NOT_INVOLVED_RX =
   /\bnot a threat actor\b|\bconfirmed legitimate\b|\bconfirmed false positive\b|\blegitimate (?:developer|user|researcher|owner)\b/;
 var NOT_INVOLVED_CATEGORY = 'author-marked not involved';
@@ -175,7 +183,9 @@ function markerMarking(node) {
   if (holdsDirectTypedString(node)) return null;
   for (var i = 0; i < BUCKET_MARKER_KEYS.length; i++) {
     var v = node[BUCKET_MARKER_KEYS[i]];
-    if (typeof v === 'string' && NEVER_BLOCK_RX.test(v.toLowerCase())) return LOOSE_TIER;
+    if (typeof v !== 'string') continue;
+    var lower = v.toLowerCase();
+    if (NEVER_BLOCK_RX.test(lower) || NOT_INVOLVED_RX.test(lower)) return LOOSE_TIER;
   }
   return null;
 }
@@ -390,7 +400,7 @@ function authorMarkedHuntOnly(obj, exemptions, path) {
      belongs to someone the feed itself calls uninvolved is not a thing to hold back from a
      blocklist, it is a bystander's identifier that must not be in the feed at all, so the
      category is REMOVED by migrate(), like a victim value, not relocated. `action: BLOCK`
-     returned above and so wins over this too. Read for every classified type. */
+     returned above and so wins over this too. Read for every value, typed or not (T-0860). */
   if (NOT_INVOLVED_RX.test(prose)) return NOT_INVOLVED_CATEGORY;
 
   /* "victim-side" counts as a marking only for a domain, URL or IPv4 (D1). For every other
@@ -412,9 +422,9 @@ function authorMarkedHuntOnly(obj, exemptions, path) {
    for the strict target-or-victim tier below: a value marked as identifying a victim can
    still be a disclosure risk even when it is not shaped like a network indicator at all,
    for example a bare device string such as "cisco-IOS" lifted from a user agent. The
-   loose never-block tier and the not-involved category do not use the fallback for their own
-   decision, because they gate on `type` being set (any classified type, T-0851) and the
-   fallback's `type` is null, so the fallback is inert for those tiers. */
+   loose never-block tier and the not-involved category use it too since T-0860: an entry
+   whose own prose says "do not block" or "not a threat actor" is acted on whatever its value
+   is (an ASN, a path, a registry key), and the fallback is how that value is found. */
 function firstIndicator(obj) {
   var keys = Object.keys(obj);
   for (var i = 0; i < keys.length; i++) {
@@ -488,7 +498,7 @@ function scan(feed, exemptions) {
     if (marked) {
       var mv = firstIndicator(node);
       var mvIsVictim = marked === 'author-marked target or victim';
-      if (mv && (mvIsVictim || mv.type)) {
+      if (mv) {
         /* Inside a victim bucket the inherited victim tier is the stricter one: an
            entry's own "do not block" must not turn a victim value into a relocation
            (T-0851 review r1). */
@@ -554,15 +564,14 @@ function scan(feed, exemptions) {
        "not involved" category act on every value classify() types (domain, URL, IPv4,
        email, hash, ...), because an automated consumer ingests a hash or an address as
        readily as a host, and the author's own "do not block" or "not a threat actor"
-       says the value is a bystander's. An UNTYPED value (type null: an ASN, a path, a
-       registry key) is still left to the strict tier alone: that is the 15-value
-       variant, out of scope for T-0851. For a non-network type the phrase
-       "victim-side" alone is not a marking (see authorMarkedHuntOnly). */
+       says the value is a bystander's. Since T-0860 the same two categories act on an
+       UNTYPED value too (type null: an ASN, a path, a registry key). For any type but a
+       domain, URL or IPv4 the phrase "victim-side" alone is not a marking (see
+       authorMarkedHuntOnly), so an untyped value described only as victim-side passes. */
     var marked = authorMarkedHuntOnly(node, exemptions, path);
     if (marked && !isExemptPath(path)) {
       var v = firstIndicator(node);
-      var isVictim = marked === 'author-marked target or victim';
-      if (v && (isVictim || v.type)) {
+      if (v) {
         report(path, v.raw, v.value, marked);
         return;
       }
@@ -675,7 +684,7 @@ function migrate(feed) {
     if (marked) {
       var mv = firstIndicator(node);
       var mvIsVictim = marked === 'author-marked target or victim';
-      if (mv && (mvIsVictim || mv.type)) {
+      if (mv) {
         /* The stricter tier wins: a victim bucket keeps its victim tier whatever the
            entry's own marking says, so the value is REMOVED, never relocated (T-0851
            review r1; verification-steps.md, "A value marked TARGET or VICTIM is
@@ -764,10 +773,11 @@ function migrate(feed) {
       var mv = firstIndicator(node);
       // Same split as scan(): the strict target-or-victim tier runs regardless of
       // type, because it is a disclosure question rather than a blocklist one; the
-      // loose never-block tier and the not-involved category act on every classified
-      // type (T-0851), and untyped values stay with the strict tier alone.
-      var mvIsVictim = marked === 'author-marked target or victim';
-      if (mv && (mvIsVictim || mv.type)) {
+      // loose never-block tier and the not-involved category act on every value the entry
+      // holds, classified or not (T-0851 widened it to every classified type; T-0860 to an
+      // ASN, a path or a registry key). Victim-side alone is still no marking for an untyped
+      // value (see authorMarkedHuntOnly).
+      if (mv) {
         if (!seen[mv.value]) {
           seen[mv.value] = true;
           /* A victim's own address space is not intelligence about the actor, it is
@@ -867,10 +877,32 @@ function migrate(feed) {
   return { feed: out, moved: moved, removed: removed };
 }
 
+/* The --fix no-loss identity (T-0860): every distinct value scan() reported must be either
+   moved or removed by migrate(), and migrate() must act on nothing scan() did not report.
+   The same value found at two paths is one entry (migrate() records a value once), so the
+   comparison is on distinct values. Throws on any difference so a fix run fails loudly rather
+   than rewriting a feed that lost an entry. `hits` is scan(doc), `result` is migrate(doc). */
+function assertNoLoss(hits, result) {
+  var want = {}, got = {};
+  hits.forEach(function (h) { want[h.host] = true; });
+  result.moved.concat(result.removed).forEach(function (m) { got[m.host] = true; });
+  var lost = Object.keys(want).filter(function (k) { return !got[k]; });
+  var extra = Object.keys(got).filter(function (k) { return !want[k]; });
+  if (lost.length || extra.length) {
+    throw new Error('--fix lost or invented entries: lost [' + lost.join(', ') +
+      '], unexpected [' + extra.join(', ') + '] (found ' + Object.keys(want).length +
+      ', moved ' + result.moved.length + ' plus removed ' + result.removed.length + ')');
+  }
+  if (result.moved.length + result.removed.length !== Object.keys(want).length) {
+    throw new Error('--fix lost entries: moved ' + result.moved.length + ' plus removed ' +
+      result.removed.length + ' does not equal ' + Object.keys(want).length + ' found');
+  }
+}
+
 // NON_IDENTIFYING is exported for the same reason EXEMPT_TOP already was: check-ioc-feeds.js
 // reads its size to report how many approved exceptions are in force, and the test suite
 // needs to add a throwaway entry to prove the secondary type guard actually holds.
-module.exports = { scan: scan, migrate: migrate, EXEMPT_TOP: EXEMPT_TOP,
+module.exports = { scan: scan, migrate: migrate, assertNoLoss: assertNoLoss, EXEMPT_TOP: EXEMPT_TOP,
                    authorMarkedHuntOnly: authorMarkedHuntOnly,
                    bucketMarking: bucketMarking,
                    stricter: stricter, bucketActsOn: bucketActsOn, actionIsBlock: actionIsBlock,

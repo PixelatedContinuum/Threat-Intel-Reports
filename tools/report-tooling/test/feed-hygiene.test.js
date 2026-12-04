@@ -297,21 +297,20 @@ test('the two real untyped victim identifiers that broke the marker design are s
     assert.equal(H.migrate(vault).removed.length, 1, 'and still removed');
   });
 
-test('an UNTYPED never-block value still stays invisible (T-0851 widened to classified types only)',
+test('an UNTYPED never-block value is acted on (T-0860; before it stayed invisible)',
   function () {
-    // A registry key, an ASN or a path does not classify, so the per-entry loose tier does
-    // not act on it: the 15-value untyped variant is out of scope for T-0851. Before T-0851
-    // this test stood for "a non-network value stays invisible"; hashes and emails are now
-    // acted on (see the T-0851 tests at the end of this file).
+    // A registry key, an ASN or a path does not classify. T-0851 left it to the strict tier
+    // alone; T-0860 D1 extends the per-entry tier to it, so an author's own "do not block"
+    // is read whatever the value is.
     // network_indicators is overridden (not just added to) so the base fixture's
     // own api.telegram.org bare-match cannot contaminate this assertion.
     var f = feed({ network_indicators: {}, host_indicators: { registry_keys: [
       { value: 'HKCU\\Software\\Run\\WindowsUpdateManager',
         false_positive_risk: 'low, do not block, operator-documented victim-side path' }
     ] } });
-    assert.equal(H.scan(f).length, 0, 'a non-network never-block value must stay unflagged');
+    assert.equal(H.scan(f).length, 1, 'an untyped never-block value is flagged');
     var r = H.migrate(f);
-    assert.equal(r.moved.length, 0);
+    assert.equal(r.moved.length, 1);
     assert.equal(r.removed.length, 0);
   });
 
@@ -926,5 +925,134 @@ test('T-0851 r1: an email or hash entry marked "do not block" inside a victim bu
       assert.strictEqual(hits.length, 1);
       assert.match(hits[0].category, /victim/);
     });
+  });
+});
+
+/* --- T-0860: the per-entry tier acts on UNTYPED values; a bucket's own not-involved warning ---
+   Synthetic values only (made-up ASN, path and registry key). */
+
+function untypedFeed(entries) {
+  return feed({ network_indicators: {}, host_indicators: { asn_indicators: entries } });
+}
+
+test('T-0860 (a): an untyped value whose entry says "do not block" FAILs and --fix MOVES it',
+  function () {
+    var f = untypedFeed([
+      { value: 'AS64500', context: 'consumer ISP serving millions', false_positive_risk: 'do NOT use for blocking' }
+    ]);
+    var hits = H.scan(f);
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].host, 'AS64500');
+    assert.equal(hits[0].category, 'author-marked never-block');
+    var r = agrees(f);
+    assert.equal(r.moved.length, 1);
+    assert.equal(r.removed.length, 0);
+    assert.equal(r.feed[U.BUCKET][0].value, 'AS64500');
+    assert.equal(r.feed[U.BUCKET][0].category, 'author-marked never-block');
+  });
+
+test('T-0860 (a2): a registry key and a path with a never-block phrase move too', function () {
+  var f = feed({ network_indicators: {}, host_indicators: {
+    registry_keys: [{ value: 'HKCU\\Software\\Run\\SyntheticUpdater', note: 'Never block this value' }],
+    file_paths: [{ value: 'inc/stock.class.php', notes: 'stock product file, not for blocking' }]
+  } });
+  assert.equal(H.scan(f).length, 2);
+  var r = agrees(f);
+  assert.equal(r.moved.length, 2);
+  assert.equal(r.removed.length, 0);
+});
+
+test('T-0860 (b): an untyped value whose entry says not-involved is REMOVED', function () {
+  var f = untypedFeed([
+    { value: 'AS64501', context: 'confirmed legitimate hosting customer' }
+  ]);
+  var hits = H.scan(f);
+  assert.equal(hits.length, 1);
+  assert.equal(hits[0].category, 'author-marked not involved');
+  var r = agrees(f);
+  assert.equal(r.removed.length, 1);
+  assert.equal(r.moved.length, 0);
+  assert.equal(r.feed[U.BUCKET], undefined);
+  assert.ok(JSON.stringify(r.feed).indexOf('AS64501') === -1);
+});
+
+test('T-0860 (c): an untyped value marked only "victim-side" passes (victim-side alone is no marking)',
+  function () {
+    var f = feed({ network_indicators: {}, host_indicators: { file_paths: [
+      { value: 'operator/rootkit-src.c', context: 'operator rootkit source found on the victim-side host' }
+    ] } });
+    assert.deepEqual(H.scan(f), []);
+    var r = H.migrate(f);
+    assert.equal(r.moved.length, 0);
+    assert.equal(r.removed.length, 0);
+  });
+
+test('T-0860: an untyped value with victim-side AND a never-block phrase still moves', function () {
+  var f = untypedFeed([
+    { value: 'AS64502', context: 'victim-side ISP; do not block' }
+  ]);
+  var r = agrees(f);
+  assert.equal(r.moved.length, 1);
+});
+
+test('T-0860: action BLOCK still outranks the phrase on an untyped value', function () {
+  var f = untypedFeed([{ value: 'AS64503', action: 'BLOCK', note: 'do not block the apex' }]);
+  assert.deepEqual(H.scan(f), []);
+});
+
+test('T-0860: victim-tier precedence holds: an untyped never-block entry inside a victim bucket is REMOVED',
+  function () {
+    var f = feed({ network_indicators: {}, targeted_assets: { asns: [
+      { value: 'AS64504', note: 'do not block' }
+    ] } });
+    var r = agrees(f);
+    assert.equal(r.removed.length, 1);
+    assert.equal(r.moved.length, 0);
+  });
+
+test('T-0860 (d): a bucket whose own warning carries a not-involved phrase is marked loose, each of the four phrases',
+  function () {
+    ['not a threat actor', 'confirmed legitimate', 'confirmed false positive', 'legitimate developer']
+      .forEach(function (phrase) {
+        var node = { warning: 'These values are ' + phrase + ' accounts.', ips: ['185.49.126.141'] };
+        assert.equal(H.bucketMarking('some_group', node), H.LOOSE_TIER, phrase);
+        var f = feed({ network_indicators: {}, some_group: node });
+        var hits = H.scan(f);
+        assert.equal(hits.length, 1, phrase);
+        assert.equal(hits[0].category, 'bucket-marked never-block', phrase);
+        var r = agrees(f);
+        assert.equal(r.moved.length, 1, phrase);
+      });
+  });
+
+test('T-0860 (d2): a bucket warning with no marker phrase is still not a bucket', function () {
+  var node = { warning: 'Infrastructure observed during the campaign.', ips: ['185.49.126.141'] };
+  assert.equal(H.bucketMarking('some_group', node), null);
+});
+
+test('T-0860 (e): --fix loses no entry: moved plus removed equals the distinct FAIL count', function () {
+  var f = feed({ network_indicators: { domains: [
+    { value: 'portal.example.org', context: 'victim-side endpoint, do not block' }
+  ] }, host_indicators: {
+    asn_indicators: [
+      { value: 'AS64500', note: 'do not block' },
+      { value: 'AS64501', context: 'not a threat actor' }
+    ],
+    file_paths: [{ value: 'inc/stock.class.php', note: 'not for blocking' }]
+  } });
+  var hits = H.scan(f);
+  var r = H.migrate(f);
+  assert.equal(hits.length, 4);
+  assert.equal(r.moved.length + r.removed.length, hits.length);
+  assert.doesNotThrow(function () { H.assertNoLoss(hits, r); });
+});
+
+test('T-0860 (e2): assertNoLoss throws when an entry is lost or invented', function () {
+  var hits = [{ host: 'AS1' }, { host: 'AS2' }];
+  assert.throws(function () { H.assertNoLoss(hits, { moved: [{ host: 'AS1' }], removed: [] }); }, /lost/i);
+  assert.throws(function () { H.assertNoLoss(hits, { moved: [{ host: 'AS1' }, { host: 'AS3' }], removed: [] }); }, /lost|unexpected/i);
+  // the same value found at two paths is one entry
+  assert.doesNotThrow(function () {
+    H.assertNoLoss([{ host: 'AS1' }, { host: 'AS1' }], { moved: [{ host: 'AS1' }], removed: [] });
   });
 });
