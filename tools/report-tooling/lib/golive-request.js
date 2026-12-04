@@ -36,8 +36,34 @@ var siteBranch = git(REPO, ['rev-parse', '--abbrev-ref', 'HEAD']), stixBranch = 
 var siteCommitStep = steps.filter(function (s) { return s.id === '7-site-commit'; })[0];
 var stixCommitStep = steps.filter(function (s) { return s.id === '7-stix-commit'; })[0];
 var stixNA = !!stixCommitStep && stixCommitStep.verdict === 'NOT APPLICABLE';
+/* ---- the outgoing range: everything a push would send, not only this run's commits ---- */
+function upstreamOf(dir, branch) {
+  var u = git(dir, ['rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}']);
+  if (u && git(dir, ['rev-parse', '--verify', '-q', u + '^{commit}'])) return u;
+  if (branch && branch !== 'HEAD' && git(dir, ['rev-parse', '--verify', '-q', 'origin/' + branch + '^{commit}'])) return 'origin/' + branch;
+  return null;
+}
+function commitInfo(dir, sha) {
+  return { sha: sha, subject: git(dir, ['log', '-1', '--format=%s', sha]),
+    files: (git(dir, ['show', '--name-status', '--format=', sha]) || '').split('\n').filter(Boolean) };
+}
+function outgoing(dir, branch, base) {
+  var up = upstreamOf(dir, branch);
+  if (!up) return { ok: false, upstream: null, all: [], before: [], union: [] };
+  var revs = git(dir, ['rev-list', '--reverse', up + '..HEAD']);
+  if (revs == null) return { ok: false, upstream: up, all: [], before: [], union: [] };
+  var all = revs.split('\n').filter(Boolean).map(function (sha) { return commitInfo(dir, sha); });
+  var mine = {};
+  (base ? (git(dir, ['rev-list', base + '..HEAD']) || '').split('\n').filter(Boolean) : []).forEach(function (x) { mine[x] = true; });
+  var before = all.filter(function (c) { return !mine[c.sha]; });
+  var seen = {}, union = [];
+  all.forEach(function (c) { c.files.forEach(function (f) { var q = f.split('\t').pop(); if (!seen[q]) { seen[q] = true; union.push(q); } }); });
+  return { ok: true, upstream: up, all: all, before: before, union: union.sort() };
+}
+var siteOut = outgoing(REPO, siteBranch, A['site-base']), stixOut = outgoing(STIX, stixBranch, A['stix-base']);
 var READY = OVERALL === 0 && !blocking.length && !!siteCommitStep && siteCommitStep.verdict === 'PASS' && !!stixCommitStep &&
-  (stixCommitStep.verdict === 'PASS' || stixNA) && siteBranch === 'main' && (stixNA || stixBranch === 'main') && !!siteHead && (stixNA || !!stixHead);
+  (stixCommitStep.verdict === 'PASS' || stixNA) && siteBranch === 'main' && (stixNA || stixBranch === 'main') && !!siteHead && (stixNA || !!stixHead) &&
+  siteOut.ok && (stixNA || stixOut.ok);
 
 /* ---- the vault record: review verdict, Stage 6.8 ---- */
 var rdir = path.join(VROOT, 'research', VSLUG);
@@ -72,7 +98,6 @@ function commitsOf(dir, base) {
   });
 }
 var siteCommits = commitsOf(REPO, A['site-base']), stixCommits = commitsOf(STIX, A['stix-base']);
-function ahead(dir, branch) { var n = git(dir, ['rev-list', '--count', 'origin/' + branch + '..HEAD']); return n == null ? 'unknown (no origin/' + branch + ' ref)' : n; }
 
 /* ---- URLs ---- */
 function urlFor(p) {
@@ -84,6 +109,7 @@ function urlFor(p) {
   return null;
 }
 var urls = {};
+siteOut.union.forEach(function (p) { var u = urlFor(p); if (u) urls[u] = true; });
 siteCommits.forEach(function (c) { c.files.forEach(function (f) { var p = f.split('\t').pop(); var u = urlFor(p); if (u) urls[u] = true; }); });
 var reachable = Object.keys(urls).sort();
 var listings = ['/reports/', '/hunting-detections/', '/ioc-feeds/', '/feed.xml (Atom)', '/ (home "Latest")', '/stix/ (the public bundle listing)'];
@@ -109,6 +135,7 @@ p(READY
   ? 'Status: READY FOR HIS GO. Both commits exist locally; nothing was pushed by the driver. The go is Joseph\'s, recorded by the lead as the last line of this file.'
   : 'Status: NOT READY. The run did not reach both local commits with every step passing (' +
     (blocking.length ? 'stopped or incomplete at: ' + blocking.map(function (s) { return s.id + ' ' + s.verdict; }).join(', ') : 'overall exit ' + OVERALL) +
+    (!blocking.length && OVERALL === 0 && (!siteOut.ok || (!stixNA && !stixOut.ok)) ? '; no upstream ref resolves for ' + [!siteOut.ok ? 'Threat-Intel-Reports' : '', (!stixNA && !stixOut.ok) ? 'hunters-ledger-stix' : ''].filter(Boolean).join(' and ') + ', so what a push would send is NOT CHECKED' : '') +
     '). There is no `Repo:` line below on purpose: a request without one cannot be approved.');
 p();
 p('- **Mode:** go-live (the flip of an unlisted preview into the listings); local commits only, produced by `publish.sh golive`. The public `/stix/` copy is part of this go.');
@@ -133,9 +160,16 @@ if (READY) {
   p('(no Repo line: the run is not ready)');
 }
 p();
-p('- Threat-Intel-Reports (' + REPO + '): ' + siteCommits.length + ' commit(s) made by this run on top of ' + (A['site-base'] || '?').slice(0, 12) + '; ' + ahead(REPO, 'main') + ' commit(s) ahead of the local origin/main ref (no fetch was made).');
-p('- hunters-ledger-stix (' + STIX + '): ' + stixCommits.length + ' commit(s) made by this run on top of ' + (A['stix-base'] || '?').slice(0, 12) + '; ' + ahead(STIX, 'main') + ' commit(s) ahead of the local origin/main ref (no fetch was made).' +
-  (stixCommits.length === 0 ? ' The regenerated bundle was byte-identical to the one already committed, so this run added no STIX commit; the SHA above is the existing head.' : ''));
+function rangeLine(name, dir, out, mine, extra) {
+  if (!out.ok) {
+    p('- Outgoing range (' + name + '): NOT CHECKED: no upstream ref resolves in ' + dir + ' (neither `@{u}` nor `origin/<branch>`), so what a push would send cannot be listed. The request is NOT READY until a ref exists (no fetch was made by the driver).');
+    return;
+  }
+  p('- Outgoing range (' + name + '), ' + out.upstream + '..HEAD: ' + out.all.length + ' commit(s), ' + out.union.length + ' file(s) changed in all, of which ' + mine.length + ' commit(s) made by this run and ' + out.before.length + ' made before it (' + dir + '; the local ' + out.upstream + ' ref, no fetch was made).' + (extra || ''));
+}
+rangeLine('Threat-Intel-Reports', REPO, siteOut, siteCommits);
+rangeLine('hunters-ledger-stix', STIX, stixOut, stixCommits,
+  stixCommits.length === 0 ? ' The regenerated bundle was byte-identical to the one already committed, so this run added no STIX commit; the SHA above is the existing head.' : '');
 p();
 p('## Files in each commit');
 p();
@@ -143,6 +177,19 @@ p();
   p('### ' + pair[0]);
   if (!pair[1].length) p('(no commit by this run)');
   pair[1].forEach(function (c) { p('- ' + c.sha.slice(0, 12) + ' "' + c.subject + '": ' + c.files.length + ' file(s)'); c.files.forEach(function (f) { p('  - ' + f.replace('\t', ' ')); }); });
+  p();
+});
+p('## Also goes out with this push: commits made before this run');
+p();
+[['Threat-Intel-Reports', siteOut], ['hunters-ledger-stix', stixOut]].forEach(function (pair) {
+  var out = pair[1];
+  if (pair[0] === 'hunters-ledger-stix' && stixNA) { p('### ' + pair[0]); p('(not applicable: no STIX repo is written for this report)'); p(); return; }
+  p('### ' + pair[0]);
+  if (!out.ok) { p('NOT CHECKED: no upstream ref resolves, so the commits a push would send are unknown.'); p(); return; }
+  p('Also goes out with this push: ' + out.before.length + ' commit(s) made before this run (' + pair[0] + ').');
+  out.before.forEach(function (c) { p('- ' + c.sha.slice(0, 12) + ' "' + c.subject + '": ' + c.files.length + ' file(s)'); c.files.forEach(function (f) { p('  - ' + f.replace('\t', ' ')); }); });
+  p('Union of files changed over the whole outgoing range (' + out.upstream + '..HEAD, ' + out.union.length + ' file(s)):');
+  out.union.forEach(function (f) { p('  - ' + f); });
   p();
 });
 var wfc = lines(A['wf-changed'] || '/nonexistent');
@@ -205,8 +252,8 @@ try {
   fs.writeFileSync(path.join(OUT, 'go-live-request.md'), textOut);
   fs.writeFileSync(path.join(OUT, 'golive.json'), JSON.stringify({
     ready: READY, request: path.join(OUT, 'go-live-request.md'),
-    site: { path: REPO, branch: siteBranch, base: A['site-base'] || null, head: siteHead, commits: siteCommits.map(function (c) { return { sha: c.sha, subject: c.subject, files: c.files.length }; }) },
-    stix: { path: STIX, branch: stixBranch, base: A['stix-base'] || null, head: stixHead, commits: stixCommits.map(function (c) { return { sha: c.sha, subject: c.subject, files: c.files.length }; }) },
+    site: { path: REPO, branch: siteBranch, base: A['site-base'] || null, head: siteHead, upstream: siteOut.upstream, outgoing: siteOut.ok ? siteOut.all.length : null, before_run: siteOut.before.map(function (c) { return { sha: c.sha, subject: c.subject, files: c.files.length }; }), commits: siteCommits.map(function (c) { return { sha: c.sha, subject: c.subject, files: c.files.length }; }) },
+    stix: { path: STIX, branch: stixBranch, base: A['stix-base'] || null, head: stixHead, upstream: stixOut.upstream, outgoing: stixOut.ok ? stixOut.all.length : null, before_run: stixOut.before.map(function (c) { return { sha: c.sha, subject: c.subject, files: c.files.length }; }), commits: stixCommits.map(function (c) { return { sha: c.sha, subject: c.subject, files: c.files.length }; }) },
     review: review, stage_6_8: adv, urls: reachable, workflow_repo_uncommitted: wfc
   }, null, 2) + '\n');
 } catch (e) { console.error('NOT CHECKED  golive-request: ' + e.message); process.exit(2); }

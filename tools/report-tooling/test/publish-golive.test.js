@@ -21,7 +21,7 @@ const H = require('./lib/publish-harness.js');
 const TOOLS = path.join(__dirname, '..');
 const GATE = path.join(TOOLS, '..', '..', '..', '..', '.claude', 'scripts', 'check_golive_approval.py');
 
-const ORDER = ['0a-check-record', '0-main-branch', '0-preview-files', '0-stix-clean', '2-catalog-uncomment', '2-strip-flags', '2-tlp-clear',
+const ORDER = ['0a-check-record', '0-main-branch', '0-preview-files', '0-site-clean', '0-stix-clean', '2-catalog-uncomment', '2-strip-flags', '2-tlp-clear',
   '1f-generate-ioc-index', '1f-check-ioc-index', '1g-generate-ioc-tables', '1g-check-ioc-tables', '2-repoint-ioc-feed',
   '4f-generate-actors', '4f-link-actors', '4f-check-actors', '1b-generate-manifests', '1b-check-manifest', '1h5-generate-attack', '1h5-check-attack',
   '4g-generate-xref', '4g-check-xref', '4d-suricata-generate', '4d-suricata-validate', '4d-suricata-publish', '4d-feed-shipped', 'align-offline',
@@ -226,12 +226,14 @@ test('the real flip steps stop the run: a stale catalog title, a report that is 
     const cat = path.join(h.site, '_data', 'catalog.yml'), orig = read(cat);
     // a parked block whose title predates a retitle (flip-list miss 1)
     fs.writeFileSync(cat, orig.replace('title: "Demo Campaign Report"', 'title: "Old Name"'));
+    h.git(h.site, ['commit', '-q', '-a', '-m', 'retitle', '--no-verify']); // 0-site-clean wants a clean tree: the edit is committed, not loose
     let r = h.golive();
     assert.strictEqual(r.status, 1, r.stdout);
     assert.deepStrictEqual(h.stepIds().slice(-1), ['2-catalog-uncomment']);
     assert.match(read(path.join(h.out, 'steps', '2-catalog-uncomment.txt')), /catalog title "Old Name" differs from the report "Demo Campaign Report": the parked block is stale/);
     assert.strictEqual(read(cat), orig.replace('title: "Demo Campaign Report"', 'title: "Old Name"'), 'nothing was written on a FAIL');
     fs.writeFileSync(cat, orig);
+    h.git(h.site, ['commit', '-q', '-a', '-m', 'retitle back', '--no-verify']);
     // not a preview: unlisted already gone
     const rp = path.join(h.site, 'reports', h.slug, 'index.md');
     fs.writeFileSync(rp, read(rp).replace('unlisted: true\n', ''));
@@ -344,5 +346,79 @@ test('golive needs the same arguments as preview, a report that exists, and is n
     r = h.run(['bogus', h.slug, '--out', h.out]);
     assert.strictEqual(r.status, 2);
     assert.match(r.stderr, /unknown mode 'bogus' \(preview, golive\)/);
+  } finally { h.cleanup(); }
+});
+
+test('F1 (a): a site tree with any uncommitted change stops at 0-site-clean, exit 1, no commit; the message names the authored inputs; an untracked file stops it too', () => {
+  const h = H.mkGolive();
+  try {
+    const head0 = h.git(h.site, ['rev-parse', 'HEAD']), stix0 = h.git(h.stix, ['rev-parse', 'HEAD']);
+    // an authored input written before the run and not committed (review C1: it would feed the generators but stay out of the commit)
+    fs.mkdirSync(path.join(h.site, '_data'), { recursive: true });
+    fs.writeFileSync(path.join(h.site, '_data', 'actors.yml'), 'UTA-9999:\n  summary: new\n');
+    let r = h.golive([], { STUB_WRITE_generate: 'bundles/demo-campaign.json' });
+    assert.strictEqual(r.status, 1, r.stdout + r.stderr);
+    assert.deepStrictEqual(h.stepIds().slice(-1), ['0-site-clean']);
+    const msg = read(path.join(h.out, 'steps', '0-site-clean.txt'));
+    assert.match(msg, /FAIL: .* has uncommitted changes/);
+    assert.match(msg, /_data\/actors\.yml/);
+    assert.match(msg, /Commit your authored inputs/);
+    assert.strictEqual(h.git(h.site, ['rev-parse', 'HEAD']), head0, 'no site commit');
+    assert.strictEqual(h.git(h.stix, ['rev-parse', 'HEAD']), stix0, 'no STIX commit');
+    assert.match(req(h), /^Status: NOT READY/m);
+    assert.doesNotMatch(req(h), /^Repo:/m);
+    // a tracked, modified file stops it as well
+    fs.rmSync(path.join(h.site, '_data', 'actors.yml'));
+    fs.appendFileSync(path.join(h.site, 'feeds', 'suricata', 'hunters-ledger.rules'), '# edit\n');
+    r = h.golive();
+    assert.strictEqual(r.status, 1, r.stdout);
+    assert.deepStrictEqual(h.stepIds().slice(-1), ['0-site-clean']);
+    h.git(h.site, ['checkout', '--', '.']);
+    // control: the same authored input committed first lets the run through, and it travels in the outgoing range
+    fs.writeFileSync(path.join(h.site, '_data', 'actors.yml'), 'UTA-9999:\n  summary: new\n');
+    h.git(h.site, ['add', '_data/actors.yml']); h.git(h.site, ['commit', '-q', '-m', 'actors', '--no-verify']);
+    r = h.golive([], { STUB_WRITE_generate: 'bundles/demo-campaign.json' });
+    assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+  } finally { h.cleanup(); }
+});
+
+test('F1 (b): an unpushed commit made before the run is listed, with its files, under "Also goes out with this push: N commits made before this run"', () => {
+  const h = H.mkGolive();
+  try {
+    fs.mkdirSync(path.join(h.site, '_data'), { recursive: true });
+    fs.writeFileSync(path.join(h.site, '_data', 'families.yml'), 'demo: decision\n');
+    h.git(h.site, ['add', '_data/families.yml']); h.git(h.site, ['commit', '-q', '-m', 'family decision for the demo', '--no-verify']);
+    const early = h.git(h.site, ['rev-parse', 'HEAD']);
+    const r = h.golive([], { STUB_WRITE_generate: 'bundles/demo-campaign.json' });
+    assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+    const t = req(h);
+    assert.match(t, /^Status: READY FOR HIS GO/m, 'READY is unchanged by earlier commits that resolve');
+    assert.match(t, /Also goes out with this push: 1 commit\(s\) made before this run \(Threat-Intel-Reports\)/);
+    const sec = t.slice(t.indexOf('Also goes out with this push'));
+    assert.ok(sec.includes(early.slice(0, 12)), 'the earlier commit sha is listed');
+    assert.match(sec, /"family decision for the demo"/);
+    assert.match(sec, /A _data\/families\.yml/);
+    // the outgoing range counts it too: the run's own commit plus the earlier one
+    assert.match(t, /Outgoing range \(Threat-Intel-Reports\), origin\/main\.\.HEAD: 2 commit\(s\)/);
+    assert.match(t, /Outgoing range \(hunters-ledger-stix\), origin\/main\.\.HEAD: 1 commit\(s\)/);
+    const gj = JSON.parse(read(path.join(h.out, 'golive.json')));
+    assert.strictEqual(gj.site.before_run.length, 1); assert.strictEqual(gj.site.before_run[0].sha, early);
+    assert.strictEqual(gj.stix.before_run.length, 0);
+  } finally { h.cleanup(); }
+});
+
+test('F1 (c): no upstream ref for a repo: that repo\'s section says NOT CHECKED and the request is NOT READY with no Repo line', () => {
+  const h = H.mkGolive();
+  try {
+    h.git(h.site, ['update-ref', '-d', 'refs/remotes/origin/main']);
+    h.git(h.site, ['branch', '--unset-upstream']);
+    const r = h.golive([], { STUB_WRITE_generate: 'bundles/demo-campaign.json' });
+    assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+    const t = req(h);
+    assert.match(t, /^Status: NOT READY/m);
+    assert.match(t, /no upstream ref resolves/);
+    assert.match(t, /Outgoing range \(Threat-Intel-Reports\): NOT CHECKED/);
+    assert.doesNotMatch(t, /^Repo:/m);
+    assert.strictEqual(JSON.parse(read(path.join(h.out, 'golive.json'))).ready, false);
   } finally { h.cleanup(); }
 });

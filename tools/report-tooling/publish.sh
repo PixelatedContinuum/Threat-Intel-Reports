@@ -75,7 +75,7 @@
 #   preview receipt the pre-push hook reads). Files go-live edits outside the site repo (vault detection copy, vault report, vault feed
 #   TLP, sid-map.json) are listed in the request, uncommitted.
 #   Steps, in run order (ids are the Run by column of the skill's run-order table):
-#     0a-check-record  0-main-branch (site and STIX on main)  0-preview-files (the report is still a preview)  0-stix-clean
+#     0a-check-record  0-main-branch (site and STIX on main)  0-preview-files (the report is still a preview)  0-site-clean (no uncommitted change in the site tree)  0-stix-clean
 #     2-catalog-uncomment (parked block live; a stale title FAILs)  2-strip-flags (unlisted, sitemap: false, preview_* from the report
 #       and both detection copies)  2-tlp-clear (feed TLP CLEAR)  1f-generate/check-ioc-index  1g-generate/check-ioc-tables
 #     2-repoint-ioc-feed  4f-generate-actors, 4f-link-actors, 4f-check-actors  1b-generate/check  1h5-generate/check
@@ -348,6 +348,15 @@ g_branch_guard() { # both repos on main (preview-and-go-live.md, go-live step 5:
   [ "$rc" = 0 ] && echo "both repositories on main"
   return $rc
 }
+g_site_clean() { # authored inputs travel with the generated pages: nothing uncommitted in the site tree (T-0945 F1)
+  local d; d="$(git -C "$REPO" status --porcelain 2>&1)" || { echo "NOT CHECKED: git status failed in $REPO: $d"; return 2; }
+  if [ -n "$d" ]; then
+    echo "FAIL: $REPO has uncommitted changes (tracked modified or staged, or untracked files). The go-live commit takes only the files this run changes, so an authored input left loose (a _data/actors.yml or _data/families.yml decision, say) would feed the generators and stay out of the commit while the pages built from it go in. Commit your authored inputs locally first (git commit --only <path>), so they travel in the outgoing range the request lists, then run again:"
+    echo "$d" | head -n 20
+    return 1
+  fi
+  echo "$REPO has no uncommitted changes"
+}
 g_stix_clean() { # so that the STIX commit holds only what this run wrote
   local d; d="$(git -C "$STIX" status --porcelain 2>&1)" || { echo "NOT CHECKED: git status failed in $STIX: $d"; return 2; }
   if [ -n "$d" ]; then echo "FAIL: $STIX has uncommitted changes; the go-live commit there would carry them. Commit or stash them first:"; echo "$d" | head -n 10; return 1; fi
@@ -434,6 +443,7 @@ run_golive() {
   step 0a-check-record --cwd "$WF" -- "$PY" "$WF/.claude/scripts/case_ledger.py" check-record "$VSLUG" ${keyargs[@]+"${keyargs[@]}"} || return 1
   step 0-main-branch --must -- g_branch_guard || return 1
   step 0-preview-files -- "$N" "$T/check-preview-files.js" files "$SLUG" --repo "$REPO" --vault-root "$VAULT_ROOT" || return 1
+  step 0-site-clean -- g_site_clean || return 1
   if [ "$kind" != vuln ]; then step 0-stix-clean -- g_stix_clean || return 1
   else step_na 0-stix-clean "vulnerability research report: no STIX repo is written"; fi
 
