@@ -473,3 +473,47 @@ test('T-1034 r1: destination ref missing and a different upstream configured: NO
     assert.doesNotMatch(t, /^Repo:/m);
   } finally { h.cleanup(); }
 });
+
+// ---- T-1017: the vault copy of the report gets the same stix_bundle and ioc_feed as the site copy ----
+const fmLine = (t, k) => { const m = new RegExp('^' + k + ':.*$', 'm').exec(t); return m ? m[0] : null; };
+
+test('T-1017: a READY go-live writes stix_bundle and the repointed ioc_feed onto the vault copy of the report too, and the request lists the vault report as an uncommitted workflow-repo edit', () => {
+  const h = H.mkGolive();
+  try {
+    const vrep = path.join(h.vault, 'reports', h.slug, 'index.md');
+    assert.doesNotMatch(read(vrep), /^stix_bundle:/m, 'the fixture vault report starts without stix_bundle');
+    const r = h.golive([], Object.assign({ STUB_WRITE_generate: 'bundles/demo-campaign.json' }, WRITES));
+    assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+    const site = read(path.join(h.site, 'reports', h.slug, 'index.md')), vault = read(vrep);
+    assert.strictEqual(fmLine(vault, 'stix_bundle'), 'stix_bundle: /stix/demo-campaign.json');
+    assert.strictEqual(fmLine(site, 'stix_bundle'), fmLine(vault, 'stix_bundle'), 'same stix_bundle as the site copy');
+    assert.strictEqual(fmLine(vault, 'ioc_feed'), 'ioc_feed: /ioc-feeds/demo-campaign/');
+    assert.strictEqual(fmLine(site, 'ioc_feed'), fmLine(vault, 'ioc_feed'), 'same ioc_feed as the site copy');
+    assert.match(read(path.join(h.out, 'steps', '2-repoint-ioc-feed.txt')), /PASS\s+ioc_feed \(vault\): ioc_feed set to \/ioc-feeds\/demo-campaign\/ in /);
+    assert.match(read(path.join(h.out, 'steps', '6-public-copy.txt')), /STIX surfaced for the vault copy: stix_bundle: \/stix\/demo-campaign\.json in /);
+    // C3: the vault report is among the workflow-repo files the request says the driver did not commit
+    const t = req(h);
+    const sec = /Edited in the workflow repo and NOT committed[\s\S]*?(?=\n## |\n### |$)/.exec(t);
+    assert.ok(sec, t);
+    assert.ok(sec[0].includes('threat-intel-vault/reports/demo-campaign/index.md'), 'vault report path in the list: ' + sec[0]);
+  } finally { h.cleanup(); }
+});
+
+test('T-1017: an absent vault report is NOT CHECKED for the vault half of repoint and of the public copy (as strip and tlp treat an absent vault half), never PASS, and the site copy is still written', () => {
+  const h = H.mkGolive();
+  try {
+    fs.rmSync(path.join(h.vault, 'reports', h.slug), { recursive: true, force: true });
+    // no --vault-dir: the driver rejects one without an index.md; the vault root is the harness's, the report is gone
+    const r = h.run(['golive', h.slug, '--out', h.out, '--keys', 'a,b', '--keep-going'], Object.assign({ STUB_WRITE_generate: 'bundles/demo-campaign.json' }, WRITES));
+    assert.strictEqual(r.status, 2, r.stdout + r.stderr);
+    const log = stepLog(h.out);
+    assert.match(log, /NOT CHECKED\s+exit=2\s+2-repoint-ioc-feed/, log);
+    assert.match(log, /NOT CHECKED\s+exit=2\s+6-public-copy/, log);
+    assert.match(read(path.join(h.out, 'steps', '2-repoint-ioc-feed.txt')), /NOT CHECKED ioc_feed \(vault\): .*reports\/demo-campaign\/index\.md does not exist/);
+    assert.match(read(path.join(h.out, 'steps', '6-public-copy.txt')), /NOT CHECKED: vault report .*does not exist/);
+    const site = read(path.join(h.site, 'reports', h.slug, 'index.md'));
+    assert.match(site, /^ioc_feed: \/ioc-feeds\/demo-campaign\/$/m, 'the site half is still done');
+    assert.match(site, /^stix_bundle: \/stix\/demo-campaign\.json$/m);
+    assert.match(req(h), /^Status: NOT READY/m);
+  } finally { h.cleanup(); }
+});

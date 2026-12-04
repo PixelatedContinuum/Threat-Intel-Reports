@@ -387,7 +387,7 @@ g_public_copy() { # copy the regenerated bundle onto the public site, add catalo
   local src="$STIX/bundles/$VSLUG.json"
   [ -f "$src" ] || { echo "FAIL: the regenerated bundle $src does not exist"; return 1; }
   mkdir -p "$REPO/stix" && cp "$src" "$REPO/stix/$SLUG.json" || return 1
-  ( cd "$WF/Projects/report-to-stix" && "$GATES_PY" - "$REPO" "$SLUG" <<'PYEOF'
+  ( cd "$WF/Projects/report-to-stix" && "$GATES_PY" - "$REPO" "$SLUG" "$VAULT_ROOT" "$VSLUG" <<'PYEOF'
 import pathlib, sys
 from report_to_stix.site import add_catalog_stix_url, add_front_matter_field, build_site_zip
 site = pathlib.Path(sys.argv[1]); slug = sys.argv[2]
@@ -401,6 +401,15 @@ rep = site / 'reports' / slug / 'index.md'
 rep.write_text(add_front_matter_field(rep.read_text(encoding='utf-8'), 'stix_bundle', f'/stix/{slug}.json'), encoding='utf-8')
 n = build_site_zip(site / 'stix', site / 'stix' / 'hunters-ledger-stix-bundles.zip')
 print(f'STIX surfaced for {slug}: stix/{slug}.json, catalog stix_url, front matter stix_bundle, zip of {n} bundle(s)')
+# T-1017: the vault copy of the report carries the same stix_bundle, so the vault gates see the buttons the site copy has.
+# An absent vault or vault report is NOT CHECKED for that half (exit 2), as golive-flip.js strip and tlp treat it.
+vroot = pathlib.Path(sys.argv[3]); vrep = vroot / 'reports' / sys.argv[4] / 'index.md'
+if not vroot.is_dir():
+    print(f'NOT CHECKED: vault {vroot} does not exist, so the vault copy of the report keeps its stix_bundle'); sys.exit(2)
+if not vrep.is_file():
+    print(f'NOT CHECKED: vault report {vrep} does not exist, so it was not given stix_bundle: /stix/{slug}.json'); sys.exit(2)
+vrep.write_text(add_front_matter_field(vrep.read_text(encoding='utf-8'), 'stix_bundle', f'/stix/{slug}.json'), encoding='utf-8')
+print(f'STIX surfaced for the vault copy: stix_bundle: /stix/{slug}.json in {vrep}')
 PYEOF
   )
 }
@@ -462,7 +471,7 @@ run_golive() {
     step 1f-check-ioc-index -- "$N" "$T/check-ioc-index.js" || return 1
     step 1g-generate-ioc-tables --rewrites "$REPO" -- "$N" "$T/generate-ioc-tables.js" || return 1
     step 1g-check-ioc-tables -- "$N" "$T/check-ioc-tables.js" || return 1
-    step 2-repoint-ioc-feed --rewrites "$REPO" -- "$N" "$T/lib/golive-flip.js" repoint --repo "$REPO" --slug "$SLUG" || return 1
+    step 2-repoint-ioc-feed --rewrites "$REPO" -- "$N" "$T/lib/golive-flip.js" repoint --repo "$REPO" --slug "$SLUG" "${vq[@]}" || return 1
   fi
 
   # --- 4f actors (the _data/actors.yml entry for a new UTA is hand-written: the person's, see the request), then the generators

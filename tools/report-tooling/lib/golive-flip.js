@@ -17,7 +17,7 @@
          The IOC feed's TLP must read CLEAR (site and vault copy). A metadata.tlp that does not is rewritten to CLEAR
          (preview-and-go-live.md, go-live step 1: "not a question for Joseph"); any other tlp marking in the feed (a
          per-indicator marking) that is not CLEAR is a FAIL, because taking an indicator out is a judgment.
-     node lib/golive-flip.js repoint  --repo DIR --slug S
+     node lib/golive-flip.js repoint  --repo DIR --slug S [--vault-root DIR] [--vault-slug V]
          Point the report's `ioc_feed:` at the indicator page /ioc-feeds/<slug>/ that generate-ioc-tables.js wrote into
          _data/ioc_tables.yml for the feed (run after generate-ioc-tables.js). The report body's own links are not touched. */
 
@@ -182,12 +182,31 @@ function cmdTlp(repo, slug, vaultRoot, vslug) {
 }
 
 /* ---- repoint ---- */
-function cmdRepoint(repo, slug) {
+/* mirror a front matter value onto the vault copy of the report (T-1017): the vault gates read the buttons the site copy has.
+   Same convention as strip and tlp: a vault that is absent, or a vault report that is absent, is a NOT CHECKED row for the vault half. */
+function mirrorVault(label, vaultRoot, vslug, key, value) {
+  var vr = vaultRoot ? path.join(vaultRoot, 'reports', vslug, 'index.md') : null;
+  if (!vaultRoot || !fs.existsSync(vaultRoot)) { row('NOT CHECKED', label + ' (vault): ' + vaultRoot + ' does not exist, so the vault copy of the report keeps its ' + key); return; }
+  var vt = read(vr);
+  if (vt == null) { row('NOT CHECKED', label + ' (vault): ' + vr + ' does not exist, so the vault copy of the report was not given ' + key + ': ' + value); return; }
+  var lines = vt.split('\n'), r = fmRange(lines);
+  if (!r) { row('FAIL', label + ' (vault): no front matter in ' + vr); return; }
+  var done = false;
+  for (var i = r.start; i < r.end; i++) {
+    var mm = new RegExp('^(' + key + '\\s*:\\s*)(\\S+)(.*)$').exec(lines[i]);
+    if (mm) { lines[i] = mm[1] + value + mm[3]; done = true; break; }
+  }
+  if (!done) lines.splice(r.end, 0, key + ': ' + value);
+  fs.writeFileSync(vr, lines.join('\n'));
+  row('PASS', label + ' (vault): ' + key + ' ' + (done ? 'set' : 'added') + ' to ' + value + ' in ' + vr);
+}
+
+function cmdRepoint(repo, slug, vaultRoot, vslug) {
   var rp = path.join(repo, 'reports', slug, 'index.md'), t = read(rp);
   if (t == null) { row('FAIL', 'report: ' + rp + ' does not exist'); return finish('repoint'); }
   var cur = PF.fmValue(PF.frontMatter(t), 'ioc_feed');
   if (!cur) { row('PASS', 'ioc_feed: the report names none (a vulnerability research report has no feed); nothing to repoint'); return finish('repoint'); }
-  if (!/\.json$/.test(cur)) { row('PASS', 'ioc_feed already points at ' + cur + ' (not a raw .json path): nothing to repoint'); return finish('repoint'); }
+  if (!/\.json$/.test(cur)) { row('PASS', 'ioc_feed already points at ' + cur + ' (not a raw .json path): nothing to repoint'); mirrorVault('ioc_feed', vaultRoot, vslug, 'ioc_feed', cur); return finish('repoint'); }
   var key = cur.split('/').pop();
   var tables = read(path.join(repo, '_data', 'ioc_tables.yml'));
   if (tables == null) { row('NOT CHECKED', 'ioc_feed: _data/ioc_tables.yml unreadable, so the indicator page was not looked up'); return finish('repoint'); }
@@ -211,6 +230,7 @@ function cmdRepoint(repo, slug) {
   fs.writeFileSync(rp, lines.join('\n'));
   row('PASS', 'ioc_feed: ' + cur + ' -> ' + m[1] + ' in ' + rp);
   void re;
+  mirrorVault('ioc_feed', vaultRoot, vslug, 'ioc_feed', m[1]);
   finish('repoint');
 }
 
@@ -225,4 +245,4 @@ var vroot = arg('--vault-root', null), vslug = arg('--vault-slug', slug);
 if (cmd === 'catalog') cmdCatalog(repo, slug);
 else if (cmd === 'strip') cmdStrip(repo, slug, vroot, vslug);
 else if (cmd === 'tlp') cmdTlp(repo, slug, vroot, vslug);
-else cmdRepoint(repo, slug);
+else cmdRepoint(repo, slug, vroot, vslug);
