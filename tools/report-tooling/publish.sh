@@ -444,7 +444,10 @@ run_golive() {
   GL_WF_FILES=("$WF/Projects/detection-feeds/sid-map.json")
   [ -n "$DETP" ] && GL_WF_FILES+=("$VAULT_ROOT/hunting-detections/$DETP.md")
   [ -n "$IOCP" ] && GL_WF_FILES+=("$VAULT_ROOT/ioc-feeds/$IOCP")
-  [ -n "$VAULT_DIR" ] && GL_WF_FILES+=("$VAULT_DIR/index.md")
+  # the vault report the flip edits (strip, repoint, 6-public-copy write <vault-root>/reports/<vault-slug>/index.md): listed with or
+  # without --vault-dir (T-1017 sol r1); a --vault-dir elsewhere is listed too
+  GL_WF_FILES+=("$VAULT_ROOT/reports/$VSLUG/index.md")
+  [ -n "$VAULT_DIR" ] && [ "$(cd "$VAULT_DIR" && pwd -P)/index.md" != "$(cd "$VAULT_ROOT/reports/$VSLUG" 2>/dev/null && pwd -P)/index.md" ] && GL_WF_FILES+=("$VAULT_DIR/index.md")
   wf_hashes > "$OUT/wf-before.tsv"
   snap "$REPO" > "$OUT/site-run-before.snap"; snap "$STIX" > "$OUT/stix-run-before.snap" 2>/dev/null
 

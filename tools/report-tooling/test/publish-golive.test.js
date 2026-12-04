@@ -517,3 +517,14 @@ test('T-1017: an absent vault report is NOT CHECKED for the vault half of repoin
     assert.match(req(h), /^Status: NOT READY/m);
   } finally { h.cleanup(); }
 });
+
+test('T-1017 r1: a READY run WITHOUT --vault-dir still lists the vault report it edited among the uncommitted workflow-repo files', () => {
+  const h = H.mkGolive();
+  try {
+    const r = h.run(['golive', h.slug, '--out', h.out, '--keys', 'a,b'], Object.assign({ STUB_WRITE_generate: 'bundles/demo-campaign.json' }, WRITES));
+    assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+    assert.match(read(path.join(h.vault, 'reports', h.slug, 'index.md')), /^stix_bundle: \/stix\/demo-campaign\.json$/m, 'the vault report was edited');
+    const sec = /Edited in the workflow repo and NOT committed[\s\S]*?(?=\n## |\n### |$)/.exec(req(h));
+    assert.ok(sec && sec[0].includes('threat-intel-vault/reports/demo-campaign/index.md'), 'vault report path in the list: ' + (sec && sec[0]));
+  } finally { h.cleanup(); }
+});
