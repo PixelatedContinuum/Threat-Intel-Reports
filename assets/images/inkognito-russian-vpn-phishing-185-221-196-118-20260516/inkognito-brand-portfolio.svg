@@ -10,8 +10,8 @@
 
   <!-- TITLE -->
   <text x="500" y="62" text-anchor="middle" font-size="40" font-weight="700" fill="#ffffff">Inkognito Brand Portfolio (UTA-2026-009)</text>
-  <text x="500" y="106" text-anchor="middle" font-size="24" fill="#f5f5f5">One operator, six brands, three functional roles — unified under the "Inkognito" parent identity</text>
-  <text x="500" y="140" text-anchor="middle" font-size="18" fill="#cccccc">Self-identified via @inkconnectvpn Telegram channel  ·  2023-06 through 2026-05  ·  0/92 VirusTotal detection across all six</text>
+  <text x="500" y="106" text-anchor="middle" font-size="24" fill="#f5f5f5">One operator, five brands, three functional roles, plus one unconfirmed VPN front</text>
+  <text x="500" y="140" text-anchor="middle" font-size="18" fill="#cccccc">Self-identified via @inkconnectvpn Telegram channel  ·  2023-06 through 2026-05  ·  0/92 VirusTotal detection, all six names</text>
   <line x1="60" y1="166" x2="940" y2="166" stroke="#2a2a2a" stroke-width="1"/>
 
   <!-- ROW 1 LEFT: INK VPN (red — flagship active) -->
@@ -78,20 +78,20 @@
     <text x="530" y="768" font-size="16" fill="#fb923c" font-weight="600">Longest-running portfolio asset</text>
   </g>
 
-  <!-- ROW 3 LEFT: bigass.monster (yellow — regional brand front) -->
+  <!-- ROW 3 LEFT: bigass.monster (outlined grey — candidate, operator control not established; not counted as a brand) -->
   <g filter="url(#phaseShadow)">
-    <rect x="60" y="816" width="430" height="290" rx="8" fill="#1a1a1a" stroke="#2a2a2a" stroke-width="1"/>
-    <rect x="60" y="816" width="430" height="46" rx="8" fill="#eab308"/>
-    <rect x="60" y="849" width="430" height="13" fill="#eab308"/>
-    <text x="80" y="847" font-size="16" font-weight="700" fill="#111111" letter-spacing="0.5">REGIONAL FRONT — LIVE</text>
-    <text x="350" y="847" font-size="22" font-weight="600" fill="#111111">bigass.monster</text>
-    <text x="80" y="902" font-size="18" fill="#ffffff">VPN brand front (Germany/Russia/Nordic)</text>
+    <rect x="60" y="816" width="430" height="290" rx="8" fill="#1a1a1a" stroke="#9ca3af" stroke-width="2" stroke-dasharray="8 6"/>
+    <rect x="60" y="816" width="430" height="46" rx="8" fill="#374151"/>
+    <rect x="60" y="849" width="430" height="13" fill="#374151"/>
+    <text x="80" y="847" font-size="16" font-weight="700" fill="#ffffff" letter-spacing="0.5">CANDIDATE</text>
+    <text x="300" y="847" font-size="22" font-weight="600" fill="#ffffff">bigass.monster</text>
+    <text x="80" y="902" font-size="18" fill="#ffffff">VPN node front (Germany/Russia/Nordic)</text>
     <text x="80" y="932" font-size="16" fill="#e5e5e5" font-family="ui-monospace, 'Cascadia Mono', Menlo, monospace">ger.bigass.monster + sister subs</text>
     <text x="80" y="962" font-size="16" fill="#e5e5e5">Cloudflare apex + Aeza subdomain hosting</text>
     <text x="80" y="988" font-size="16" fill="#e5e5e5">Drop-caught 2025-10-21 (re-acquired)</text>
-    <text x="80" y="1014" font-size="16" fill="#cccccc">Brand active 2024-07-09 onward</text>
+    <text x="80" y="1014" font-size="16" fill="#cccccc">Name active 2024-07-09 onward</text>
     <text x="80" y="1046" font-size="16" fill="#fb923c" font-weight="600">Operator control NOT established</text>
-    <text x="80" y="1074" font-size="16" fill="#fb923c" font-weight="600">Supplemental regional VPN brand</text>
+    <text x="80" y="1074" font-size="16" fill="#fb923c" font-weight="600">Not counted among the operator's brands</text>
   </g>
 
   <!-- ROW 3 RIGHT: Bikaf VPN (grey — decommissioned) -->
@@ -127,5 +127,7 @@
     <text x="404" y="13" font-size="14" fill="#cccccc">supporting — fake exchange / VPN extensions</text>
     <rect x="740" y="0" width="16" height="16" fill="#6b7280"/>
     <text x="764" y="13" font-size="14" fill="#cccccc">decommissioned brand</text>
+    <rect x="0" y="26" width="16" height="16" fill="#374151" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="3 2"/>
+    <text x="24" y="39" font-size="14" fill="#cccccc">candidate — operator control not established, not counted as a brand</text>
   </g>
 </svg>

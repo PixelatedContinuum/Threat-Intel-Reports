@@ -74,14 +74,14 @@
   </g>
   <line x1="500" y1="1244" x2="500" y2="1284" stroke="#cccccc" stroke-width="2" marker-end="url(#arrow)"/>
 
-  <!-- EVENT 5 — 2024-07-09 bigass.monster (yellow — regional brand) -->
+  <!-- EVENT 5 — 2024-07-09 bigass.monster (grey band: candidate, operator control not established, not counted) -->
   <g filter="url(#cardShadow)">
-    <rect x="60" y="1290" width="880" height="220" rx="8" fill="#1a1a1a" stroke="#2a2a2a" stroke-width="1"/>
-    <rect x="60" y="1290" width="880" height="46" rx="8" fill="#eab308"/>
-    <rect x="60" y="1323" width="880" height="13" fill="#eab308"/>
-    <text x="80" y="1321" font-size="17" font-weight="700" fill="#111111" letter-spacing="0.5">EVENT 5  ·  2024-07-09</text>
-    <text x="380" y="1321" font-size="23" font-weight="600" fill="#111111">Regional VPN brand front expansion</text>
-    <text x="80" y="1374" font-size="22" fill="#ffffff">bigass.monster regional VPN brand front (Germany / Nordic exit nodes)</text>
+    <rect x="60" y="1290" width="880" height="220" rx="8" fill="#1a1a1a" stroke="#9ca3af" stroke-width="2" stroke-dasharray="8 6"/>
+    <rect x="60" y="1290" width="880" height="46" rx="8" fill="#374151"/>
+    <rect x="60" y="1323" width="880" height="13" fill="#374151"/>
+    <text x="80" y="1321" font-size="17" font-weight="700" fill="#ffffff" letter-spacing="0.5">EVENT 5  ·  2024-07-09</text>
+    <text x="380" y="1321" font-size="23" font-weight="600" fill="#ffffff">Candidate VPN node front (not counted)</text>
+    <text x="80" y="1374" font-size="22" fill="#ffffff">bigass.monster VPN node front (Germany / Nordic exit nodes)</text>
     <text x="80" y="1408" font-size="17" fill="#e5e5e5" font-family="ui-monospace, 'Cascadia Mono', Menlo, monospace">Cloudflare apex  ·  ger.bigass.monster subdomain on Aeza secondary host</text>
     <text x="80" y="1442" font-size="18" fill="#e5e5e5">Operator control of bigass[.]monster is not established</text>
     <text x="80" y="1474" font-size="18" fill="#fb923c" font-weight="600">Drop-caught and re-acquired 2025-10-21; who re-acquired it is not established</text>
@@ -161,5 +161,6 @@
   <line x1="60" y1="2870" x2="940" y2="2870" stroke="#2a2a2a" stroke-width="1"/>
   <text x="500" y="2902" text-anchor="middle" font-size="18" font-weight="600" fill="#ffffff">Detection anchors:  admin@&lt;domain&gt;.eu SOA pattern  ·  X-Admin-Token header</text>
   <text x="500" y="2932" text-anchor="middle" font-size="18" font-weight="600" fill="#ffffff">unloki.ru ↔ Stark TR (193.46.56.182) 2.5y stability  ·  Aeza IT 185.221.196.118 EspoCRM back-office</text>
-  <text x="500" y="2972" text-anchor="middle" font-size="15" fill="#888888">Color legend  —  orange: origin / BEC infra · red: long-term operator-anchor brand · yellow: brand front / supporting · deep red: current flagship</text>
+  <text x="500" y="2962" text-anchor="middle" font-size="15" fill="#888888">Color legend  —  orange: origin / BEC infra · red: long-term operator-anchor brand · yellow: brand front / supporting · deep red: current flagship</text>
+  <text x="500" y="2986" text-anchor="middle" font-size="15" fill="#888888">dashed grey: candidate, operator control not established, not counted</text>
 </svg>
