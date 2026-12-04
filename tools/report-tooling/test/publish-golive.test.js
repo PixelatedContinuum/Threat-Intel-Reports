@@ -413,7 +413,7 @@ test('F1 (c): no upstream ref for a repo: that repo\'s section says NOT CHECKED 
     h.git(h.site, ['update-ref', '-d', 'refs/remotes/origin/main']);
     h.git(h.site, ['branch', '--unset-upstream']);
     const r = h.golive([], { STUB_WRITE_generate: 'bundles/demo-campaign.json' });
-    assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+    assert.strictEqual(r.status, 2, r.stdout + r.stderr); // NOT READY request: the run is NOT CHECKED, never PASS (sol r1 follow-up)
     const t = req(h);
     assert.match(t, /^Status: NOT READY/m);
     assert.match(t, /no upstream ref resolves/);

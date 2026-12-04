@@ -581,6 +581,11 @@ if [ "$KEEP_GOING" = 1 ]; then OVERALL="$WORST"; else OVERALL="$FIRST_STOP"; fi
 if [ "$MODE" = golive ]; then
   if golive_request "$OVERALL"; then
     log "$(cat "$OUT/request.txt")"; GOLIVE_JSON="$OUT/golive.json"
+    # every step passed but the request is NOT READY (no upstream ref, so the outgoing range is unknown): the run is NOT CHECKED, never PASS
+    if [ "$OVERALL" = 0 ] && grep -q '^NOT READY' "$OUT/request.txt"; then
+      log "NOT CHECKED  every step passed but go-live-request.md is NOT READY (what a push would send could not be listed): see $OUT/go-live-request.md"
+      OVERALL=2
+    fi
   else
     step_missing 7-request "go-live-request.md could not be written: $(tail -n 1 "$OUT/request.txt" 2>/dev/null)" || true
     if [ "$KEEP_GOING" = 1 ]; then OVERALL="$WORST"; else OVERALL="$FIRST_STOP"; fi
