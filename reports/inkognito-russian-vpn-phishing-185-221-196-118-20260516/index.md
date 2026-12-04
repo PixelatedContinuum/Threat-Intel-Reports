@@ -913,7 +913,7 @@ None of this applies here. Inkognito has no on-host persistence and there is no 
 {: .hl-tier-2}
 {: .hl-tab-confidence}
 
-Findings organized by confidence level (per CLAUDE.md CONFIDENCE LEVELS framework). This summary provides the higher-level view that the inline `(MODERATE)` / `(LOW)` markers in the MITRE table and elsewhere reference.
+Findings organized by confidence level (on the site's confidence scale). This summary provides the higher-level view that the inline `(MODERATE)` / `(LOW)` markers in the MITRE table and elsewhere reference.
 
 ### 11.1 DEFINITE (Direct Evidence)
 

@@ -1642,7 +1642,7 @@ Defenders should assume a 43-second window from sample launch to first C2 beacon
 - LOW overall confidence (58%) that the distinct operator can be tracked as a single entity across the corpus
 - INSUFFICIENT confidence for any link to a publicly named actor
 
-The language I use here (`weak indicators suggest`) reflects the LOW confidence threshold per CLAUDE.md: at LOW (50-70%) confidence, the appropriate language is "weak indicators suggest" or "insufficient evidence for attribution," NOT "highly likely," "probable attribution to," or "possible attribution to."
+The language I use here (`weak indicators suggest`) reflects the LOW confidence threshold on my confidence scale: at LOW (50-70%) confidence, the appropriate language is "weak indicators suggest" or "insufficient evidence for attribution," NOT "highly likely," "probable attribution to," or "possible attribution to."
 
 ### 11.2 Named actors ruled out
 

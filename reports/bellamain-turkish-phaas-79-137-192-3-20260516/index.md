@@ -837,7 +837,7 @@ This report addresses Cluster A (BellaMain panel and seven Turkish-marketplace p
 
 ### 9.5 Why Named-Actor Attribution Remains INSUFFICIENT
 
-Per CLAUDE.md's `ATTRIBUTION CONFIDENCE SCALE`, MODERATE named-actor attribution requires either one Tier-2 vendor's named-actor attribution, OR 1-2 infrastructure overlaps with a known actor + TTP similarity, OR partial evidence with notable gaps. None of these conditions are met:
+On my attribution confidence scale, MODERATE named-actor attribution requires either one Tier-2 vendor's named-actor attribution, OR 1-2 infrastructure overlaps with a known actor + TTP similarity, OR partial evidence with notable gaps. None of these conditions are met:
 
 - **Zero Tier-1 sources** (government, FBI/CISA/USOM advisory) name BellaMain or its operator.
 - **Zero Tier-2 sources** (Mandiant, CrowdStrike, Microsoft, Kaspersky, Talos, Unit 42) name this panel or operator.
@@ -1085,7 +1085,7 @@ These are the assumptions whose change would materially alter the conclusion:
 {: .hl-tier-2}
 {: .hl-tab-confidence}
 
-Tier-coded per CLAUDE.md SOURCE CREDIBILITY TIERS. All citations are sources that contributed directly to evidence or context in this report, no inventive citations.
+Tier-coded on my source credibility scale (Tier 1 most reliable, Tier 4 least). All citations are sources that contributed directly to evidence or context in this report, no inventive citations.
 
 **Tier 1: Government / authoritative.**
 

@@ -25,7 +25,7 @@
      active and previewing whichever is hovered or focused. That keeps the whole
      control one line tall while still explaining itself, which a title attribute
      never does for touch or keyboard. */
-  /* The names come from the house register-tier vocabulary in CLAUDE.md, not from
+  /* The names come from the house register-tier vocabulary, not from
      invented shorthand: Tier 1 is the Operational Brief, Tier 2 is Tradecraft and
      Intel, Tier 3 is the Technical Teardown. A reader who has seen one report
      recognises the same three words on the next one. The sentence in the strip

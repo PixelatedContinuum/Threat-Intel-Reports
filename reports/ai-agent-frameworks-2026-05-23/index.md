@@ -789,7 +789,7 @@ The investigation identifies these detection gaps not currently covered by the l
 {: .hl-tier-2}
 {: .hl-tab-confidence}
 
-> **Analyst note:** This section organizes the campaign's findings by confidence level using the project standard scale (DEFINITE / HIGH / MODERATE / LOW / INSUFFICIENT, see CLAUDE.md CONFIDENCE LEVELS). Readers triaging the report for defender action should focus on DEFINITE and HIGH findings; MODERATE findings require additional corroboration before defender action; LOW findings are publication-honest acknowledgments of remaining uncertainty.
+> **Analyst note:** This section organizes the campaign's findings by confidence level using the site's standard confidence scale (DEFINITE / HIGH / MODERATE / LOW / INSUFFICIENT). Readers triaging the report for defender action should focus on DEFINITE and HIGH findings; MODERATE findings require additional corroboration before defender action; LOW findings are publication-honest acknowledgments of remaining uncertainty.
 
 ### DEFINITE Findings (Direct Evidence, No Ambiguity)
 

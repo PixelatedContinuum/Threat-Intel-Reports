@@ -1132,7 +1132,7 @@ The following block provides defender response orientation at the action-categor
 {: .hl-tier-2}
 {: .hl-tab-confidence}
 
-This section organizes the report's findings by confidence level using the project-standard scale (CLAUDE.md → CONFIDENCE LEVELS). The scale is canonical (DEFINITE / HIGH / MODERATE / LOW / INSUFFICIENT), no hybrid bands.
+This section organizes the report's findings by confidence level using the site's standard confidence scale. The scale is canonical (DEFINITE / HIGH / MODERATE / LOW / INSUFFICIENT), no hybrid bands.
 
 ### DEFINITE (95-100%)
 

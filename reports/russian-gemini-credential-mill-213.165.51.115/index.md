@@ -931,7 +931,7 @@ This is not an incident response guide. It is a brief orientation for readers wh
 {: .hl-tier-2}
 {: .hl-tab-confidence}
 
-This section organizes the report's findings by confidence level per CLAUDE.md CONFIDENCE LEVELS framework. Granular confidence levels are present inline throughout the report; this summary provides the higher-level view.
+This section organizes the report's findings by confidence level on the site's confidence scale. Granular confidence levels are present inline throughout the report; this summary provides the higher-level view.
 
 ### DEFINITE (Direct Evidence)
 

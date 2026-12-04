@@ -1047,7 +1047,7 @@ After a full review of the 2024-2026 published corpus that claim is CONFIRMED. R
 
 ### Confidence Label Normalization Note
 
-The parent attribution-analyst output used a hybrid "MODERATE/HIGH" label at 78% in 14 places. The CLAUDE.md attribution confidence scale has no hybrid band between MODERATE (70-85%) and HIGH (85-95%); this report normalizes 78% to either "high-MODERATE 78%" (descriptive annotation within the canonical MODERATE band 70-85%) or "MODERATE 78%". Substantive evidentiary assessment is unchanged; only the label format has been normalized for consistency with project standard.
+An earlier draft of the attribution assessment used a hybrid "MODERATE/HIGH" label at 78% in 14 places. The site's attribution confidence scale has no hybrid band between MODERATE (70-85%) and HIGH (85-95%); this report normalizes 78% to either "high-MODERATE 78%" (descriptive annotation within the canonical MODERATE band 70-85%) or "MODERATE 78%". Substantive evidentiary assessment is unchanged; only the label format has been normalized for consistency with project standard.
 
 ---
 

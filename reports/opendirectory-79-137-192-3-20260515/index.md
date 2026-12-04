@@ -820,7 +820,7 @@ Structured IOCs are published in machine-readable format in the separate IOC fee
 
 The IOC feed is at [`/ioc-feeds/opendirectory-79-137-192-3-20260515-iocs.json`](/ioc-feeds/opendirectory-79-137-192-3-20260515-iocs.json)
 
-The feed contains validated, deduplicated, formatted indicators across all three clusters, with confidence levels and contextual metadata per CLAUDE.md IOC formatting standards. The summary below provides category counts and the highest-priority indicators only, defenders should ingest the JSON feed for the complete inventory.
+The feed contains validated, deduplicated, formatted indicators across all three clusters, with confidence levels and contextual metadata per the site's IOC formatting standards. The summary below provides category counts and the highest-priority indicators only, defenders should ingest the JSON feed for the complete inventory.
 
 ### 8.1 IOC category summary
 
@@ -1075,7 +1075,7 @@ This is a brief response orientation, not an incident-response playbook. Confirm
 {: .hl-tier-2}
 {: .hl-tab-confidence}
 
-This section organizes the report's findings by confidence level for the higher-level view. Confidence levels follow the project-wide CLAUDE.md scale (DEFINITE / HIGH / MODERATE / LOW / INSUFFICIENT).
+This section organizes the report's findings by confidence level for the higher-level view. Confidence levels follow the site's confidence scale (DEFINITE / HIGH / MODERATE / LOW / INSUFFICIENT).
 
 ### DEFINITE (95–100%): Direct evidence, no ambiguity
 
@@ -1132,7 +1132,7 @@ This section organizes the report's findings by confidence level for the higher-
 {: .hl-tier-2}
 {: .hl-tab-confidence}
 
-This section documents what was not concluded in this investigation. The deferred work, the indirect inferences awaiting cross-validation, and the named-actor attribution ceiling. Surfacing gaps explicitly is part of the threat-intelligence rigor the project applies (CLAUDE.md → CONFIDENCE LEVELS).
+This section documents what was not concluded in this investigation. The deferred work, the indirect inferences awaiting cross-validation, and the named-actor attribution ceiling. Surfacing gaps explicitly is part of the threat-intelligence rigor this site applies to its confidence levels.
 
 ### 12.1 Cluster C: deferred technical work
 
@@ -1179,7 +1179,7 @@ No confirmed reporting on the Rhadamanthys vendor's arrest or resumed operations
 {: .hl-tier-2}
 {: .hl-tab-confidence}
 
-This report draws on Tier-1 (government / authoritative), Tier-2 (major-vendor research), and Tier-3 (reputable security journalism) sources. Each cited claim ties back to one or more entries below. Citations follow the Admiralty Code (reliability × information-quality) per CLAUDE.md SOURCE CREDIBILITY TIERS.
+This report draws on Tier-1 (government / authoritative), Tier-2 (major-vendor research), and Tier-3 (reputable security journalism) sources. Each cited claim ties back to one or more entries below. Citations follow the Admiralty Code (reliability × information-quality) and the site's source credibility tiers.
 
 ### Tier 1: Government / authoritative
 
