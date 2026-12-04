@@ -416,9 +416,31 @@ test('F1 (c): no upstream ref for a repo: that repo\'s section says NOT CHECKED 
     assert.strictEqual(r.status, 2, r.stdout + r.stderr); // NOT READY request: the run is NOT CHECKED, never PASS (sol r1 follow-up)
     const t = req(h);
     assert.match(t, /^Status: NOT READY/m);
-    assert.match(t, /no upstream ref resolves/);
+    assert.match(t, /the push destination ref origin\/main does not resolve/);
     assert.match(t, /Outgoing range \(Threat-Intel-Reports\): NOT CHECKED/);
     assert.doesNotMatch(t, /^Repo:/m);
     assert.strictEqual(JSON.parse(read(path.join(h.out, 'golive.json'))).ready, false);
+  } finally { h.cleanup(); }
+});
+
+test('T-1034: a configured upstream other than the push destination (main tracking local main) does not shrink the outgoing range: it is counted against origin/main and the differing upstream is named', () => {
+  const h = H.mkGolive();
+  try {
+    fs.mkdirSync(path.join(h.site, '_data'), { recursive: true });
+    fs.writeFileSync(path.join(h.site, '_data', 'families.yml'), 'demo: decision\n');
+    h.git(h.site, ['add', '_data/families.yml']); h.git(h.site, ['commit', '-q', '-m', 'family decision for the demo', '--no-verify']);
+    const early = h.git(h.site, ['rev-parse', 'HEAD']);
+    // main tracks local main: @{u}..HEAD is empty while origin/main..HEAD holds the earlier commit and the run's own
+    h.git(h.site, ['config', 'branch.main.remote', '.']); h.git(h.site, ['config', 'branch.main.merge', 'refs/heads/main']);
+    assert.strictEqual(h.git(h.site, ['rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}']), 'main', 'fixture: the upstream is local main');
+    const r = h.golive([], { STUB_WRITE_generate: 'bundles/demo-campaign.json' });
+    assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+    const t = req(h);
+    assert.match(t, /Outgoing range \(Threat-Intel-Reports\), origin\/main\.\.HEAD: 2 commit\(s\)/);
+    assert.match(t, /Also goes out with this push: 1 commit\(s\) made before this run \(Threat-Intel-Reports\)/);
+    assert.ok(t.slice(t.indexOf('Also goes out with this push')).includes(early.slice(0, 12)), 'the earlier commit is listed');
+    assert.match(t, /The configured upstream `main` is not the push destination `origin\/main`/);
+    const gj = JSON.parse(read(path.join(h.out, 'golive.json')));
+    assert.strictEqual(gj.site.upstream, 'origin/main'); assert.strictEqual(gj.site.configured_upstream, 'main'); assert.strictEqual(gj.site.outgoing, 2);
   } finally { h.cleanup(); }
 });
