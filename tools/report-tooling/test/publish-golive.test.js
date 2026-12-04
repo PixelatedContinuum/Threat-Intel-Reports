@@ -444,3 +444,32 @@ test('T-1034: a configured upstream other than the push destination (main tracki
     assert.strictEqual(gj.site.upstream, 'origin/main'); assert.strictEqual(gj.site.configured_upstream, 'main'); assert.strictEqual(gj.site.outgoing, 2);
   } finally { h.cleanup(); }
 });
+
+test('T-1034 r1: a local branch named origin/main cannot shadow the remote-tracking ref: the range is counted against refs/remotes/origin/main', () => {
+  const h = H.mkGolive();
+  try {
+    fs.mkdirSync(path.join(h.site, '_data'), { recursive: true });
+    fs.writeFileSync(path.join(h.site, '_data', 'families.yml'), 'demo: decision\n');
+    h.git(h.site, ['add', '_data/families.yml']); h.git(h.site, ['commit', '-q', '-m', 'family decision for the demo', '--no-verify']);
+    h.git(h.site, ['branch', 'origin/main']); // refs/heads/origin/main at the earlier commit: the short name now resolves to it
+    const r = h.golive([], { STUB_WRITE_generate: 'bundles/demo-campaign.json' });
+    assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+    const t = req(h);
+    assert.match(t, /Outgoing range \(Threat-Intel-Reports\), origin\/main\.\.HEAD: 2 commit\(s\)/);
+    assert.strictEqual(JSON.parse(read(path.join(h.out, 'golive.json'))).site.outgoing, 2);
+  } finally { h.cleanup(); }
+});
+
+test('T-1034 r1: destination ref missing and a different upstream configured: NOT READY, and the configured upstream is named as not used', () => {
+  const h = H.mkGolive();
+  try {
+    h.git(h.site, ['update-ref', '-d', 'refs/remotes/origin/main']);
+    h.git(h.site, ['config', 'branch.main.remote', '.']); h.git(h.site, ['config', 'branch.main.merge', 'refs/heads/main']);
+    const r = h.golive([], { STUB_WRITE_generate: 'bundles/demo-campaign.json' });
+    assert.strictEqual(r.status, 2, r.stdout + r.stderr);
+    const t = req(h);
+    assert.match(t, /^Status: NOT READY/m);
+    assert.match(t, /The configured upstream `main` is not the push destination `origin\/main`, and was not used/);
+    assert.doesNotMatch(t, /^Repo:/m);
+  } finally { h.cleanup(); }
+});

@@ -42,7 +42,7 @@ var stixNA = !!stixCommitStep && stixCommitStep.verdict === 'NOT APPLICABLE';
    else (local `main`, another remote) would list a range that is empty or wrong while the request reads READY. A configured
    upstream that differs is named in the request; a missing <remote>/main ref leaves the range NOT CHECKED (NOT READY). */
 var PUSH_REMOTE = process.env.HL_PUSH_REMOTE || 'origin', PUSH_BRANCH = 'main';
-function upstreamOf(dir) {
+function upstreamOf(dir) { // the short name for the request; ranges use the full ref, so a tag or branch named origin/main cannot shadow it
   var dest = PUSH_REMOTE + '/' + PUSH_BRANCH;
   return git(dir, ['rev-parse', '--verify', '-q', 'refs/remotes/' + dest + '^{commit}']) ? dest : null;
 }
@@ -54,7 +54,7 @@ function commitInfo(dir, sha) {
 function outgoing(dir, branch, base) {
   var up = upstreamOf(dir), conf = configuredUpstream(dir);
   if (!up) return { ok: false, upstream: null, configured: conf, all: [], before: [], union: [] };
-  var revs = git(dir, ['rev-list', '--reverse', up + '..HEAD']);
+  var revs = git(dir, ['rev-list', '--reverse', 'refs/remotes/' + up + '..HEAD']);
   if (revs == null) return { ok: false, upstream: up, configured: conf, all: [], before: [], union: [] };
   var all = revs.split('\n').filter(Boolean).map(function (sha) { return commitInfo(dir, sha); });
   var mine = {};
@@ -167,6 +167,7 @@ p();
 function rangeLine(name, dir, out, mine, extra) {
   if (!out.ok) {
     p('- Outgoing range (' + name + '): NOT CHECKED: the push destination ref `' + PUSH_REMOTE + '/' + PUSH_BRANCH + '` does not resolve in ' + dir + ', so what a push would send cannot be listed (a configured `@{u}` is never used in its place). The request is NOT READY until the ref exists (no fetch was made by the driver).');
+    if (out.configured && out.configured !== PUSH_REMOTE + '/' + PUSH_BRANCH) p('  - The configured upstream `' + out.configured + '` is not the push destination `' + PUSH_REMOTE + '/' + PUSH_BRANCH + '`, and was not used.');
     return;
   }
   p('- Outgoing range (' + name + '), ' + out.upstream + '..HEAD: ' + out.all.length + ' commit(s), ' + out.union.length + ' file(s) changed in all, of which ' + mine.length + ' commit(s) made by this run and ' + out.before.length + ' made before it (' + dir + '; the local ' + out.upstream + ' ref, no fetch was made).' + (extra || ''));
