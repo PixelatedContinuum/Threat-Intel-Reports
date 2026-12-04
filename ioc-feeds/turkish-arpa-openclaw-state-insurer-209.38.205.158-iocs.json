@@ -202,18 +202,7 @@
         "false_positive_risk": "NONE"
       }
     ],
-    "asn": [
-      {
-        "value": "AS12735",
-        "type": "asn",
-        "asn_owner": "TurkNet Iletisim Hizmetleri A.S.",
-        "country": "TR",
-        "confidence": "MODERATE",
-        "context": "Operator residential ISP for source IP 31.223.97.87; attribution-only context",
-        "action": "MONITOR (attribution only)",
-        "false_positive_risk": "HIGH, legitimate Turkish consumer ISP serving millions; do NOT use for blocking"
-      }
-    ]
+    "asn": []
   },
   "host_indicators": {
     "file_paths": [
@@ -678,6 +667,17 @@
       "value": "31.223.97.87",
       "category": "author-marked never-block",
       "context": "Operator interactive source IP, TurkNet AS12735 residential/SMB Turkish ISP; captured 2026-05-20 21:22-21:30 UTC = 00:22-00:30 local Turkish time; 0/91 VT clean"
+    },
+    {
+      "value": "AS12735",
+      "type": "asn",
+      "asn_owner": "TurkNet Iletisim Hizmetleri A.S.",
+      "country": "TR",
+      "confidence": "MODERATE",
+      "context": "Operator residential ISP for source IP 31.223.97.87; attribution-only context",
+      "action": "MONITOR (attribution only)",
+      "false_positive_risk": "HIGH, legitimate Turkish consumer ISP serving millions; do NOT use for blocking",
+      "category": "author-marked never-block"
     }
   ]
 }

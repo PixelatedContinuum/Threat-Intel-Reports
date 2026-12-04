@@ -241,13 +241,13 @@
       "file": "ai-agent-frameworks-2026-05-23.json",
       "url": "https://the-hunters-ledger.com/stix/ai-agent-frameworks-2026-05-23.json",
       "report_url": "https://the-hunters-ledger.com/reports/ai-agent-frameworks-2026-05-23/",
-      "bundle_id": "bundle--f12b1b39-2151-4fed-931f-b42a9d76d2f2",
+      "bundle_id": "bundle--9f23d6ee-f9f8-40f6-b79a-f48453cb737d",
       "report_id": "report--b0d9cd2f-d73f-5e19-a193-66cc1aa0e090",
-      "sha256": "a1f9f5cf69bd7465d80eefd1976ae0955122842364abb0be42761331653c07b5",
+      "sha256": "69dcb018357ebdb288399e742327fd6b23a8e67dc022caa35ed5aa1769d2c6de",
       "bytes": 1673054,
       "objects": 2177,
       "indicators": 88,
-      "modified": "2026-12-02T17:13:12.899852Z"
+      "modified": "2026-12-04T05:04:40.569258Z"
     },
     {
       "slug": "flaskc2-postex-toolkit-67-215-232-25",

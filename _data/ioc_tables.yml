@@ -527,7 +527,7 @@
   report_url: "/reports/ai-agent-frameworks-2026-05-23/"
   detection_url: "/hunting-detections/ai-agent-frameworks-2026-05-23-detections"
   total: 112
-  untyped: 205
+  untyped: 202
   counts:
     domain: 20
     filename: 19
@@ -20905,7 +20905,7 @@
   report_url: "/reports/turkish-arpa-openclaw-state-insurer-209.38.205.158/"
   detection_url: "/hunting-detections/turkish-arpa-openclaw-state-insurer-209.38.205.158-detections"
   total: 55
-  untyped: 32
+  untyped: 30
   counts:
     domain: 12
     filename: 14

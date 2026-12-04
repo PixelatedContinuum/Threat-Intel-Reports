@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--f12b1b39-2151-4fed-931f-b42a9d76d2f2",
+    "id": "bundle--9f23d6ee-f9f8-40f6-b79a-f48453cb737d",
     "objects": [
         {
             "type": "identity",
@@ -1135,12 +1135,6 @@
         {
             "type": "url",
             "spec_version": "2.1",
-            "id": "url--643f2917-4b6e-5a88-840c-3669a41dc5c7",
-            "value": "https://[victim-subdomain].ocpinstana.[victim-domain].com.tr"
-        },
-        {
-            "type": "url",
-            "spec_version": "2.1",
             "id": "url--aae4b515-0ce3-5820-84f2-f4e1c6bef4e4",
             "value": "https://github.com/Vova75Rus/ComfyUI-Shell-Executor"
         },
@@ -1997,6 +1991,12 @@
             "spec_version": "2.1",
             "id": "ipv4-addr--43907123-abb8-53ff-948a-2c53fd477fcf",
             "value": "31.223.97.87"
+        },
+        {
+            "type": "url",
+            "spec_version": "2.1",
+            "id": "url--643f2917-4b6e-5a88-840c-3669a41dc5c7",
+            "value": "https://[victim-subdomain].ocpinstana.[victim-domain].com.tr"
         },
         {
             "type": "indicator",
@@ -31175,7 +31175,7 @@
             "id": "report--b0d9cd2f-d73f-5e19-a193-66cc1aa0e090",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-12-01T18:22:21.641657Z",
-            "modified": "2026-12-01T18:22:21.641657Z",
+            "modified": "2026-12-04T05:04:40.569258Z",
             "name": "Multi-Actor AI-Agent Framework Abuse: 8 Operators Integrating AI CLIs into Offensive Workflows",
             "description": "Parent report covering 8 active operator cases + 5 novel TTPs + 2 demoted-with-rationale. IOCs grouped by case to preserve operator attribution. NO defanging in JSON per project convention (machine-readable for SIEM/EDR ingestion). Case 9 GHOST kit IOCs reflect Censys 2026-04-07 prior art + Hunters Ledger multi-customer / kit-author / supply-chain extensions.",
             "report_types": [
@@ -31257,7 +31257,6 @@
                 "indicator--da981557-2e76-5cd5-8b5d-2bd5321fa1cc",
                 "url--a27d678b-fcea-51ea-b70d-0ecb5d014151",
                 "indicator--4014945a-1884-5f9c-8d0a-7b7000b41987",
-                "url--643f2917-4b6e-5a88-840c-3669a41dc5c7",
                 "url--aae4b515-0ce3-5820-84f2-f4e1c6bef4e4",
                 "indicator--945c4ea1-5c16-55c9-a98c-dee7d2dfb993",
                 "url--b15e151a-3c62-58d4-9ec8-4a8588c577bc",
@@ -31317,6 +31316,7 @@
                 "domain-name--020738a6-f5be-557d-94d7-edd2957ed903",
                 "domain-name--1a3147a0-c900-5348-a4fd-a95bace27cf7",
                 "ipv4-addr--43907123-abb8-53ff-948a-2c53fd477fcf",
+                "url--643f2917-4b6e-5a88-840c-3669a41dc5c7",
                 "indicator--69b21033-5433-5ddc-9ff8-ea4af5ea84e0",
                 "indicator--60933099-3faf-543b-b495-cce090ad6d64",
                 "indicator--6bb6ee14-9ee9-50d2-aaaa-f9253576c9c5",

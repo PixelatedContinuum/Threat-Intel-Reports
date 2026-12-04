@@ -538,14 +538,6 @@
         "action": "BLOCK"
       },
       {
-        "value": "https://[victim-subdomain].ocpinstana.[victim-domain].com.tr",
-        "case": "2",
-        "context": "Victim organization OCP Instana endpoint - VICTIM infrastructure, NOT operator infrastructure; defender intel for IBM Instana + victim organization CISO coordination. Full URL available via USOM (TR-CERT) coordination",
-        "confidence": "DEFINITE",
-        "action": "MONITOR",
-        "false_positive_risk": "Victim-side endpoint - do NOT block; this is the target of the operator's stolen JWT"
-      },
-      {
         "value": "https://openclaw.ai/install.sh",
         "case": "4",
         "context": "OpenClaw curl-bash installer (pre-whitelisted in the Claude Code allowlist of an operator on a Korean residential host)",
@@ -1109,14 +1101,6 @@
         "context": "New hosting ASN with Case 10 Sliver-derivative C2 platform",
         "confidence": "HIGH",
         "action": "ELEVATED_MONITORING"
-      },
-      {
-        "value": "AS12735",
-        "name": "TurkNet İletişim Hizmetleri A.Ş.",
-        "context": "Case 2 Turkish ARPA operator residential ISP (operator-from-own-ISP) - attribution-only, NOT for blocking",
-        "confidence": "MODERATE",
-        "action": "MONITOR",
-        "false_positive_risk": "Legitimate Turkish residential ISP"
       }
     ],
     "tls_fingerprints": [
@@ -1195,6 +1179,24 @@
       "value": "31.223.97.87",
       "category": "author-marked never-block",
       "context": "Turkish ARPA operator residential IP via TurkNet ASN 12735 (operator-from-own-ISP, late-evening Turkish working hours, observed 2026-05-20 21:22-21:30 UTC)"
+    },
+    {
+      "value": "https://[victim-subdomain].ocpinstana.[victim-domain].com.tr",
+      "case": "2",
+      "context": "Victim organization OCP Instana endpoint - VICTIM infrastructure, NOT operator infrastructure; defender intel for IBM Instana + victim organization CISO coordination. Full URL available via USOM (TR-CERT) coordination",
+      "confidence": "DEFINITE",
+      "action": "MONITOR",
+      "false_positive_risk": "Victim-side endpoint - do NOT block; this is the target of the operator's stolen JWT",
+      "category": "author-marked never-block"
+    },
+    {
+      "value": "AS12735",
+      "name": "TurkNet İletişim Hizmetleri A.Ş.",
+      "context": "Case 2 Turkish ARPA operator residential ISP (operator-from-own-ISP) - attribution-only, NOT for blocking",
+      "confidence": "MODERATE",
+      "action": "MONITOR",
+      "false_positive_risk": "Legitimate Turkish residential ISP",
+      "category": "author-marked never-block"
     }
   ]
 }

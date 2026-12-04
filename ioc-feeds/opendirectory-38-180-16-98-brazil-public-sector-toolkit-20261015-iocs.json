@@ -490,22 +490,25 @@
         "files/_log/event.log"
       ],
       "reason": "An authentication source file and a log directory path of a stock GLPI installation. Operator helper scripts were written to modify the first and read the second as a credential-logging hook, but these are the product's own files and installation of the hook is NOT SHOWN (the stock release carries the hook target at src/Auth.php in the 10.0.x layout, so the helpers target a different layout or version). Hunt the hook artifacts and the operator's scripts, not these paths.",
-      "original_entries": [
-        {
-          "path": "inc/auth.class.php",
-          "role": "GLPI authentication source file targeted by the operator's logging hook (q_hook3.php)",
-          "confidence": "MODERATE",
-          "action": "HUNT",
-          "false_positive_note": "Stock GLPI content. Never block or alert on this path itself; hunt the hook artifacts."
-        },
-        {
-          "path": "files/_log/event.log",
-          "role": "GLPI log file into which the hook appends time and submitted credentials",
-          "confidence": "MODERATE",
-          "action": "HUNT",
-          "false_positive_note": "A log directory of stock GLPI. Never block or alert on this path itself; read it for hook output if the hook is found."
-        }
-      ]
+      "original_entries": []
+    }
+  ],
+  "hunt_only_never_block": [
+    {
+      "path": "inc/auth.class.php",
+      "role": "GLPI authentication source file targeted by the operator's logging hook (q_hook3.php)",
+      "confidence": "MODERATE",
+      "action": "HUNT",
+      "false_positive_note": "Stock GLPI content. Never block or alert on this path itself; hunt the hook artifacts.",
+      "category": "author-marked never-block"
+    },
+    {
+      "path": "files/_log/event.log",
+      "role": "GLPI log file into which the hook appends time and submitted credentials",
+      "confidence": "MODERATE",
+      "action": "HUNT",
+      "false_positive_note": "A log directory of stock GLPI. Never block or alert on this path itself; read it for hook output if the hook is found.",
+      "category": "author-marked never-block"
     }
   ]
 }
