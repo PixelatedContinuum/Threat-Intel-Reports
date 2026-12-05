@@ -3353,7 +3353,7 @@ a.hl-sponsor-rail__item:focus-visible { outline: 2px solid #ffffff; outline-offs
     font-size: 14px; line-height: 1.25; white-space: normal;   /* the card is 140px to 200px wide: the label stays at the 14px chrome floor and wraps rather than clips (T-0538) */
   }
   .hl-sponsor-rail__label::before { flex: none; }
-  .hl-sponsor-rail__label::before { content: ""; width: 14px; height: 2px; background: #f59e0b; }
+  .hl-sponsor-rail__label::before { content: ""; width: 14px; height: 2px; background: rgb(var(--hl-gold-glow)); }   /* the amber tick is the featured card glow hue at full strength, from its token (T-0974); the report sheet keeps the same value as a literal, it reads no site token */
   .hl-sponsor-rail__items { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 0; }
   .hl-sponsor-rail__item { flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px 0; }
   .hl-sponsor-rail__item:first-child { padding-top: 0; }
