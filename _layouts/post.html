@@ -662,6 +662,8 @@ the coverage above is narrower than the rule set.</em></p>
     anchor.innerHTML = linkIconSVG;
     anchor.setAttribute('aria-label', 'Copy link to this section');
     anchor.setAttribute('data-tip', 'Copy link to section');
+    // name the heading by its own text, so the anchor's label is not read as part of every heading (T-0973)
+    if (!h.hasAttribute('aria-label')) h.setAttribute('aria-label', h.textContent.trim());
     anchor.addEventListener('click', function (e) {
       e.preventDefault();
       history.pushState(null, null, '#' + h.id);
@@ -1073,7 +1075,7 @@ the coverage above is narrower than the rule set.</em></p>
 {% if hl_manifest %}
 <script type="application/json" id="hl-detection-manifest">{{ hl_manifest | jsonify }}</script>
 <script src="{{ '/assets/js/hl-hash.js' | relative_url }}?v=1" defer></script>
-<script src="{{ '/assets/js/detection-picker.js' | relative_url }}?v=3" defer></script>
+<script src="{{ '/assets/js/detection-picker.js' | relative_url }}?v=4" defer></script>
 {% endif %}
 <script src="{{ '/assets/js/section-bar.js' | relative_url }}?v=1" defer></script>
 {% endif %}

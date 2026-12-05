@@ -43,7 +43,7 @@ layout: page
   {%- if f.aliases.size > 0 -%}
   <div class="hl-d-box hl-dash__gap" style="--pa: #2dd4bf;">
     {%- capture _an -%}{{ f.aliases.size }} spelling{% if f.aliases.size != 1 %}s{% endif %}{%- endcapture -%}
-    {%- include d-box-head.html icon="tag" label="Also written as" note=_an accent="#2dd4bf" -%}
+    {%- include d-box-head.html icon="tag" label="Also written as" note=_an accent="#2dd4bf" level=2 -%}
     <div class="hl-tags">{% for a in f.aliases %}<code class="hl-alias">{{ a }}</code>{% endfor %}</div>
     <p class="hl-dash__muted">These are the spellings the rules, feeds and profiles use; the page collects all of them.</p>
   </div>

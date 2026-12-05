@@ -317,6 +317,8 @@
       cb.className = 'hl-rule-pick';
       cb.setAttribute('data-i', String(i));
       cb.setAttribute('aria-label', 'Select ' + shownName(b.name));
+      // name the heading by its own text, so the checkbox label is not read into the heading name (T-0973)
+      if (!h.hasAttribute('aria-label')) h.setAttribute('aria-label', h.textContent.trim());
       h.insertBefore(cb, h.firstChild);
       b.heading = h;
     });
