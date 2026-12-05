@@ -33,12 +33,12 @@ test('no report opts back to the dashboard (site rollout, Joseph 2026-11-15); th
   for (const d of PREVIEWS) assert.match(frontMatter(read('reports/' + d + '/index.md')), /^figures: inline$/m, d);
 });
 
-test('the cache-busters moved with what changed: the stylesheet to 20261119.1, the script still at 20261118.3', () => {
-  /* T-0680 changes the stylesheet only, so only its query moves; the two carried the same value while every
+test('the cache-busters moved with what changed: the stylesheet to 20261205.1, the script still at 20261118.3', () => {
+  /* T-0973 (3:1 edges on the outlined tool buttons) and before it T-0680 change the stylesheet only, so only its query moves; the two carried the same value while every
      change touched both (77b2887 and before it). */
   const a = read('_layouts/post.html').match(/hl-report-tabs\.js' \| relative_url \}\}\?v=([0-9.]+)/)[1];
   const b = read('_includes/default/head.liquid').match(/hl-report-tabs\.css' \| relative_url \}\}\?v=([0-9.]+)/)[1];
-  assert.equal(b, '20261119.1');
+  assert.equal(b, '20261205.1');
   assert.equal(a, '20261118.3');
 });
 
