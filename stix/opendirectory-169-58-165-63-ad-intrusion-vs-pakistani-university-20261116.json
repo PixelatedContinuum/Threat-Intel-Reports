@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--8ef24d6f-ffbd-4dd6-b199-913e5c18f675",
+    "id": "bundle--45fb395d-edee-4d1a-a34f-36ecf8780948",
     "objects": [
         {
             "type": "identity",
@@ -214,9 +214,9 @@
             "id": "indicator--df0eff89-7256-53b3-8ef0-2a665e5756a3",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-17T13:58:43.244132Z",
-            "modified": "2026-11-17T13:58:43.244132Z",
+            "modified": "2026-12-05T05:25:34.764867Z",
             "name": "url: https://169.58.165.63:8000",
-            "description": "Sliver HTTPS C2 string (vmupd.exe plaintext, re-read on FlareVM 2026-11-16)",
+            "description": "Sliver HTTPS C2 string (vmupd.exe plaintext, re-read in the analysis lab 2026-11-16)",
             "indicator_types": [
                 "malicious-activity"
             ],
@@ -244,9 +244,9 @@
             "id": "indicator--b8cf8bdc-7d81-58f5-9153-502937f017dc",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-17T13:58:43.244735Z",
-            "modified": "2026-11-17T13:58:43.244735Z",
+            "modified": "2026-12-05T05:25:34.765339Z",
             "name": "url: mtls://169.58.165.63:31337",
-            "description": "Plaintext string in sp.exe, re-read on FlareVM 2026-11-16",
+            "description": "Plaintext string in sp.exe, re-read in the analysis lab 2026-11-16",
             "indicator_types": [
                 "malicious-activity"
             ],

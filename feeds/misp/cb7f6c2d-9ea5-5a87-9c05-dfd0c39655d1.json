@@ -5,8 +5,8 @@
     "date": "2026-11-17",
     "threat_level_id": 1,
     "analysis": 2,
-    "timestamp": 1795972273,
-    "publish_timestamp": 1795972273,
+    "timestamp": 1796448421,
+    "publish_timestamp": 1796448421,
     "published": true,
     "Orgc": {
       "name": "The Hunters Ledger",
@@ -114,7 +114,7 @@
         "value": "https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/",
         "to_ids": false,
         "comment": "Detection rules, The Hunters Ledger",
-        "timestamp": 1795972273
+        "timestamp": 1796448421
       },
       {
         "uuid": "980c49a8-83ce-5de8-bc5e-37757e33bd80",
@@ -123,7 +123,7 @@
         "value": "https://the-hunters-ledger.com/ioc-feeds/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-iocs.json",
         "to_ids": false,
         "comment": "IOC feed (JSON), The Hunters Ledger",
-        "timestamp": 1795972273
+        "timestamp": 1796448421
       },
       {
         "uuid": "e6942712-a1c9-545d-b8b9-85991381f50e",
@@ -132,7 +132,7 @@
         "value": "https://the-hunters-ledger.com/reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/",
         "to_ids": false,
         "comment": "Report, The Hunters Ledger",
-        "timestamp": 1795972273
+        "timestamp": 1796448421
       },
       {
         "uuid": "671196d7-8a49-5b0a-bb23-66d288b29f39",
@@ -141,7 +141,7 @@
         "value": "https://the-hunters-ledger.com/stix/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116.json",
         "to_ids": false,
         "comment": "STIX 2.1 bundle, The Hunters Ledger",
-        "timestamp": 1795972273
+        "timestamp": 1796448421
       },
       {
         "uuid": "9ef7b6ad-61fd-5485-8c7e-289444573fa8",
@@ -150,7 +150,7 @@
         "value": "CVE-2021-21974",
         "to_ids": false,
         "comment": "Named in the report",
-        "timestamp": 1795972273
+        "timestamp": 1796448421
       },
       {
         "uuid": "ab81c14d-d7e5-585c-a0a2-6538d219c4c7",
@@ -159,7 +159,7 @@
         "value": "312e58ca243a2089e5df14e1a655090ca71bdcc5cb6efade2fb7da721557ae95",
         "to_ids": true,
         "comment": "sha256: 312e58ca243a2089e5df14e1a655090ca71bdcc5cb6efade2fb7da721557ae95 [confidence 95/100]",
-        "timestamp": 1795972273
+        "timestamp": 1796448421
       },
       {
         "uuid": "e21f0754-e0a7-5fda-a479-f03e71f0cfa8",
@@ -168,7 +168,7 @@
         "value": "bd1a14378f3b067f36808098b4571bede03e40545e4eb237f9cfdef345a5b01d",
         "to_ids": true,
         "comment": "sha256: bd1a14378f3b067f36808098b4571bede03e40545e4eb237f9cfdef345a5b01d [confidence 95/100]",
-        "timestamp": 1795972273
+        "timestamp": 1796448421
       },
       {
         "uuid": "8e2fdae2-6165-5c9e-9cb1-909c99dd8c9f",
@@ -177,7 +177,7 @@
         "value": "fbb340af03b610156ae37db33ee4596749c2f1df943a6546edb0df52fdcefbdd",
         "to_ids": true,
         "comment": "sha256: fbb340af03b610156ae37db33ee4596749c2f1df943a6546edb0df52fdcefbdd [confidence 95/100]",
-        "timestamp": 1795972273
+        "timestamp": 1796448421
       },
       {
         "uuid": "0e26a56e-fef6-5424-adf9-53175bdfa20d",
@@ -186,7 +186,7 @@
         "value": "breach.cytomate.xyz",
         "to_ids": true,
         "comment": "domain: breach.cytomate.xyz. w2-infra-report.md section 2 row 7 and section 3 | LOW: operator-controlled zone, resolves behind Cloudflare; block the name, never the Cloudflare addresses [confidence 60/100]",
-        "timestamp": 1795972273
+        "timestamp": 1796448421
       },
       {
         "uuid": "d3b350fb-4b27-559d-a627-da5417f67777",
@@ -195,7 +195,7 @@
         "value": "cytomate.xyz",
         "to_ids": true,
         "comment": "domain: cytomate.xyz. w2-infra-report.md section 3 and section 2 rows 1, 3, 5, 6 | LOW: operator-controlled zone, resolves behind Cloudflare; block the name, never the Cloudflare addresses [confidence 80/100]",
-        "timestamp": 1795972273
+        "timestamp": 1796448421
       },
       {
         "uuid": "5828883f-f67d-551b-a99b-d9101c025d0e",
@@ -204,7 +204,7 @@
         "value": "http://169.58.165.63/o/out",
         "to_ids": true,
         "comment": "url: http://169.58.165.63/o/out. w1-actions.jsonl row loop.ps1 [confidence 80/100]",
-        "timestamp": 1795972273
+        "timestamp": 1796448421
       },
       {
         "uuid": "fbc64d46-f495-5674-a637-65a10253e793",
@@ -213,7 +213,7 @@
         "value": "http://169.58.165.63/t/cmd",
         "to_ids": true,
         "comment": "url: http://169.58.165.63/t/cmd. w1-actions.jsonl row loop.ps1 [confidence 80/100]",
-        "timestamp": 1795972273
+        "timestamp": 1796448421
       },
       {
         "uuid": "d8ec78e1-71b6-5698-aa54-cbf8af86e761",
@@ -222,7 +222,7 @@
         "value": "http://169.58.165.63:8444/npcap131/",
         "to_ids": true,
         "comment": "url: http://169.58.165.63:8444/npcap131/. w1-actions.jsonl rows npcap_install.bat, npcap_cert.bat [confidence 80/100]",
-        "timestamp": 1795972273
+        "timestamp": 1796448421
       },
       {
         "uuid": "a60f1d97-ed03-5c88-a5f1-6ac2ddce6a8c",
@@ -230,8 +230,8 @@
         "category": "Network activity",
         "value": "https://169.58.165.63:8000",
         "to_ids": true,
-        "comment": "url: https://169.58.165.63:8000. Sliver HTTPS C2 string (vmupd.exe plaintext, re-read on FlareVM 2026-11-16) [confidence 80/100]",
-        "timestamp": 1795972273
+        "comment": "url: https://169.58.165.63:8000. Sliver HTTPS C2 string (vmupd.exe plaintext, re-read in the analysis lab 2026-11-16) [confidence 80/100]",
+        "timestamp": 1796448421
       },
       {
         "uuid": "79f53f1b-22a9-54d0-a77a-f6b11a4eb594",
@@ -239,8 +239,8 @@
         "category": "Network activity",
         "value": "mtls://169.58.165.63:31337",
         "to_ids": true,
-        "comment": "url: mtls://169.58.165.63:31337. Plaintext string in sp.exe, re-read on FlareVM 2026-11-16 [confidence 80/100]",
-        "timestamp": 1795972273
+        "comment": "url: mtls://169.58.165.63:31337. Plaintext string in sp.exe, re-read in the analysis lab 2026-11-16 [confidence 80/100]",
+        "timestamp": 1796448421
       },
       {
         "uuid": "c81036dc-c767-5fa0-9b1e-7931fb0bbc91",
@@ -249,7 +249,7 @@
         "value": "tcp://169.58.165.63:5555",
         "to_ids": true,
         "comment": "url: tcp://169.58.165.63:5555. Config URL decoded from the stageless config TLV [confidence 80/100]",
-        "timestamp": 1795972273
+        "timestamp": 1796448421
       },
       {
         "uuid": "3d3efb34-64de-56ed-b16f-060752bf2dcc",
@@ -258,7 +258,7 @@
         "value": "169.58.165.63",
         "to_ids": true,
         "comment": "ipv4: 169.58.165.63. Operator host: Sliver C2 (mTLS 31337, HTTPS 8000), Meterpreter stager and stageless callbacks, PowerShell loop C2, open-directory file server (8080, 8444, 9002). VT: AS51167 Contabo GmbH. | LOW: single dedicated address. Do not block the hosting provider AS or the /16. [confidence 95/100]",
-        "timestamp": 1795972273
+        "timestamp": 1796448421
       },
       {
         "uuid": "4b7a405e-c745-5e57-9a25-4346749e8b49",
@@ -267,7 +267,7 @@
         "value": "alert dns $HOME_NET any -> any any (msg:\"THL HUNT INV-2026-084 Operator Front Domain cytomate.xyz DNS Query (C2 Front Indicator)\"; dns.query; content:\"cytomate.xyz\"; nocase; endswith; threshold:type limit,track by_src,count 1,seconds 3600; reference:url,the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/; classtype:trojan-activity; sid:1000003; rev:1; metadata:author The_Hunters_Ledger, date 2026-11-16;)",
         "to_ids": false,
         "comment": "THL HUNT INV-2026-084 Operator Front Domain cytomate.xyz DNS Query (C2 Front Indicator) | TIER: Hunting | robustness 1 | confidence HIGH | ATT&CK T1071.001 | rule hash 876059f8 | https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/",
-        "timestamp": 1795972273,
+        "timestamp": 1796448421,
         "Tag": [
           {
             "name": "hunters-ledger:tier=\"Hunting\"",
@@ -282,7 +282,7 @@
         "value": "alert http $EXTERNAL_NET any -> $HOME_NET any (msg:\"THL DETECT INV-2026-084 NimPlant C2 Server Banner In HTTP Response Header (C2 Server Indicator)\"; flow:established,to_client; http.header; content:\"Server|3a 20|NimPlant C2 Server\"; nocase; threshold:type limit,track by_src,count 1,seconds 3600; reference:url,the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/; classtype:trojan-activity; sid:1000005; rev:1; metadata:author The_Hunters_Ledger, date 2026-11-16;)",
         "to_ids": true,
         "comment": "THL DETECT INV-2026-084 NimPlant C2 Server Banner In HTTP Response Header (C2 Server Indicator) | TIER: Detection | robustness 2 | confidence MODERATE | ATT&CK T1071.001 | rule hash 645499f7 | https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/",
-        "timestamp": 1795972273,
+        "timestamp": 1796448421,
         "Tag": [
           {
             "name": "hunters-ledger:tier=\"Detection\"",
@@ -297,7 +297,7 @@
         "value": "alert http $HOME_NET any -> $EXTERNAL_NET any (msg:\"THL HUNT INV-2026-084 Npcap Driver Package Fetch From Operator Staging Path (Tool Staging Indicator)\"; flow:established,to_server; http.method; content:\"GET\"; http.uri; content:\"/npcap131/\"; startswith; threshold:type limit,track by_src,count 1,seconds 3600; reference:url,the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/; classtype:trojan-activity; sid:1000006; rev:1; metadata:author The_Hunters_Ledger, date 2026-11-16;)",
         "to_ids": false,
         "comment": "THL HUNT INV-2026-084 Npcap Driver Package Fetch From Operator Staging Path (Tool Staging Indicator) | TIER: Hunting | robustness 1 | confidence MODERATE | ATT&CK T1105 | rule hash 5d6fcf15 | https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/",
-        "timestamp": 1795972273,
+        "timestamp": 1796448421,
         "Tag": [
           {
             "name": "hunters-ledger:tier=\"Hunting\"",
@@ -312,7 +312,7 @@
         "value": "alert http $HOME_NET any -> $EXTERNAL_NET any (msg:\"THL HUNT INV-2026-084 PowerShell HTTP Tasking Loop Base64 Result Post (Operator Beacon Indicator)\"; flow:established,to_server; http.method; content:\"POST\"; http.uri; content:\"/o/out\"; isdataat:!1,relative; threshold:type limit,track by_src,count 1,seconds 3600; reference:url,the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/; classtype:trojan-activity; sid:1000002; rev:1; metadata:author The_Hunters_Ledger, date 2026-11-16;)",
         "to_ids": false,
         "comment": "THL HUNT INV-2026-084 PowerShell HTTP Tasking Loop Base64 Result Post (Operator Beacon Indicator) | TIER: Hunting | robustness 1 | confidence MODERATE | ATT&CK T1071.001 | rule hash f3e78672 | https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/",
-        "timestamp": 1795972273,
+        "timestamp": 1796448421,
         "Tag": [
           {
             "name": "hunters-ledger:tier=\"Hunting\"",
@@ -327,7 +327,7 @@
         "value": "alert http $HOME_NET any -> $EXTERNAL_NET any (msg:\"THL HUNT INV-2026-084 PowerShell HTTP Tasking Loop Command Poll (Operator Beacon Indicator)\"; flow:established,to_server; http.method; content:\"GET\"; http.uri; content:\"/t/cmd\"; isdataat:!1,relative; threshold:type limit,track by_src,count 1,seconds 3600; reference:url,the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/; classtype:trojan-activity; sid:1000001; rev:1; metadata:author The_Hunters_Ledger, date 2026-11-16;)",
         "to_ids": false,
         "comment": "THL HUNT INV-2026-084 PowerShell HTTP Tasking Loop Command Poll (Operator Beacon Indicator) | TIER: Hunting | robustness 1 | confidence MODERATE | ATT&CK T1071.001 | rule hash 518a2912 | https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/",
-        "timestamp": 1795972273,
+        "timestamp": 1796448421,
         "Tag": [
           {
             "name": "hunters-ledger:tier=\"Hunting\"",
@@ -342,7 +342,7 @@
         "value": "alert tls $HOME_NET any -> $EXTERNAL_NET any (msg:\"THL HUNT INV-2026-084 Operator Front Domain cytomate.xyz TLS SNI (C2 Front Indicator)\"; flow:established,to_server; tls.sni; content:\"cytomate.xyz\"; nocase; endswith; threshold:type limit,track by_src,count 1,seconds 3600; reference:url,the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/; classtype:trojan-activity; sid:1000004; rev:1; metadata:author The_Hunters_Ledger, date 2026-11-16;)",
         "to_ids": false,
         "comment": "THL HUNT INV-2026-084 Operator Front Domain cytomate.xyz TLS SNI (C2 Front Indicator) | TIER: Hunting | robustness 1 | confidence HIGH | ATT&CK T1071.001 | rule hash 81d8c922 | https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/",
-        "timestamp": 1795972273,
+        "timestamp": 1796448421,
         "Tag": [
           {
             "name": "hunters-ledger:tier=\"Hunting\"",
@@ -357,7 +357,7 @@
         "value": "title: Bettercap Man-In-The-Middle Modules Started From The Command Line\nid: c5662194-b2f4-4b65-b0f7-7c85dac521d3\nstatus: experimental\ndescription: >-\n    Detects the bettercap network attack tool, either by its executable name or by an eval string on the command line that switches on its ARP spoofing, packet sniffing or HTTP and HTTPS proxy modules.\n    An operator ran bettercap from the Public profile folder on a victim host with ARP spoofing against a fixed host list, then looped the same sniffing and proxy modules for hours.\nreferences:\n    - https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/\n    - https://www.bettercap.org/\nauthor: The Hunters Ledger\ndate: 2026-11-16\ntags:\n    - attack.credential-access\n    - attack.collection\n    - attack.t1557.002\n    - attack.discovery\n    - attack.t1040\n    - stp.3\nlogsource:\n    category: process_creation\n    product: windows\n    definition: 'Requires process creation logging that populates Image and CommandLine, for example Sysmon Event ID 1 or Security Event ID 4688 with command line auditing enabled.'\ndetection:\n    selection_img:\n        Image|endswith: '\\bettercap.exe'\n    selection_eval:\n        CommandLine|contains: ' -eval '\n    selection_module:\n        CommandLine|contains:\n            - 'arp.spoof on'\n            - 'net.sniff on'\n            - 'http.proxy on'\n            - 'https.proxy on'\n    condition: selection_img or (selection_eval and selection_module)\nfalsepositives:\n    - Authorized red-team or lab use of bettercap on a managed host\nlevel: high",
         "to_ids": true,
         "comment": "Bettercap Man-In-The-Middle Modules Started From The Command Line | TIER: Detection | robustness 2 | confidence HIGH | ATT&CK T1557.002, T1040 | rule hash 6b5b2f50 | https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/",
-        "timestamp": 1795972273,
+        "timestamp": 1796448421,
         "Tag": [
           {
             "name": "hunters-ledger:tier=\"Detection\"",
@@ -372,7 +372,7 @@
         "value": "title: Certutil Adds A Certificate To The TrustedPublisher Store From A User-Writable Path\nid: 545a26c4-8407-46eb-8796-b5cb9311cc0a\nstatus: experimental\ndescription: >-\n    Detects certutil adding a certificate file to the TrustedPublisher store when the file sits in a folder any user can write, such as the Public profile, AppData, Temp or ProgramData.\n    An operator did this before installing an unsigned-chain packet-capture driver on a victim host, so that the driver install would not prompt.\n    The certificate files had just been fetched from the operator's server with certutil.\nreferences:\n    - https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/\nauthor: The Hunters Ledger\ndate: 2026-11-16\ntags:\n    - attack.defense-impairment\n    - attack.t1553.004\n    - stp.3\nlogsource:\n    category: process_creation\n    product: windows\n    definition: 'Requires process creation logging that populates CommandLine, for example Sysmon Event ID 1 or Security Event ID 4688 with command line auditing enabled.'\ndetection:\n    selection_img:\n        - Image|endswith: '\\certutil.exe'\n        - OriginalFileName: 'CertUtil.exe'\n    selection_add:\n        CommandLine|contains|windash: '-addstore'\n    selection_store:\n        CommandLine|contains: 'TrustedPublisher'\n    selection_path:\n        CommandLine|contains:\n            - '\\Users\\Public\\'\n            - '\\AppData\\'\n            - '\\Temp\\'\n            - '\\ProgramData\\'\n            - '\\Downloads\\'\n    condition: all of selection_*\nfalsepositives:\n    - An administrator importing a vendor code-signing certificate from a Downloads folder\n    - A software deployment package that stages a publisher certificate in Temp before installing a driver\nlevel: high",
         "to_ids": true,
         "comment": "Certutil Adds A Certificate To The TrustedPublisher Store From A User-Writable Path | TIER: Detection | robustness 2 | confidence HIGH | ATT&CK T1553.004 | rule hash d1ea10bb | https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/",
-        "timestamp": 1795972273,
+        "timestamp": 1796448421,
         "Tag": [
           {
             "name": "hunters-ledger:tier=\"Detection\"",
@@ -387,7 +387,7 @@
         "value": "title: Driver Package Files Created In The Public Profile\nid: 87fa8058-2a19-4bd0-b60b-a15dbd651756\nstatus: experimental\ndescription: >-\n    Detects creation of a .sys, .inf or .cat file under the Public profile, where an operator staged a downloaded packet-capture driver package (npcap.sys, npcap.inf, npcap.cat) before installing it on a victim host.\n    Ordinary driver installs write to the system driver folders and the driver store, not to the Public profile.\nreferences:\n    - https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/\nauthor: The Hunters Ledger\ndate: 2026-11-16\ntags:\n    - attack.command-and-control\n    - attack.t1105\n    - stp.2\nlogsource:\n    category: file_event\n    product: windows\n    definition: 'Requires file creation logging, for example Sysmon Event ID 11.'\ndetection:\n    selection:\n        TargetFilename|contains: '\\Users\\Public\\'\n        TargetFilename|endswith:\n            - '.sys'\n            - '.inf'\n            - '.cat'\n    condition: selection\nfalsepositives:\n    - A vendor support tool that unpacks a driver package to the Public profile before an install\nlevel: medium",
         "to_ids": false,
         "comment": "Driver Package Files Created In The Public Profile | TIER: Hunting | robustness 2 | confidence MODERATE | ATT&CK T1105 | rule hash c4030b31 | https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/",
-        "timestamp": 1795972273,
+        "timestamp": 1796448421,
         "Tag": [
           {
             "name": "hunters-ledger:tier=\"Hunting\"",
@@ -402,7 +402,7 @@
         "value": "title: Inveigh Capture Files Created In A Public Profile Folder\nid: 467a380b-fdde-4dc2-b3a5-4f9db7b0893a\nstatus: experimental\ndescription: >-\n    Detects files created in a folder named inveigh under the Public profile, including the log file the operator renamed to Microsoft-Log.txt.\n    An operator ran the Inveigh LLMNR, NBNS and SMB capture tool from that folder on a victim host and kept a poller on its own server watching the hash file for new captures.\n    The folder and file names are operator choices.\nreferences:\n    - https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/\n    - https://github.com/Kevin-Robertson/Inveigh\nauthor: The Hunters Ledger\ndate: 2026-11-16\ntags:\n    - attack.credential-access\n    - attack.collection\n    - attack.t1557.001\n    - stp.1\nlogsource:\n    category: file_event\n    product: windows\n    definition: 'Requires file creation logging, for example Sysmon Event ID 11.'\ndetection:\n    selection:\n        TargetFilename|contains: '\\Users\\Public\\inveigh\\'\n    condition: selection\nfalsepositives:\n    - A security assessment run from the Public profile with the tool in a folder of this name\nlevel: medium",
         "to_ids": false,
         "comment": "Inveigh Capture Files Created In A Public Profile Folder | TIER: Hunting | robustness 1 | confidence HIGH | ATT&CK T1557.001 | rule hash 2fe253a7 | https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/",
-        "timestamp": 1795972273,
+        "timestamp": 1796448421,
         "Tag": [
           {
             "name": "hunters-ledger:tier=\"Hunting\"",
@@ -417,7 +417,7 @@
         "value": "title: Operator Recon Output Files Created In Windows Temp\nid: a4775446-948c-4ebc-83b9-f9d21ce69310\nstatus: experimental\ndescription: >-\n    Detects creation of the output files the operator's recon scripts wrote under the Windows Temp folder on victim hosts: adenum.txt, acl.txt, acldone.txt, hunt_out.txt and hunt2.txt.\n    The names are operator choices and a renamed script passes; the rule is a lead for scoping, not a durable signal.\nreferences:\n    - https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/\nauthor: The Hunters Ledger\ndate: 2026-11-16\ntags:\n    - attack.discovery\n    - attack.collection\n    - attack.t1087.002\n    - attack.t1005\n    - stp.1\nlogsource:\n    category: file_event\n    product: windows\n    definition: 'Requires file creation logging, for example Sysmon Event ID 11.'\ndetection:\n    selection:\n        TargetFilename|endswith:\n            - '\\Windows\\Temp\\adenum.txt'\n            - '\\Windows\\Temp\\acl.txt'\n            - '\\Windows\\Temp\\acldone.txt'\n            - '\\Windows\\Temp\\hunt_out.txt'\n            - '\\Windows\\Temp\\hunt2.txt'\n    condition: selection\nfalsepositives:\n    - A local script that happens to write one of these file names to Windows Temp\nlevel: medium",
         "to_ids": false,
         "comment": "Operator Recon Output Files Created In Windows Temp | TIER: Hunting | robustness 1 | confidence HIGH | ATT&CK T1087.002, T1005 | rule hash 78fb2373 | https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/",
-        "timestamp": 1795972273,
+        "timestamp": 1796448421,
         "Tag": [
           {
             "name": "hunters-ledger:tier=\"Hunting\"",
@@ -432,7 +432,7 @@
         "value": "title: Pnputil Installs A Driver Package From A User-Writable Path\nid: 7f1f3656-d54b-4f1e-9959-77bb89bc2aba\nstatus: experimental\ndescription: >-\n    Detects pnputil adding or installing a driver package whose INF sits in a folder any user can write, such as the Public profile, AppData, Temp or ProgramData.\n    An operator staged a packet-capture driver package in a folder under the Public profile on a victim host and installed it with pnputil -i -a, so that bettercap could capture on the host's network card.\n    SigmaHQ already matches pnputil driver installs in general at medium; this rule narrows to a staging path.\nreferences:\n    - https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/\nauthor: The Hunters Ledger\ndate: 2026-11-16\ntags:\n    - attack.persistence\n    - attack.privilege-escalation\n    - attack.t1543.003\n    - stp.2\nlogsource:\n    category: process_creation\n    product: windows\n    definition: 'Requires process creation logging that populates Image and CommandLine, for example Sysmon Event ID 1 or Security Event ID 4688 with command line auditing enabled.'\ndetection:\n    selection_img:\n        - Image|endswith: '\\pnputil.exe'\n        - OriginalFileName: 'pnputil.exe'\n    selection_install:\n        CommandLine|contains:\n            - ' -i '\n            - ' /install '\n            - ' -a '\n            - ' /add-driver '\n    selection_path:\n        CommandLine|contains:\n            - '\\Users\\Public\\'\n            - '\\AppData\\'\n            - '\\Temp\\'\n            - '\\ProgramData\\'\n            - '\\Downloads\\'\n    condition: all of selection_*\nfalsepositives:\n    - A vendor driver installer that unpacks its package to Temp and installs it with pnputil\nlevel: medium",
         "to_ids": false,
         "comment": "Pnputil Installs A Driver Package From A User-Writable Path | TIER: Hunting | robustness 2 | confidence MODERATE | ATT&CK T1543.003 | rule hash b5a459ea | https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/",
-        "timestamp": 1795972273,
+        "timestamp": 1796448421,
         "Tag": [
           {
             "name": "hunters-ledger:tier=\"Hunting\"",
@@ -447,7 +447,7 @@
         "value": "title: PowerShell Script Block Audits DACLs For Write And Control Rights On Domain Objects\nid: 14f00548-0029-4192-ad72-91b79017f6ef\nstatus: experimental\ndescription: >-\n    Detects a PowerShell script block that reads the access rules of directory objects and filters them for dangerous Active Directory rights such as GenericAll, WriteDacl and WriteOwner.\n    An operator ran a script of this shape against a victim domain controller for 13 objects, among them the domain root, Domain Admins, Enterprise Admins, krbtgt and Backup Operators, looking for an account that could change them.\nreferences:\n    - https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/\nauthor: The Hunters Ledger\ndate: 2026-11-16\ntags:\n    - attack.discovery\n    - attack.t1069.002\n    - stp.2\nlogsource:\n    category: ps_script\n    product: windows\n    definition: 'Requires PowerShell script block logging (Event ID 4104) to be enabled.'\ndetection:\n    selection:\n        ScriptBlockText|contains|all:\n            - 'GetAccessRules'\n            - 'ActiveDirectoryRights]::GenericAll'\n            - 'ActiveDirectoryRights]::WriteDacl'\n            - 'ActiveDirectoryRights]::WriteOwner'\n    condition: selection\nfalsepositives:\n    - An identity or security team script that reviews delegated permissions on privileged objects\nlevel: medium",
         "to_ids": false,
         "comment": "PowerShell Script Block Audits DACLs For Write And Control Rights On Domain Objects | TIER: Hunting | robustness 2 | confidence MODERATE | ATT&CK T1069.002 | rule hash fc69dc62 | https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/",
-        "timestamp": 1795972273,
+        "timestamp": 1796448421,
         "Tag": [
           {
             "name": "hunters-ledger:tier=\"Hunting\"",
@@ -462,7 +462,7 @@
         "value": "title: PowerShell Script Block Enumerates Admin Accounts SPN Accounts And Privileged Groups Over LDAP\nid: ec8aa95d-1e65-4d16-ad23-76932ee39223\nstatus: experimental\ndescription: >-\n    Detects a PowerShell script block that uses DirectorySearcher to list accounts with adminCount=1 and accounts that carry a servicePrincipalName, the two lists a Kerberoasting and privilege-mapping pass starts from.\n    An operator ran a script of this shape against a victim domain controller to dump the members of Domain Admins, Enterprise Admins and the built-in Administrators group, the adminCount accounts, the SPN accounts and the domain controller computer accounts.\nreferences:\n    - https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/\nauthor: The Hunters Ledger\ndate: 2026-11-16\ntags:\n    - attack.discovery\n    - attack.t1087.002\n    - attack.t1069.002\n    - stp.2\nlogsource:\n    category: ps_script\n    product: windows\n    definition: 'Requires PowerShell script block logging (Event ID 4104) to be enabled.'\ndetection:\n    selection:\n        ScriptBlockText|contains|all:\n            - 'DirectorySearcher'\n            - 'adminCount=1'\n            - 'servicePrincipalName=*'\n    condition: selection\nfalsepositives:\n    - A directory hygiene or audit script run by the identity team\nlevel: medium",
         "to_ids": false,
         "comment": "PowerShell Script Block Enumerates Admin Accounts SPN Accounts And Privileged Groups Over LDAP | TIER: Hunting | robustness 2 | confidence MODERATE | ATT&CK T1087.002, T1069.002 | rule hash 118217b9 | https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/",
-        "timestamp": 1795972273,
+        "timestamp": 1796448421,
         "Tag": [
           {
             "name": "hunters-ledger:tier=\"Hunting\"",
@@ -477,7 +477,7 @@
         "value": "title: PowerShell Script Block Opens A Raw TCP Stream And Runs Each Received Command With Iex\nid: 5e004b76-d0b4-4626-a14b-1f0bf589a881\nstatus: experimental\ndescription: >-\n    Detects a PowerShell script block that opens a TCPClient, reads from its stream and runs what it reads with iex or Invoke-Expression, returning the output through Out-String.\n    This is the shape of a hand-written reverse shell. An operator served one from its open directory that connected out to the operator's server on a fixed port and retried every three seconds.\n    SigmaHQ already matches the same pattern in a process command line; this rule matches the script block, which covers a script run from a file.\nreferences:\n    - https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/\nauthor: The Hunters Ledger\ndate: 2026-11-16\ntags:\n    - attack.execution\n    - attack.command-and-control\n    - attack.t1059.001\n    - attack.t1095\n    - stp.3\nlogsource:\n    category: ps_script\n    product: windows\n    definition: 'Requires PowerShell script block logging (Event ID 4104) to be enabled.'\ndetection:\n    selection_tcp:\n        ScriptBlockText|contains|all:\n            - 'Net.Sockets.TCPClient'\n            - '.GetStream('\n            - '.Read('\n            - 'Out-String'\n    selection_exec:\n        ScriptBlockText|contains:\n            - 'iex '\n            - 'Invoke-Expression'\n    condition: all of selection_*\nfalsepositives:\n    - A hand-written network diagnostic script that evaluates what a trusted internal service returns\nlevel: high",
         "to_ids": true,
         "comment": "PowerShell Script Block Opens A Raw TCP Stream And Runs Each Received Command With Iex | TIER: Detection | robustness 2 | confidence HIGH | ATT&CK T1059.001, T1095 | rule hash 32503912 | https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/",
-        "timestamp": 1795972273,
+        "timestamp": 1796448421,
         "Tag": [
           {
             "name": "hunters-ledger:tier=\"Detection\"",
@@ -492,7 +492,7 @@
         "value": "title: PowerShell Script Block Polls An HTTP Endpoint For Commands Runs Them And Posts The Base64 Output\nid: a9f23659-1ed8-4c0a-a605-ef34d846f32e\nstatus: experimental\ndescription: >-\n    Detects a PowerShell script block that fetches text with Invoke-RestMethod, runs it with Invoke-Expression, base64-encodes the result and sends it back with an Invoke-WebRequest POST.\n    An operator served a loop of this shape from its open directory: it polled a path on the operator's server every five seconds and posted the result to a second path.\nreferences:\n    - https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/\nauthor: The Hunters Ledger\ndate: 2026-11-16\ntags:\n    - attack.execution\n    - attack.command-and-control\n    - attack.t1059.001\n    - attack.t1071.001\n    - stp.3\nlogsource:\n    category: ps_script\n    product: windows\n    definition: 'Requires PowerShell script block logging (Event ID 4104) to be enabled.'\ndetection:\n    selection:\n        ScriptBlockText|contains|all:\n            - 'Invoke-RestMethod'\n            - 'Invoke-Expression'\n            - 'ToBase64String'\n            - 'Invoke-WebRequest'\n            - '-Method POST'\n    condition: selection\nfalsepositives:\n    - A hand-written monitoring script that runs a command supplied by an internal management endpoint\nlevel: medium",
         "to_ids": false,
         "comment": "PowerShell Script Block Polls An HTTP Endpoint For Commands Runs Them And Posts The Base64 Output | TIER: Hunting | robustness 2 | confidence MODERATE | ATT&CK T1059.001, T1071.001 | rule hash 6a6ae6ce | https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/",
-        "timestamp": 1795972273,
+        "timestamp": 1796448421,
         "Tag": [
           {
             "name": "hunters-ledger:tier=\"Hunting\"",
@@ -507,7 +507,7 @@
         "value": "title: PowerShell Script Block Surveys Autologon Cmdkey And Windows Vault Credentials Together\nid: e8ade874-68cc-499f-a987-267aaf9180bf\nstatus: experimental\ndescription: >-\n    Detects a PowerShell script block that reads the Winlogon DefaultPassword value, lists saved credentials with cmdkey /list and lists the Windows Vault with vaultcmd /list in one script.\n    An operator ran a host survey of this shape on victim servers, then widened it to web-root configuration files, PowerShell history and browser Login Data paths.\n    Script block logging splits a long script into several events, so the three parts can land in different events.\nreferences:\n    - https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/\nauthor: The Hunters Ledger\ndate: 2026-11-16\ntags:\n    - attack.credential-access\n    - attack.t1552.001\n    - attack.t1555\n    - stp.2\nlogsource:\n    category: ps_script\n    product: windows\n    definition: 'Requires PowerShell script block logging (Event ID 4104) to be enabled.'\ndetection:\n    selection:\n        ScriptBlockText|contains|all:\n            - 'DefaultPassword'\n            - 'cmdkey /list'\n            - 'vaultcmd /list'\n    condition: selection\nfalsepositives:\n    - A support or migration script that inventories saved credentials on a workstation\nlevel: medium",
         "to_ids": false,
         "comment": "PowerShell Script Block Surveys Autologon Cmdkey And Windows Vault Credentials Together | TIER: Hunting | robustness 2 | confidence MODERATE | ATT&CK T1552.001, T1555 | rule hash 48a073cc | https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/",
-        "timestamp": 1795972273,
+        "timestamp": 1796448421,
         "Tag": [
           {
             "name": "hunters-ledger:tier=\"Hunting\"",
@@ -522,7 +522,7 @@
         "value": "title: Registry Hive Copies Written To A Public Profile Hives Folder\nid: 95d37ac2-b5be-4ac2-93f6-380da21ec2f2\nstatus: experimental\ndescription: >-\n    Detects a SAM, SYSTEM or SECURITY registry hive copy written to a folder named hives under the Public profile, or a file with one of the sam.save, system.save or security.save names the operator's script used.\n    An operator saved the three hives on a victim server with reg save and again with esentutl from a volume shadow copy, then downloaded them over its Meterpreter session.\n    The folder name and the .save names are operator choices, so a renamed folder passes; process-creation rules for reg save and esentutl cover the command itself.\nreferences:\n    - https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/\nauthor: The Hunters Ledger\ndate: 2026-11-16\ntags:\n    - attack.credential-access\n    - attack.t1003.002\n    - stp.1\nlogsource:\n    category: file_event\n    product: windows\n    definition: 'Requires file creation logging, for example Sysmon Event ID 11.'\ndetection:\n    selection_folder:\n        TargetFilename|contains: '\\Users\\Public\\hives\\'\n        TargetFilename|endswith:\n            - '\\SAM'\n            - '\\SYSTEM'\n            - '\\SECURITY'\n            - '.save'\n    selection_names:\n        TargetFilename|endswith:\n            - '\\sam.save'\n            - '\\system.save'\n            - '\\security.save'\n    condition: 1 of selection_*\nfalsepositives:\n    - A forensic or backup job that saves registry hives to a folder with these names\nlevel: medium",
         "to_ids": false,
         "comment": "Registry Hive Copies Written To A Public Profile Hives Folder | TIER: Hunting | robustness 1 | confidence HIGH | ATT&CK T1003.002 | rule hash 00932100 | https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/",
-        "timestamp": 1795972273,
+        "timestamp": 1796448421,
         "Tag": [
           {
             "name": "hunters-ledger:tier=\"Hunting\"",
@@ -537,7 +537,7 @@
         "value": "rule HKTL_GEN_INV2026084_Chisel_GoTunnel_UpstreamBuild {\n   meta:\n      description = \"Detects an unmodified upstream build of the chisel TCP-over-HTTP tunnel (jpillora/chisel), for Windows or Linux, by its module path, its WebSocket sub-protocol string and its command-line help text\"\n      license = \"CC BY 4.0 - https://creativecommons.org/licenses/by/4.0/\"\n      author = \"The Hunters Ledger\"\n      reference = \"https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/\"\n      date = \"2026-11-16\"\n      hash1 = \"ca5f8e5247f1a044b8be45ef03187726b9af3ac30fd93fb5bb54144e34ed3738\"\n      hash2 = \"fd4e45f26bbaa0a2fc904fd9e6cb4e5fcfca9f25\"\n      hash3 = \"af70e9375b692630768294b98e272a37\"\n      family = \"Chisel\"\n      id = \"65297bea-5445-5467-8b18-bea4ac5b1e72\"\n   strings:\n      $mod = \"github.com/jpillora/chisel\" ascii\n      $proto = \"chisel-v3\" ascii\n      $help = \"--fingerprint\" ascii\n      $h2 = \"chisel server\" ascii\n   condition:\n      (uint16(0) == 0x5A4D or uint32(0) == 0x464c457f) and\n      filesize < 30MB and\n      $mod and\n      $proto and\n      ($help or $h2)\n}",
         "to_ids": false,
         "comment": "HKTL_GEN_INV2026084_Chisel_GoTunnel_UpstreamBuild | TIER: Hunting | robustness 1 | confidence HIGH | ATT&CK T1572 | rule hash a3cef7af | https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/",
-        "timestamp": 1795972273,
+        "timestamp": 1796448421,
         "Tag": [
           {
             "name": "hunters-ledger:tier=\"Hunting\"",
@@ -552,7 +552,7 @@
         "value": "rule HKTL_WIN_INV2026084_Meterpreter_MsfTemplateStager_PayloadMarker {\n   meta:\n      description = \"Detects the small Windows (x64 or x86) reverse_tcp stager the operator built from the Metasploit executable template: a single KERNEL32 import (VirtualProtect), the shellcode block_api prologue stored in the last section (64-bit, or the 32-bit form without the ws2_32 string), and the unreplaced PAYLOAD: placeholder of the template's data section\"\n      license = \"CC BY 4.0 - https://creativecommons.org/licenses/by/4.0/\"\n      author = \"The Hunters Ledger\"\n      reference = \"https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/\"\n      date = \"2026-11-16\"\n      hash1 = \"da4172c7816d9ec15801c46dacb077dd883f7629c3f101c1e7e2928bba7e8659\"\n      hash2 = \"94d97fa0aa3cc61907c666543806870d7e57cb87\"\n      hash3 = \"dd597a4dbdf9338814ebe71bca7b4883\"\n      family = \"Metasploit\"\n      id = \"f616e70b-b465-58f8-8c17-7119b04bcd73\"\n   strings:\n      $stub64 = { FC 48 83 E4 F0 E8 CC 00 00 00 41 51 41 50 52 }\n      $stub32 = { FC E8 ?? 00 00 00 60 89 E5 31 D2 64 8B 52 30 }\n      $ws2 = \"ws2_32\" ascii\n      $marker = \"PAYLOAD:\" ascii\n      $vp = \"VirtualProtect\" ascii\n   condition:\n      uint16(0) == 0x5A4D and\n      filesize < 20KB and\n      $marker and\n      $vp and\n      (($stub64 and $ws2) or $stub32)\n}",
         "to_ids": false,
         "comment": "HKTL_WIN_INV2026084_Meterpreter_MsfTemplateStager_PayloadMarker | TIER: Hunting | robustness 1 | confidence MODERATE | ATT&CK T1105 | rule hash 8ff137bf | https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/",
-        "timestamp": 1795972273,
+        "timestamp": 1796448421,
         "Tag": [
           {
             "name": "hunters-ledger:tier=\"Hunting\"",
@@ -567,7 +567,7 @@
         "value": "rule MAL_WIN_INV2026084_Sliver_MasqueradedGvisorModuleRoot_PlainBuild {\n   meta:\n      description = \"Detects a plain (non-garbled) Sliver implant built for Windows whose Go module root was rewritten to look like the gVisor container library: the implant sub-packages sit under github.com/google/gvisor/runc/cgroup and the protobuf package is github.com/google/gvisor/protobuf/sliverpb, neither of which exists in gVisor\"\n      license = \"CC BY 4.0 - https://creativecommons.org/licenses/by/4.0/\"\n      author = \"The Hunters Ledger\"\n      reference = \"https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/\"\n      date = \"2026-11-16\"\n      hash1 = \"bd1a14378f3b067f36808098b4571bede03e40545e4eb237f9cfdef345a5b01d\"\n      hash2 = \"bd5856cf4aa87f8deed09139b4980782aa62cffe\"\n      hash3 = \"be931f64c13c0df8de1d89200cf467de\"\n      family = \"Sliver\"\n      id = \"aeb347df-2cf5-5b73-9e57-efb8aa5f8d3e\"\n   strings:\n      $m1 = \"github.com/google/gvisor/runc/cgroup/\" ascii\n      $m2 = \"github.com/google/gvisor/protobuf/sliverpb\" ascii\n      $m3 = \"github.com/google/gvisor/protobuf/commonpb\" ascii\n   condition:\n      uint16(0) == 0x5A4D and\n      filesize < 60MB and\n      $m2 and\n      $m1 and\n      $m3\n}",
         "to_ids": false,
         "comment": "MAL_WIN_INV2026084_Sliver_MasqueradedGvisorModuleRoot_PlainBuild | TIER: Hunting | robustness 1 | confidence HIGH | ATT&CK T1071.001, T1573.002 | rule hash dd8c5372 | https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/",
-        "timestamp": 1795972273,
+        "timestamp": 1796448421,
         "Tag": [
           {
             "name": "hunters-ledger:tier=\"Hunting\"",
@@ -582,7 +582,7 @@
         "value": "rule MAL_WIN_INV2026084_Sliver_ProtobufReflectionNames_GoImplant {\n   meta:\n      description = \"Detects a Sliver Go implant, including builds compiled with garble that hide the package names and every string literal, by the protobuf accessor names that reflection forces garble to leave in clear (GetBeaconInterval, GetReconnectInterval, GetActiveC2, GetPeerID and the rest) together with the mTLS transport scheme and the yamux multiplexer preamble\"\n      license = \"CC BY 4.0 - https://creativecommons.org/licenses/by/4.0/\"\n      author = \"The Hunters Ledger\"\n      reference = \"https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/\"\n      date = \"2026-11-16\"\n      hash1 = \"0d3415e8d45de96f426e77d388097b4af86f70572ac4bf5f010c3e29d7bede24\"\n      hash2 = \"9ba72a851aef02f07edc4eb7a28e785edf226924\"\n      hash3 = \"2848164d54edd740f054c071ec1776f7\"\n      family = \"Sliver\"\n      id = \"42d49095-8ec0-5009-9c01-5bbb7503303f\"\n   strings:\n      $g1 = \"GetBeaconInterval\" ascii\n      $g2 = \"GetReconnectInterval\" ascii\n      $g3 = \"GetActiveC2\" ascii\n      $g4 = \"GetPeerID\" ascii\n      $g5 = \"GetBeaconID\" ascii\n      $g6 = \"GetConfigID\" ascii\n      $g7 = \"GetPollInterval\" ascii\n      $g8 = \"GetBeaconJitter\" ascii\n      $r1 = \"BeaconRegister\" ascii\n   condition:\n      (uint16(0) == 0x5A4D or uint32(0) == 0x464c457f) and\n      filesize < 60MB and\n      7 of ($g*) and\n      $r1\n}",
         "to_ids": true,
         "comment": "MAL_WIN_INV2026084_Sliver_ProtobufReflectionNames_GoImplant | TIER: Detection | robustness 2 | confidence HIGH | ATT&CK T1071.001, T1573.002 | rule hash 0a52b116 | https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/",
-        "timestamp": 1795972273,
+        "timestamp": 1796448421,
         "Tag": [
           {
             "name": "hunters-ledger:tier=\"Detection\"",
@@ -597,7 +597,7 @@
         "value": "rule SUSP_WIN_INV2026084_Meterpreter_ReflectiveStub_EmbeddedDll {\n   meta:\n      description = \"Detects a small Windows loader that carries a Metasploit-style stageless server DLL: a reflective bootstrap that starts with the MZARUH header trick (MZ, push r10, push rbp, mov rbp, rsp) and calls into the embedded image, inside a PE no larger than a few hundred kilobytes\"\n      license = \"CC BY 4.0 - https://creativecommons.org/licenses/by/4.0/\"\n      author = \"The Hunters Ledger\"\n      reference = \"https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/\"\n      date = \"2026-11-16\"\n      hash1 = \"a5111c366fad5fdbbc7407419427bf3eacdaedebcaeb590eb79412e3605a304f\"\n      hash2 = \"27dad366952cdd0ebb323bdf66c14dea31f4d42a\"\n      hash3 = \"01bb88716813dd152326b0c978ca6f93\"\n      family = \"Metasploit\"\n      id = \"bdc866e2-78ad-5421-b25b-e0a53753de30\"\n   strings:\n      $boot = { 4D 5A 41 52 55 48 89 E5 48 83 EC 20 48 83 E4 F0 E8 00 00 00 00 5B 48 81 C3 ?? ?? 00 00 FF D3 }\n   condition:\n      uint16(0) == 0x5A4D and\n      filesize < 1MB and\n      $boot\n}",
         "to_ids": false,
         "comment": "SUSP_WIN_INV2026084_Meterpreter_ReflectiveStub_EmbeddedDll | TIER: Hunting | robustness 1 | confidence MODERATE | ATT&CK T1620 | rule hash bc66c4ad | https://the-hunters-ledger.com/hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections/",
-        "timestamp": 1795972273,
+        "timestamp": 1796448421,
         "Tag": [
           {
             "name": "hunters-ledger:tier=\"Hunting\"",

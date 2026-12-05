@@ -143,7 +143,7 @@ rule RAT_Remcos_Family_Detection {
 
 **Confidence:** HIGH
 
-**Rationale:** Salvaged from the original campaign-specific rule, which OR'd the durable mutex against the generic window class name `MsgWindowClass` (the underlying IOC feed itself documents this window class as "false_positive_risk: High... confidence: LOW"). Tightened so `$mutex` is now a mandatory AND-term rather than an optional OR-branch, and the two exact-hash OR-clauses were removed — both hashes are already recorded in this rule's own `hash1`/`hash3` meta fields and in the IOC feed, so a redundant in-condition hash check added nothing (see the yara-rule-formatting skill's hash guidance).
+**Rationale:** Salvaged from the original campaign-specific rule, which OR'd the durable mutex against the generic window class name `MsgWindowClass` (the underlying IOC feed itself documents this window class as "false_positive_risk: High... confidence: LOW"). Tightened so `$mutex` is now a mandatory AND-term rather than an optional OR-branch, and the two exact-hash OR-clauses were removed — both hashes are already recorded in this rule's own `hash1`/`hash3` meta fields and in the IOC feed, so a redundant in-condition hash check added nothing.
 
 **False Positives:** None known — every surviving branch requires the family mutex plus one of four campaign-specific combinations: the `remcos` install path with the dropped temp DLL name, the Chrome and Firefox profile paths together, `install.bat` with the ping delay, or the exact UAC-bypass command fragment.
 

@@ -135,7 +135,7 @@
         "T1016",
         "T1482"
       ],
-      "confidence": "CONFIRMED (CAPA analysis + embedded PowerShell)",
+      "confidence": "CONFIRMED (capability analysis + embedded PowerShell)",
       "information_collected": [
         "OS version, architecture, .NET runtime (T1082)",
         "Hostname, machine ID via MD5 fingerprinting (T1082)",
@@ -150,7 +150,7 @@
     },
     "file_download": {
       "technique": "T1105 - Ingress Tool Transfer",
-      "confidence": "CONFIRMED (CAPA - WebClient.DownloadFile)",
+      "confidence": "CONFIRMED (capability analysis - WebClient.DownloadFile)",
       "implementation": "System.Net.WebClient for HTTP/HTTPS file downloads",
       "impact": "Multi-stage attack deployment - 78% of XWorm campaigns deliver secondary malware",
       "common_payloads": [
@@ -163,7 +163,7 @@
     },
     "command_execution": {
       "technique": "T1059.001 - PowerShell Execution",
-      "confidence": "CONFIRMED (embedded templates + CAPA)",
+      "confidence": "CONFIRMED (embedded templates + capability analysis)",
       "implementation": "ProcessStartInfo with UseShellExecute=false, RedirectStandardOutput=true, CreateNoWindow=true",
       "impact": "CRITICAL - Unlimited capability without additional uploads (Mimikatz, lateral movement, persistence)",
       "detection": "PowerShell spawned from non-administrative processes, -NoP flag usage, hidden WindowStyle"

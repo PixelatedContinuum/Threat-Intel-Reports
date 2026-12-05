@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-02T17:16:48Z",
+ "generated_at": "2026-12-05T05:26:43Z",
  "counts": {
   "indicators": 2239,
   "reports": 64,
@@ -7937,7 +7937,7 @@
   "url:https://169.58.165.63:8000": [
    {
     "report": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
-    "role": "Sliver HTTPS C2 string (vmupd.exe plaintext, re-read on FlareVM 2026-11-16)"
+    "role": "Sliver HTTPS C2 string (vmupd.exe plaintext, re-read in the analysis lab 2026-11-16)"
    }
   ],
   "url:http://169.58.165.63/t/cmd": [

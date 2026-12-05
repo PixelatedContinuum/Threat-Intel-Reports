@@ -4318,7 +4318,7 @@
   report_url: "/reports/fleetagentadvanced-exe/"
   detection_url: "/hunting-detections/fleetagentadvanced-exe-detections"
   total: 15
-  untyped: 55
+  untyped: 54
   counts:
     filename: 3
     ipv4: 1
@@ -11462,7 +11462,7 @@
       fp_risk: null
     - type: "url"
       value: "https://169.58.165.63:8000"
-      context: "Sliver HTTPS C2 string (vmupd.exe plaintext, re-read on FlareVM 2026-11-16)"
+      context: "Sliver HTTPS C2 string (vmupd.exe plaintext, re-read in the analysis lab 2026-11-16)"
       confidence: "HIGH"
       action: "BLOCK"
       fp_risk: null

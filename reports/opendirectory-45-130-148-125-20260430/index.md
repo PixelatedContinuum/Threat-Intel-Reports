@@ -729,7 +729,7 @@ The combination (reflection-based AMSI bypass and W^X-aware injection alongside 
 {: .hl-tier-2}
 {: .hl-tab-chain}
 
-> **Skill validation:** The mappings below were validated via the `mitre-attack-mapping` skill in Stage 1. Sub-technique selection corrections have been applied: process injection maps to T1055 (parent) plus T1055.002 (Portable Executable Injection sub-technique), NOT T1055.003 (Thread Execution Hijacking) or T1055.012 (Process Hollowing), because the injector writes a full PE plus its RDI bootstrap into the target's allocated memory, then resumes a new thread at the bootstrap entry. **T1055.001 (DLL Injection) was considered but rejected** because the injected payload includes its own RDI bootstrap rather than relying on `LoadLibrary`. The RDI bootstrap performs the in-memory PE-mapping work that `LoadLibrary` would otherwise do, which is the discriminating feature between T1055.002 (a PE is written and reflectively mapped) and T1055.001 (a path is passed to `LoadLibrary`). Initial Access is not mapped (delivery vector not observed). Impact is not mapped (no destructive techniques observed in the toolkit).
+> **Mapping validation:** The mappings below were validated against ATT&CK during the malware analysis. Sub-technique selection corrections have been applied: process injection maps to T1055 (parent) plus T1055.002 (Portable Executable Injection sub-technique), NOT T1055.003 (Thread Execution Hijacking) or T1055.012 (Process Hollowing), because the injector writes a full PE plus its RDI bootstrap into the target's allocated memory, then resumes a new thread at the bootstrap entry. **T1055.001 (DLL Injection) was considered but rejected** because the injected payload includes its own RDI bootstrap rather than relying on `LoadLibrary`. The RDI bootstrap performs the in-memory PE-mapping work that `LoadLibrary` would otherwise do, which is the discriminating feature between T1055.002 (a PE is written and reflectively mapped) and T1055.001 (a path is passed to `LoadLibrary`). Initial Access is not mapped (delivery vector not observed). Impact is not mapped (no destructive techniques observed in the toolkit).
 
 The kit covers **39 techniques across 9 ATT&CK tactics**:
 
@@ -1012,7 +1012,7 @@ If you have access to a binary corpus (VT Intelligence, internal sample library,
 
 Any sample carrying any of these is linked to <a href="/actors/UTA-2026-006/">UTA-2026-006</a> at HIGH confidence. The compiled YARA rules in the linked detection file implement these checks with the appropriate Boolean structure.
 
-### 10.4 YARA noise filters (DETECTION-ENGINEER MUST APPLY)
+### 10.4 YARA noise filters (detection engineering must apply)
 
 Two false-positive clusters must be filtered when triaging hunt results:
 

@@ -145,7 +145,7 @@
         "value": "c2b7b67e9daafef4847d99b4014b7ba77369fb776bba333a585f16d736c192e4",
         "filename": "PPMANLYP.exe",
         "confidence": "MODERATE",
-        "context": "Different toolchain (MSVC + 7-Zip SFX, 42 capa hits); possibly different family bundled in same kit"
+        "context": "Different toolchain (MSVC + 7-Zip SFX, 42 capability-rule hits); possibly different family bundled in same kit"
       },
       {
         "value": "5273fc9f5c5c754bf37c58a391fe9ea7d98de470f042d2478d3beb0b71838b77",
@@ -514,7 +514,7 @@
         "port": "56167",
         "protocol": "TCP/TLSv1",
         "confidence": "DEFINITE",
-        "context": "C2 server confirmed via Suricata flow + Noriben + netstat (PID 2596 WVault.exe); AS210558 1337 Services GmbH (Poland); Spamhaus DROP listed; ET DROP rule 2400036 fired; VT confirms Carriers.exe as known communicating file",
+        "context": "C2 server confirmed via Suricata flow + sandbox process monitoring + netstat (PID 2596 WVault.exe); AS210558 1337 Services GmbH (Poland); Spamhaus DROP listed; ET DROP rule 2400036 fired; VT confirms Carriers.exe as known communicating file",
         "asn": "AS210558",
         "asn_org": "1337 Services GmbH",
         "country": "PL",
@@ -760,7 +760,7 @@
         "value_data": "<binary cert blob>",
         "value_type": "REG_BINARY",
         "confidence": "HIGH",
-        "context": "GoProxy CA cert install for HTTPS MITM; subject CN=goproxy.github.io, O=GoProxy, OU=GoProxy, C=IL, ST=Center, L=Lod; thumbprint 0174E68C97DDF1E0EEEA415EA336A163D2B61AFD; not observed in our specific 5-min Noriben window but confirmed in VT C2AE behavior"
+        "context": "GoProxy CA cert install for HTTPS MITM; subject CN=goproxy.github.io, O=GoProxy, OU=GoProxy, C=IL, ST=Center, L=Lod; thumbprint 0174E68C97DDF1E0EEEA415EA336A163D2B61AFD; not observed in our 5-minute sandbox run but confirmed in VT C2AE behavior"
       },
       {
         "value": "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{1F2952E4-FC07-4482-B9E6-E795507DA7D2}_is1",

@@ -381,7 +381,7 @@
       "value": "Naku CNC option-key protocol: length-prefixed STRINGS (vs stock Mirai single-byte enum)",
       "type": "protocol_modification",
       "confidence": "DEFINITE",
-      "context": "Operator-bespoke Mirai-protocol modification that defeats Mirai-protocol-aware IDS rules. Defenders must use Naku-specific detection signatures, not stock Mirai signatures. Recovered via Ghidra decompilation of FUN_000082bc (attack_parse function)."
+      "context": "Operator-bespoke Mirai-protocol modification that defeats Mirai-protocol-aware IDS rules. Defenders must use Naku-specific detection signatures, not stock Mirai signatures. Recovered via decompilation of FUN_000082bc (attack_parse function)."
     },
     {
       "value": "Four parallel scanner threads (Huawei #1 CVE-2017-17215 + Huawei #2 operator-bespoke + Realtek CVE-2014-8361 + Telnet brute 128-concurrent)",

@@ -16,13 +16,13 @@
       "file": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116.json",
       "url": "https://the-hunters-ledger.com/stix/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116.json",
       "report_url": "https://the-hunters-ledger.com/reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/",
-      "bundle_id": "bundle--8ef24d6f-ffbd-4dd6-b199-913e5c18f675",
+      "bundle_id": "bundle--45fb395d-edee-4d1a-a34f-36ecf8780948",
       "report_id": "report--fc76902c-1502-5ee8-a233-b3bf42b07d95",
-      "sha256": "79ad517c9d00fbb896c83a2ca33077ccf74026f28c06b5d7620c1dfd659772ab",
-      "bytes": 152803,
+      "sha256": "08ac678543e0bd7f93f072a4e6a5d98e9712539d16e9a1874ce70a063e3ab97a",
+      "bytes": 152821,
       "objects": 196,
       "indicators": 35,
-      "modified": "2026-11-30T14:31:04.896553Z"
+      "modified": "2026-12-05T05:25:34.765339Z"
     },
     {
       "slug": "inv-2026-082-agent-platform-command-channel",
@@ -121,13 +121,13 @@
       "file": "sliver-c2-windows-postex-staging-193-233-202-17.json",
       "url": "https://the-hunters-ledger.com/stix/sliver-c2-windows-postex-staging-193-233-202-17.json",
       "report_url": "https://the-hunters-ledger.com/reports/sliver-c2-windows-postex-staging-193-233-202-17/",
-      "bundle_id": "bundle--dd2d7e98-bc17-47d1-b0ba-2d17f9e80cc3",
+      "bundle_id": "bundle--18aef785-b6dc-4e58-bd26-7cf2e694e5d8",
       "report_id": "report--9f175132-e498-5e02-9c9c-b1ab5dff72db",
-      "sha256": "6c73a1ff757ebc114dc22269c10bf8f971c84d3badd8c3497224bee414571c5d",
-      "bytes": 3689832,
+      "sha256": "45bc8f55615c73c77b9d834fb04e0a9b288c4d8daf17d711a627361c6ab8d25c",
+      "bytes": 3689690,
       "objects": 4918,
       "indicators": 101,
-      "modified": "2026-10-17T16:28:37.812527Z"
+      "modified": "2026-12-05T05:25:41.426942Z"
     },
     {
       "slug": "opendirectory-13-140-145-210-weblogic-deserialization-telecom-harvester-20260817",
@@ -151,13 +151,13 @@
       "file": "seasia-gov-exploitation-toolkit-144-172-106-236.json",
       "url": "https://the-hunters-ledger.com/stix/seasia-gov-exploitation-toolkit-144-172-106-236.json",
       "report_url": "https://the-hunters-ledger.com/reports/seasia-gov-exploitation-toolkit-144-172-106-236/",
-      "bundle_id": "bundle--6527f734-24bd-4a35-a264-49aef25510ec",
+      "bundle_id": "bundle--9782c23c-62d8-4839-85da-9defe99146d6",
       "report_id": "report--24bb536a-5f81-59ee-b0a6-69371772c782",
-      "sha256": "2dec24880ddec5500221d53e320ff8c015bf0d98b81644fb3498d1cccb459b8f",
-      "bytes": 176063,
+      "sha256": "5f8b30f761f275dcbd512e143d0e5ffc1aa48741c98d3241b03f3641d0e2b462",
+      "bytes": 176033,
       "objects": 191,
       "indicators": 30,
-      "modified": "2026-10-17T16:28:37.46978Z"
+      "modified": "2026-12-05T05:25:40.449081Z"
     },
     {
       "slug": "cloudsync-assembler-toolkit-91-197-98-188",
@@ -256,13 +256,13 @@
       "file": "flaskc2-postex-toolkit-67-215-232-25.json",
       "url": "https://the-hunters-ledger.com/stix/flaskc2-postex-toolkit-67-215-232-25.json",
       "report_url": "https://the-hunters-ledger.com/reports/flaskc2-postex-toolkit-67-215-232-25/",
-      "bundle_id": "bundle--3ffc42c6-9dae-4a2e-ae59-0e984be5ba88",
+      "bundle_id": "bundle--cbabdbd3-2821-41f8-9a37-4f56be2215cd",
       "report_id": "report--d334d776-c26a-566a-89b7-e513db9b7882",
-      "sha256": "29ba5d46f67264e4ebf5d027f64938b26e0b33461a62caa6ee64d44ec7b29a5d",
-      "bytes": 255765,
+      "sha256": "5829e4d1d37ac985da5454e244ad993874c0358087790e2fdb00998906c8ace0",
+      "bytes": 255784,
       "objects": 327,
       "indicators": 20,
-      "modified": "2026-10-17T16:28:30.491406Z"
+      "modified": "2026-12-05T05:25:28.46042Z"
     },
     {
       "slug": "korean-claude-openclaw-221.150.15.104",
@@ -406,13 +406,13 @@
       "file": "opendirectory-62-60-237-100-20260506.json",
       "url": "https://the-hunters-ledger.com/stix/opendirectory-62-60-237-100-20260506.json",
       "report_url": "https://the-hunters-ledger.com/reports/opendirectory-62-60-237-100-20260506/",
-      "bundle_id": "bundle--cc80fc60-52f6-4234-a587-23011e03ae4b",
+      "bundle_id": "bundle--7aafd61b-aa71-485f-b3e7-d398ff07992f",
       "report_id": "report--aeece79f-37fb-57b6-9eac-f7fa0ff37e78",
-      "sha256": "d4adfeefc4c975bcaea67b88948f8d524b8545adf2a41b8041ca4843b7caec5e",
-      "bytes": 580400,
+      "sha256": "57191179010ecc9d2310e5660f904b929eadb497e181a7e1e236a3f54ca5e933",
+      "bytes": 580422,
       "objects": 766,
       "indicators": 45,
-      "modified": "2026-10-17T16:28:35.432463Z"
+      "modified": "2026-12-05T05:25:35.797314Z"
     },
     {
       "slug": "opendirectory-45-130-148-125-20260430",
@@ -421,13 +421,13 @@
       "file": "opendirectory-45-130-148-125-20260430.json",
       "url": "https://the-hunters-ledger.com/stix/opendirectory-45-130-148-125-20260430.json",
       "report_url": "https://the-hunters-ledger.com/reports/opendirectory-45-130-148-125-20260430/",
-      "bundle_id": "bundle--d052afe8-6ef5-42eb-afb6-449bfad0c515",
+      "bundle_id": "bundle--1e5ac0b1-8107-4ec7-98c7-33368331c847",
       "report_id": "report--fc7cbb43-66c7-5373-b2ac-b5eb14fb24fd",
-      "sha256": "24e9e97707bda40fee7f41540d0b6b3b437abb5be167fc7e4bcd03ad37395049",
-      "bytes": 295235,
+      "sha256": "77a5f1b17b444a6980f0602f234d029f7fda0deb03dff416e2d75a796a3a74d9",
+      "bytes": 295276,
       "objects": 379,
       "indicators": 22,
-      "modified": "2026-10-17T16:28:35.187341Z"
+      "modified": "2026-12-05T05:25:35.528241Z"
     },
     {
       "slug": "open-directory-94-103-1-13-20260423",
@@ -436,13 +436,13 @@
       "file": "open-directory-94-103-1-13-20260423.json",
       "url": "https://the-hunters-ledger.com/stix/open-directory-94-103-1-13-20260423.json",
       "report_url": "https://the-hunters-ledger.com/reports/open-directory-94-103-1-13-20260423/",
-      "bundle_id": "bundle--1692a3cf-8c51-48b8-9298-0e51e78aa34a",
+      "bundle_id": "bundle--ec3b0a06-f6d2-4cb2-8821-9ea890d24da0",
       "report_id": "report--184081d9-0822-53f5-8dbb-36e94e7e2bf1",
-      "sha256": "04c318262967da63ea25ea1e2bf7cde041bb560dc56313ac88d5e1af2f5ac257",
-      "bytes": 814228,
+      "sha256": "709bc7c28c369f8ae0ddf63429e6f42675a6e96ed672f378c874575bd2fcea29",
+      "bytes": 814209,
       "objects": 1049,
       "indicators": 41,
-      "modified": "2026-10-17T16:28:32.296511Z"
+      "modified": "2026-12-05T05:25:31.710373Z"
     },
     {
       "slug": "shinyhunters-dls-91-215-85-22-20260417",

@@ -350,7 +350,7 @@
         "indicator_type": "anonymous_virtual_memory",
         "confidence": "DEFINITE",
         "description": "18.4 MB anonymous private memory region with PAGE_EXECUTE_READWRITE protection",
-        "context": "Donut shellcode staging region allocated in beacon process memory. Contains NOP sled (0x90 bytes) followed by Donut entry point (0x9A CALLF instruction at base+0x59). Size (18.4 MB) and protection flags (PAGE_EXECUTE_READWRITE) are distinctive for Donut-wrapped payloads. Memory region is mapped but not backed by any file on disk (anonymous = VadS tag in Volatility).",
+        "context": "Donut shellcode staging region allocated in beacon process memory. Contains NOP sled (0x90 bytes) followed by Donut entry point (0x9A CALLF instruction at base+0x59). Size (18.4 MB) and protection flags (PAGE_EXECUTE_READWRITE) are distinctive for Donut-wrapped payloads. Memory region is mapped but not backed by any file on disk (anonymous = VadS tag in memory forensics).",
         "size_bytes": 19353600,
         "size_range": "18-19 MB",
         "protection_flags": "PAGE_EXECUTE_READWRITE",
@@ -361,7 +361,7 @@
         "hunting_value": "CRITICAL",
         "detection_action": "Memory forensics: Hunt for anonymous regions 18-19 MB with PAGE_EXECUTE_READWRITE. EDR: Monitor for allocation of large private regions with execute permissions.",
         "first_seen": "2026-02-21 (dynamic analysis)",
-        "source": "Volatility 3 malfind module, x64dbg memory analysis",
+        "source": "Memory forensics and debugger memory analysis",
         "tags": [
           "donut-shellcode",
           "process-injection",
@@ -420,7 +420,7 @@
         "hunting_value": "HIGH (forensic/analyst value; not directly huntable in deployed systems)",
         "detection_action": "For forensic reconstruction: Use key + nonce to decrypt Donut module and recover C2 configuration, command modules, and hidden behavior. Requires memory dump access.",
         "first_seen": "2026-02-21",
-        "source": "Volatility 3 memory dump analysis (x64dbg sessions 1 and 3)",
+        "source": "Memory dump analysis (debugger sessions 1 and 3)",
         "tags": [
           "donut-encryption",
           "aes-key",
@@ -599,7 +599,7 @@
         "command-execution-chain",
         "beacon-delivery"
       ],
-      "source": "stager.ps1 execution flow, Noriben behavioral sandbox analysis"
+      "source": "stager.ps1 execution flow, behavioral sandbox analysis"
     },
     {
       "name": "PPID spoofing and process hollowing",
@@ -642,13 +642,13 @@
       "pattern": "VadS (anonymous VAD) region, size 18-19 MB, Protect = PAGE_EXECUTE_READWRITE, backed by no file on disk",
       "confidence": "HIGH",
       "log_sources": [
-        "Memory forensics (Volatility malfind)",
+        "Memory forensics (scan for executable private allocations)",
         "EDR memory scanning",
         "Process dumping tools"
       ],
       "hunting_value": "CRITICAL",
       "detection_indicators": [
-        "Volatility 3: malfind module flags regions with execute permissions on private allocations",
+        "Memory forensics: an injected-code scan flags regions with execute permissions on private allocations",
         "EDR: Monitor for large (> 10 MB) private memory allocations with execute permissions",
         "Memory dump analysis: Search for NOP sled (\\x90 bytes) followed by \\x9A (CALLF) at base+0x59"
       ],
@@ -660,7 +660,7 @@
         "memory-evasion",
         "beacon-staging"
       ],
-      "source": "Volatility 3 memory analysis, x64dbg dynamic analysis"
+      "source": "Memory analysis, debugger dynamic analysis"
     },
     {
       "name": "Fraudulent code-signing certificate detection",

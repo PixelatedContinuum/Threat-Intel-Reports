@@ -286,7 +286,7 @@
         "Hidden window PowerShell execution",
         "Output redirection and exfiltration to C2"
       ],
-      "confidence": "CONFIRMED (command-line strings and CAPA)",
+      "confidence": "CONFIRMED (command-line strings and capability analysis)",
       "impact": "CRITICAL - Unrestricted command execution; lateral movement; credential theft; data exfiltration; ransomware deployment"
     },
     "credential_theft": {
@@ -320,7 +320,7 @@
         "Firewall status (netsh advfirewall)",
         "Privilege level detection (Administrator vs Standard User)"
       ],
-      "confidence": "CONFIRMED (CAPA + strings)",
+      "confidence": "CONFIRMED (capability analysis + strings)",
       "impact": "HIGH - Victim profiling; targeted attack planning; high-value target identification; ransomware demand calculation"
     },
     "anti_forensics_and_evasion": {
@@ -353,7 +353,7 @@
         "HTTP/HTTPS (WebClient for file downloads)",
         "Encrypted TLS communications"
       ],
-      "confidence": "CONFIRMED (CAPA + strings)",
+      "confidence": "CONFIRMED (capability analysis + strings)",
       "impact": "CRITICAL - C2 communications; encrypted channel; file downloads; data exfiltration"
     },
     "no_observed_persistence": {

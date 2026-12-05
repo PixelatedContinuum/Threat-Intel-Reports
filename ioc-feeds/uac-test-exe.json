@@ -130,7 +130,7 @@
       ],
       "impact": "Rust compilation provides some inherent obfuscation (larger binary size, complex runtime), but is increasingly popular with security researchers for memory safety",
       "detection_difficulty": "MODERATE - Higher than C/C++ but lower than packed/obfuscated malware",
-      "confidence": "CONFIRMED (FLOSS language detection + static analysis)"
+      "confidence": "CONFIRMED (string-extraction language detection + static analysis)"
     },
     "anti_analysis": {
       "techniques": [
@@ -247,7 +247,7 @@
       "Zero persistence mechanisms (Autoruns: 0 new entries, 0 removed entries)",
       "Zero network communication (no C2 infrastructure)",
       "Zero data exfiltration capabilities",
-      "Clean process termination (Volatility: no code injection, no zombie processes)",
+      "Clean process termination (memory forensics: no code injection, no zombie processes)",
       "No kernel-level components or drivers"
     ]
   },

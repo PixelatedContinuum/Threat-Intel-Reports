@@ -22,7 +22,7 @@ hide: true
 
 ## Detection Coverage Summary
 
-GOCLOUD is a two-node commodity cryptojacking operation: a payload host and exploit engine on one server, and an OmniHunter orchestrator plus reverse-shell C2 on a second. Both hosts are now partly or fully dark, the wallet is public, and the Windows branch mines to a checksum-invalid address. The durable value for defenders is therefore the behavioural tradecraft, which generalises across this entire commodity-cryptojacking tier, not the atomics. Every rule below is anchored on a behaviour, a protocol shape, or a distinctive multi-string toolkit fingerprint. Hard-coded IP, hash, single-domain, and wallet indicators are routed to the companion IOC feed rather than authored as rules, per the detection-rule-tiering standard.
+GOCLOUD is a two-node commodity cryptojacking operation: a payload host and exploit engine on one server, and an OmniHunter orchestrator plus reverse-shell C2 on a second. Both hosts are now partly or fully dark, the wallet is public, and the Windows branch mines to a checksum-invalid address. The durable value for defenders is therefore the behavioural tradecraft, which generalises across this entire commodity-cryptojacking tier, not the atomics. Every rule below is anchored on a behaviour, a protocol shape, or a distinctive multi-string toolkit fingerprint. Hard-coded IP, hash, single-domain, and wallet indicators are routed to the companion IOC feed rather than authored as rules, per the detection-tiering standard.
 
 | Rule Type | Detection | Hunting | MITRE Techniques Covered | Atomics → feed |
 |---|---|---|---|---|

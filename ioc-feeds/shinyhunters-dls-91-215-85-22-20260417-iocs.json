@@ -253,7 +253,7 @@
         "value": "91.202.233.0/24",
         "range": "91.202.233.0/24",
         "confidence": "HIGH",
-        "context": "Adjacent PROSPERO-announced prefix (AS200593). See infrastructure-analyst output for co-tenant findings"
+        "context": "Adjacent PROSPERO-announced prefix (AS200593). See the report for the co-tenant findings"
       },
       {
         "value": "193.24.123.0/24",

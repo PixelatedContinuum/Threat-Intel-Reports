@@ -221,7 +221,7 @@
       ],
       "indicators": [
         "PAGE_EXECUTE_READWRITE memory allocation (RWX permissions)",
-        "Process injection API call sequence detected via CAPA",
+        "Process injection API call sequence detected via capability analysis",
         "Process hollowing capability (NtUnmapViewOfSection API)",
         "InjectIntoProcess function name found in strings"
       ],
@@ -252,7 +252,7 @@
         "Registry Run Keys (HKCU)",
         "Scheduled Tasks (user-level)",
         "Startup Folder LNK shortcuts (primary + duplicate)",
-        "Application Shimming (CAPA detected capability - not observed)"
+        "Application Shimming (capability detected statically - not observed)"
       ],
       "confidence": "CONFIRMED (4 mechanisms observed)",
       "impact": "CRITICAL - Self-healing quad-persistence ensures long-term access; incomplete remediation leaves backdoor intact"
@@ -312,7 +312,7 @@
         "Session integrity level (IsInRole API)",
         "Environment variable queries"
       ],
-      "confidence": "CAPABLE (APIs present via CAPA)",
+      "confidence": "CAPABLE (APIs present per capability analysis)",
       "impact": "MEDIUM - Environmental profiling for targeting decisions; system reconnaissance"
     },
     "watchdog_self_healing": {
@@ -352,7 +352,7 @@
       "%AppData%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\Microsoft .NET Runtime Optimization.lnk (primary + duplicate)",
       "Scheduled Task: \\Microsoft\\Windows\\.NET Runtime Optimization",
       "Deleted task.xml (Sysmon EventID 23 forensic artifact)",
-      "Noriben/Procmon logs showing rapid persistence deployment timeline (T+0.670s to T+1.301s)",
+      "Sandbox process-monitoring logs showing rapid persistence deployment timeline (T+0.670s to T+1.301s)",
       "Memory artifacts: mutex objects (_WATCHDOG_MUTEX, _MUTEX_NAME)",
       "Autoruns comparison: +4 new autostart entries"
     ]

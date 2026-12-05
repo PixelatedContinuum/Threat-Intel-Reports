@@ -232,14 +232,14 @@
         "purpose": "Sliver mTLS C2 string as recovered from sp.exe at F:0x699d4a (control)",
         "confidence": "HIGH",
         "action": "BLOCK",
-        "context": "Plaintext string in sp.exe, re-read on FlareVM 2026-11-16"
+        "context": "Plaintext string in sp.exe, re-read in the analysis lab 2026-11-16"
       },
       {
         "value": "https://169.58.165.63:8000",
         "purpose": "Sliver HTTPS C2 string from vmupd.exe at F:0x72ddc0",
         "confidence": "HIGH",
         "action": "BLOCK",
-        "context": "Sliver HTTPS C2 string (vmupd.exe plaintext, re-read on FlareVM 2026-11-16)"
+        "context": "Sliver HTTPS C2 string (vmupd.exe plaintext, re-read in the analysis lab 2026-11-16)"
       },
       {
         "value": "tcp://169.58.165.63:5555",
@@ -280,7 +280,7 @@
         "purpose": "Sliver mTLS C2 (control: sp.exe, plaintext string at F:0x699d4a)",
         "confidence": "HIGH",
         "action": "BLOCK",
-        "context": "Sliver mTLS C2 of sp.exe, sliver.exe, u131.exe, u237.exe and u218.exe. Control: sp.exe string mtls://169.58.165.63:31337 at F:0x699d4a, re-read on FlareVM 2026-11-16."
+        "context": "Sliver mTLS C2 of sp.exe, sliver.exe, u131.exe, u237.exe and u218.exe. Control: sp.exe string mtls://169.58.165.63:31337 at F:0x699d4a, re-read in the analysis lab 2026-11-16."
       },
       {
         "value": "169.58.165.63:8000",
