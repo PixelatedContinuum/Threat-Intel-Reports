@@ -131,11 +131,17 @@ dirs.forEach(function (dir) {
    Slug = the feed filename without ".json" and a trailing "-iocs". A feed is accounted for when
    reports/<slug>/ exists or the catalog's ioc_url names that file. */
 var feedFiles = [];
+var feedsError = null;
 try {
   feedFiles = fs.readdirSync(FEEDS, { withFileTypes: true })
     .filter(function (d) { return d.isFile() && /\.json$/.test(d.name); })
     .map(function (d) { return d.name; });
-} catch (e) { /* no ioc-feeds directory: nothing to list */ }
+} catch (e) {
+  /* Only ENOENT means there is no ioc-feeds directory. Any other error (EACCES, ENOTDIR, EIO)
+     means the directory could not be listed, so its feeds were not looked at: NOT CHECKED below,
+     never a pass with 0 feeds. */
+  if (!e || e.code !== 'ENOENT') feedsError = (e && e.code ? e.code : 'error') + ': ' + (e && e.message ? e.message : String(e));
+}
 var feedsScanned = feedFiles.length;
 var orphans = [];
 if (feedFiles.length) {
@@ -178,6 +184,13 @@ if (problems.length) {
   console.log('Keep them in the vault until go-live, then stage them when the embargo lifts:');
   console.log('   git rm --cached <path>   and remove the local copy from this repo');
   process.exit(1);
+}
+
+if (feedsError) {
+  console.log('NOT CHECKED  the ioc-feeds directory could not be listed (' + feedsError + '), so no feed was matched to a campaign');
+  console.log('');
+  console.log('An unreadable feed directory is not a pass: its feeds, and their embargo state, were not read.');
+  process.exit(2);
 }
 
 if (orphans.length) {

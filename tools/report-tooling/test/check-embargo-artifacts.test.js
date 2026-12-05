@@ -101,3 +101,49 @@ test('T-0913 A3 control: feeds matched by a report directory or a catalog entry 
     assert.match(r.stdout, /2 feed file\(s\)/, r.stdout);
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
+
+/* T-0913 A3 (review r1): only ENOENT may read as "no feed directory". An ioc-feeds that cannot be
+   listed (a file where the directory should be: ENOTDIR; mode 000: EACCES) was swallowed and
+   rendered PASS with 0 feeds. The control is the readable directory, which still passes. */
+test('T-0913 A3: an ioc-feeds that is a file (ENOTDIR) is NOT CHECKED, never PASS', function () {
+  const root = mkRoot();
+  try {
+    write(root, 'reports/p/index.md', PUBLISHED);
+    write(root, 'ioc-feeds', 'not a directory\n');
+    const r = run(root);
+    assert.strictEqual(r.status, 2, 'exit 2: ' + r.stdout + r.stderr);
+    assert.match(r.stdout, /^NOT CHECKED\s+the ioc-feeds directory could not be listed \(ENOTDIR/, r.stdout);
+    assert.doesNotMatch(r.stdout, /^PASS/m, r.stdout);
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test('T-0913 A3: an unreadable ioc-feeds directory (EACCES) is NOT CHECKED, never PASS', function (t) {
+  if (typeof process.getuid === 'function' && process.getuid() === 0) { t.skip('NOT CHECKED: root reads a mode 000 directory'); return; }
+  const root = mkRoot();
+  const feeds = path.join(root, 'ioc-feeds');
+  try {
+    write(root, 'reports/p/index.md', PUBLISHED);
+    fs.mkdirSync(feeds);
+    fs.chmodSync(feeds, 0o000);
+    assert.throws(function () { fs.readdirSync(feeds); }, /EACCES/, 'precondition: the directory really is unreadable here');
+    const r = run(root);
+    assert.strictEqual(r.status, 2, 'exit 2: ' + r.stdout + r.stderr);
+    assert.match(r.stdout, /^NOT CHECKED\s+the ioc-feeds directory could not be listed \(EACCES/, r.stdout);
+    assert.doesNotMatch(r.stdout, /^PASS/m, r.stdout);
+  } finally { try { fs.chmodSync(feeds, 0o755); } catch (e) { /* not created */ } fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test('T-0913 A3 control: a readable ioc-feeds directory, and an absent one (ENOENT), still PASS', function () {
+  const root = mkRoot();
+  const root2 = mkRoot();
+  try {
+    write(root, 'reports/p/index.md', PUBLISHED);
+    write(root, 'ioc-feeds/p-iocs.json', '{}\n');
+    const r = run(root);
+    assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+    assert.match(r.stdout, /^PASS\s+1 report\(s\) scanned/m, r.stdout);
+    write(root2, 'reports/p/index.md', PUBLISHED);
+    const r2 = run(root2);
+    assert.strictEqual(r2.status, 0, 'absent directory is ENOENT and stays PASS: ' + r2.stdout + r2.stderr);
+  } finally { fs.rmSync(root, { recursive: true, force: true }); fs.rmSync(root2, { recursive: true, force: true }); }
+});
