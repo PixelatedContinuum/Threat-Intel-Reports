@@ -161,10 +161,12 @@ function receiptVerdict(commonDir, slug, sha) {
 
 /* Everything the hook decides, over a list of pushed refs. Returns { refuse: [lines], allowed: n }. */
 function evaluate(repo, commonDir, remoteName, refs) {
-  var refuse = [], checked = 0, tooling = [];
+  var refuse = [], checked = 0, tooling = [], toolingShas = [];
   refs.forEach(function (ref) {
     if (!/^refs\/heads\//.test(ref.remoteRef) && !/^refs\/heads\//.test(ref.localRef)) return;
-    toolingChanges(repo, ref.localSha, ref.remoteSha, remoteName).forEach(function (p) {
+    var tc = toolingChanges(repo, ref.localSha, ref.remoteSha, remoteName);
+    if (tc.length && toolingShas.indexOf(ref.localSha) < 0) toolingShas.push(ref.localSha);
+    tc.forEach(function (p) {
       if (tooling.indexOf(p) < 0) tooling.push(p);
     });
     addedReports(repo, ref.localSha, ref.remoteSha, remoteName).forEach(function (p) {
@@ -174,7 +176,22 @@ function evaluate(repo, commonDir, remoteName, refs) {
       if (!v.ok) refuse.push({ slug: slug, path: p, why: v.why, ref: ref.remoteRef });
     });
   });
-  return { refuse: refuse, checked: checked, tooling: tooling.sort() };
+  return { refuse: refuse, checked: checked, tooling: tooling.sort(), toolingShas: toolingShas };
+}
+
+/* T-0900 (lead): the suite runs in the working tree, so it measures the pushed commit only when that commit is
+   checked out and the tree's tracked tooling files are unmodified. Otherwise it would test other bytes than the ones
+   going out: NOT CHECKED, which refuses here. Returns null when the tree is the pushed commit, else the reason. */
+function treeMismatch(repo, shas) {
+  var head = gitText(repo, ['rev-parse', 'HEAD']).trim();
+  var other = shas.filter(function (s) { return s !== head; });
+  if (other.length) {
+    return 'the pushed commit ' + other[0].slice(0, 12) + ' is not the checked-out HEAD ' + head.slice(0, 12) +
+      ', so the suite would test another tree. Check the branch out (or push from its worktree) and push again';
+  }
+  var dirty = gitText(repo, ['status', '--porcelain', '--untracked-files=no', '--', 'tools/report-tooling']).trim();
+  if (dirty) return 'tracked files under tools/report-tooling/ have uncommitted changes, so the suite would test other bytes than the pushed commit. Commit or set them aside and push again';
+  return null;
 }
 
 function parseRefs(text) {
@@ -217,7 +234,8 @@ if (require.main === module) {
   if (res.tooling.length) {
     process.stderr.write('pre-push  this push changes ' + res.tooling.length + ' path(s) under tools/report-tooling/ (first: ' + res.tooling[0] +
       '); running the site suite before it goes out\n');
-    var suite = runSuite(repo);
+    var mismatch = treeMismatch(repo, res.toolingShas);
+    var suite = mismatch ? { ok: false, notChecked: true, why: mismatch } : runSuite(repo);
     if (!suite.ok) {
       process.stderr.write('pre-push  ' + (suite.notChecked ? 'NOT CHECKED  ' : 'FAILED  ') + suite.why + '\n' +
         '          REFUSED: ' + (suite.notChecked

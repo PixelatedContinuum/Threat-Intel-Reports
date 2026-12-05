@@ -391,3 +391,34 @@ test('C4: a suite that cannot run is NOT CHECKED and REFUSES: no node_modules fo
     assert.ok(!reached(r));
   } finally { fs.rmSync(r.root, { recursive: true, force: true }); }
 });
+
+/* T-0900 (lead): the suite runs in the working tree, so a push whose commit is not the checked-out HEAD, or a tree whose
+   tracked tooling files are modified, would test other bytes than the pushed ones: NOT CHECKED, refused, suite not run. */
+test('C4: pushing a commit that is not the checked-out HEAD is NOT CHECKED and refused without running the suite', () => {
+  const r = mkRepos('real');
+  try {
+    addTooling(r.work, 'check-x.js', '// one\n');
+    must(r.work, ['branch', 'side']);
+    must(r.work, ['reset', '-q', '--hard', 'HEAD~1']);
+    const p = git(r.work, ['push', 'origin', 'side:main'], { HL_PREPUSH_SUITE_CMD: MARK });
+    assert.notStrictEqual(p.status, 0, p.stderr);
+    assert.strictEqual(ranCount(r.work), 0, 'the suite must not run against the wrong tree');
+    assert.match(p.stderr, /NOT CHECKED {2}the pushed commit [0-9a-f]{12} is not the checked-out HEAD/);
+  } finally { fs.rmSync(r.root, { recursive: true, force: true }); }
+});
+
+test('C4: uncommitted changes to tracked tooling files are NOT CHECKED and refused; the clean tree control passes', () => {
+  const r = mkRepos('real');
+  try {
+    addTooling(r.work, 'check-x.js', '// one\n');
+    fs.writeFileSync(path.join(r.work, 'tools', 'report-tooling', 'check-x.js'), '// edited, not committed\n');
+    const p = git(r.work, ['push', 'origin', 'main'], { HL_PREPUSH_SUITE_CMD: MARK });
+    assert.notStrictEqual(p.status, 0, p.stderr);
+    assert.strictEqual(ranCount(r.work), 0);
+    assert.match(p.stderr, /NOT CHECKED {2}tracked files under tools\/report-tooling\/ have uncommitted changes/);
+    must(r.work, ['checkout', '--', 'tools/report-tooling/check-x.js']);
+    const q = git(r.work, ['push', 'origin', 'main'], { HL_PREPUSH_SUITE_CMD: MARK });
+    assert.strictEqual(q.status, 0, q.stderr);
+    assert.strictEqual(ranCount(r.work), 1);
+  } finally { fs.rmSync(r.root, { recursive: true, force: true }); }
+});
