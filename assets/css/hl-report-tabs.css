@@ -70,6 +70,8 @@ html:has(.hl-report-page) { --rv-col: min(1240px, calc(100vw - 320px)); }
   padding: 0 14px; max-width: 100%; cursor: pointer; box-shadow: none; text-transform: none; letter-spacing: 0;
 }
 .hl-report-page :is(input, select) { background: var(--rv-bg); padding: 0 12px; cursor: text; }
+/* the outlined tool buttons (Sections, previous/next section, Copy table, Expand/Collapse all): the border is their only edge, so it takes the 3:1 button edge, not the panel line. Placed before the :hover and [aria-pressed] rules below so those still win (T-0973) */
+.hl-report-page :is(.hl-rv-mobile-line, .hl-rv-table-tools, .hl-rv-teardown-controls) button { border-color: var(--hl-border-btn, #696969); }
 .hl-report-page select { cursor: pointer; }
 .hl-report-page button:hover { border-color: var(--rv-muted); }
 .hl-report-page button[aria-pressed="true"] { border-color: var(--acc); }
@@ -1185,7 +1187,7 @@ html:has(.hl-report-page) {
 /* the buttons: one row, flat; the first (Read the full report) is the one filled button */
 .hl-report-page .hl-quicklinks.hl-rv-actions { flex-direction: row; flex-wrap: wrap; gap: 8px; }
 .hl-report-page .hl-quicklinks .hl-quicklink, .hl-report-page .hl-quicklinks .hl-quicklink:hover, .hl-report-page .hl-quicklinks .hl-cta, .hl-report-page .hl-quicklinks .hl-cta:hover {
-  width: auto; padding: 0 16px; background: transparent !important; border: 1px solid #333333; font-size: 15px; font-weight: 500;
+  width: auto; padding: 0 16px; background: transparent !important; border: 1px solid var(--hl-border-btn, #696969); font-size: 15px; font-weight: 500;
 }
 .hl-report-page .hl-quicklinks :is(.hl-quicklink, .hl-cta):hover { border-color: var(--rv-link); background: transparent !important; }
 .hl-report-page .hl-quicklink__icon { color: var(--rv-muted); }
