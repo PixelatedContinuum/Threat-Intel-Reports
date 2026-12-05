@@ -88,9 +88,10 @@ var CONTROLS = [
   { name: 'rows', expr: 'rows', inject: 'var t=document.querySelector(".c3-home .c3-row__t");t.style.whiteSpace="nowrap";t.style.width="2000px";t.style.display="block"' },
   { name: 'lists', expr: 'lists', inject: 'var a=document.querySelector(".c3-home .c3-cols a");a.style.minHeight="0";a.style.height="20px";a.style.padding="0"' },
   /* T-0842 R7-06: clip and lead had no control although the gate measures them; the clip injection is the sweep gate's own
-     working control (check-browser-sweep.js), the lead injection moves the panel's title below the panel rect. */
+     working control (check-browser-sweep.js), the lead injection moves the panel's title below the panel rect (T-1099: by the panel's own height, not a fixed 600px: the 390px
+     panel is taller than that once the chart stacks under the text, and a 600px push left the title inside it). */
   { name: 'clip', expr: 'clip', inject: 'var d=document.createElement("div");d.style.cssText="width:40px;height:20px;overflow:hidden;white-space:nowrap;position:absolute;top:0;left:0";d.textContent="Text that cannot fit in forty pixels";document.body.appendChild(d)' },
-  { name: 'lead', expr: 'lead', inject: 'var h=document.querySelector(".c3-home .c3-lead .c3-lead__h");if(h){h.style.position="relative";h.style.top="600px"}' },
+  { name: 'lead', expr: 'lead', inject: 'var h=document.querySelector(".c3-home .c3-lead .c3-lead__h");var L=document.querySelector(".c3-home .c3-lead");if(h&&L){h.style.position="relative";h.style.top=Math.ceil(L.getBoundingClientRect().bottom-h.getBoundingClientRect().top+40)+"px"}' },
   { name: 'hang', expr: 'hang', inject: 'var p=document.querySelector(".c3-home .c3-stats span");p.style.display="block";p.style.height="4px";p.style.overflow="visible";p.textContent="a label that is much taller than its four pixel box and hangs out of it"' }
 ];
 

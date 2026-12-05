@@ -2939,6 +2939,21 @@ function attackStripVerdict(m) {
   return { notChecked: false, ok: why.length === 0, why: why,
     detail: have + ' strip(s) for ' + want.length + ' mapping table(s) (' + m.tablesRead + ' source table(s) read; ' + m.stripsOnPage + ' strip(s) on the page, ' + m.unpaired + ' with no mapping table of their own): ' + parts.join('; ') + skipNote + (why.length ? '; ' + why.join('; ') : '') };
 }
+/* The partial-loss control's verdict (T-1099), pure so it is testable. The copy skips the LAST mapping table, so the row must FAIL, every
+   line it gives must name that table (a line about another table means the row blamed the wrong element), and one of the lines must be the
+   loss itself: no strip, or no Navigator layer button. It used to demand exactly one line. That held while every table drew a strip, but
+   on a table whose technique heat map sits above it (T-0637 p7) the skipped table is left with no button on the heat map's source line AND
+   no data-hl-attack-id, so the first table's strip button has nothing to pair against and is also counted as drawn outside the source line:
+   two lines, both about the last table, both true. */
+function lastStripLossOk(pv, pm) {
+  if (!pv || pv.ok || !pv.why || !pv.why.length) return false;
+  var mapped = ((pm && pm.tables) || []).filter(function (t) { return t.mapped; });
+  if (!mapped.length) return false;
+  var last = mapped[mapped.length - 1];
+  var prefix = 'mapping table ' + last.index;
+  var namesLast = pv.why.every(function (w) { return w.indexOf(prefix + ' ') === 0 || w.indexOf(prefix + ':') === 0; });
+  return namesLast && pv.why.some(function (w) { return /has no coverage strip|has no Navigator layer button/.test(w); });
+}
 function attackStripControlHtml(html) {
   var out = String(html).replace(/<script\b[^>]*attack-coverage\.js[^>]*><\/script>/, '');
   return out === html ? null : out;
@@ -3000,7 +3015,7 @@ async function attackStripRows(page, url, html) {
         var pv = attackStripVerdict(pm);
         var expectedN = (pm.tables || []).filter(function (t) { return t.mapped; }).length;
         if (pv.notChecked) check('NOT CHECKED: ' + pname, false, pv.detail);
-        else check(pname, !pv.ok && pv.why.length === 1 && /has no coverage strip|has no Navigator layer button/.test(pv.why[0]), 'the report has ' + expectedN + ' mapping table(s); the row said: ' + (pv.ok ? 'PASS (it cannot see a lost strip)' : pv.why.join('; ')));
+        else check(pname, lastStripLossOk(pv, pm), 'the report has ' + expectedN + ' mapping table(s); the row said: ' + (pv.ok ? 'PASS (it cannot see a lost strip)' : pv.why.join('; ')));
       }
     } finally {
       psrv.close();
@@ -6386,6 +6401,7 @@ if (require.main === module) {
     mutatedTabsScript: mutatedTabsScript,
     MUT_DROP_SOURCE_ROW: MUT_DROP_SOURCE_ROW,
     MUT_DROP_LAST_STRIP: MUT_DROP_LAST_STRIP,
+    lastStripLossOk: lastStripLossOk,
     MUT_NO_THIN: MUT_NO_THIN,
     irregularTableCandidates: irregularTableCandidates,
     irregularTableHtml: irregularTableHtml,
