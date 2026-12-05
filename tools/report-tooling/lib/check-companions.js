@@ -117,6 +117,29 @@ function diskReader(root, yaml) {
       if (e.isDirectory()) walk(p, fn); else fn(p);
     });
   }
+  /* T-0899 R3-11: one walk of the source tree, front matter parsed once per .md/.html file, feeding both the
+     permalink map and the redirect set. Memoized, so check()'s per-value redirects() call no longer re-walks
+     the tree for every value that is not a permalink. */
+  var scanned = null;
+  function scan() {
+    if (scanned) return scanned;
+    var permalinks = new Map();
+    var redirects = new Set();
+    walk(root, function (p) {
+      if (!/\.(md|html)$/i.test(p)) return;
+      var fm = frontMatter(fs.readFileSync(p, 'utf8'), yaml);
+      if (!fm) return;
+      if (typeof fm.permalink === 'string') permalinks.set(fm.permalink.trim(), fm);
+      if (fm.redirect_from) {
+        [].concat(fm.redirect_from).forEach(function (u) {
+          u = String(u).trim();
+          redirects.add(/\/$/.test(u) ? u : u + '/');
+        });
+      }
+    });
+    scanned = { permalinks: permalinks, redirects: redirects };
+    return scanned;
+  }
   return {
     reports: function () {
       var out = [];
@@ -127,28 +150,8 @@ function diskReader(root, yaml) {
       });
       return out;
     },
-    permalinks: function () {
-      var set = new Map();
-      walk(root, function (p) {
-        if (!/\.(md|html)$/i.test(p)) return;
-        var fm = frontMatter(fs.readFileSync(p, 'utf8'), yaml);
-        if (fm && typeof fm.permalink === 'string') set.set(fm.permalink.trim(), fm);
-      });
-      return set;
-    },
-    redirects: function () {
-      var set = new Set();
-      walk(root, function (p) {
-        if (!/\.(md|html)$/i.test(p)) return;
-        var fm = frontMatter(fs.readFileSync(p, 'utf8'), yaml);
-        if (!fm || !fm.redirect_from) return;
-        [].concat(fm.redirect_from).forEach(function (u) {
-          u = String(u).trim();
-          set.add(/\/$/.test(u) ? u : u + '/');
-        });
-      });
-      return set;
-    },
+    permalinks: function () { return scan().permalinks; },
+    redirects: function () { return scan().redirects; },
     hasFile: function (rel) {
       try { return fs.statSync(path.join(root, rel)).isFile(); } catch (e) { return false; }
     }
