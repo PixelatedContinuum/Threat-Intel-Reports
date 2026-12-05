@@ -32,6 +32,14 @@ function arg(n) { var i = process.argv.indexOf(n); return i > -1 ? process.argv[
 var ONLY = (arg('--only') || 'overflow,contrast,keyboard').split(',');
 var JSON_OUT = arg('--json');
 function notChecked(reason) { console.log('NOT CHECKED  ' + reason); process.exit(2); }
+/* T-0913 A6: --only is a list of the passes below; a value that names none of them ran nothing (or half of what was asked) and said so
+   nowhere. An unknown value is a bad argument: usage naming the allowed values, exit 2, before the site dir is read or a browser starts. */
+var ALLOWED_ONLY = ['overflow', 'contrast', 'keyboard'];
+var BAD_ONLY = ONLY.filter(function (o) { return ALLOWED_ONLY.indexOf(o) < 0; });
+if (BAD_ONLY.length) {
+  console.log('NOT CHECKED  unknown --only value(s): ' + BAD_ONLY.map(function (b) { return JSON.stringify(b); }).join(', ') + '. Usage: node check-browser-sweep.js [--only ' + ALLOWED_ONLY.join(',') + '] [--json <file>]  (allowed values: ' + ALLOWED_ONLY.join(', ') + ')');
+  process.exit(2);
+}
 
 var CDP, SERVER, SWEEP, LEDGER;
 try {
