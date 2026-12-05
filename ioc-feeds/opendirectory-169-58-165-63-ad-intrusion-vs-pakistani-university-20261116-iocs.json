@@ -211,7 +211,7 @@
     "domains": [
       {
         "value": "cytomate.xyz",
-        "purpose": "Front for the case host: Cloudflare Origin Certificate SAN on the host, page title 'Cytomate Cloud - Maintenance'; borrows the name of a Doha security vendor whose own domain differs; whether the vendor has any role is not established (INSUFFICIENT). Working basis is a criminal intrusion (Joseph, 2026-11-16); the authorised-engagement alternative is open",
+        "purpose": "Front for the case host: Cloudflare Origin Certificate SAN on the host, page title 'Cytomate Cloud - Maintenance'; a same-label name matching a Doha security vendor whose publicly associated domain differs; who owns the front is not established, and whether the vendor has any role is not established (INSUFFICIENT). Working basis is a criminal intrusion (Joseph, 2026-11-16); the authorised-engagement alternative is open",
         "confidence": "HIGH",
         "action": "BLOCK",
         "false_positive_risk": "LOW: operator-controlled zone, resolves behind Cloudflare; block the name, never the Cloudflare addresses",
@@ -404,7 +404,7 @@
         "hash_type": "SHA256",
         "confidence": "HIGH",
         "action": "MONITOR",
-        "context": "Sliver mTLS CA certificate (self-signed, empty subject, P-384) shared by sp.exe, sliver.exe, u131.exe, u237.exe, u218.exe; NotBefore 2025-10-11 is a floor only (CA created between 2025-10-11 and 2026-10-10) Pivot key: pivot key for other servers of the same Sliver instance; any listener presenting a certificate from this CA is the same server. Hunt.io search 2026-11-17 (45-day window): 1 hit, the case host only, so no second server is found in that window (bounded negative; longer window NOT CHECKED) (Corrected 2026-11-17, T-0646, Hunt.io GUI review)"
+        "context": "Sliver mTLS CA certificate (self-signed, empty subject, P-384) shared by sp.exe, sliver.exe, u131.exe, u237.exe, u218.exe; NotBefore 2025-10-11 is a floor only (CA created between 2025-10-11 and 2026-10-10) Pivot key: a listener presenting a certificate from this CA shares this Sliver server configuration and trust lineage (HIGH); that is not shown to be one physical server or one administrator, because Sliver imports an existing CA from disk, so the CA travels with copied server state. Hunt.io search 2026-11-17 (45-day window): 1 hit, the case host only, so no second server is found in that window (bounded negative; longer window NOT CHECKED) (Corrected 2026-11-17, T-0646, Hunt.io GUI review)"
       },
       {
         "value": "b8fdca9d56f76de964eca3a4d058abb0f4a7418f",
@@ -591,22 +591,22 @@
         "value": "C:\\Users\\Public\\hives\\",
         "role": "Operator working path on victim hosts, seen in scripts",
         "false_positive_note": "Generic Windows path; hunt on it, never block",
-        "confidence": "HIGH",
-        "context": "hive dump folder (SAM, SECURITY, SYSTEM, .save copies)"
+        "confidence": "MODERATE",
+        "context": "hive dump folder (SAM, SECURITY, SYSTEM, .save copies); named by the operator's scripts and logs, its creation on the hosts not shown"
       },
       {
         "value": "C:\\Users\\Public\\npcap131\\",
         "role": "Operator working path on victim hosts, seen in scripts",
         "false_positive_note": "Generic Windows path; hunt on it, never block",
-        "confidence": "HIGH",
-        "context": "Npcap set and certificate staging folder, done.txt and done2.txt"
+        "confidence": "MODERATE",
+        "context": "Npcap set and certificate staging folder, done.txt and done2.txt; named by the operator's scripts and logs, its creation on the hosts not shown"
       },
       {
         "value": "C:\\Users\\Public\\inveigh\\Microsoft-Log.txt",
         "role": "Operator working path on victim hosts, seen in scripts",
         "false_positive_note": "Generic Windows path; hunt on it, never block",
-        "confidence": "HIGH",
-        "context": "Inveigh log read by check.rc"
+        "confidence": "MODERATE",
+        "context": "Inveigh log read by check.rc; named by the operator's scripts and logs, its creation on the hosts not shown"
       },
       {
         "value": "C:\\Users\\Public\\bc_mitm_long.txt",
