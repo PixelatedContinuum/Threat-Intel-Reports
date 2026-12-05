@@ -81,15 +81,34 @@ var review = (function () {
   try { var o = JSON.parse(j); return 'decision ' + (o.decision || o.verdict || '(none)') + ', quality_score ' + (o.quality_score == null ? '(none)' : o.quality_score) + '  [' + path.join(rdir, 'review-result.json') + ']'; }
   catch (e) { return 'NOT CHECKED: ' + path.join(rdir, 'review-result.json') + ' is not readable JSON (' + e.message + ')'; }
 })();
+/* What an approving last verdict is: ported from .claude/skills/investigation-conductor/exits.toml, unit.publish item U7 (`final` and
+   `final_ok`, read by .claude/scripts/exitcheck.py: the LAST `final` match's group 1, stripped of " *_\t", must match `final_ok`
+   from its start). Keep the two in step with U7 (T-0957 D2). Python's (?mi) is the m and i flags here; the numbered groups and
+   backreferences (\1 review_<hex>, \2 run-log path) keep their numbers. */
+var ADV_FINAL = /^(?:#{1,4}[ \t]*(?:final |report |overall )?(?:verdict|resolution)[ \t]*\n+|[ \t>*#_-]*(?:final |report |overall )?(?:verdict|resolution)[ \t]*:)[ \t*_]*([^\n]*)/gmi;
+var ADV_FINAL_OK = /^(?:(?:PASS|APPROVED?|RESOLVED|READY)\b|SETTLED BY LEAD after (review_[0-9a-f]{16}) and (?!\1\b)review_[0-9a-f]{16}\b|SETTLED BY LEAD after (tasks\/runs\/[^\s*`]+\/review\/[^\s*`\/]+\.run\.log)(?![\w.\/-]) and (?!\2(?![\w.\/-]))tasks\/runs\/[^\s*`]+\/review\/[^\s*`\/]+\.run\.log(?![\w.\/-]))/i;
+var ADV_TODO = 'Run report-workflow Stage 6.8 (references/stage6.8-adversarial-pass.md) on the report as it will go live, including a report previewed before Stage 6.8 existed (T-0957 D1), so that research/' + VSLUG + '/stage6.8-adversarial-pass*.md ends in an approving Verdict (PASS, approved, resolved, ready, or SETTLED BY LEAD after two different review run logs); then re-run the driver.';
 var adv = (function () {
   var files = [];
   try { files = fs.readdirSync(rdir).filter(function (f) { return /^stage6\.8-adversarial-pass.*\.md$/.test(f); }).sort(); } catch (e) { files = []; }
-  if (!files.length) return { path: 'NOT CHECKED: no ' + path.join(rdir, 'stage6.8-adversarial-pass*.md') + ' exists', verdict: 'NOT CHECKED (no record to read)' };
+  if (!files.length) return { path: 'NOT CHECKED: no ' + path.join(rdir, 'stage6.8-adversarial-pass*.md') + ' exists', verdict: 'NOT CHECKED (no record to read)', approved: false,
+    reason: 'no stage6.8-adversarial-pass*.md record exists in ' + rdir + ' (the pre-send adversarial pass has not run). ' + ADV_TODO };
   var rel = path.join(rdir, files[files.length - 1]);
-  var v = (read(rel) || '').split('\n').filter(function (l) { return /^\**\s*Verdict\s*:/i.test(l.trim()); });
+  var text = read(rel) || '';
+  var v = text.split('\n').filter(function (l) { return /^\**\s*Verdict\s*:/i.test(l.trim()); });
+  var fin = []; text.replace(ADV_FINAL, function (m, g1) { fin.push(g1.replace(/^[ *_\t]+|[ *_\t]+$/g, '')); return m; });
+  var approved = fin.length > 0 && ADV_FINAL_OK.test(fin[fin.length - 1]);
+  var reason = approved ? null : (fin.length
+    ? 'the newest Stage 6.8 record ' + rel + ' has a last Verdict line that does not approve (' + JSON.stringify(fin[fin.length - 1].slice(0, 80)) + '); an earlier approval does not stand. ' + ADV_TODO
+    : 'the newest Stage 6.8 record ' + rel + ' has no Verdict line. ' + ADV_TODO);
   return { path: rel + (files.length > 1 ? '  (' + files.length + ' records; the last by name)' : ''),
-    verdict: v.length ? v.map(function (l) { return l.trim(); }).join('  |  ') : 'NOT CHECKED: the record has no `Verdict:` line' };
+    verdict: v.length ? v.map(function (l) { return l.trim(); }).join('  |  ') : 'NOT CHECKED: the record has no `Verdict:` line', approved: approved, reason: reason };
 })();
+
+/* D2 (T-0957): no approving Stage 6.8 record makes the request NOT READY, like any other blocker (U7 would only refuse the ledger line after the push). */
+var READY_BASE = READY;
+if (!adv.approved) READY = false;
+if (!adv.approved) console.error('NOT CHECKED  golive-request: Stage 6.8: ' + adv.reason);
 
 /* ---- commits and files ---- */
 function commitsOf(dir, base) {
@@ -137,10 +156,11 @@ p('# Go-live request: ' + SLUG);
 p();
 p(READY
   ? 'Status: READY FOR HIS GO. Both commits exist locally; nothing was pushed by the driver. The go is Joseph\'s, recorded by the lead as the last line of this file.'
+  : READY_BASE ? 'Status: NOT READY. Every step passed and both commits exist locally, but the Stage 6.8 adversarial pass does not approve: ' + adv.reason + ' There is no `Repo:` line below on purpose: a request without one cannot be approved.'
   : 'Status: NOT READY. The run did not reach both local commits with every step passing (' +
     (blocking.length ? 'stopped or incomplete at: ' + blocking.map(function (s) { return s.id + ' ' + s.verdict; }).join(', ') : 'overall exit ' + OVERALL) +
     (!blocking.length && OVERALL === 0 && (!siteOut.ok || (!stixNA && !stixOut.ok)) ? '; the push destination ref ' + PUSH_REMOTE + '/' + PUSH_BRANCH + ' does not resolve for ' + [!siteOut.ok ? 'Threat-Intel-Reports' : '', (!stixNA && !stixOut.ok) ? 'hunters-ledger-stix' : ''].filter(Boolean).join(' and ') + ', so what a push would send is NOT CHECKED' : '') +
-    '). There is no `Repo:` line below on purpose: a request without one cannot be approved.');
+    ')' + (adv.approved ? '' : '; also, Stage 6.8: ' + adv.reason) + '. There is no `Repo:` line below on purpose: a request without one cannot be approved.');
 p();
 p('- **Mode:** go-live (the flip of an unlisted preview into the listings); local commits only, produced by `publish.sh golive`. The public `/stix/` copy is part of this go.');
 p('- **Slug:** ' + SLUG + '  (vault slug ' + VSLUG + ')');
@@ -263,5 +283,5 @@ try {
     review: review, stage_6_8: adv, urls: reachable, workflow_repo_uncommitted: wfc
   }, null, 2) + '\n');
 } catch (e) { console.error('NOT CHECKED  golive-request: ' + e.message); process.exit(2); }
-console.log((READY ? 'READY' : 'NOT READY') + '  go-live-request.md written (' + o.length + ' lines, ' + (READY ? (stixNA ? '1 Repo line' : '2 Repo lines') : '0 Repo lines') + ', no Approved line): ' + path.join(OUT, 'go-live-request.md'));
+console.log((READY ? 'READY' : 'NOT READY') + '  go-live-request.md written (' + o.length + ' lines, ' + (READY ? (stixNA ? '1 Repo line' : '2 Repo lines') : '0 Repo lines') + ', no Approved line): ' + path.join(OUT, 'go-live-request.md') + (adv.approved ? '' : '  [Stage 6.8: ' + adv.reason + ']'));
 process.exit(0);

@@ -123,7 +123,7 @@ test('the request: every field of the rule, the Repo lines in the format the app
     assert.match(t, /\*\*Mode:\*\* go-live/);
     assert.match(t, /Review verdict: NOT CHECKED: no .*review-result\.json/);
     assert.match(t, /Stage 6\.8 adversarial-pass record: .*stage6\.8-adversarial-pass\.md/);
-    assert.match(t, /Its Verdict line: Verdict: SETTLED BY LEAD \(demo\)/);
+    assert.match(t, /Its Verdict line: Verdict: PASS \(demo\)/);
     // files per commit, gates with results, URLs, rollback, NOT CHECKED, the person's checklist
     assert.match(t, /### Threat-Intel-Reports[\s\S]*"Go live: Demo Campaign Report"[\s\S]*M reports\/demo-campaign\/index\.md/);
     assert.match(t, /### hunters-ledger-stix[\s\S]*bundles\/demo-campaign\.json/);

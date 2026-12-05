@@ -249,7 +249,7 @@ function mkGolive(opts) {
   w(path.join(wf, 'Projects/report-to-stix/report_to_stix/site.py'), SITE_PY);
   // the vault: detection copy (flags), IOC feeds, a stage-6.8 record
   w(path.join(vault, 'ioc-feeds', SLUG + '-iocs.json'), '{"metadata":{"tlp":"CLEAR"}}\n');
-  w(path.join(vault, 'research', SLUG, 'stage6.8-adversarial-pass.md'), '# pass\nVerdict: SETTLED BY LEAD (demo)\n');
+  w(path.join(vault, 'research', SLUG, 'stage6.8-adversarial-pass.md'), '# pass\nVerdict: PASS (demo)\n');
   // the site: the preview committed, catalog parked, IOC feed marked stricter, tables fixture
   w(path.join(site, 'reports', SLUG, 'index.md'), GOLIVE_REPORT);
   w(path.join(vault, 'reports', SLUG, 'index.md'), GOLIVE_REPORT);
