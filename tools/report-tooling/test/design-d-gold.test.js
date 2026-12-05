@@ -57,7 +57,7 @@ test('no page, include or layout outside the sponsor surfaces carries a gold lit
     const walk = (d) => {
       for (const e of fs.readdirSync(path.join(root, d), { withFileTypes: true })) {
         const rel = d ? `${d}/${e.name}` : e.name;
-        if (e.isDirectory()) { if (!/^(node_modules|_site|\.git|docs|tools|reports|report-templates|assets|repos|\.jekyll-cache)$/.test(e.name)) walk(rel); continue; }
+        if (e.isDirectory()) { if (!/^(node_modules|_site|\.git|docs|tools|reports|report-templates|assets|repos|\.jekyll-cache|\.worktrees)$/.test(e.name)) walk(rel); continue; }
         if (!exts.test(e.name) || allowed.test(rel)) continue;
         const s = read(rel);
         if (GOLD.test(s)) hits.push(rel);
