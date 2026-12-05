@@ -70,8 +70,8 @@ html:has(.hl-report-page) { --rv-col: min(1240px, calc(100vw - 320px)); }
   padding: 0 14px; max-width: 100%; cursor: pointer; box-shadow: none; text-transform: none; letter-spacing: 0;
 }
 .hl-report-page :is(input, select) { background: var(--rv-bg); padding: 0 12px; cursor: text; }
-/* the outlined tool buttons (Sections, previous/next section, Copy table, Expand/Collapse all): the border is their only edge, so it takes the 3:1 button edge, not the panel line. Placed before the :hover and [aria-pressed] rules below so those still win (T-0973) */
-.hl-report-page :is(.hl-rv-mobile-line, .hl-rv-table-tools, .hl-rv-teardown-controls) button { border-color: var(--hl-border-btn, #696969); }
+/* the outlined tool buttons (Sections, previous/next section, Copy table, Expand/Collapse all) and the Cite button, which the generic report button rule above would otherwise put back on the panel line: the border is their only edge, so it takes the 3:1 button edge, not the panel line. Placed before the :hover and [aria-pressed] rules below so those still win (T-0973) */
+.hl-report-page :is(.hl-rv-mobile-line, .hl-rv-table-tools, .hl-rv-teardown-controls) button, .hl-report-page .hl-cite__btn { border-color: var(--hl-border-btn, #696969); }
 .hl-report-page select { cursor: pointer; }
 .hl-report-page button:hover { border-color: var(--rv-muted); }
 .hl-report-page button[aria-pressed="true"] { border-color: var(--acc); }
