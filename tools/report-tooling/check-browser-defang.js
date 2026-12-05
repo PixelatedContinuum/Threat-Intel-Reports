@@ -13,7 +13,7 @@
    Env: HL_CHROME  path to a Chrome/Chromium binary.   Browsers run only under the shared lock (flock .../T-0500.1.10/gate.lock node ...).
 
    WHAT IT DOES, per selected page and width:
-     1. loads the page from a local server that serves the built directory and nothing else (third-party https is blocked and counted); installs capture stubs BEFORE any page
+     1. loads the page from a local server that serves the built directory and nothing else (third-party https and wss are blocked by Network.setBlockedURLs; the block is not counted, because the browser's failed-request list also holds local failures and a count of it would not be a count of what was blocked, T-0913 A7); installs capture stubs BEFORE any page
         script runs: navigator.clipboard.writeText, navigator.share, URL.createObjectURL (the blob's text is read), document.execCommand('copy');
      2. opens every <details>, expands every collapsed disclosure button, presses (and later un-presses) every button that carries aria-pressed, a filter chip or a toggle in either starting state, and after each of the three passes presses every button whose text, label, title or data-act says copy,
         share, download, export, cite or bibtex (and the picker's "Select all shown" first), reading what each press captured;
@@ -165,7 +165,7 @@ function sleep(ms) { return CDP.sleep(ms); }
   try { srv = await SERVER.startDir(siteDir); } catch (e) { notChecked('could not serve ' + siteDir + ': ' + e.message); }
   try { page = await CDP.open('about:blank', { settle: 50 }); } catch (e) { srv.close(); if (e.notChecked) notChecked(e.message); throw e; }
   var ev = page.evaluate;
-  var T = { pages: 0, loads: 0, loadFails: [], runs: 0, presses: 0, pressErrors: 0, byKind: {}, captures: { clip: 0, share: 0, blobs: 0, exec: 0 }, judged: 0, exempt: 0, extras: 0, blocked: 0,
+  var T = { pages: 0, loads: 0, loadFails: [], runs: 0, presses: 0, pressErrors: 0, byKind: {}, captures: { clip: 0, share: 0, blobs: 0, exec: 0 }, judged: 0, exempt: 0, extras: 0,
             consoleThrows: [], findings: [], seen: {}, literals: [], literalCells: 0, stubs: 0, wirePanels: 0, wireKept: 0, wireExemptTokens: {}, perPage: {}, unavailable: [] };
   var idxJson = null;
   try { idxJson = JSON.parse(fs.readFileSync(path.join(siteDir, 'assets/data/ioc-index.json'), 'utf8')); } catch (e) { /* the search scenario then says NOT CHECKED for itself */ }
@@ -297,7 +297,6 @@ function sleep(ms) { return CDP.sleep(ms); }
     }
   }
 
-  var blocked = 0;
   try { await page.send('Network.setBlockedURLs', { urls: ['https://*', 'wss://*'] }); } catch (e) { /* blocking is a courtesy: third parties cannot change a verdict on local content */ }
   try { await page.send('Browser.setDownloadBehavior', { behavior: 'deny' }); } catch (e) { /* a refused download is not a page defect */ }
   await page.send('Page.addScriptToEvaluateOnNewDocument', { source: CAPTURE_SRC });
