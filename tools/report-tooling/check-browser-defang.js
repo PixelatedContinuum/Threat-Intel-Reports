@@ -43,12 +43,13 @@ var fs = require('node:fs');
 
 function notChecked(reason) { console.log('NOT CHECKED  ' + reason); process.exit(2); }
 
-var CDP, SERVER, SITE, CORE;
+var CDP, SERVER, SITE, CORE, LEDGER;
 try {
   CDP = require('./lib/cdp.js');
   SERVER = require('./lib/page-server.js');
   SITE = require('./lib/defang-site.js');
   CORE = require('./lib/browser-defang-core.js');
+  LEDGER = require('./lib/gate-ledger.js');
 } catch (e) { notChecked(e.message + '. Run `npm ci` in tools/report-tooling, then re-run.'); }
 
 var ROOT = path.join(__dirname, '..', '..');
@@ -157,6 +158,7 @@ var SERIALISE_SRC = '(' + CORE.SERIALISE_FN.toString() + ')';
 
 function sleep(ms) { return CDP.sleep(ms); }
 
+var T;   // the run's tally; module scope so the final catch can see how many findings were recorded before an error
 (async function main() {
   /* T-0842 R7-14: the allow data is loaded once, by makeScanner below (lib/defang-site.js:331-334); the duplicate
      load and its unused value were removed. */
@@ -165,7 +167,7 @@ function sleep(ms) { return CDP.sleep(ms); }
   try { srv = await SERVER.startDir(siteDir); } catch (e) { notChecked('could not serve ' + siteDir + ': ' + e.message); }
   try { page = await CDP.open('about:blank', { settle: 50 }); } catch (e) { srv.close(); if (e.notChecked) notChecked(e.message); throw e; }
   var ev = page.evaluate;
-  var T = { pages: 0, loads: 0, loadFails: [], runs: 0, presses: 0, pressErrors: 0, byKind: {}, captures: { clip: 0, share: 0, blobs: 0, exec: 0 }, judged: 0, exempt: 0, extras: 0,
+  T = { pages: 0, loads: 0, loadFails: [], runs: 0, presses: 0, pressErrors: 0, byKind: {}, captures: { clip: 0, share: 0, blobs: 0, exec: 0 }, judged: 0, exempt: 0, extras: 0,
             consoleThrows: [], findings: [], seen: {}, literals: [], literalCells: 0, stubs: 0, wirePanels: 0, wireKept: 0, wireExemptTokens: {}, perPage: {}, unavailable: [] };
   var idxJson = null;
   try { idxJson = JSON.parse(fs.readFileSync(path.join(siteDir, 'assets/data/ioc-index.json'), 'utf8')); } catch (e) { /* the search scenario then says NOT CHECKED for itself */ }
@@ -385,6 +387,8 @@ function sleep(ms) { return CDP.sleep(ms); }
   // T-0500.1.7.6 finding 4: lib/cdp.js marks every error that means the browser or its connection is gone (a dropped socket, a command that timed out, a browser
   // that exited), and lib/page-server.js marks a listener that could not be started. No page surface was read when one of those is the cause, so the verdict is
   // NOT CHECKED (exit 2), never FAIL (exit 1): a gate that blames the site for its own outage is a gate that cannot be trusted when it does say PASS.
-  if (e && e.notChecked) notChecked(e.message);
-  console.log('FAIL  gate crashed: ' + (e && e.stack || e)); process.exit(1);
+  // T-0899 (T-0842 notes-F7b): an untagged error that escapes is the same instrument failure, and takes the same verdict through the one shared mapping
+  // (lib/gate-ledger.js uncaught), as home, sweep and hero do; findings already recorded keep the verdict FAIL.
+  var r = LEDGER.uncaught('the defang gate', e, T && T.findings ? T.findings.length : 0);
+  console.log(r.line); process.exit(r.code);
 });

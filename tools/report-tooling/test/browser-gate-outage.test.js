@@ -52,8 +52,11 @@ test('T-0678 downloads: the debugging connection lost after the browser opened i
   assertNotChecked(runGate(DOWNLOADS, DL_ENV), 'Browser.setDownloadBehavior', 'downloads');
 });
 
-test('T-0678 downloads control: an error with no notChecked mark at the same point is still FAIL (exit 1)', () => {
-  assertFail(runGate(DOWNLOADS, Object.assign({}, DL_ENV, { HL_STUB_CDP_HARD: '1' })), 'downloads control');
+test('T-0678 downloads control: an error with no notChecked mark at the same point is NOT CHECKED too since T-0899 (the shared uncaught() mapping; a real failed check still FAILs: test/browser-gate-untagged.test.js)', () => {
+  const r = runGate(DOWNLOADS, Object.assign({}, DL_ENV, { HL_STUB_CDP_HARD: '1' }));
+  assert.strictEqual(r.status, 2, r.stdout + r.stderr);
+  assert.match(r.stdout, /^NOT CHECKED  the downloads gate stopped before finishing/m);
+  assert.doesNotMatch(r.stdout, /^FAIL/m);
 });
 
 test('T-0678 downloads: a listener that cannot bind, which lib/page-server.js marks notChecked, is NOT CHECKED (exit 2)', () => {

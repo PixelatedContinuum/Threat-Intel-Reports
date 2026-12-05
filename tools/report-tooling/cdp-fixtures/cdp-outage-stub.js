@@ -22,6 +22,11 @@
    the fetched body is only what the gate is about to hand to a stubbed browser. Unset, both modules
    are the real ones.
 
+   HL_STUB_PICKER_SHOWN: when set, the downloads gate finds a rendered picker whose count line says
+   "<n> of 9 rules shown" (waitFor, click and the count read answer), so the gate reaches a real check and
+   can FAIL it with no browser (T-0899: a real gate FAIL must still read FAIL beside the untagged-error
+   mapping). Unset, those methods stay absent and a gate that needs them fails loudly.
+
    T-0678: page.label, page.json and page.armDownloads are here because those gates call them; each
    goes through the same send() so HL_STUB_CDP_FAIL_ON reaches it. Nothing else is faked: a gate that
    needs another browser method fails loudly rather than reading a made-up page. */
@@ -46,8 +51,13 @@ var page = {
   },
   json: function () {
     // lib/cdp.js json() is JSON.parse over an evaluate of JSON.stringify: same two steps, same method.
-    return page.evaluate().then(function () { return {}; });
+    var n = Number(process.env.HL_STUB_PICKER_SHOWN);
+    return page.evaluate().then(function () {
+      return process.env.HL_STUB_PICKER_SHOWN ? { text: n + ' of 9 rules shown', shown: n, total: 9 } : {};
+    });
   },
+  waitFor: process.env.HL_STUB_PICKER_SHOWN ? function () { return Promise.resolve(true); } : undefined,
+  click: process.env.HL_STUB_PICKER_SHOWN ? function () { return Promise.resolve(); } : undefined,
   // lib/cdp.js armDownloads() sends Browser.setDownloadBehavior before it returns the handle.
   armDownloads: function (dir) {
     return page.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: dir }).then(function () {

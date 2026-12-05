@@ -13,6 +13,22 @@
                                      A run that recorded no check at all is NOT CHECKED too, never a PASS over "of 0 checks": nothing was examined (T-0842 R7-03; a typo'd
                                      check-browser-sweep.js --only value reaches it, matching none of that gate's ONLY guards). */
 
+/* uncaught(label, e, fails): the ONE mapping from an error that escaped a browser gate's own handling to its verdict
+   (T-0899, T-0842 notes-F7b "one mapping in the shared layer"). An error nobody handled is the gate's instrument
+   failing, not a finding about the site: it is NOT CHECKED (exit 2), tagged by lib/cdp.js (e.notChecked) or not;
+   an untagged one also prints its stack, since nothing else names it. If checks had already FAILed (`fails` > 0)
+   that real finding outranks the outage and the verdict stays FAIL (exit 1), the same rule verdict() applies.
+   Returns { code, line }; the caller prints the line and exits with the code. A check that FAILs on purpose never
+   reaches here: it is recorded as a FAIL row, not thrown. */
+function uncaught(label, e, fails) {
+  var msg = (e && e.message) || String(e);
+  var tail = e && !e.notChecked && e.stack ? '\n' + e.stack : '';
+  if (fails > 0) {
+    return { code: 1, line: 'FAIL  ' + fails + ' check(s) FAILed before ' + label + ' stopped on an error it could not handle (the rest is NOT CHECKED): ' + msg + tail };
+  }
+  return { code: 2, line: 'NOT CHECKED  ' + label + ' stopped before finishing: ' + msg + tail };
+}
+
 function makeLedger(log) {
   var checks = [];
   log = log || function () {};
@@ -48,4 +64,4 @@ function makeLedger(log) {
   return { checks: checks, chk: chk, plain: plain, skipped: skipped, verdict: verdict };
 }
 
-module.exports = { makeLedger: makeLedger };
+module.exports = { makeLedger: makeLedger, uncaught: uncaught };

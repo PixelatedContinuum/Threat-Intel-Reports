@@ -73,11 +73,12 @@ test('T-0500.1.7.6 finding 4: a connection lost while navigating is NOT CHECKED 
   assert.doesNotMatch(r.stdout, /^FAIL/m);
 });
 
-test('T-0500.1.7.6 finding 4 control: an error with no notChecked mark at the same point is still FAIL (exit 1), so the cases above are not a gate that gives up on everything', () => {
+test('T-0500.1.7.6 finding 4 control, T-0899: an error with no notChecked mark at the same point is NOT CHECKED too (the shared uncaught() mapping); a real finding still FAILs (test/browser-gate-untagged.test.js)', () => {
   const d = site({ 'index.html': PAGE('<p>Host 198[.]51[.]100[.]17</p>') });
   const r = gateWithStub({ HL_STUB_CDP_FAIL_ON: 'Page.addScriptToEvaluateOnNewDocument', HL_STUB_CDP_HARD: '1' }, d);
-  assert.strictEqual(r.status, 1, 'a real crash is FAIL: ' + r.stdout + r.stderr);
-  assert.match(r.stdout, /^FAIL/m);
+  assert.strictEqual(r.status, 2, 'an untagged instrument error is NOT CHECKED: ' + r.stdout + r.stderr);
+  assert.match(r.stdout, /^NOT CHECKED  the defang gate stopped before finishing/m);
+  assert.doesNotMatch(r.stdout, /^FAIL/m);
 });
 
 test('T-0500.1.7.6 finding 6: the gate reports a server it could not stand up as NOT CHECKED (exit 2), the caller half of the listener fix', () => {
