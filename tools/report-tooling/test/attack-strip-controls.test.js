@@ -81,7 +81,7 @@ test('control: the same page WITH the tag still reaches the first control, whose
   }
 });
 
-test('T-0913 A5: a tagged page whose control copy never builds still runs the partial-loss and hidden-strip controls', { skip: G.results ? false : 'needs the browser gate results export, which arrives with the held vulnerability-research commits' }, async function () {
+test('T-0913 A5: a tagged page whose control copy never builds still runs the partial-loss and hidden-strip controls', async function () {
   G.setLiveTokens(['overview', 'chain']);
   G.results.length = 0;
   try {
