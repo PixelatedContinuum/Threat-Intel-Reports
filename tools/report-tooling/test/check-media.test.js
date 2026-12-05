@@ -181,6 +181,19 @@ test('P5d-B F1: ffprobe absent is NOT CHECKED (the clip is not read), ffprobe in
   assert.equal(failed.status, 'FAIL'); assert.ok(has(failed, /clip\.mp4 could not be read by ffprobe/));
   assert.equal(CM.check(md, { assetDirs: [dir], ffprobe: STUB }).status, 'PASS', 'control');
 });
+test('R3-02: ffprobe answering ok with no duration is NOT CHECKED, never PASS (every duration branch on NaN runs nothing)', () => {
+  const dir = assets(GOOD_FILES());
+  /* ffprobe parsed the file (a video stream, H.264, the right size) but returned
+     no format.duration. The old code read dur as NaN, every dur comparison was
+     false, no branch ran, nothing landed in counts.notRead and the run was PASS. */
+  const noDur = () => ({ state: 'ok', data: { streams: [{ codec_type: 'video', codec_name: 'h264', width: 1280, height: 720 }] } });
+  const r = chk(REPORT([VIDEO()]), { assetDirs: [dir], ffprobe: noDur });
+  assert.equal(r.status, 'NOT CHECKED', 'a check that applied (the clip length) was not performed');
+  assert.equal(r.problems.length, 0, 'codec and size were still read; only the duration is unread');
+  assert.ok(r.counts.notRead.some((x) => /clip\.mp4 \(duration: ffprobe returned none\)/.test(x)), r.counts.notRead.join('|'));
+  // Control: the same clip with a duration returned is judged and PASSES.
+  assert.equal(chk(REPORT([VIDEO()]), { assetDirs: [dir], ffprobe: STUB }).status, 'PASS');
+});
 test('P5d-B F1, real ffprobe when present: the fixture "MP4" (magic bytes and zeros) is a corrupt file and FAILS; a real 1 s clip PASSES (skipped without ffmpeg)', (t) => {
   if (!HAVE_FF) return t.skip('NOT CHECKED: ffmpeg or ffprobe is not installed');
   const dir = assets(GOOD_FILES()); const d = path.join(dir, 'assets', 'images', SLUG);

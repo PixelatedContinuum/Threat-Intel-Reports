@@ -220,18 +220,25 @@ function check(md, opts) {
         else if (!pr) counts.notRead.push(P.src + ' (duration, codec and audio track: ffprobe is not installed)');
         else {
           var v = (pr.streams || []).filter(function (s) { return s.codec_type === 'video'; })[0], dur = pr.format && parseFloat(pr.format.duration);
+          /* ffprobe answering ok with no parseable duration (no format.duration, or
+             "N/A") leaves dur as NaN: every comparison below is then false, no branch
+             runs, and the clip's length was checked by nobody while the run read PASS.
+             Count it not read (T-0842 R3-02): the honest direction is more NOT CHECKED. */
+          if (!(dur > 0)) counts.notRead.push(P.src + ' (duration: ffprobe returned none)');
           if (!v) problems.push(where + ': ' + P.src + ' holds no video stream');
           else {
             if (v.codec_name !== 'h264') problems.push(where + ': ' + P.src + ' is ' + v.codec_name + ', not H.264');
             if (P.width && P.height && (+v.width !== +P.width || +v.height !== +P.height)) problems.push(where + ': ' + P.src + ' is ' + v.width + 'x' + v.height + ' but the figure says ' + P.width + 'x' + P.height);
           }
-          if (isPlayer) {
-            if (dur > LIMITS.videoFailSeconds) problems.push(where + ': ' + P.src + ' runs ' + Math.round(dur) + ' s, over ' + LIMITS.videoFailSeconds + ' s');
-            else if (dur > LIMITS.videoWarnSeconds) warnings.push(where + ': ' + P.src + ' runs ' + Math.round(dur) + ' s, over the ' + LIMITS.videoWarnSeconds + ' s target');
-          } else {
-            if (dur > LIMITS.clipFailSeconds) problems.push(where + ': ' + P.src + ' runs ' + Math.round(dur) + ' s, over ' + LIMITS.clipFailSeconds + ' s: an inline clip is 5 to 15 s. Cut the demo into step clips, or, only if it cannot be cut, use player="true" with player_why');
-            else if (dur > LIMITS.clipWarnSeconds + 0.5) warnings.push(where + ': ' + P.src + ' runs ' + Math.round(dur) + ' s, over the ' + LIMITS.clipWarnSeconds + ' s an inline clip should run');
-            else if (dur < LIMITS.clipMinSeconds - 0.5) warnings.push(where + ': ' + P.src + ' runs ' + dur.toFixed(1) + ' s, under the ' + LIMITS.clipMinSeconds + ' s of a clip; a screenshot may show it as well');
+          if (dur > 0) {
+            if (isPlayer) {
+              if (dur > LIMITS.videoFailSeconds) problems.push(where + ': ' + P.src + ' runs ' + Math.round(dur) + ' s, over ' + LIMITS.videoFailSeconds + ' s');
+              else if (dur > LIMITS.videoWarnSeconds) warnings.push(where + ': ' + P.src + ' runs ' + Math.round(dur) + ' s, over the ' + LIMITS.videoWarnSeconds + ' s target');
+            } else {
+              if (dur > LIMITS.clipFailSeconds) problems.push(where + ': ' + P.src + ' runs ' + Math.round(dur) + ' s, over ' + LIMITS.clipFailSeconds + ' s: an inline clip is 5 to 15 s. Cut the demo into step clips, or, only if it cannot be cut, use player="true" with player_why');
+              else if (dur > LIMITS.clipWarnSeconds + 0.5) warnings.push(where + ': ' + P.src + ' runs ' + Math.round(dur) + ' s, over the ' + LIMITS.clipWarnSeconds + ' s an inline clip should run');
+              else if (dur < LIMITS.clipMinSeconds - 0.5) warnings.push(where + ': ' + P.src + ' runs ' + dur.toFixed(1) + ' s, under the ' + LIMITS.clipMinSeconds + ' s of a clip; a screenshot may show it as well');
+            }
           }
           if ((pr.streams || []).some(function (s) { return s.codec_type === 'audio'; })) warnings.push(where + ': ' + P.src + ' carries an audio track; a clip plays muted, so the track is dead weight (strip it with -an)');
         }
