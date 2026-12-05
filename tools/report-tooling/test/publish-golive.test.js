@@ -28,7 +28,7 @@ const ORDER = ['0a-check-record', '0-main-branch', '0-preview-files', '0-site-cl
   '4b-metrics', '4b-impact', '4c-social-card', '4c-thumbnail', '6-stix-generate', '6-bundle-safety', '6-bundle-staleness', '6-stix-index',
   '6-public-copy', '6-public-bundle-safety', '1i-victim-naming', '4h-generate-misp', '4h-check-misp', '4h-generate-stix-manifest',
   '4h-check-stix-manifest', '1a-check-report', '1c-figure-nav', '1d-tiers', '1d-tabs-site', '1d-tabs-vault', '1h-ioc-feeds', '5-victim-publish',
-  '5-uta-log', '5-gates-vault', '5-gates-site', '5-companions', '5-catalog-kind', '5-defang', '5c-sponsors', '7-site-commit', '7-stix-commit'];
+  '5-uta-log', '5-gates-vault', '5-gates-site', '5-companions', '5-defang', '5c-sponsors', '7-site-commit', '7-stix-commit'];
 
 const lastLine = (s) => s.trim().split('\n').pop();
 const read = (p) => fs.readFileSync(p, 'utf8');
@@ -178,7 +178,7 @@ const WIRED = [
   ['1a-check-report', 'STUB_RC_check-report'], ['1c-figure-nav', 'STUB_RC_check-figure-nav'], ['1d-tiers', 'STUB_RC_check-tiers'],
   ['1d-tabs-site', 'STUB_SEQ_check-tabs', '#N,0'], ['1d-tabs-vault', 'STUB_SEQ_check-tabs', '0,#N'], ['1h-ioc-feeds', 'STUB_RC_check-ioc-feeds'],
   ['5-victim-publish', 'STUB_RC_check_victim_naming_publish'], ['5-gates-vault', 'STUB_SEQ_new_report_gates', '#N,0'], ['5-gates-site', 'STUB_SEQ_new_report_gates', '0,#N'],
-  ['5-companions', 'STUB_RC_check-companions'], ['5-catalog-kind', 'STUB_RC_check-catalog-kind'], ['5-defang', 'STUB_RC_check-defang']
+  ['5-companions', 'STUB_RC_check-companions'], ['5-defang', 'STUB_RC_check-defang']
 ];
 
 for (const code of [1, 2]) {

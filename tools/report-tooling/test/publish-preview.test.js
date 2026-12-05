@@ -21,7 +21,7 @@ const H = require('./lib/publish-harness.js');
 const ORDER = ['0a-check-record', '0-preview-files', '1a-check-report', '1b-generate-manifests', '1b-check-manifest', '1c-figure-nav',
   '1d-tiers', '1d-tabs-site', '1d-tabs-vault', '1e-wire-pull', '1e-check-wire', '1h-ioc-feeds', '1h5-generate-attack', '1h5-check-attack',
   'align-offline', '6-stix-generate', '6-bundle-safety', '6-bundle-staleness', '1i-victim-naming', '5-victim-publish', '5-uta-log',
-  '5-gates-vault', '5-gates-site', '5-companions', '5-catalog-kind', '5-defang'];
+  '5-gates-vault', '5-gates-site', '5-companions', '5-defang'];
 
 const sha = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
 const lastLine = (s) => s.trim().split('\n').pop();
@@ -33,7 +33,7 @@ test('every step runs, in the documented order, and the last line is one verdict
     const r = h.run(withVault(h));
     assert.strictEqual(r.status, 0, r.stdout + r.stderr);
     assert.deepStrictEqual(h.stepIds(), ORDER);
-    assert.match(lastLine(r.stdout), /^publish preview demo-campaign: PASS  \(26 steps run: 26 PASS, 0 FAIL, 0 NOT CHECKED/, r.stdout);
+    assert.match(lastLine(r.stdout), /^publish preview demo-campaign: PASS  \(25 steps run: 25 PASS, 0 FAIL, 0 NOT CHECKED/, r.stdout);
     // each step's verdict, exit and last line are in steps.log
     const log = fs.readFileSync(path.join(h.out, 'steps.log'), 'utf8');
     assert.match(log, /PASS\s+exit=0\s+1a-check-report\s+stub check-report exit 0/, log);
@@ -67,7 +67,7 @@ const WIRED = [
   ['6-bundle-safety', 'STUB_RC_check_bundle_safety'], ['6-bundle-staleness', 'STUB_RC_check_bundle_staleness'],
   ['1i-victim-naming', 'STUB_RC_check_victim_naming'], ['5-victim-publish', 'STUB_RC_check_victim_naming_publish'],
   ['5-gates-vault', 'STUB_SEQ_new_report_gates', '#N,0'], ['5-gates-site', 'STUB_SEQ_new_report_gates', '0,#N'],
-  ['5-companions', 'STUB_RC_check-companions'], ['5-catalog-kind', 'STUB_RC_check-catalog-kind'], ['5-defang', 'STUB_RC_check-defang']
+  ['5-companions', 'STUB_RC_check-companions'], ['5-defang', 'STUB_RC_check-defang']
 ];
 
 for (const code of [1, 2]) {
@@ -133,7 +133,7 @@ test('--keep-going runs every step after a stop; the overall exit is the worst v
     const rc = h.receipt();
     assert.strictEqual(rc.keep_going, true);
     assert.strictEqual(rc.overall_exit, 1);
-    assert.deepStrictEqual(rc.denominator, { steps_run: 26, pass: 24, fail: 1, not_checked: 1, not_applicable: 0 });
+    assert.deepStrictEqual(rc.denominator, { steps_run: 25, pass: 23, fail: 1, not_checked: 1, not_applicable: 0 });
   } finally { h.cleanup(); }
 });
 
@@ -329,9 +329,9 @@ test('A2: a feedless vulnerability research report records the three Step 6 STIX
     STIX_STEPS.forEach((id) => assert.match(log, new RegExp('NOT APPLICABLE\\s+exit=0\\s+' + id + '\\s+vulnerability research report'), id));
     const rc = h.receipt();
     STIX_STEPS.forEach((id) => assert.strictEqual(rc.steps.find((x) => x.id === id).verdict, 'NOT APPLICABLE'));
-    assert.deepStrictEqual(rc.denominator, { steps_run: 23, pass: 23, fail: 0, not_checked: 0, not_applicable: 3 });
+    assert.deepStrictEqual(rc.denominator, { steps_run: 22, pass: 22, fail: 0, not_checked: 0, not_applicable: 3 });
     assert.strictEqual(rc.overall_exit, 0);
-    assert.match(lastLine(r.stdout), /PASS  \(23 steps run: 23 PASS, 0 FAIL, 0 NOT CHECKED, 3 NOT APPLICABLE/);
+    assert.match(lastLine(r.stdout), /PASS  \(22 steps run: 22 PASS, 0 FAIL, 0 NOT CHECKED, 3 NOT APPLICABLE/);
     // the steps either side still ran
     assert.ok(rc.steps.some((x) => x.id === 'align-offline' && x.verdict === 'PASS') && rc.steps.some((x) => x.id === '1i-victim-naming' && x.verdict === 'PASS'));
   } finally { h.cleanup(); }
@@ -382,7 +382,7 @@ test('B3: without --accept-victim-not-checked a NOT CHECKED victim gate stops th
     assert.deepStrictEqual(rc.accepted_not_checked, ['1i-victim-naming', '5-victim-publish']);
     ['1i-victim-naming', '5-victim-publish'].forEach((id) => assert.strictEqual(rc.steps.find((x) => x.id === id).verdict, 'NOT CHECKED', id));
     assert.match(fs.readFileSync(path.join(h.out, 'steps.log'), 'utf8'), /NOT CHECKED\s+exit=2\s+1i-victim-naming .*accepted/);
-    assert.strictEqual(h.stepIds().length >= 26, true);
+    assert.strictEqual(h.stepIds().length >= 25, true);
     assert.match(lastLine(r.stdout), /accepted NOT CHECKED \(--accept-victim-not-checked\): 1i-victim-naming 5-victim-publish/);
     assert.strictEqual(r.status, 2, r.stdout);
   } finally { h.cleanup(); }
