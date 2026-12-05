@@ -33,13 +33,23 @@ function serveFile(req, res, file, type, extra) {
   var headers = Object.assign({ 'content-type': type, 'accept-ranges': 'bytes' }, extra || {});
   var r = req && req.headers && req.headers.range ? parseRange(req.headers.range, size) : null;
   if (r && r.bad) { res.writeHead(416, Object.assign(headers, { 'content-range': 'bytes */' + size })); return res.end(); }
+  /* A read error mid-transfer (the file vanished or was truncated between statSync and the read,
+     an EIO, a directory on Linux) must drop the transfer, never kill the gate: the head was
+     already written, so the browser reports a failed request and the gate keeps running. An
+     'error' event with no listener would be an uncaught exception that ends the process with no
+     verdict (T-0842 R7-15); page-server.js and gate-server.js serve every disk file through here. */
+  function stream(opts) {
+    return fs.createReadStream(file, opts).on('error', function () {
+      try { res.destroy(); } catch (e2) { /* already gone */ }
+    }).pipe(res);
+  }
   if (r) {
     res.writeHead(206, Object.assign(headers, { 'content-range': 'bytes ' + r.start + '-' + r.end + '/' + size, 'content-length': r.end - r.start + 1 }));
-    return fs.createReadStream(file, { start: r.start, end: r.end }).pipe(res);
+    return stream({ start: r.start, end: r.end });
   }
   res.writeHead(200, Object.assign(headers, { 'content-length': size }));
   if (req && req.method === 'HEAD') return res.end();
-  return fs.createReadStream(file).pipe(res);
+  return stream();
 }
 
 module.exports = { serveFile: serveFile, parseRange: parseRange };

@@ -189,6 +189,33 @@ test('serve-file: no Range gets 200 and the whole file; a range gets 206 with co
     assert.deepEqual(SF.parseRange('bytes=0-0', 20), { start: 0, end: 0 }); assert.equal(SF.parseRange('items=1-2', 20), null);
   } finally { srv.close(); }
 });
+test('serve-file: a read error mid-transfer drops the connection instead of killing the process (T-0842 R7-15)', async () => {
+  /* createReadStream was piped with no error handler, so a vanished or truncated file, or an
+     EIO, was an uncaught exception that ended the whole gate with no verdict. Both gate servers
+     (page-server.js, gate-server.js) serve every disk file through this path, against a working
+     tree a concurrent Jekyll rebuild can be rewriting. The child process serves a DIRECTORY
+     path: statSync succeeds (headers are written) and the read fails with EISDIR on Linux —
+     the same unhandled-error path a vanished file takes, without needing a race to hit it.
+     The child is separate because on unfixed code the crash takes down the process that made
+     the request, and that process must not be the test runner. */
+  const cp = require('node:child_process');
+  const libPath = JSON.stringify(path.join(__dirname, '..', 'lib', 'serve-file.js'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hl-sf-err-'));
+  const script = 'var sf = require(' + libPath + ');' +
+    'var http = require("node:http");' +
+    'var srv = http.createServer(function (req, res) { sf.serveFile(req, res, ' + JSON.stringify(dir) + ', "text/plain"); });' +
+    'srv.listen(0, "127.0.0.1", function () {' +
+    '  http.get("http://127.0.0.1:" + srv.address().port + "/x", function (res) {' +
+    '    res.resume();' +
+    '    res.on("end", function () { console.log("REQUEST-COMPLETED " + res.statusCode); srv.close(); });' +
+    '  }).on("error", function (e) { console.log("REQUEST-ERRORED " + e.code); srv.close(); });' +
+    '});';
+  const out = await new Promise((resolve) => cp.execFile(process.execPath, ['-e', script], { timeout: 10000 }, (e, stdout, stderr) => resolve({ e: e, stdout: String(stdout), stderr: String(stderr) })));
+  assert.ok(!out.e, 'the server process must survive a read error mid-transfer; it exited ' +
+    JSON.stringify(out.e && out.e.code) + ' stderr: ' + out.stderr.slice(0, 300));
+  assert.match(out.stdout, /REQUEST-(COMPLETED|ERRORED)/, 'the failed transfer ends as a dropped or short response the browser can report, not a dead gate');
+});
+
 test('the gate servers know the video types and use the Range-aware reader (known positive); a server that does not would answer 200 to a range (negative: parseRange of a bad header is null, not a crash)', () => {
   const PS = require('../lib/page-server.js');
   assert.equal(PS.contentType('a/clip.mp4'), 'video/mp4'); assert.equal(PS.contentType('a/clip.webm'), 'video/webm'); assert.equal(PS.contentType('a/x.png'), 'image/png');
