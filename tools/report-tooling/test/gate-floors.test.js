@@ -10,7 +10,8 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { spawnSync } = require('node:child_process');
+const { spawnSync, spawn } = require('node:child_process');
+const http = require('node:http');
 
 const TOOLING = path.join(__dirname, '..');
 const SITE = path.join(TOOLING, '..', '..');
@@ -271,5 +272,62 @@ test('check-ioc-feeds-attack.js: a revoked technique ID is a WARN with exit 0, n
     const r = runFull(t, 'check-ioc-feeds-attack.js');
     assert.strictEqual(r.status, 0, r.stdout + r.stderr);
     assert.match(r.stdout, /WARN/);
+  } finally { fs.rmSync(t.root, { recursive: true, force: true }); }
+});
+
+/* T-0900 C2: verify-corpus.js (the `npm run verify` anchor). It fetches each report from
+   HL_SITE_BASE, so the defect case serves a one-table page from a local server and runs the CLI
+   with the async spawn (spawnSync would block the server). The control is the same server with a
+   clean table: its report row reads PASS. The run still exits 2 because the detection sweep reads
+   no hunting-detections/ in the temp tree: NOT CHECKED parts never fold into an exit 0. */
+function tablePage(extraRow) {
+  return '<html><body><div class="hl-post-content"><table><thead><tr><th>Tactic / Technique</th>' +
+    '<th>Name</th><th>Evidence</th></tr></thead><tbody>' +
+    '<tr><td>Execution / T1059.004</td><td>Unix Shell</td><td>ok</td></tr>' + extraRow +
+    '</tbody></table></div></body></html>';
+}
+
+function verifyCorpus(t, html) {
+  return new Promise((resolve, reject) => {
+    const srv = http.createServer((q, res) => { res.end(html); }).listen(0, '127.0.0.1', () => {
+      const env = Object.assign({}, process.env, {
+        HL_SITE_BASE: 'http://127.0.0.1:' + srv.address().port });
+      delete env.NODE_PATH;
+      const c = spawn(process.execPath, [path.join(t.tooling, 'verify-corpus.js')], { env: env, cwd: t.root });
+      let out = '';
+      c.stdout.on('data', (d) => { out += d; });
+      c.stderr.on('data', (d) => { out += d; });
+      c.on('error', (e) => { srv.close(); reject(e); });
+      c.on('close', (code) => { srv.close(); resolve({ status: code, stdout: out }); });
+    });
+  });
+}
+
+test('verify-corpus.js with no report directory is NOT CHECKED, exit 2', () => {
+  const t = tempTree();
+  try {
+    fullTooling(t);
+    fs.mkdirSync(path.join(t.root, 'reports'), { recursive: true });
+    const r = runFull(t, 'verify-corpus.js');
+    /* a catalog note prints first; the verdict is the last line (gate-honesty contract) */
+    assert.strictEqual(r.status, 2, r.stdout + r.stderr);
+    assert.match(r.stdout, /^NOT CHECKED {2}no report directories found/m);
+  } finally { fs.rmSync(t.root, { recursive: true, force: true }); }
+});
+
+test('verify-corpus.js: an unmapped technique row FAILs the sweep (exit 1); a clean table reads PASS and never exits 0 with parts unchecked', async () => {
+  const t = tempTree();
+  try {
+    fullTooling(t);
+    fs.mkdirSync(path.join(t.root, 'reports', 'a'), { recursive: true });
+    fs.writeFileSync(path.join(t.root, 'reports', 'a', 'index.md'),
+      '---\ntitle: A\npermalink: /reports/a/\n---\nbody\n');
+    const control = await verifyCorpus(t, tablePage(''));
+    assert.match(control.stdout, /^PASS {8}\/reports\/a\//m, control.stdout);
+    assert.strictEqual(control.status, 2, 'detection sweep read nothing, so not 0: ' + control.stdout);
+    const bad = await verifyCorpus(t,
+      tablePage('<tr><td>Nonsense Tactic / T1055</td><td>Injection</td><td>x</td></tr>'));
+    assert.match(bad.stdout, /^FAIL {8}\/reports\/a\//m, bad.stdout);
+    assert.strictEqual(bad.status, 1, bad.stdout);
   } finally { fs.rmSync(t.root, { recursive: true, force: true }); }
 });
