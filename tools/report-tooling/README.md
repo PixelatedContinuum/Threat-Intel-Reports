@@ -39,22 +39,15 @@ renders the tabs from it.
 | `node check-browser-defang.js --site <_site dir> [--only REGEX] [--sample N] [--widths 1280,390] [--out FILE] [--list]` | the BUILT site in a real Chromium, under the shared gate lock | the script-text half of the defang gate (T-0500.1.7.4 fix-r1, review finding 1): `check-defang.js --site` cannot see text a page's scripts write after load. This loads each page from a local server with the clipboard, share sheet, blob downloads and `execCommand('copy')` stubbed to record, opens every `<details>`, presses every collapsed disclosure, every `aria-pressed` toggle or chip (in both starting states, and back) and every button that says copy, share, download, export, cite or bibtex; types a defanged and a raw query into the IOC search (and loads a `?q=` link), opens every Wire details panel, searches the site search; then judges the DOM as it stands (`lib/defang-site.js` `makeScanner`: text nodes, tooltip attributes, links, head, with a report's own allow file) and every captured string line by line. Exempt by decision 5, counted: a copy from a `<pre>` rule block and any copy or download on a detection page. Exit 0 PASS, 1 FAIL (a raw indicator, a page that did not load, or a zero denominator), 2 NOT CHECKED. Its known positive is `tasks/runs/T-0500.1.7.4/build/fix-r1/browser-defang-control.sh` (plants a raw text, clipboard, share-sheet and download defect and the reviewed scripts; every one must be reported, the clean twins must pass) |
 | `node check-report-text.js --baseline <url-or-file> --page <url-or-file> [--width 1280,390] [--control] [--control-teardown] [--defang]` | the pre-tagging article and the tabbed page | design-v4 check 5.2 in Chrome over `lib/cdp.js`: one-page mode, `[data-rv-chrome]`, `script`, `style` and `title` stripped, an ORDERED word diff (a moved paragraph or section FAILS), the `h2`/`h3` id sequence equal to the baseline's, every baseline article id present exactly once (not only headings), matching counts for headings, tables, rows, figures, teardowns, details, code blocks, links and lists, and a FAIL when the words left fall under 90% of the baseline's. `--control` deletes one body paragraph and `--control-teardown` one paragraph inside a closed `details.hl-teardown`; both must be caught. `--defang` (T-0500.1.12) normalises ONLY the defang forms of rules 1 and 2 (`hxxp(s)://`, `fxp://`, `[.]`, `[@]`, a bracketed first character of a command token) on both sides and prints how many tokens it normalised; any other difference still FAILs |
 
-**The new-report gate (T-0500.1.9).** One command before the preview push of a NEW report, from
-a folder that may sit outside this checkout (`threat-intel-vault/reports/<slug>/`):
+**The new-report gate (T-0500.1.9).** One command before the preview push of a NEW report,
+from a folder that may sit outside this checkout (`threat-intel-vault/reports/<slug>/`).
+The flags, the gate list and its order, what it needs (ruby gems, openssl, a Chrome, network)
+and the exit codes (0, 1, 2) are maintained in the script's own header, which is what
+`--help` prints, so they cannot drift from the code beside them. Run:
 
-    bash tools/report-tooling/new-report-gates.sh <report folder holding index.md> [--out DIR] [--baseline-md FILE] [--views FILE] [--defang-allow FILE]
+    bash tools/report-tooling/new-report-gates.sh --help
 
-It renders the folder twice with `render-report.rb` (tagged, and untagged with the tab lines
-stripped), serves both from `lib/gate-server.js`, then prints one PASS, FAIL or NOT CHECKED line
-each for `check-defang` (the defang lint on the folder's source), `check-tabs --require`, `check-report-text` at 1280 and 390 against the untagged
-render, its two deletion controls (each must exit 1) and `check-browser-report` on the tagged
-render. `--baseline-md FILE` renders that baseline from another copy of the report (the vault's,
-while the site copy is checked), so a paragraph lost in between shows as missing; the completeness gates then run with `--defang`, so the defang edit itself is not read as a loss. `--defang-allow FILE` names the vendors and products the defang gate may leave raw. `--views FILE` is the report's `report_views` curation file
-(what would be `_data/report_views/<report folder>.yml`) when it sits outside this checkout, for example beside
-the vault report; it goes to the render, so the gates measure the curated views the live page will carry. Exit 0 only when every line is PASS; 1 on any FAIL; 2 when only NOT CHECKED remain. It
-needs ruby with the jekyll, jekyll-seo-tag, kramdown-parser-gfm and sass gems, openssl, a
-Chrome, and network to the live site for the theme's `main.css`; when it is
-missing the gates that need it are NOT CHECKED and the script says which (`--help`).
+This README keeps only what the script's header does not say, the design notes below.
 
 **A report is not the pilot (T-0500.1.9).** The page builds only the tabs that hold a section, so a report
 with nothing tagged for Victims or Timeline has no empty tab. A table or sentence shape the report lacks
