@@ -591,9 +591,9 @@ if [ "$KEEP_GOING" = 1 ]; then OVERALL="$WORST"; else OVERALL="$FIRST_STOP"; fi
 if [ "$MODE" = golive ]; then
   if golive_request "$OVERALL"; then
     log "$(cat "$OUT/request.txt")"; GOLIVE_JSON="$OUT/golive.json"
-    # every step passed but the request is NOT READY (no upstream ref, so the outgoing range is unknown): the run is NOT CHECKED, never PASS
+    # every step passed but the request is NOT READY (no upstream ref, so the outgoing range is unknown; or no approving Stage 6.8 record, T-0957): the run is NOT CHECKED, never PASS
     if [ "$OVERALL" = 0 ] && grep -q '^NOT READY' "$OUT/request.txt"; then
-      log "NOT CHECKED  every step passed but go-live-request.md is NOT READY (what a push would send could not be listed): see $OUT/go-live-request.md"
+      log "NOT CHECKED  every step passed but go-live-request.md is NOT READY (its Status line says why: the push range could not be listed, or no approving Stage 6.8 record): see $OUT/go-live-request.md"
       OVERALL=2
     fi
   else

@@ -93,6 +93,10 @@ var adv = (function () {
   try { files = fs.readdirSync(rdir).filter(function (f) { return /^stage6\.8-adversarial-pass.*\.md$/.test(f); }).sort(); } catch (e) { files = []; }
   if (!files.length) return { path: 'NOT CHECKED: no ' + path.join(rdir, 'stage6.8-adversarial-pass*.md') + ' exists', verdict: 'NOT CHECKED (no record to read)', approved: false,
     reason: 'no stage6.8-adversarial-pass*.md record exists in ' + rdir + ' (the pre-send adversarial pass has not run). ' + ADV_TODO };
+  // the newest record as U7 chooses it (exitcheck.py `latest`: mtime, then name), never the last by name alone:
+  // `-pass.md` sorts after `-pass-r2.md`, so by name an older unsuffixed round would outrank round 2
+  files = files.map(function (f) { var t = 0; try { t = fs.statSync(path.join(rdir, f)).mtimeMs; } catch (e) {} return { f: f, t: t }; })
+    .sort(function (a, b) { return a.t - b.t || (a.f < b.f ? -1 : a.f > b.f ? 1 : 0); }).map(function (x) { return x.f; });
   var rel = path.join(rdir, files[files.length - 1]);
   var text = read(rel) || '';
   var v = text.split('\n').filter(function (l) { return /^\**\s*Verdict\s*:/i.test(l.trim()); });
@@ -101,7 +105,7 @@ var adv = (function () {
   var reason = approved ? null : (fin.length
     ? 'the newest Stage 6.8 record ' + rel + ' has a last Verdict line that does not approve (' + JSON.stringify(fin[fin.length - 1].slice(0, 80)) + '); an earlier approval does not stand. ' + ADV_TODO
     : 'the newest Stage 6.8 record ' + rel + ' has no Verdict line. ' + ADV_TODO);
-  return { path: rel + (files.length > 1 ? '  (' + files.length + ' records; the last by name)' : ''),
+  return { path: rel + (files.length > 1 ? '  (' + files.length + ' records; the newest by mtime, then name, as U7 reads them)' : ''),
     verdict: v.length ? v.map(function (l) { return l.trim(); }).join('  |  ') : 'NOT CHECKED: the record has no `Verdict:` line', approved: approved, reason: reason };
 })();
 

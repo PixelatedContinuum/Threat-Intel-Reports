@@ -89,11 +89,38 @@ test('(e) SETTLED BY LEAD after two different run logs approves; the same log tw
   });
 });
 
-test('the newest record by name decides: an approving -r1 does not rescue a rejecting -r2', () => {
+test('the newest record decides: an approving -r1 does not rescue a rejecting -r2', () => {
   const x = go(null, (h) => {
     const d = path.dirname(REC(h));
     fs.writeFileSync(path.join(d, 'stage6.8-adversarial-pass-r1.md'), '# r1\nVerdict: PASS\n');
     fs.writeFileSync(path.join(d, 'stage6.8-adversarial-pass-r2.md'), '# r2\nVerdict: changes requested\n');
   });
   try { notReady(x); assert.match(x.t, /2 records/); } finally { x.h.cleanup(); }
+});
+
+/* The newest is chosen as U7 chooses it (mtime, then name), never by name alone: `-pass.md` sorts after `-pass-r2.md`, so by name
+   an older approving round 1 named without a suffix would hide a newer rejecting round 2. */
+test('newest by mtime: an older approving stage6.8-adversarial-pass.md does not hide a newer rejecting -r2', () => {
+  const y = go(undefined, (h) => {
+    const d = path.dirname(REC(h));
+    fs.writeFileSync(REC(h), '# round 1\nVerdict: PASS\n');
+    const old = new Date(Date.now() - 3600 * 1000); fs.utimesSync(REC(h), old, old);
+    fs.writeFileSync(path.join(d, 'stage6.8-adversarial-pass-r2.md'), '# round 2\nVerdict: changes requested\n');
+  });
+  try {
+    assert.match(y.t, /^Status: NOT READY/m, y.r.stdout + y.r.stderr);
+    assert.match(y.t, /stage6\.8-adversarial-pass-r2\.md/);
+  } finally { y.h.cleanup(); }
+});
+
+test('newest by mtime: a newer approving -r2 settles an older rejecting stage6.8-adversarial-pass.md', () => {
+  const y = go(undefined, (h) => {
+    const d = path.dirname(REC(h));
+    fs.writeFileSync(REC(h), '# round 1\nVerdict: changes requested\n');
+    const old = new Date(Date.now() - 3600 * 1000); fs.utimesSync(REC(h), old, old);
+    fs.writeFileSync(path.join(d, 'stage6.8-adversarial-pass-r2.md'), '# round 2\nVerdict: PASS\n');
+  });
+  try {
+    assert.match(y.t, /^Status: READY FOR HIS GO/m, y.r.stdout + y.r.stderr);
+  } finally { y.h.cleanup(); }
 });
