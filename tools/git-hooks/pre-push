@@ -7,6 +7,9 @@
 # whose report_sha256 equals the blob being pushed and whose overall_exit is 0. A push that adds no
 # report passes untouched.
 #
+# A push whose range changes any path under tools/report-tooling/ also runs the site test suite
+# (`npm test` there; T-0900) and is refused when it fails or cannot run. See prepush.js.
+#
 # Activate per clone, with the pre-commit gate:   git config core.hooksPath tools/git-hooks
 # Per-clone activation is why the unattended Wire timer on LXC-102 (tools/wire/push-wire-data.sh, a push to
 # the wire-data branch from its own clone, hooksPath unset) is not gated by this file.

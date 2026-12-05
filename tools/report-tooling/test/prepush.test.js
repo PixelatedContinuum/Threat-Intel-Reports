@@ -295,3 +295,99 @@ test('deleting a branch and pushing a tag are not looked at', () => {
     assert.strictEqual(git(r.work, ['push', 'origin', '--delete', 'tmp']).status, 0);
   } finally { fs.rmSync(r.root, { recursive: true, force: true }); }
 });
+
+/* T-0900 C4 (card R9-04): a pushed range that changes anything under tools/report-tooling/ runs the
+   site suite and is refused when it fails or cannot run. HL_PREPUSH_SUITE_CMD swaps `npm test` for a
+   tiny fixture command that runs in tools/report-tooling of the work repo, so these tests never run
+   the real suite. The marker file shows whether the fixture command ran at all. */
+function addTooling(work, name, body) {
+  const d = path.join(work, 'tools', 'report-tooling');
+  fs.mkdirSync(d, { recursive: true });
+  fs.writeFileSync(path.join(d, name), body);
+  must(work, ['add', '-A']);
+  must(work, ['commit', '-q', '-m', 'tooling: ' + name]);
+}
+const MARK = 'echo ran >> ../../suite-ran.marker';
+function ranCount(work) {
+  const f = path.join(work, 'suite-ran.marker');
+  return fs.existsSync(f) ? fs.readFileSync(f, 'utf8').trim().split('\n').length : 0;
+}
+function reached(r) {
+  return git(r.root, ['--git-dir', r.remote, 'rev-parse', '--verify', 'main']).stdout.trim() === must(r.work, ['rev-parse', 'HEAD']);
+}
+
+test('C4: a range that changes tools/report-tooling/ with a FAILING suite is refused and does not reach the remote', () => {
+  const r = mkRepos('real');
+  try {
+    addTooling(r.work, 'check-x.js', '// one\n');
+    const p = git(r.work, ['push', 'origin', 'main'], { HL_PREPUSH_SUITE_CMD: MARK + '; exit 1' });
+    assert.notStrictEqual(p.status, 0, 'a failing suite must refuse: ' + p.stderr);
+    assert.strictEqual(ranCount(r.work), 1, 'the fixture suite ran once');
+    assert.match(p.stderr, /pre-push {2}FAILED {2}the suite exited 1/);
+    assert.match(p.stderr, /REFUSED/);
+    assert.ok(!reached(r), 'the refused push must not reach the remote');
+  } finally { fs.rmSync(r.root, { recursive: true, force: true }); }
+});
+
+test('C4 control: the same change with a GREEN suite passes, the suite ran, and the push reaches the remote', () => {
+  const r = mkRepos('real');
+  try {
+    addTooling(r.work, 'check-x.js', '// one\n');
+    const p = git(r.work, ['push', 'origin', 'main'], { HL_PREPUSH_SUITE_CMD: MARK });
+    assert.strictEqual(p.status, 0, p.stderr);
+    assert.strictEqual(ranCount(r.work), 1, 'the fixture suite ran once');
+    assert.match(p.stderr, /the site suite passed/);
+    assert.ok(reached(r));
+  } finally { fs.rmSync(r.root, { recursive: true, force: true }); }
+});
+
+test('C4: a range that touches nothing under tools/report-tooling/ runs no suite, even with a suite that would fail', () => {
+  const r = mkRepos('real');
+  try {
+    fs.writeFileSync(path.join(r.work, 'README.md'), 'two\n');
+    must(r.work, ['commit', '-q', '-am', 'readme']);
+    const p = git(r.work, ['push', 'origin', 'main'], { HL_PREPUSH_SUITE_CMD: MARK + '; exit 1' });
+    assert.strictEqual(p.status, 0, p.stderr);
+    assert.strictEqual(ranCount(r.work), 0, 'no suite for a range with no tooling change');
+    assert.ok(reached(r));
+  } finally { fs.rmSync(r.root, { recursive: true, force: true }); }
+});
+
+test('C4: a tooling file DELETED in the range, and a NEW branch carrying a tooling change, each run the suite', () => {
+  const r = mkRepos('real');
+  try {
+    addTooling(r.work, 'check-x.js', '// one\n');
+    assert.strictEqual(git(r.work, ['push', 'origin', 'main'], { HL_PREPUSH_SUITE_CMD: 'true' }).status, 0);
+    must(r.work, ['rm', '-q', 'tools/report-tooling/check-x.js']);
+    must(r.work, ['commit', '-q', '-m', 'drop it']);
+    // the directory is gone with its only file, so give the suite a cwd that exists
+    fs.mkdirSync(path.join(r.work, 'tools', 'report-tooling'), { recursive: true });
+    const d = git(r.work, ['push', 'origin', 'main'], { HL_PREPUSH_SUITE_CMD: MARK + '; exit 1' });
+    assert.notStrictEqual(d.status, 0, 'a deletion is a tooling change: ' + d.stderr);
+    assert.strictEqual(ranCount(r.work), 1);
+
+    must(r.work, ['checkout', '-q', '-b', 'feature']);
+    addTooling(r.work, 'check-y.js', '// y\n');
+    const b = git(r.work, ['push', 'origin', 'feature'], { HL_PREPUSH_SUITE_CMD: MARK + '; exit 1' });
+    assert.notStrictEqual(b.status, 0, 'a new branch with a tooling change runs the suite: ' + b.stderr);
+    assert.strictEqual(ranCount(r.work), 2);
+  } finally { fs.rmSync(r.root, { recursive: true, force: true }); }
+});
+
+test('C4: a suite that cannot run is NOT CHECKED and REFUSES: no node_modules for the default command, and a suite that times out', () => {
+  const r = mkRepos('real');
+  try {
+    addTooling(r.work, 'check-x.js', '// one\n');
+    const nm = git(r.work, ['push', 'origin', 'main'], { HL_PREPUSH_SUITE_CMD: '' });
+    assert.notStrictEqual(nm.status, 0, nm.stderr);
+    assert.match(nm.stderr, /pre-push {2}NOT CHECKED {2}.*node_modules is absent/);
+    assert.match(nm.stderr, /REFUSED/);
+    assert.ok(!reached(r));
+
+    const t = git(r.work, ['push', 'origin', 'main'],
+      { HL_PREPUSH_SUITE_CMD: 'sleep 5', HL_PREPUSH_SUITE_TIMEOUT_MS: '300' });
+    assert.notStrictEqual(t.status, 0, t.stderr);
+    assert.match(t.stderr, /pre-push {2}NOT CHECKED {2}the suite did not finish within 300 ms/);
+    assert.ok(!reached(r));
+  } finally { fs.rmSync(r.root, { recursive: true, force: true }); }
+});

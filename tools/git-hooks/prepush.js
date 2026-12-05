@@ -14,6 +14,20 @@
    A push that adds no report passes untouched (a change to an already-published report is the
    go-live skill's own row, not this gate's). Tags and branch deletions are not looked at.
 
+   The second gate (T-0900, card R9-04): when a pushed range changes ANY path under
+   tools/report-tooling/ (a change of any kind, a deletion included), the hook runs the site test
+   suite, `npm test` in tools/report-tooling of the repository being pushed, and refuses the push on
+   a non-zero exit. Until now nothing on a workstation ran the suite and pages.yml was its only
+   runner, so a regression in a deploy-gating checker first showed as a blocked deploy. The suite
+   runs after the receipt check passes (a refused receipt stops the push first), against the
+   WORKING TREE, so push from a checkout of what is being pushed. A range that touches nothing
+   under tools/report-tooling/ runs no suite. HL_PREPUSH_SUITE_CMD replaces the command (a shell
+   command run in tools/report-tooling; the tests use it with a tiny fixture command, never the real
+   suite) and HL_PREPUSH_SUITE_TIMEOUT_MS bounds it (default 30 minutes; a suite that does not finish
+   is refused). A suite that cannot RUN is NOT CHECKED and REFUSES for the reason below: with the
+   default command that means no tools/report-tooling/node_modules (run `npm ci` there), and for
+   either command a spawn error or a timeout.
+
    Anything the hook cannot determine, a git failure or an unreadable receipt, is NOT CHECKED, and
    here NOT CHECKED REFUSES: the pre-commit hook allows on NOT CHECKED so an absent node_modules
    does not become a permanent --no-verify habit, but this hook guards the one irreversible step
@@ -72,6 +86,52 @@ function addedReports(repo, localSha, remoteSha, remoteName) {
   return out.sort();
 }
 
+var TOOLING = /^tools\/report-tooling\//;
+
+/* The paths under tools/report-tooling/ this push changes, in any way (added, modified, deleted,
+   renamed). The range is the same as addedReports(): the net diff from a known remote tip, else every
+   commit not reachable from a remote-tracking ref of this remote (-m so a merge commit lists its
+   files). Conservative: a file changed and reverted inside the range still counts. */
+function toolingChanges(repo, localSha, remoteSha, remoteName) {
+  if (ZERO.test(localSha)) return [];
+  var names;
+  if (!ZERO.test(remoteSha) && hasCommit(repo, remoteSha)) {
+    names = nulList(gitText(repo, ['diff', '--name-only', '-z', '--no-renames', remoteSha, localSha, '--', 'tools/report-tooling']));
+  } else {
+    var args = ['log', '-m', '--no-renames', '--name-only', '-z', '--format=', localSha, '--not'];
+    args.push(remoteName && !/[:/]/.test(remoteName) ? '--remotes=' + remoteName : '--remotes');
+    args.push('--', 'tools/report-tooling');
+    names = nulList(gitText(repo, args));
+  }
+  var seen = {}, out = [];
+  names.forEach(function (n) { if (TOOLING.test(n) && !seen[n]) { seen[n] = true; out.push(n); } });
+  return out.sort();
+}
+
+/* Runs the site suite. Returns { ok: true } or { ok: false, notChecked: bool, why }.
+   notChecked is true when the suite could not be run at all (nothing was measured), false when it ran
+   and failed; both refuse. */
+function runSuite(repo) {
+  var dir = path.join(repo, 'tools', 'report-tooling');
+  var custom = process.env.HL_PREPUSH_SUITE_CMD;
+  var timeout = Number(process.env.HL_PREPUSH_SUITE_TIMEOUT_MS) || 30 * 60 * 1000;
+  var r;
+  if (custom) {
+    r = cp.spawnSync('sh', ['-c', custom], { cwd: dir, stdio: ['ignore', 2, 2], timeout: timeout });
+  } else {
+    if (!fs.existsSync(path.join(dir, 'node_modules'))) {
+      return { ok: false, notChecked: true, why: dir + '/node_modules is absent, so the suite cannot run. Run `npm ci` in tools/report-tooling' };
+    }
+    r = cp.spawnSync('npm', ['test'], { cwd: dir, stdio: ['ignore', 2, 2], timeout: timeout });
+  }
+  if (r.error) {
+    return { ok: false, notChecked: true, why: (r.error.code === 'ETIMEDOUT' ? 'the suite did not finish within ' + timeout + ' ms' : 'the suite could not be started: ' + r.error.message) };
+  }
+  if (r.signal) return { ok: false, notChecked: true, why: 'the suite was stopped by ' + r.signal + ' before it finished' };
+  if (r.status !== 0) return { ok: false, notChecked: false, why: 'the suite exited ' + r.status };
+  return { ok: true };
+}
+
 function blobSha256(repo, commit, p) {
   var r = git(repo, ['cat-file', 'blob', commit + ':' + p]);
   if (r.status !== 0) throw new Error('git cat-file blob ' + commit + ':' + p + ' exited ' + r.status);
@@ -101,9 +161,12 @@ function receiptVerdict(commonDir, slug, sha) {
 
 /* Everything the hook decides, over a list of pushed refs. Returns { refuse: [lines], allowed: n }. */
 function evaluate(repo, commonDir, remoteName, refs) {
-  var refuse = [], checked = 0;
+  var refuse = [], checked = 0, tooling = [];
   refs.forEach(function (ref) {
     if (!/^refs\/heads\//.test(ref.remoteRef) && !/^refs\/heads\//.test(ref.localRef)) return;
+    toolingChanges(repo, ref.localSha, ref.remoteSha, remoteName).forEach(function (p) {
+      if (tooling.indexOf(p) < 0) tooling.push(p);
+    });
     addedReports(repo, ref.localSha, ref.remoteSha, remoteName).forEach(function (p) {
       checked++;
       var slug = REPORT.exec(p)[1];
@@ -111,7 +174,7 @@ function evaluate(repo, commonDir, remoteName, refs) {
       if (!v.ok) refuse.push({ slug: slug, path: p, why: v.why, ref: ref.remoteRef });
     });
   });
-  return { refuse: refuse, checked: checked };
+  return { refuse: refuse, checked: checked, tooling: tooling.sort() };
 }
 
 function parseRefs(text) {
@@ -121,7 +184,7 @@ function parseRefs(text) {
   });
 }
 
-module.exports = { addedReports: addedReports, receiptVerdict: receiptVerdict, evaluate: evaluate, parseRefs: parseRefs, blobSha256: blobSha256 };
+module.exports = { addedReports: addedReports, toolingChanges: toolingChanges, runSuite: runSuite, receiptVerdict: receiptVerdict, evaluate: evaluate, parseRefs: parseRefs, blobSha256: blobSha256 };
 
 if (require.main === module) {
   var remoteName = process.argv[2] || '';
@@ -150,6 +213,20 @@ if (require.main === module) {
     });
     process.stderr.write('          ' + res.refuse.length + ' new report(s) lack a receipt. `git push --no-verify` is never part of a publish.\n');
     process.exit(1);
+  }
+  if (res.tooling.length) {
+    process.stderr.write('pre-push  this push changes ' + res.tooling.length + ' path(s) under tools/report-tooling/ (first: ' + res.tooling[0] +
+      '); running the site suite before it goes out\n');
+    var suite = runSuite(repo);
+    if (!suite.ok) {
+      process.stderr.write('pre-push  ' + (suite.notChecked ? 'NOT CHECKED  ' : 'FAILED  ') + suite.why + '\n' +
+        '          REFUSED: ' + (suite.notChecked
+          ? 'a push that changes the tooling needs its suite run, and a suite that could not run is not a pass here (a red suite blocks the deploy in pages.yml).'
+          : 'a push that fails the site suite would block the deploy in pages.yml. Fix the failing tests, then push.') +
+        ' `git push --no-verify` is never part of a publish.\n');
+      process.exit(1);
+    }
+    process.stderr.write('pre-push  the site suite passed\n');
   }
   process.stdout.write('pre-push  ' + (res.checked ? res.checked + ' new report(s) in this push, each with a receipt for its bytes' :
     'no new report in this push (' + refs.length + ' ref(s) looked at); nothing to check') + '\n');
