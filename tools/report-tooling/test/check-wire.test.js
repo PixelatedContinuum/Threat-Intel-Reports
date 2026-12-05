@@ -2408,3 +2408,32 @@ test('R8-06: each tab\'s panel is found in its own section, not by file order', 
   // By file order the CVEs panel would have been read as the nKEVs one and the loss hidden.
   assert.match(text, /Both panels must explain product folds/);
 });
+
+/* T-0899 (card R8-09): the three shared rules of the per-row exporter families, tested on their own
+   with the exact wording the families emit. The family tests above hold the same strings end to end. */
+test('R8-09 reasonOrderProblems: in order passes (control); wrong order, a repeat and an unknown name are each named', function () {
+  var order = ['a', 'b', 'c'];
+  assert.deepEqual(CW.reasonOrderProblems(['a', 'c'], order, 'x'), [], 'control: an ordered subset is clean');
+  assert.deepEqual(CW.reasonOrderProblems(['b', 'a'], order, 'x'), ['lists x reason a out of order or twice (order: a, b, c)']);
+  assert.deepEqual(CW.reasonOrderProblems(['a', 'a'], order, 'x'), ['lists x reason a out of order or twice (order: a, b, c)']);
+  assert.deepEqual(CW.reasonOrderProblems(['a', 'z', 'b'], order, 'x'), ['lists unknown x reason "z"'], 'an unknown name does not move the position');
+});
+
+test('R8-09 keyGroup: all keys and no keys are accepted (control); a partial group is named with its count word', function () {
+  var four = ['k1', 'k2', 'k3', 'k4'], five = four.concat(['k5']);
+  assert.equal(CW.keyGroup({}, four, 'fam').state, 'none');
+  assert.equal(CW.keyGroup({ k1: 1, k2: 1, k3: 1, k4: 1 }, four, 'fam').state, 'all');
+  var p = CW.keyGroup({ k1: 1, k3: 0 }, four, 'fam');
+  assert.equal(p.state, 'partial');
+  assert.equal(p.message, 'carries only some fam keys (k1, k3); the exporter writes all four or none');
+  assert.equal(CW.keyGroup({ k5: 1 }, five, 'fam').message, 'carries only some fam keys (k5); the exporter writes all five or none');
+});
+
+test('R8-09 reconcileCount: a matching count is silent (control); a mismatch warns in the shared wording; a string count compares as a number', function () {
+  var w = [];
+  CW.reconcileCount(w, 'x_counts', 'n', 3, 3);
+  CW.reconcileCount(w, 'x_counts', 'n', '3', 3);
+  assert.deepEqual(w, [], 'control: equal counts add nothing');
+  CW.reconcileCount(w, 'x_counts', 'n', 4, 3);
+  assert.deepEqual(w, ['x_counts n disagrees with the rows: declared 4, actual 3']);
+});

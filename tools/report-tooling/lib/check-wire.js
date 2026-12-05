@@ -340,6 +340,34 @@ function detailsFieldProblems(r) {
   return out;
 }
 
+/* T-0899 (R8-09): the three rules every per-row exporter family below repeated, one definition each.
+   keyGroup: a family's keys are all present or all absent; 'partial' carries the exporter's message.
+   reasonOrderProblems: a reason list uses only names in its order list, each once, in that order.
+   reconcileCount: a count the file declares must equal the rows' count (warns in the one shared wording). */
+var GROUP_WORDS = { 4: 'four', 5: 'five' };
+function keyGroup(r, keys, label) {
+  var present = keys.filter(function (k) { return hasKey(r, k); });
+  if (!present.length) return { state: 'none', present: present };
+  if (present.length !== keys.length) {
+    return { state: 'partial', present: present, message: 'carries only some ' + label + ' keys (' + present.join(', ') +
+      '); the exporter writes all ' + (GROUP_WORDS[keys.length] || keys.length) + ' or none' };
+  }
+  return { state: 'all', present: present };
+}
+function reasonOrderProblems(list, order, label) {
+  var out = [], last = -1;
+  list.forEach(function (t) {
+    var at = order.indexOf(t);
+    if (at === -1) out.push('lists unknown ' + label + ' reason ' + JSON.stringify(t));
+    else if (at <= last) out.push('lists ' + label + ' reason ' + t + ' out of order or twice (order: ' + order.join(', ') + ')');
+    else last = at;
+  });
+  return out;
+}
+function reconcileCount(warnings, scope, k, declared, actual) {
+  if (Number(declared) !== actual) warnings.push(scope + ' ' + k + ' disagrees with the rows: declared ' + declared + ', actual ' + actual);
+}
+
 /* The `vulns:` section, against the canonical row schema (cve, added, vendor,
    product, cisa_added, evidence, older; T-0394 design section 4), the score
    (T-0399) and the pointers (T-0407).
@@ -483,10 +511,7 @@ function checkVulns(doc, now) {
     }
     Object.keys(nRule).forEach(function (k) {
       if (hasKey(vc, k)) {
-        if (Number(vc[k]) !== nRule[k]) {
-          warnings.push('vulns_counts ' + k + ' disagrees with the rows: declared ' + vc[k] +
-            ', actual ' + nRule[k]);
-        }
+        reconcileCount(warnings, 'vulns_counts', k, vc[k], nRule[k]);
       } else if (nRule[k] > 0) {
         warnings.push('rows carry ' + nRule[k] + ' ' + k + ' rule rows but vulns_counts has no ' +
           k + ', so the filter button is not drawn');
@@ -507,7 +532,7 @@ function checkVulns(doc, now) {
   var anyNp = rows.some(function (r) { return r && NP_KEYS.some(function (k) { return hasKey(r, k); }); });
   if (rows.length && hasKey(vc, 'np_priority')) {
     if (!isCount(vc.np_priority)) warnings.push('vulns_counts np_priority is ' + JSON.stringify(vc.np_priority) + ', not a whole number of 0 or more');
-    else if (vc.np_priority !== nNp) warnings.push('vulns_counts np_priority disagrees with the rows: declared ' + vc.np_priority + ', actual ' + nNp);
+    else reconcileCount(warnings, 'vulns_counts', 'np_priority', vc.np_priority, nNp);
   } else if (nNp > 0) {
     warnings.push('rows carry ' + nNp + ' np_rank rows but vulns_counts has no np_priority');
   }
@@ -564,7 +589,7 @@ function checkVulns(doc, now) {
     if (hasKey(vc, k) && !isCount(vc[k])) warnings.push('vulns_counts ' + k + ' is ' + JSON.stringify(vc[k]) + ', not a whole number of 0 or more');
   });
   if (rows.length && hasKey(vc, 'event_moved') && isCount(vc.event_moved) && rows.some(function (r) { return hasKey(r, 'event'); }) && vc.event_moved !== nEventMoved) {
-    warnings.push('vulns_counts event_moved disagrees with the rows: declared ' + vc.event_moved + ', actual ' + nEventMoved);
+    reconcileCount(warnings, 'vulns_counts', 'event_moved', vc.event_moved, nEventMoved);
   }
   if (hasKey(vc, 'cisa_admitted') && isCount(vc.cisa_admitted) && vc.cisa_admitted > rows.length) {
     warnings.push('vulns_counts cisa_admitted ' + vc.cisa_admitted + ' is more than the ' + rows.length + ' rows');
@@ -655,23 +680,14 @@ function npPoints(r) {
 }
 function npProblems(r) {
   var out = [];
-  var present = NP_KEYS.filter(function (k) { return hasKey(r, k); });
-  if (!present.length) return out;
-  if (present.length !== NP_KEYS.length) {
-    out.push('carries only some np_ keys (' + present.join(', ') + '); the exporter writes all four or none');
-    return out;
-  }
+  var group = keyGroup(r, NP_KEYS, 'np_');
+  if (group.state === 'none') return out;
+  if (group.state === 'partial') { out.push(group.message); return out; }
   if (!(Number.isInteger(r.np_score) && r.np_score >= 0)) out.push('has np_score ' + JSON.stringify(r.np_score) + ', not a whole number of 0 or more');
   if (!(Number.isInteger(r.np_rank) && r.np_rank >= 0)) out.push('has np_rank ' + JSON.stringify(r.np_rank) + ', not a whole number of 0 or more');
   if (!Array.isArray(r.np_reasons)) out.push('has np_reasons that are not a list');
   else {
-    var last = -1;
-    r.np_reasons.forEach(function (t) {
-      var at = NP_REASON_ORDER.indexOf(t);
-      if (at === -1) out.push('lists unknown np reason ' + JSON.stringify(t));
-      else if (at <= last) out.push('lists np reason ' + t + ' out of order or twice (order: ' + NP_REASON_ORDER.join(', ') + ')');
-      if (at > last) last = at;
-    });
+    reasonOrderProblems(r.np_reasons, NP_REASON_ORDER, 'np').forEach(function (m) { out.push(m); });
     var hasClassToken = r.np_reasons.indexOf('class') !== -1;
     if (typeof r.np_class === 'string') {
       if (hasClassToken && r.np_class === '') out.push('lists the class reason but np_class is empty');
@@ -728,12 +744,9 @@ function eventProblems(r) {
     if (typeof r.cisa_only !== 'boolean') out.push('has cisa_only ' + JSON.stringify(r.cisa_only) + ', not true or false');
     else if (cisaOnly && reportsOf(r).length > 0) out.push('has cisa_only true but lists ' + reportsOf(r).length + ' VulnCheck report(s)');
   }
-  var present = EV_KEYS.filter(function (k) { return hasKey(r, k); });
-  if (!present.length) return out;
-  if (present.length !== EV_KEYS.length) {
-    out.push('carries only some event keys (' + present.join(', ') + '); the exporter writes all five or none');
-    return out;
-  }
+  var group = keyGroup(r, EV_KEYS, 'event');
+  if (group.state === 'none') return out;
+  if (group.state === 'partial') { out.push(group.message); return out; }
   if (isNaN(realDay(r.event))) out.push('has event ' + JSON.stringify(r.event) + ', not a real day');
   if (EV_SRCS.indexOf(r.event_src) === -1) out.push('has event_src ' + JSON.stringify(r.event_src) + ', not one of ' + EV_SRCS.join(', '));
   if (!isEmpty(r.first_seen) && isNaN(realDay(r.first_seen))) out.push('has first_seen ' + JSON.stringify(r.first_seen) + ', not empty or a real day');
@@ -775,12 +788,9 @@ function npTieProblem(a, b) {
 function isPick(r) { return hasKey(r, 'pick_day') && !isEmpty(r.pick_day); }
 function pickProblems(r, genDay) {
   var out = [];
-  var present = PICK_KEYS.filter(function (k) { return hasKey(r, k); });
-  if (!present.length) return out;
-  if (present.length !== PICK_KEYS.length) {
-    out.push('carries only some pick keys (' + present.join(', ') + '); the exporter writes all five or none');
-    return out;
-  }
+  var group = keyGroup(r, PICK_KEYS, 'pick');
+  if (group.state === 'none') return out;
+  if (group.state === 'partial') { out.push(group.message); return out; }
   var pick = !isEmpty(r.pick_day);
   if (pick && typeof r.pick_day !== 'string') { out.push('has a pick_day that is not text'); return out; }
   if (pick) {
@@ -798,13 +808,7 @@ function pickProblems(r, genDay) {
   }
   if (!Array.isArray(r.pick_reasons)) out.push('has pick_reasons that are not a list');
   else {
-    var last = -1;
-    r.pick_reasons.forEach(function (t) {
-      var at = PICK_REASON_ORDER.indexOf(t);
-      if (at === -1) out.push('lists unknown pick reason ' + JSON.stringify(t));
-      else if (at <= last) out.push('lists pick reason ' + t + ' out of order or twice (order: ' + PICK_REASON_ORDER.join(', ') + ')');
-      else last = at;
-    });
+    reasonOrderProblems(r.pick_reasons, PICK_REASON_ORDER, 'pick').forEach(function (m) { out.push(m); });
     if (!pick && r.pick_reasons.length) out.push('lists pick reasons but has no pick_day');
     var hasClassToken = r.pick_reasons.indexOf('class') !== -1;
     if (pick && hasClassToken && isEmpty(r.pick_class)) out.push('lists the class reason but pick_class is empty');
@@ -828,12 +832,9 @@ var FRESH_REASON_ORDER = ['nomi', 'ssvc', 'noauth', 'critical', 'class'];
 function isFresh(r) { return hasKey(r, 'fresh') && r.fresh === true; }
 function freshProblems(r) {
   var out = [];
-  var present = FRESH_KEYS.filter(function (k) { return hasKey(r, k); });
-  if (!present.length) return out;
-  if (present.length !== FRESH_KEYS.length) {
-    out.push('carries only some fresh keys (' + present.join(', ') + '); the exporter writes all four or none');
-    return out;
-  }
+  var group = keyGroup(r, FRESH_KEYS, 'fresh');
+  if (group.state === 'none') return out;
+  if (group.state === 'partial') { out.push(group.message); return out; }
   if (typeof r.fresh !== 'boolean') out.push('has fresh ' + JSON.stringify(r.fresh) + ', not true or false');
   var fresh = r.fresh === true;
   if (!(typeof r.fresh_score === 'number' && Number.isInteger(r.fresh_score) && r.fresh_score >= 0)) {
@@ -843,13 +844,7 @@ function freshProblems(r) {
   }
   if (!Array.isArray(r.fresh_reasons)) out.push('has fresh_reasons that are not a list');
   else {
-    var last = -1;
-    r.fresh_reasons.forEach(function (t) {
-      var at = FRESH_REASON_ORDER.indexOf(t);
-      if (at === -1) out.push('lists unknown fresh reason ' + JSON.stringify(t));
-      else if (at <= last) out.push('lists fresh reason ' + t + ' out of order or twice (order: ' + FRESH_REASON_ORDER.join(', ') + ')');
-      else last = at;
-    });
+    reasonOrderProblems(r.fresh_reasons, FRESH_REASON_ORDER, 'fresh').forEach(function (m) { out.push(m); });
     if (!fresh && r.fresh_reasons.length) out.push('lists fresh reasons but is not fresh');
     var hasClassToken = r.fresh_reasons.indexOf('class') !== -1;
     if (fresh && hasClassToken && isEmpty(r.fresh_class)) out.push('lists the class reason but fresh_class is empty');
@@ -1016,9 +1011,7 @@ function checkCves(doc, now) {
 
   var cc = doc.cves_counts || {};
   if (hasKey(cc, 'crit_noauth_kev_product')) problems.push('cves_counts carries retired reason crit_noauth_kev_product');
-  if (rows.length && Number(cc.total) !== rows.length) {
-    warnings.push('cves_counts total disagrees with the rows: declared ' + cc.total + ', actual ' + rows.length);
-  }
+  if (rows.length) reconcileCount(warnings, 'cves_counts', 'total', cc.total, rows.length);
   if (rows.length && hasKey(cc, 'unscored')) {
     var bad = Object.keys(nSev).filter(function (k) { return Number(cc[k]) !== nSev[k]; });
     if (Number(cc.unscored) !== nUnscored) bad.push('unscored');
@@ -1027,25 +1020,17 @@ function checkCves(doc, now) {
     }
   }
   // T-0628: the pick counts, held to the rows when declared; pick_pool is only a count.
-  if (rows.length && hasKey(cc, 'picks') && Number(cc.picks) !== nPicks) {
-    warnings.push('cves_counts picks disagrees with the rows: declared ' + cc.picks + ', actual ' + nPicks);
-  }
-  if (rows.length && hasKey(cc, 'picks_today') && genDayMs && Number(cc.picks_today) !== nPicksToday) {
-    warnings.push('cves_counts picks_today disagrees with the rows: declared ' + cc.picks_today + ', actual ' + nPicksToday);
-  }
+  if (rows.length && hasKey(cc, 'picks')) reconcileCount(warnings, 'cves_counts', 'picks', cc.picks, nPicks);
+  if (rows.length && hasKey(cc, 'picks_today') && genDayMs) reconcileCount(warnings, 'cves_counts', 'picks_today', cc.picks_today, nPicksToday);
   ['picks', 'picks_today', 'pick_pool'].forEach(function (k) {
     if (hasKey(cc, k) && !isCount(cc[k])) warnings.push('cves_counts ' + k + ' is ' + JSON.stringify(cc[k]) + ', not a whole number of 0 or more');
   });
   // T-0665: the Just published count, held to the rows when declared (a file from before it declares none).
-  if (rows.length && hasKey(cc, 'fresh') && Number(cc.fresh) !== nFresh) {
-    warnings.push('cves_counts fresh disagrees with the rows: declared ' + cc.fresh + ', actual ' + nFresh);
-  }
+  if (rows.length && hasKey(cc, 'fresh')) reconcileCount(warnings, 'cves_counts', 'fresh', cc.fresh, nFresh);
   if (hasKey(cc, 'fresh') && !isCount(cc.fresh)) warnings.push('cves_counts fresh is ' + JSON.stringify(cc.fresh) + ', not a whole number of 0 or more');
   // A signal count the file declares must match the rows; one it does not declare is not held to it.
   Object.keys(nSig).forEach(function (k) {
-    if (rows.length && hasKey(cc, k) && Number(cc[k]) !== nSig[k]) {
-      warnings.push('cves_counts ' + k + ' disagrees with the rows: declared ' + cc[k] + ', actual ' + nSig[k]);
-    }
+    if (rows.length && hasKey(cc, k)) reconcileCount(warnings, 'cves_counts', k, cc[k], nSig[k]);
   });
   // The vendor chips filter on the label exactly; one no row carries selects an empty page.
   var vs = Array.isArray(doc.cve_vendors) ? doc.cve_vendors : [];
@@ -1885,7 +1870,7 @@ function checkDetailsPage(src) {
   return verdict(problems.length ? 'FAIL' : 'PASS', null, problems, [], null);
 }
 
-module.exports = { checkHeadlineRow: checkHeadlineRow, check: check, checkPage: checkPage, checkTabCss: checkTabCss, checkCvesFeed: checkCvesFeed, checkVulnsFeed: checkVulnsFeed, checkTabNav: checkTabNav, checkDetailsPage: checkDetailsPage, checkDetailsScript: checkDetailsScript, checkDetailsJsonPage: checkDetailsJsonPage, STALE_HOURS: STALE_HOURS,
+module.exports = { keyGroup: keyGroup, reasonOrderProblems: reasonOrderProblems, reconcileCount: reconcileCount, explanationPanels: explanationPanels, checkHeadlineRow: checkHeadlineRow, check: check, checkPage: checkPage, checkTabCss: checkTabCss, checkCvesFeed: checkCvesFeed, checkVulnsFeed: checkVulnsFeed, checkTabNav: checkTabNav, checkDetailsPage: checkDetailsPage, checkDetailsScript: checkDetailsScript, checkDetailsJsonPage: checkDetailsJsonPage, STALE_HOURS: STALE_HOURS,
   VULNS_STALE_HOURS: VULNS_STALE_HOURS };
 
 
