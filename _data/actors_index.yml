@@ -6861,7 +6861,7 @@ actors:
         date: '2026-05-25'
         severity: high
         role: primary
-        mentions: 42
+        mentions: 37
         detection_url: /hunting-detections/ghost-cryptojacker-vova75rus-77.110.96.200-detections
         ioc_url: /ioc-feeds/ghost-cryptojacker-vova75rus-77.110.96.200-iocs.json
         stix_url: /stix/ghost-cryptojacker-vova75rus-77.110.96.200.json
@@ -6870,7 +6870,7 @@ actors:
         date: '2026-06-16'
         severity: high
         role: mentions
-        mentions: 41
+        mentions: 39
         detection_url: /hunting-detections/ai-agent-frameworks-2026-05-23-detections
         ioc_url: /ioc-feeds/ai-agent-frameworks-2026-05-23-iocs.json
         stix_url: /stix/ai-agent-frameworks-2026-05-23.json
@@ -6884,7 +6884,7 @@ actors:
         ioc_url: /ioc-feeds/russian-gemini-credential-mill-213.165.51.115-iocs.json
         stix_url: /stix/russian-gemini-credential-mill-213.165.51.115.json
     report_count: 3
-    mention_count: 84
+    mention_count: 77
     attack:
       - id: T1014
         name: Rootkit
@@ -7046,7 +7046,7 @@ actors:
         date: '2026-07-03'
         severity: high
         role: primary
-        mentions: 34
+        mentions: 28
         detection_url: /hunting-detections/evilsoul-engine-stealer-maas-detections
         ioc_url: /ioc-feeds/evilsoul-engine-stealer-maas-iocs.json
         stix_url: /stix/evilsoul-engine-stealer-maas-144-172-103-98.json
@@ -7055,12 +7055,12 @@ actors:
         date: '2026-07-03'
         severity: high
         role: primary
-        mentions: 25
+        mentions: 19
         detection_url: /hunting-detections/kaido-quasar-rat-detections
         ioc_url: /ioc-feeds/kaido-quasar-rat-iocs.json
         stix_url: /stix/kaido-quasar-rat-144-172-109-203.json
     report_count: 2
-    mention_count: 59
+    mention_count: 47
     attack:
       - id: T1005
         name: Data from Local System

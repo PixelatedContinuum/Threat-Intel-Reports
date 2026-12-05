@@ -209,15 +209,23 @@ function mentions(body) {
   return out;
 }
 
-/* Occurrences of each exact string in the body, case-sensitive, so a named
-   actor's handle in a URL slug (lowercased) or inside another word is not a
+/* Occurrences of each exact string in the body, case-sensitive, at a token
+   boundary, so a named actor's handle in a URL slug, a path or a hyphen-joined
+   compound is not a mention. An occurrence is skipped when the character
+   before or after it is a letter, digit, underscore, slash, at-sign or
+   hyphen (path and compound joins); plain punctuation around it keeps it a
    mention. Summed across the strings. */
 function namedMentions(body, terms) {
   var text = String(body);
   return (terms || []).reduce(function (n, t) {
     if (!t) return n;
     var i = 0, c = 0;
-    while ((i = text.indexOf(t, i)) !== -1) { c++; i += t.length; }
+    while ((i = text.indexOf(t, i)) !== -1) {
+      var before = i > 0 ? text.charAt(i - 1) : '';
+      var after = text.charAt(i + t.length);
+      if (!/[A-Za-z0-9_/@-]/.test(before) && !/[A-Za-z0-9_/@-]/.test(after)) c++;
+      i += t.length;
+    }
     return n + c;
   }, 0);
 }

@@ -236,6 +236,17 @@ test('a named actor parses with a slug id, a name and a HIGH or DEFINITE attribu
   assert.match(uta.problems.join(' '), /name and mentions belong to a named actor only/);
 });
 
+test('namedMentions counts only token-boundary occurrences, not slugs and compounds', () => {
+  // R5-02: a handle inside a URL slug or joined into a longer token is not a
+  // mention; plain punctuation around it keeps it one.
+  assert.equal(A.namedMentions('github.com/Vova75Rus/repo and Vova75Rus.', ['Vova75Rus']), 1);
+  assert.equal(A.namedMentions('OpenDirectory-GHOST-Cryptojacker-Vova75Rus-77.110.96.200', ['Vova75Rus']), 0);
+  assert.equal(A.namedMentions('Vova75Rus, Vova75Rus!', ['Vova75Rus']), 2);
+  assert.equal(A.namedMentions('xVova75Rus tail and Vova75Rus_x', ['Vova75Rus']), 0);
+  assert.equal(A.namedMentions('see Vova75Rus.', ['Vova75Rus']), 1);
+  assert.equal(A.namedMentions('no name here', ['Vova75Rus']), 0);
+});
+
 test('a named actor is found by its exact strings, never the UTA pattern, and a UTA may relate to it', () => {
   const actors = A.parseActors(NAMED).actors;
   const cat = A.parseCatalog(CATALOG);
