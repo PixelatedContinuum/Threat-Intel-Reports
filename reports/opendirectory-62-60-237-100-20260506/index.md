@@ -1,8 +1,10 @@
 ---
 title: "HijackLoader / Penguish / Rugmi to AsyncRAT Multi-Vector Phishing Campaign"
 date: '2026-05-06'
-last_updated: '2026-12-02'
+last_updated: '2026-12-05'
 revisions:
+  - date: '2026-12-05'
+    note: "Clarified sections 6.7 and 6.9: the TLS handshake did not complete because the analysis lab's containment redirected the connection, not because of the C2 server's behaviour."
   - date: '2026-12-02'
     note: "Recalibrated attribution in sections 8 and 12 and the FAQ: recurrence of the C2 address across three investigations is treated as co-location on shared bulletproof hosting, not as operator overlap, and a JA3 or IP match is no longer stated to identify UTA-2026-007."
 layout: post
@@ -1343,7 +1345,7 @@ The reconnect is fast enough that the closing and replacement connections briefl
 - Other communicating files on this IP: `Gdkmos.exe`, `KioskWindows_1.04.zip`, `detectrdps.exe`, `SSA-Statement.exe`, `Rjdfz.exe` (sister samples)
 - Historical resolutions cluster around banking phishing infrastructure: `caisseregionale-agricole[.]com`, `securepay[.]ddns[.]net`, `paiementsecurise[.]ddns[.]net`, `securepay[.]life`, `netbillerdown[.]com`
 
-The TLS handshake did not complete past the ClientHello, so the server certificate fingerprint and HTTP/HTTPS payloads are unavailable. The JA3 hash is high-value for detection: fingerprints the malware's TLS client behavior independently of the C2 IP.
+The TLS handshake did not complete past the ClientHello: the analysis lab's containment redirected the connection to a local catch-all service that does not speak TLS, so the live C2 server was never reached and its certificate fingerprint and HTTP/HTTPS payloads are unavailable from this run. The JA3 hash is high-value for detection: fingerprints the malware's TLS client behavior independently of the C2 IP.
 
 ### 6.8 DNS Activity (49 unique queries: none point to C2)
 
@@ -1370,7 +1372,7 @@ Of the 49 unique DNS A queries during the session, **NONE point to operator-cont
 | 3 | `SURICATA STREAM ESTABLISHED invalid ack` | Same |
 | 3 | `SURICATA STREAM Packet with invalid ack` | Same |
 
-No AsyncRAT/zgRAT/DCRat SSL-certificate detections fired, because the TLS handshake never completed and the server certificate was never sent. The pre-existing VT IDS hits on `Carriers.exe` (HIGH confidence, three independent rules: AsyncRAT JA3, AsyncRAT/zgRAT SSL cert pattern, DCRat C&C SSL cert) provide the family-attribution signal that this run did not directly observe.
+No AsyncRAT/zgRAT/DCRat SSL-certificate detections fired, because the lab's containment redirected the C2 connections to a local service that does not speak TLS: the handshake never completed and no server certificate was sent. This run says nothing about how the live C2 server responds. The pre-existing VT IDS hits on `Carriers.exe` (HIGH confidence, three independent rules: AsyncRAT JA3, AsyncRAT/zgRAT SSL cert pattern, DCRat C&C SSL cert) provide the family-attribution signal that this run did not directly observe.
 
 </details>
 
