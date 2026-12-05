@@ -180,7 +180,7 @@ function evaluate(repo, commonDir, remoteName, refs) {
 }
 
 /* T-0900 (lead): the suite runs in the working tree, so it measures the pushed commit only when that commit is
-   checked out and the tree's tracked tooling files are unmodified. Otherwise it would test other bytes than the ones
+   checked out and the tree's tracked files (all of them, not only the tooling: the suite reads assets/js and the corpus) are unmodified. Otherwise it would test other bytes than the ones
    going out: NOT CHECKED, which refuses here. Returns null when the tree is the pushed commit, else the reason. */
 function treeMismatch(repo, shas) {
   var head = gitText(repo, ['rev-parse', 'HEAD']).trim();
@@ -189,8 +189,8 @@ function treeMismatch(repo, shas) {
     return 'the pushed commit ' + other[0].slice(0, 12) + ' is not the checked-out HEAD ' + head.slice(0, 12) +
       ', so the suite would test another tree. Check the branch out (or push from its worktree) and push again';
   }
-  var dirty = gitText(repo, ['status', '--porcelain', '--untracked-files=no', '--', 'tools/report-tooling']).trim();
-  if (dirty) return 'tracked files under tools/report-tooling/ have uncommitted changes, so the suite would test other bytes than the pushed commit. Commit or set them aside and push again';
+  var dirty = gitText(repo, ['status', '--porcelain', '--untracked-files=no']).trim();
+  if (dirty) return 'tracked files have uncommitted changes (the suite reads assets/js and the corpus as well as tools/report-tooling/; first: ' + dirty.split('\n')[0].trim() + '), so the suite would test other bytes than the pushed commit. Commit or set them aside and push again';
   return null;
 }
 

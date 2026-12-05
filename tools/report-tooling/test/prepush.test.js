@@ -415,8 +415,31 @@ test('C4: uncommitted changes to tracked tooling files are NOT CHECKED and refus
     const p = git(r.work, ['push', 'origin', 'main'], { HL_PREPUSH_SUITE_CMD: MARK });
     assert.notStrictEqual(p.status, 0, p.stderr);
     assert.strictEqual(ranCount(r.work), 0);
-    assert.match(p.stderr, /NOT CHECKED {2}tracked files under tools\/report-tooling\/ have uncommitted changes/);
+    assert.match(p.stderr, /NOT CHECKED {2}tracked files have uncommitted changes/);
     must(r.work, ['checkout', '--', 'tools/report-tooling/check-x.js']);
+    const q = git(r.work, ['push', 'origin', 'main'], { HL_PREPUSH_SUITE_CMD: MARK });
+    assert.strictEqual(q.status, 0, q.stderr);
+    assert.strictEqual(ranCount(r.work), 1);
+  } finally { fs.rmSync(r.root, { recursive: true, force: true }); }
+});
+
+/* T-0900 sol r1 finding 3: the suite also reads assets/js and the corpus, so a dirty tracked file ANYWHERE
+   (not only under tools/report-tooling/) means the working tree is not the pushed commit. */
+test('C4: a dirty tracked file OUTSIDE tools/report-tooling/ is NOT CHECKED and refused; the clean control passes', () => {
+  const r = mkRepos('real');
+  try {
+    fs.mkdirSync(path.join(r.work, 'assets', 'js'), { recursive: true });
+    fs.writeFileSync(path.join(r.work, 'assets', 'js', 'a.js'), '// one\n');
+    must(r.work, ['add', '-A']);
+    must(r.work, ['commit', '-q', '-m', 'asset']);
+    addTooling(r.work, 'check-x.js', '// one\n');
+    fs.writeFileSync(path.join(r.work, 'assets', 'js', 'a.js'), '// edited, not committed\n');
+    const p = git(r.work, ['push', 'origin', 'main'], { HL_PREPUSH_SUITE_CMD: MARK });
+    assert.notStrictEqual(p.status, 0, p.stderr);
+    assert.strictEqual(ranCount(r.work), 0, 'the suite must not run against a dirty tree');
+    assert.match(p.stderr, /NOT CHECKED {2}tracked files have uncommitted changes.*assets\/js\/a\.js/);
+    assert.ok(!reached(r));
+    must(r.work, ['checkout', '--', 'assets/js/a.js']);
     const q = git(r.work, ['push', 'origin', 'main'], { HL_PREPUSH_SUITE_CMD: MARK });
     assert.strictEqual(q.status, 0, q.stderr);
     assert.strictEqual(ranCount(r.work), 1);
