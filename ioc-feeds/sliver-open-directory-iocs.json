@@ -642,13 +642,13 @@
       "pattern": "VadS (anonymous VAD) region, size 18-19 MB, Protect = PAGE_EXECUTE_READWRITE, backed by no file on disk",
       "confidence": "HIGH",
       "log_sources": [
-        "Memory forensics (scan for executable private allocations)",
+        "Memory forensics (Volatility malfind)",
         "EDR memory scanning",
         "Process dumping tools"
       ],
       "hunting_value": "CRITICAL",
       "detection_indicators": [
-        "Memory forensics: an injected-code scan flags regions with execute permissions on private allocations",
+        "Volatility 3: malfind module flags regions with execute permissions on private allocations",
         "EDR: Monitor for large (> 10 MB) private memory allocations with execute permissions",
         "Memory dump analysis: Search for NOP sled (\\x90 bytes) followed by \\x9A (CALLF) at base+0x59"
       ],
