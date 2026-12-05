@@ -14,19 +14,21 @@
                                      check-browser-sweep.js --only value reaches it, matching none of that gate's ONLY guards). */
 
 /* uncaught(label, e, fails): the ONE mapping from an error that escaped a browser gate's own handling to its verdict
-   (T-0899, T-0842 notes-F7b "one mapping in the shared layer"). An error nobody handled is the gate's instrument
-   failing, not a finding about the site: it is NOT CHECKED (exit 2), tagged by lib/cdp.js (e.notChecked) or not;
-   an untagged one also prints its stack, since nothing else names it. If checks had already FAILed (`fails` > 0)
-   that real finding outranks the outage and the verdict stays FAIL (exit 1), the same rule verdict() applies.
-   Returns { code, line }; the caller prints the line and exits with the code. A check that FAILs on purpose never
-   reaches here: it is recorded as a FAIL row, not thrown. */
+   (T-0899, T-0842 notes-F7b "one mapping in the shared layer"). T-0678's rule, kept: an error tagged by lib/cdp.js
+   (e.notChecked) is the gate's own instrument failing and reads NOT CHECKED (exit 2), unless checks had already FAILed
+   (`fails` > 0), when that real finding outranks the outage and the verdict stays FAIL (exit 1). Every UNTAGGED error is
+   the gate crashing and stays FAIL (exit 1) with its stack: a gate that reported NOT CHECKED for everything could not be
+   believed when it does say PASS (test/browser-gate-outage.test.js HL_STUB_CDP_HARD controls).
+   Returns { code, line }; the caller prints the line and exits with the code. */
 function uncaught(label, e, fails) {
   var msg = (e && e.message) || String(e);
-  var tail = e && !e.notChecked && e.stack ? '\n' + e.stack : '';
-  if (fails > 0) {
-    return { code: 1, line: 'FAIL  ' + fails + ' check(s) FAILed before ' + label + ' stopped on an error it could not handle (the rest is NOT CHECKED): ' + msg + tail };
+  if (!(e && e.notChecked)) {
+    return { code: 1, line: 'FAIL  ' + label + ' crashed: ' + ((e && e.stack) || msg) };
   }
-  return { code: 2, line: 'NOT CHECKED  ' + label + ' stopped before finishing: ' + msg + tail };
+  if (fails > 0) {
+    return { code: 1, line: 'FAIL  ' + fails + ' check(s) FAILed before ' + label + ' stopped on an instrument failure (the rest is NOT CHECKED): ' + msg };
+  }
+  return { code: 2, line: 'NOT CHECKED  ' + label + ' stopped before finishing: ' + msg };
 }
 
 function makeLedger(log) {

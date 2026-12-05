@@ -1,10 +1,12 @@
 'use strict';
 
-/* T-0899 (T-0842 notes-F7b): an UNTAGGED error that escapes check-browser-defang.js or check-browser-downloads.js is the
-   gate's instrument failing, not a defect of the site, and reads NOT CHECKED (exit 2) as it already did in home, sweep
-   and hero. The mapping is one function, lib/gate-ledger.js uncaught(). Each gate's real source runs under
-   cdp-fixtures/cdp-outage-stub.js; HL_STUB_CDP_HARD=1 makes the injected failure a plain Error with no notChecked mark.
-   The control per gate: a real FAIL (a check that fails, a page that never loads) still reads FAIL (exit 1). */
+/* T-0899 (T-0842 notes-F7b): check-browser-defang.js and check-browser-downloads.js map an error that escapes their own
+   handling through ONE shared function, lib/gate-ledger.js uncaught(), keeping T-0678's rule: an error lib/cdp.js tags
+   notChecked is the instrument failing (NOT CHECKED, exit 2, or FAIL if a check had already FAILed); an untagged error is
+   the gate crashing and stays FAIL (exit 1; the HL_STUB_CDP_HARD controls in browser-gate-outage.test.js and
+   check-browser-defang.test.js). Each gate's real source runs under cdp-fixtures/cdp-outage-stub.js. The shared line
+   ("<gate> stopped before finishing") is what shows the gate uses the shared mapping. Controls: a real FAIL (a check
+   that fails, a page that never loads) still reads FAIL (exit 1). */
 const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -30,22 +32,31 @@ function site() {
   return d;
 }
 
-test('uncaught(): no failed check is NOT CHECKED (2) and names the error; a prior FAIL keeps FAIL (1); a tagged error carries no stack', () => {
+test('uncaught(): untagged is FAIL with its stack (1); tagged with no failed check is NOT CHECKED (2); tagged after a FAIL keeps FAIL (1)', () => {
   const plain = L.uncaught('the x gate', new Error('boom'), 0);
-  assert.strictEqual(plain.code, 2);
-  assert.match(plain.line, /^NOT CHECKED  the x gate stopped before finishing: boom\n.*Error: boom/s);
-  const failed = L.uncaught('the x gate', new Error('boom'), 3);
-  assert.strictEqual(failed.code, 1);
-  assert.match(failed.line, /^FAIL  3 check\(s\) FAILed before/);
+  assert.strictEqual(plain.code, 1);
+  assert.match(plain.line, /^FAIL  the x gate crashed: Error: boom\n/);
   const tagged = Object.assign(new Error('browser gone'), { notChecked: true });
-  assert.ok(L.uncaught('the x gate', tagged, 0).line.indexOf('\n') === -1);
+  const t0 = L.uncaught('the x gate', tagged, 0);
+  assert.strictEqual(t0.code, 2);
+  assert.strictEqual(t0.line, 'NOT CHECKED  the x gate stopped before finishing: browser gone');
+  const t3 = L.uncaught('the x gate', tagged, 3);
+  assert.strictEqual(t3.code, 1);
+  assert.match(t3.line, /^FAIL  3 check\(s\) FAILed before the x gate stopped on an instrument failure/);
 });
 
-test('downloads: an untagged instrument error is NOT CHECKED (exit 2), not "FAIL gate crashed"', () => {
-  const r = runGate('check-browser-downloads.js', { HL_STUB_FETCH_HTML: PAGE, HL_STUB_CDP_FAIL_ON: 'Browser.setDownloadBehavior', HL_STUB_CDP_HARD: '1' });
+test('downloads: a tagged instrument error goes through the shared mapping (NOT CHECKED, exit 2)', () => {
+  const r = runGate('check-browser-downloads.js', { HL_STUB_FETCH_HTML: PAGE, HL_STUB_CDP_FAIL_ON: 'Browser.setDownloadBehavior' });
   assert.strictEqual(r.status, 2, r.stdout + r.stderr);
-  assert.match(r.stdout, /^NOT CHECKED  the downloads gate stopped before finishing: .*lost before Browser\.setDownloadBehavior/m);
+  assert.match(r.stdout, /^NOT CHECKED  the downloads gate stopped before finishing: /m);
   assert.doesNotMatch(r.stdout, /^FAIL/m);
+});
+
+test('defang: a tagged instrument error goes through the shared mapping (NOT CHECKED, exit 2)', () => {
+  const d = site();
+  const r = runGate('check-browser-defang.js', { HL_STUB_CDP_FAIL_ON: 'Page.addScriptToEvaluateOnNewDocument' }, ['--site', d, '--widths', '1280']);
+  assert.strictEqual(r.status, 2, r.stdout + r.stderr);
+  assert.match(r.stdout, /^NOT CHECKED  the defang gate stopped before finishing: /m);
 });
 
 test('downloads control: a real failed check still reads FAIL (exit 1)', () => {

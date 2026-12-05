@@ -434,10 +434,10 @@ main().catch(function (e) {
   /* T-0678: a debugging connection that dropped, or a listener that could not be started, is this
      gate's own instrument failing. lib/cdp.js and lib/page-server.js mark those errors notChecked,
      no page was read, and nothing about the site was learned, so the verdict is NOT CHECKED (exit 2).
-     T-0899 (T-0842 notes-F7b): an UNTAGGED error that escapes main() is the same thing, the instrument
-     failing somewhere the gate did not expect, and takes the same verdict through the one shared
-     mapping (lib/gate-ledger.js uncaught), as home, sweep and hero already do. A check that FAILed
-     before it stopped keeps the verdict FAIL. A real finding is a FAIL check row, never a throw. */
+     Every other error is this gate crashing, and stays FAIL: a run that reported NOT CHECKED for
+     everything could not be believed when it does say PASS. T-0899 (T-0842 notes-F7b): both rules
+     live in one shared mapping (lib/gate-ledger.js uncaught); a tagged outage after a check FAILed
+     keeps the verdict FAIL. */
   var r = LEDGER.uncaught('the downloads gate', e, results.filter(function (x) { return !x.pass && !x.skipped; }).length);
   console.log(r.line);
   process.exit(r.code);

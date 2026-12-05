@@ -387,8 +387,8 @@ var T;   // the run's tally; module scope so the final catch can see how many fi
   // T-0500.1.7.6 finding 4: lib/cdp.js marks every error that means the browser or its connection is gone (a dropped socket, a command that timed out, a browser
   // that exited), and lib/page-server.js marks a listener that could not be started. No page surface was read when one of those is the cause, so the verdict is
   // NOT CHECKED (exit 2), never FAIL (exit 1): a gate that blames the site for its own outage is a gate that cannot be trusted when it does say PASS.
-  // T-0899 (T-0842 notes-F7b): an untagged error that escapes is the same instrument failure, and takes the same verdict through the one shared mapping
-  // (lib/gate-ledger.js uncaught), as home, sweep and hero do; findings already recorded keep the verdict FAIL.
+  // An untagged error is the gate crashing and stays FAIL. T-0899 (T-0842 notes-F7b): both rules live in one shared mapping (lib/gate-ledger.js uncaught);
+  // a tagged outage after findings were recorded keeps the verdict FAIL.
   var r = LEDGER.uncaught('the defang gate', e, T && T.findings ? T.findings.length : 0);
   console.log(r.line); process.exit(r.code);
 });
