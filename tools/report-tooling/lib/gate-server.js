@@ -49,14 +49,31 @@ function parseArgs(argv) {
   return o;
 }
 
-function liveGet(base, urlPath, cb) {
-  https.get(base + urlPath, { headers: { 'user-agent': 'hl-gate-server' } }, function (up) {
+/* opts.timeoutMs (default 15 s) and opts.client (default https) are injectable so a test can use
+   a local server and a short timeout. A live host that accepts the connection and never answers
+   used to hang the caller forever (T-0913 A1); now the socket is destroyed and cb gets an error. */
+var LIVE_TIMEOUT_MS = 15000;
+
+function liveGet(base, urlPath, cb, opts) {
+  opts = opts || {};
+  var ms = opts.timeoutMs || LIVE_TIMEOUT_MS;
+  var client = opts.client || https;
+  var done = false;
+  function finish(e, r) { if (done) return; done = true; cb(e, r); }
+  var req = client.get(base + urlPath, { headers: { 'user-agent': 'hl-gate-server' } }, function (up) {
     var chunks = [];
     up.on('data', function (d) { chunks.push(d); });
     up.on('end', function () {
-      cb(null, { status: up.statusCode, type: up.headers['content-type'], body: Buffer.concat(chunks) });
+      finish(null, { status: up.statusCode, type: up.headers['content-type'], body: Buffer.concat(chunks) });
     });
-  }).on('error', function (e) { cb(e); });
+    up.on('error', function (e) { finish(e); });
+  });
+  req.on('error', function (e) { finish(e); });
+  req.setTimeout(ms, function () {
+    var e = new Error('live fetch timed out after ' + ms + ' ms: ' + base + urlPath);
+    finish(e);
+    req.destroy(e);
+  });
 }
 
 function main() {
@@ -139,4 +156,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { parseArgs: parseArgs };
+module.exports = { parseArgs: parseArgs, liveGet: liveGet };
