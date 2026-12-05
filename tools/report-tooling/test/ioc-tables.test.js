@@ -314,3 +314,25 @@ test('an action or fp_risk carrying a quote, a colon or a backslash survives YAM
   // A multi-word fp_risk is kept as authored (only a one-word rating is lower-cased).
   assert.equal(doc.x.rows[0].fp_risk, 'LOW, see ' + win);
 });
+
+test('T-0913 A4: DEL and C1 control characters in a feed value round-trip through js-yaml', function () {
+  var yaml = require('js-yaml');
+  var ctx = 'a\x7fb\x85c\x80d\x9fe';
+  var r = T.build({ 'x-iocs.json': { a: [{ value: '185.49.126.140', context: ctx }] } },
+                  { 'x-iocs.json': 'published' }, {});
+  var out = T.toYaml(r.tables);
+  // js-yaml tolerates these raw, but they are not legal printable YAML characters and a stricter
+  // loader (the Ruby one Jekyll uses) refuses them, so the emitted text must carry none.
+  assert.equal(/[\x7f-\x9f]/.test(out), false, 'no raw DEL or C1 byte in the emitted YAML');
+  var doc = yaml.load(out);
+  assert.equal(doc.x.rows[0].context, ctx, 'and the value still round-trips');
+});
+
+test('T-0913 A4 control: printable non-ASCII (0xa0 and above) is left as it was', function () {
+  var yaml = require('js-yaml');
+  var ctx = 'café   中';
+  var r = T.build({ 'x-iocs.json': { a: [{ value: '185.49.126.140', context: ctx }] } },
+                  { 'x-iocs.json': 'published' }, {});
+  assert.ok(T.toYaml(r.tables).indexOf(ctx) !== -1, 'emitted literally');
+  assert.equal(yaml.load(T.toYaml(r.tables)).x.rows[0].context, ctx);
+});

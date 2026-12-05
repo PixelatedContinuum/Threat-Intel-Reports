@@ -56,11 +56,12 @@ function slugOf(file) {
    reported a comparison error that pointed at the comparison, not the feed
    (T-0842 R4-10). Escaped with YAML \xNN escapes AFTER the backslash escape,
    so the backslash each escape introduces is not itself doubled. A tab is
-   legal YAML and stays literal. */
+   legal YAML and stays literal. DEL (0x7f) and the C1 range (0x80-0x9f) are escaped the same
+   way (T-0913 A4). */
 function esc(s) {
   return '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"')
     .replace(/\n/g, ' ').replace(/\r/g, '')
-    .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, function (ch) {
+    .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]/g, function (ch) {
       return '\\x' + ('0' + ch.charCodeAt(0).toString(16)).slice(-2);
     }) + '"';
 }
