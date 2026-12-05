@@ -49,4 +49,27 @@ function chipAbsent(ledger) {
     'no topic chip (.hl-chip-btn) on the page, so the em/rem comparison could not run');
 }
 
-module.exports = { quietDay: quietDay, finish: finish, chipAbsent: chipAbsent };
+/* T-0913 A8 (T-0842 F8 note): the rest of runLive's unguarded probes, in the R8-07 style. Each of these controls is read or written by
+   page.evaluate with no check that it is there, so a page missing one threw into the top-level "FAIL gate crashed" handler (uncounted,
+   unnamed). probeControls asks once which of them are present; need() records the check that cannot run as a NOT CHECKED naming the
+   missing element and tells the caller to skip the read. A page fact, not an instrument failure (T-0678). */
+var PROBES = {
+  date: '[data-filter-date]',
+  clear: '[data-filter-date-clear]',
+  count: '[data-filter-count]',
+  empty: '[data-filter-empty-msg]',
+  search: '.hl-filter__search'
+};
+
+async function probeControls(page) {
+  var expr = '(function(){var q={};var p=' + JSON.stringify(PROBES) + ';for(var k in p)q[k]=!!document.querySelector(p[k]);return q;})()';
+  return await page.json(expr);
+}
+
+function need(ledger, present, key, checkName) {
+  if (present && present[key]) return true;
+  ledger.skipped(checkName, 'no ' + PROBES[key] + ' on the page, so this check could not read it: NOT CHECKED, not a defect of the page');
+  return false;
+}
+
+module.exports = { quietDay: quietDay, finish: finish, chipAbsent: chipAbsent, probeControls: probeControls, need: need, PROBES: PROBES };

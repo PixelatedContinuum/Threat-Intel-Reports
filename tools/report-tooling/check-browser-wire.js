@@ -227,16 +227,22 @@ async function runLive() {
       clr._present && clr.display === 'none' && clr._w === 0,
       'display=' + clr.display + ', box ' + clr._w + 'x' + clr._h);
 
-    var mm = await page.json('(function(){var e=document.querySelector("[data-filter-date]");' +
-      'return {min:e.getAttribute("min"),max:e.getAttribute("max")};})()');
-    livePlain('min and max bound the input to the real corpus',
-      mm.min === first && mm.max === last, JSON.stringify(mm));
+    /* T-0913 A8: which of the controls the probes below read are on the page at all (lib/wire-live.js): a missing one is a named
+       NOT CHECKED row for the check that needed it, never an evaluate throw into "FAIL gate crashed". */
+    var pres = await WIRE_LIVE.probeControls(page);
+    if (WIRE_LIVE.need(L, pres, 'date', 'min and max bound the input to the real corpus')) {
+      var mm = await page.json('(function(){var e=document.querySelector("[data-filter-date]");' +
+        'return {min:e.getAttribute("min"),max:e.getAttribute("max")};})()');
+      livePlain('min and max bound the input to the real corpus',
+        mm.min === first && mm.max === last, JSON.stringify(mm));
+    }
 
     // --- filtering ---
     // Everything requested up to here is page load; anything after is not.
     var baseline = page.networkUrls().length;
 
     async function setDate(v) {
+      if (!pres.date) return;   /* the dependent checks below record their own NOT CHECKED (T-0913 A8) */
       await page.evaluate('(function(){var e=document.querySelector("[data-filter-date]");' +
         'e.value=' + JSON.stringify(v) + ';e.dispatchEvent(new Event("change",{bubbles:true}));})()');
       await CDP.sleep(150);
@@ -250,51 +256,61 @@ async function runLive() {
       built.dayCounts[busiest], 'rows',
       rBusy + ' rows under ' + dBusy + ' heading (expected ' + built.dayCounts[busiest] + ' under 1)');
 
-    var cnt = await page.evaluate('document.querySelector("[data-filter-count]").textContent');
-    livePlain('the count line reports the narrowing',
-      cnt === 'Showing ' + built.dayCounts[busiest] + ' of ' + built.rows, '"' + cnt + '"');
+    if (WIRE_LIVE.need(L, pres, 'count', 'the count line reports the narrowing')) {
+      var cnt = await page.evaluate('document.querySelector("[data-filter-count]").textContent');
+      livePlain('the count line reports the narrowing',
+        cnt === 'Showing ' + built.dayCounts[busiest] + ' of ' + built.rows, '"' + cnt + '"');
+    }
 
     var clr2 = await page.computed('[data-filter-date-clear]', ['display']);
     livePlain('the clear-date control appears once a date is set',
       clr2.display !== 'none' && clr2._w > 20, 'display=' + clr2.display + ' width=' + clr2._w);
 
     // A real pointer press and release, not el.click().
-    await page.click('[data-filter-date-clear]');
+    if (pres.clear) await page.click('[data-filter-date-clear]');
     var rAll = await page.visibleCount('.hl-wire__item');
     var dAll = await page.visibleCount('[data-filter-group]');
-    var val = await page.evaluate('document.querySelector("[data-filter-date]").value');
-    liveChk('a real pointer click on Clear date restores every row',
-      rAll === built.rows && dAll === built.days.length && val === '',
-      built.rows, 'rows',
-      rAll + ' rows, ' + dAll + ' headings, input value "' + val + '"');
+    if (WIRE_LIVE.need(L, pres, 'date', 'a real pointer click on Clear date restores every row')) {
+      var val = await page.evaluate('document.querySelector("[data-filter-date]").value');
+      liveChk('a real pointer click on Clear date restores every row',
+        rAll === built.rows && dAll === built.days.length && val === '',
+        built.rows, 'rows',
+        rAll + ' rows, ' + dAll + ' headings, input value "' + val + '"');
+    }
 
     // --- the two empty states ---
     /* The no-quiet-day decision lives in lib/wire-live.js, not inline here, so a unit test can prove
        that a LIVE run whose corpus has no empty day is NOT CHECKED (exit 2) and not FAIL (exit 1). */
     var qm = null;
-    if (quiet) {
+    var emptyOk = WIRE_LIVE.need(L, pres, 'empty', 'a quiet day inside the window says so and names the date');
+    if (emptyOk && quiet) {
       await setDate(quiet);
       qm = await page.evaluate('document.querySelector("[data-filter-empty-msg]").textContent');
     }
-    WIRE_LIVE.quietDay(L, quiet, qm);
+    if (emptyOk) WIRE_LIVE.quietDay(L, quiet, qm);
 
     await setDate('2020-01-05');
-    var om = await page.evaluate('document.querySelector("[data-filter-empty-msg]").textContent');
-    livePlain('a date outside the window states the real bounds instead',
-      /outside the window/.test(om), om);
+    if (WIRE_LIVE.need(L, pres, 'empty', 'a date outside the window states the real bounds instead')) {
+      var om = await page.evaluate('document.querySelector("[data-filter-empty-msg]").textContent');
+      livePlain('a date outside the window states the real bounds instead',
+        /outside the window/.test(om), om);
+    }
 
     /* The date must not be blamed for another filter's emptiness. A day holding
        headlines that a topic chip removed is not a quiet day, and saying so is
        false. Found by looking at a screenshot after every other check passed. */
     var withTag = built.days.filter(function (d) { return built.dayCounts[d] > 0; })[0];
     await setDate(withTag);
-    await page.evaluate('(function(){var s=document.querySelector(".hl-filter__search");' +
-      's.value="zzz-no-such-headline";s.dispatchEvent(new Event("input",{bubbles:true}));})()');
-    await CDP.sleep(150);
-    var fm = await page.evaluate('document.querySelector("[data-filter-empty-msg]").textContent');
-    livePlain('a day with headlines is not called quiet when another filter emptied it',
-      !/quiet/.test(fm) && /No headlines match that filter/.test(fm),
-      withTag + ' holds ' + built.dayCounts[withTag] + ' headlines. message: "' + fm + '"');
+    var notQuietName = 'a day with headlines is not called quiet when another filter emptied it';
+    if (WIRE_LIVE.need(L, pres, 'search', notQuietName) && WIRE_LIVE.need(L, pres, 'empty', notQuietName)) {
+      await page.evaluate('(function(){var s=document.querySelector(".hl-filter__search");' +
+        's.value="zzz-no-such-headline";s.dispatchEvent(new Event("input",{bubbles:true}));})()');
+      await CDP.sleep(150);
+      var fm = await page.evaluate('document.querySelector("[data-filter-empty-msg]").textContent');
+      livePlain(notQuietName,
+        !/quiet/.test(fm) && /No headlines match that filter/.test(fm),
+        withTag + ' holds ' + built.dayCounts[withTag] + ' headlines. message: "' + fm + '"');
+    }
 
     /* --- privacy ---
        The claim is that filtering transmits nothing, not that the page loads no
