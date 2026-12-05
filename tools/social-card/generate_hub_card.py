@@ -51,6 +51,18 @@ HUBS = {
         title="Sigma, YARA & Suricata Rules",
         subtitle="Detection logic from original research, mapped to MITRE ATT&CK.",
         footer_left=CC),
+    "wire": dict(
+        accent=cardlib.HUE["wire"]["dark"], pill="THE WIRE", kicker="REFRESHED EVERY 15 MINUTES",
+        title="Threat Intelligence Headlines",
+        subtitle="Threat reporting, newly exploited vulnerabilities and "
+                 "significant new CVEs, links to the original publishers.",
+        footer_left=""),
+    "actors": dict(
+        accent=cardlib.HUE["actors"]["dark"], pill="ACTORS", kicker="THREAT ACTORS",
+        title="Tracked Threat Actors",
+        subtitle="The operators behind the reports, with the infrastructure, "
+                 "tooling and techniques behind each one.",
+        footer_left=""),
     "about": dict(
         accent=cardlib.HUE["wire"]["dark"], pill="ABOUT", kicker="ABOUT THE AUTHOR",
         title="Joseph Harrison",
