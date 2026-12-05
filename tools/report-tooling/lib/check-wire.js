@@ -1457,14 +1457,22 @@ function checkVedasCopy(legend, label) {
   return out;
 }
 
+/* T-0899 (R8-06): the one explanation-panel locator. The class may sit anywhere in the tag
+   (an attribute reorder must not hide a panel), and a tab's panels are read inside that tab's own
+   <section id> span, never by file order. checkExplanations and checkDayLayout both use it. */
+function explanationPanels(src, tab) {
+  var section = src.match(new RegExp('<section id="' + tab + '"[^>]*>([\\s\\S]*?)</section>'));
+  var panels = section ? section[1].match(/<details\b[^>]*class="hl-wire-explanation"[^>]*>[\s\S]*?<\/details>/g) || [] : [];
+  return { section: section, panels: panels };
+}
+
 /* T-0565 W3c: exactly one collapsed, native explanation in each tab. These
    checks pin structure and dash-free copy; the browser checks exercise native
    keyboard behavior and filter/anchor isolation. They do not validate claims. */
 function checkExplanations(src) {
   var problems = [];
   ['vulns', 'cves'].forEach(function (tab) {
-    var section = src.match(new RegExp('<section id="' + tab + '"[^>]*>([\\s\\S]*?)</section>'));
-    var panels = section ? section[1].match(/<details\b[^>]*class="hl-wire-explanation"[^>]*>[\s\S]*?<\/details>/g) || [] : [];
+    var found = explanationPanels(src, tab), section = found.section, panels = found.panels;
     if (panels.length !== 1) {
       problems.push(tab + ' needs exactly one Explanation and data used panel');
       return;
@@ -1883,9 +1891,9 @@ module.exports = { checkHeadlineRow: checkHeadlineRow, check: check, checkPage: 
 
 function checkDayLayout(src, includes, extraRoots) {
   var out = [];
-  var panels = src.match(/<details class="hl-wire-explanation"[\s\S]*?<\/details>/g) || [];
-  panels.forEach(function (panel, i) { out = out.concat(checkVedasCopy(panel, i ? 'CVEs explanation' : 'nKEVs explanation')); });
-  var n = panels[0] || '', c = panels[1] || '';
+  var n = explanationPanels(src, 'vulns').panels[0] || '', c = explanationPanels(src, 'cves').panels[0] || '';
+  if (n) out = out.concat(checkVedasCopy(n, 'nKEVs explanation'));
+  if (c) out = out.concat(checkVedasCopy(c, 'CVEs explanation'));
   ["I do not curate", 'Empirical Security', 'Every VulnCheck KEV entry stays visible.',
    'Filters open matching batches and counts show matching rows.', 'newest day first', 'at least 5 entries', 'A row in the Priority strip is never folded.',
    // T-0638: the Priority group's rule and its limit. T-0641: the strip, and that the rows stay in their days.

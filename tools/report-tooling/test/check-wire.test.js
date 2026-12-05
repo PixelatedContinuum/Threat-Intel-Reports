@@ -2379,3 +2379,32 @@ test('F3 gate mutation control: a gate that ignores cisa_only dates the CISA-onl
   assert.match(m, /9306\).*give 2026-11-16 from vulncheck/, 'the mutated gate names the correct CISA-only row');
   assert.doesNotMatch(evWarn(d), /9306/);
 });
+
+/* T-0899 (card R8-06): checkExplanations and checkDayLayout used two panel locators
+   (class anywhere in the tag vs class first) and checkDayLayout took the panels by
+   file order. Both now share one finder, scoped to each tab's own section. */
+test('R8-06: an attribute reorder on the explanation panels does not flood checkDayLayout with "lost" pins', function () {
+  var page = readReal('wire/index.md');
+  var inc = realIncludes();
+  assert.equal(CW.checkPage(page, inc).status, 'PASS', 'control: the real page passes');
+  var reordered = page.replace(/<details class="hl-wire-explanation"( id="[^"]*")/g, '<details$1 class="hl-wire-explanation"');
+  assert.notEqual(reordered, page, 'the mutation changed the page');
+  var r = CW.checkPage(reordered, inc);
+  assert.equal(r.problems.filter(function (p) { return /explanation lost|Both panels must explain|lost WordPress fold/.test(p); }).length, 0,
+    'no copy pin reports a lost panel when only the attribute order changed: ' + r.problems.slice(0, 3).join(' | '));
+  assert.equal(r.status, 'PASS');
+});
+
+test('R8-06: each tab\'s panel is found in its own section, not by file order', function () {
+  var page = readReal('wire/index.md');
+  var inc = realIncludes();
+  var sec = page.match(/<section id="vulns"[^>]*>[\s\S]*?<\/section>/);
+  assert.ok(sec, 'control: the page has a vulns section');
+  var panel = sec[0].match(/<details\b[^>]*class="hl-wire-explanation"[^>]*>[\s\S]*?<\/details>/);
+  assert.ok(panel, 'control: the vulns section has its panel');
+  var gone = page.replace(panel[0], '');
+  assert.notEqual(gone, page);
+  var text = CW.checkPage(gone, inc).problems.join(' | ');
+  // By file order the CVEs panel would have been read as the nKEVs one and the loss hidden.
+  assert.match(text, /Both panels must explain product folds/);
+});
