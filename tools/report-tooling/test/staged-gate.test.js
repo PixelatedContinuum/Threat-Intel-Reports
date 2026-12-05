@@ -176,9 +176,9 @@ test('an ioc-feeds edit wants the bundle-safety gate', function () {
 test('a stix bundle edit wants the bundle-safety gate too, not either alone', function () {
   var p = SG.plan(['stix/acme.json']);
   assert.equal(p.wantBundleSafety, true);
-  // stix/ also feeds the MISP feed and the STIX manifest (2026-10-09), and
-  // nothing else: a bundle edit must not drag the viewer or picker gates in.
-  assert.deepEqual(ids(p), ['misp', 'stix-manifest']);
+  // stix/ also feeds the MISP feed and the STIX manifest (2026-10-09), and the embargo gate
+  // (T-0913 A2), and nothing else: a bundle edit must not drag the viewer or picker gates in.
+  assert.deepEqual(ids(p), ['embargo-artifacts', 'misp', 'stix-manifest']);
 });
 
 test('a staged path that is neither ioc-feeds nor stix does not want it', function () {
@@ -281,4 +281,14 @@ test('defangSlugs: any staged, on-disk .md under reports/<slug>/ names its slug 
   // reports/c/index.md is staged but not on disk (a deletion): no folder left to scan.
   assert.deepEqual(p.defangSlugs, ['a', 'b']);
   assert.deepEqual(SG.plan(['README.md']).defangSlugs, []);
+});
+
+test('T-0913 A2: staging a stix bundle routes to the embargo-artifacts gate', function () {
+  var p = SG.plan(['stix/some-campaign.json']);
+  assert.ok(ids(p).indexOf('embargo-artifacts') !== -1, 'routed: ' + ids(p).join(','));
+});
+
+test('T-0913 A2 control: a non-stix json does not route to embargo-artifacts', function () {
+  var p = SG.plan(['assets/data/other.json']);
+  assert.ok(ids(p).indexOf('embargo-artifacts') === -1, 'not routed: ' + ids(p).join(','));
 });

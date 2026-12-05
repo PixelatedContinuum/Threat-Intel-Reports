@@ -152,7 +152,10 @@ function plan(paths, opts) {
        repo. This gate exists because on 2026-09-08 an embargoed campaign's IOC feed was found
        committed and served from this PUBLIC repo, and had been for four weeks. A static JSON
        cannot be unlisted or noindexed, so obscurity was never the control it was described as. */
-    if (/^ioc-feeds\/.+\.json$/.test(p) || /^reports\/[^/]+\/index\.md$/.test(p)) {
+    /* stix/<slug>.json is the second half the gate inspects (R1-04): a bundle edit on an already
+       embargoed campaign must wake it too (T-0913 A2). */
+    if (/^ioc-feeds\/.+\.json$/.test(p) || /^stix\/.+\.json$/.test(p) ||
+        /^reports\/[^/]+\/index\.md$/.test(p)) {
       want['embargo-artifacts'] = true;
     }
     /* The viewer tables derive from the same two sources as the index, plus the
