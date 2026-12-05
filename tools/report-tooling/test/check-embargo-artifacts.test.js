@@ -69,3 +69,35 @@ test('control: an embargoed campaign whose IOC feed is still in the repo FAILs (
     assert.match(r.stdout, /ioc-feeds\/x-iocs\.json/, r.stdout);
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
+
+const PUBLISHED = '---\ntitle: P\npermalink: /reports/p/\n---\nbody\n';
+
+test('T-0913 A3: a feed with no report directory and no catalog entry is NOT CHECKED, slug named', function () {
+  const root = mkRoot();
+  try {
+    write(root, 'reports/p/index.md', PUBLISHED);
+    write(root, 'ioc-feeds/p-iocs.json', '{}\n');
+    write(root, 'ioc-feeds/ghost-iocs.json', '{}\n');
+    write(root, '_data/catalog.yml', '- title: P\n  ioc_url: /ioc-feeds/p-iocs.json\n');
+    const r = run(root);
+    assert.strictEqual(r.status, 2, 'exit 2, NOT CHECKED: ' + r.stdout + r.stderr);
+    assert.match(r.stdout, /NOT CHECKED\s+1 IOC feed\(s\)/, r.stdout);
+    assert.match(r.stdout, /ioc-feeds\/ghost: /, r.stdout);
+    assert.doesNotMatch(r.stdout, /ioc-feeds\/p: /, r.stdout);
+    assert.doesNotMatch(r.stdout, /^PASS/m, r.stdout);
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test('T-0913 A3 control: feeds matched by a report directory or a catalog entry keep the PASS verdict', function () {
+  const root = mkRoot();
+  try {
+    write(root, 'reports/p/index.md', PUBLISHED);
+    write(root, 'ioc-feeds/p-iocs.json', '{}\n');
+    write(root, 'ioc-feeds/viacatalog.json', '{}\n');
+    write(root, '_data/catalog.yml', '- title: V\n  ioc_url: /ioc-feeds/viacatalog.json\n');
+    const r = run(root);
+    assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+    assert.match(r.stdout, /^PASS  1 report\(s\) scanned, 0 embargoed/m, r.stdout);
+    assert.match(r.stdout, /2 feed file\(s\)/, r.stdout);
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});

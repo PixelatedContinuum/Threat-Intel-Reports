@@ -124,6 +124,42 @@ dirs.forEach(function (dir) {
   }
 });
 
+/* Second pass (T-0913 A3). The loop above only reaches a feed through a report directory that
+   carries embargo: true, so a feed with NO reports/ directory and NO catalog entry is invisible
+   to it: nobody can say whether its campaign is embargoed. That is NOT CHECKED, never a pass. It runs after the FAIL branch so a real FAIL is never masked
+   by it.
+   Slug = the feed filename without ".json" and a trailing "-iocs". A feed is accounted for when
+   reports/<slug>/ exists or the catalog's ioc_url names that file. */
+var feedFiles = [];
+try {
+  feedFiles = fs.readdirSync(FEEDS, { withFileTypes: true })
+    .filter(function (d) { return d.isFile() && /\.json$/.test(d.name); })
+    .map(function (d) { return d.name; });
+} catch (e) { /* no ioc-feeds directory: nothing to list */ }
+var feedsScanned = feedFiles.length;
+var orphans = [];
+if (feedFiles.length) {
+  var catalogText = null;
+  try { catalogText = fs.readFileSync(path.join(REPO, '_data', 'catalog.yml'), 'utf8'); } catch (e) { /* below */ }
+  {
+    var catalogFeeds = {};
+    (catalogText || '').split(/\r?\n/).forEach(function (line) {
+      var m = /^\s*ioc_url:\s*["']?([^"'\s#]+)/.exec(line);
+      if (m) catalogFeeds[path.basename(m[1])] = true;
+    });
+    var dirSet = {};
+    dirs.forEach(function (d) { dirSet[d] = true; });
+    feedFiles.forEach(function (f) {
+      var slug = f.replace(/\.json$/, '').replace(/-iocs$/, '');
+      if (!dirSet[slug] && !catalogFeeds[f]) orphans.push(slug);
+    });
+    orphans = orphans.map(function (slug) {
+      return 'ioc-feeds/' + slug + ': feed has no reports/' + slug + '/ directory and no catalog entry' +
+        (catalogText === null ? ' (_data/catalog.yml unreadable)' : '') + ', so its embargo state cannot be read';
+    });
+  }
+}
+
 if (notChecked.length) {
   console.log('NOT CHECKED  ' + notChecked.length + ' report(s) could not be evaluated');
   notChecked.forEach(function (n) { console.log('   NOT CHECKED  ' + n); });
@@ -144,6 +180,15 @@ if (problems.length) {
   process.exit(1);
 }
 
+if (orphans.length) {
+  console.log('NOT CHECKED  ' + orphans.length + ' IOC feed(s) have no report directory and no catalog entry');
+  orphans.forEach(function (n) { console.log('   NOT CHECKED  ' + n); });
+  console.log('');
+  console.log('Name the campaign (a reports/ directory or a catalog ioc_url) or remove the feed. An');
+  console.log('unmatched feed is not a pass: its embargo state cannot be read.');
+  process.exit(2);
+}
+
 /* Floor: a gate that read no report index measured nothing. Zero embargoed is a real answer;
    zero scanned is not. REPO and the reports directory can be set by a cwd or checkout that
    holds no reports at all. */
@@ -154,5 +199,6 @@ if (scanned === 0) {
 }
 
 console.log('PASS  ' + scanned + ' report(s) scanned, ' + embargoed +
-  ' embargoed, none with an IOC feed or STIX bundle in the repo');
+  ' embargoed, none with an IOC feed or STIX bundle in the repo (' + feedsScanned +
+  ' feed file(s) matched to a campaign)');
 process.exit(0);
