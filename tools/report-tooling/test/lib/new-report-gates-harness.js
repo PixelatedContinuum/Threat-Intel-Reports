@@ -107,13 +107,13 @@ function makeBin(root, liveUrl) {
   write(bin, 'node', [
     '#!/usr/bin/env bash',
     '# routes only gate-server.js through a --live the test controls;',
-    '# every other invocation is the real node, untouched',
+    '# every other invocation is the real node (the one running the test), untouched',
     'for a in "$@"; do',
     '  case "$a" in',
-    '    *lib/gate-server.js*) exec /usr/bin/node "$@" --live "$HL_TEST_LIVE" ;;',
+    '    *lib/gate-server.js*) exec ' + JSON.stringify(process.execPath) + ' "$@" --live "$HL_TEST_LIVE" ;;',
     '  esac',
     'done',
-    'exec /usr/bin/node "$@"',
+    'exec ' + JSON.stringify(process.execPath) + ' "$@"',
     ''
   ].join('\n'));
   fs.chmodSync(path.join(bin, 'ruby'), 0o755);

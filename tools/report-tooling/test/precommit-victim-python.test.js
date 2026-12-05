@@ -15,7 +15,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const PS = require('./lib/precommit-scratch.js');
 
-test('the victim gate runs on the pinned system python when PATH has no python3', function () {
+/* The gate itself lives in the workflow repo on the publishing workstation, not in this repo; where it
+   is absent (CI) the hook can only say so, and this test has nothing to measure. */
+const VICTIM_GATE = '/home/jharrison/ai-workflows/.claude/scripts/check_victim_naming.py';
+
+test('the victim gate runs on the pinned system python when PATH has no python3',
+  { skip: fs.existsSync(VICTIM_GATE) ? false : 'the victim gate ' + VICTIM_GATE + ' is not on this machine' }, function () {
   const root = PS.mkRoot('hl-pc-vpy-');
   const bin = path.join(root, 'bin');
   fs.mkdirSync(bin, { recursive: true });

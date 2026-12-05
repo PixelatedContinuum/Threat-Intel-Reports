@@ -19,6 +19,12 @@ const { spawnSync } = require('node:child_process');
 const TOOLS = path.join(__dirname, '..', '..');
 const HOOKS = path.join(TOOLS, '..', 'git-hooks');
 
+/* Adds the '_' spelling of every STUB_ variable whose name holds a '-' (see E() in NODE_STUB). */
+function stubEnv(env) {
+  Object.keys(env).forEach((k) => { if (/^STUB_/.test(k) && k.indexOf('-') !== -1) env[k.replace(/-/g, '_')] = env[k]; });
+  return env;
+}
+
 const NODE_STUB = `'use strict';
 var fs = require('fs'), path = require('path');
 var name = path.basename(__filename, '.js');
@@ -26,10 +32,13 @@ if (name === 'stub-npm') name = process.argv[2];
 var args = process.argv.slice(name === process.argv[2] ? 3 : 2);
 if (name === 'check-tabs' && /^http/.test(args[0] || '')) name = 'check-tabs-live';
 fs.appendFileSync(process.env.STUB_LOG, name + ' ' + args.join(' ') + '\\n');
-var w = process.env['STUB_WRITE_' + name];
+/* npm runs scripts through sh; dash (Ubuntu's sh, so CI's) drops variables whose names hold a '-',
+   so each STUB_ variable is also read under its '_' spelling, which run() always sets */
+function E(k) { return process.env[k] !== undefined ? process.env[k] : process.env[k.replace(/-/g, '_')]; }
+var w = E('STUB_WRITE_' + name);
 if (w) { fs.mkdirSync(path.dirname(path.join(process.env.STUB_REPO, w)), { recursive: true }); fs.appendFileSync(path.join(process.env.STUB_REPO, w), 'changed by ' + name + '\\n'); }
-var rc = Number(process.env['STUB_RC_' + name] || 0);
-var seq = process.env['STUB_SEQ_' + name];
+var rc = Number(E('STUB_RC_' + name) || 0);
+var seq = E('STUB_SEQ_' + name);
 if (seq) {
   var f = path.join(process.env.STUB_STATE, name + '.n'), n = 0;
   try { n = Number(fs.readFileSync(f, 'utf8')); } catch (e) { n = 0; }
@@ -169,7 +178,7 @@ function mk(opts) {
     root, wf, site, remote, vault, tools, out, slug: SLUG, env() { return base_env; },
     run(args, env) {
       return spawnSync('bash', [path.join(tools, 'publish.sh')].concat(args || ['preview', SLUG, '--out', out]),
-        { cwd: site, encoding: 'utf8', env: Object.assign({}, process.env, base_env, env || {}) });
+        { cwd: site, encoding: 'utf8', env: stubEnv(Object.assign({}, process.env, base_env, env || {})) });
     },
     log() { return fs.readFileSync(logf, 'utf8').split('\n').filter(Boolean); },
     stepIds() { return fs.readFileSync(path.join(out, 'steps.log'), 'utf8').split('\n').filter((l) => /^\d\d:\d\d:\d\d\S*\s+\S/.test(l)).map((l) => l.split(/\s{2,}/)[3]).filter(Boolean); },
@@ -270,7 +279,7 @@ function mkGolive(opts) {
   return Object.assign(h, {
     stix: stixDir, stixRemote, git, refs,
     run(args, extra) {
-      return spawnSync('bash', [path.join(tools, 'publish.sh')].concat(args), { cwd: site, encoding: 'utf8', env: Object.assign({}, process.env, env, extra || {}) });
+      return spawnSync('bash', [path.join(tools, 'publish.sh')].concat(args), { cwd: site, encoding: 'utf8', env: stubEnv(Object.assign({}, process.env, env, extra || {})) });
     },
     golive(extraArgs, extraEnv) {
       return this.run(['golive', SLUG, '--out', h.out, '--vault-dir', path.join(vault, 'reports', SLUG), '--keys', 'a,b'].concat(extraArgs || []), extraEnv);
