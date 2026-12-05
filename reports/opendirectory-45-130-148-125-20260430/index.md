@@ -583,7 +583,7 @@ The kit's commodity component is hash-confirmed against public releases and trig
 - `winpeas.exe` (ce709770..., 945 KB): Windows enumeration
 - `lazagne.exe` 324 KB stock variant (d9be165f...): Python credential extractor
 - `ADRecon.ps1` (ec54e9e5..., 596 KB): AD reconnaissance
-- `PowerView.ps1` (507e8666...): AD enumeration; **detection-engineer must filter the `MALWARE_RULES: spyeye` false-positive on this file** (PowerView is commodity AD recon, not SpyEye banking malware)
+- `PowerView.ps1` (507e8666...): AD enumeration; **the `MALWARE_RULES: spyeye` match on this file is a false positive** (PowerView is commodity AD recon, not SpyEye banking malware)
 - `SharpHound.ps1` (f887e04c...): AD ingestor
 - `download_exec.ps1` (fd9e3ad7..., 203 B): uncustomized template containing literal placeholder URL `hxxp://IP/tool.exe` (operator never customized this; bundled as a future re-use template)
 - `amsi_bypass.ps1` (144247b2..., 177 B): small AMSI bypass

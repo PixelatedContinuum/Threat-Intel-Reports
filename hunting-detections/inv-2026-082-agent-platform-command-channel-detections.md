@@ -40,7 +40,7 @@ These rules come from a static reading of an operator's open directory (1,040 fi
 
 - YARA: 5 rules, `yarac` 4.5.8 on the workstation and on the lab peer, 0 errors, 0 warnings. Hit test against the peer copy of the corpus: 1,040 files scanned, 48 distinct files hit, every hit inside the target family it was written for (per-rule counts under each rule). Benign check: 0 hits in 8,069 workstation files and 0 hits in 98,283 peer files. Known false negative: `mcpx.py`, a reverse-worker variant that dials with a different call, is not matched.
 - Sigma: `sigma check` with the SigmaHQ configuration: 0 errors, 0 condition errors, 0 issues over 6 files. `tests/test_rules.py` OK. `yamllint`: 0 errors, 5 document-start warnings (the multi-document correlation files). `tests/test_logsource.py` FAILS on the two cloud correlation and base files because SigmaHQ has no `alibaba` logsource, so those cannot go upstream as written. Converted to Lucene and EQL with the `ecs_windows` pipeline: the 3 plain rules convert on both; the 3 correlation files fail on Lucene ("Backend does not support correlation rules") and convert on EQL.
-- Whole-file gate: `detection-validation.py` PASS, 0 errors, 5 warnings. The warnings are prevalence NOT CHECKED on all 4 Suricata rules (no Webamon key set) and prior art NOT CHECKED on the Alibaba rule (no canonical logsource class).
+- Whole-file validation: PASS, 0 errors, 5 warnings. The warnings are prevalence NOT CHECKED on all 4 Suricata rules (no Webamon key set) and prior art NOT CHECKED on the Alibaba rule (no canonical logsource class).
 - Suricata: `suricata -T` on the sensor accepted all 4 rules. No packet capture exists for this case, so the replay gate is NOT CHECKED.
 
 ---

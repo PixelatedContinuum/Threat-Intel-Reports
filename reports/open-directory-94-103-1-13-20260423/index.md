@@ -122,7 +122,7 @@ Family-level identification is DEFINITE at 97 percent. This is the Chaos ransomw
 {: .hl-tier-2}
 {: .hl-tab-attribution}
 
-This section synthesizes threat-intelligence research (research-analyst output, stage2-research.md) with infrastructure findings (infrastructure-analyst output, stage2-infrastructure.md). Content is strictly tied to findings from the malware analysis and is not a generic threat landscape overview.
+This section combines threat-intelligence research with the infrastructure findings. Content is strictly tied to findings from the malware analysis and is not a generic threat landscape overview.
 
 ### Chaos Ransomware Family Context
 

@@ -1256,7 +1256,7 @@ alert dns $HOME_NET any -> any any (msg:"THL HUNT Turkish-ARPA-State-Insurer DNS
 
 **Victim-domain exception: why Sigma Rule 2 and the Suricata DNS rule are Hunting rather than atomic-routed.** Both key on the victim organization's own redacted Instana tenant hostname (`*.ocpinstana.[victim-domain].com.tr`) with no additional behavioral filter, structurally the same "bare domain" pattern as the routed atomics above. The difference: this hostname is the *victim's own asset*, not attacker-controlled infrastructure, and the campaign's disclosure policy (see the IOC feed's `metadata.notes`) explicitly excludes victim infrastructure from the public feed. Cutting these rules entirely would discard real governance/access-anomaly value for the one audience this restricted-distribution, per-case file explicitly serves: the victim organization's own IR team. Both rules are retained as Hunting with an explicit false-positives note that designated Instana admin hosts will also match and require triage.
 
-The following techniques and detection surfaces were observed in malware-analyst findings but could not be covered with high-confidence, production-ready rules due to data availability or structural detection limitations. Each gap is documented with the evidence that was present and what additional data would enable rule creation.
+The following techniques and detection surfaces were observed in the malware analysis but could not be covered with high-confidence, production-ready rules due to data availability or structural detection limitations. Each gap is documented with the evidence that was present and what additional data would enable rule creation.
 
 ### Gap 1: LLM Vendor-Side Detection (Moonshot AI / Kimi)
 

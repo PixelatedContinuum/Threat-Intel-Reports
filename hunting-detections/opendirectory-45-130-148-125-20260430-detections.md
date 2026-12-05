@@ -839,7 +839,7 @@ alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"THL HUNT AdaptixC2 Stock Lis
 - **Suricata SID 5001001 (`AdaptixC2 Operator Beacon C2 Traffic to 45.130.148.125 - Firefox 20 UA`)** combined the hardcoded destination IP with a bare UA+POST match (no URI). Once the IP is set aside as an atomic, the surviving UA+POST signal is a strict subset of the Hunting-tier URI-qualified rules (SID 5001003/5001004) and less durable than the Detection-tier `X-Beacon-Id` header rule (SID 5001002), no incremental coverage.
 - **Suricata SID 5001005 (`AdaptixC2 Operator RC4 Config Key Bytes in Traffic`)** matched only the raw 16-byte RC4 key with no other qualifier; the rule's own original write-up already flagged it as "NOT suitable as a persistent production IDS rule (key rotates on operator rebuild)."
 
-The following techniques observed in the malware-analyst findings still cannot be covered with high-confidence, low-FP detection rules given currently available evidence. Each gap is documented with the specific obstacle and the evidence that would enable rule creation.
+The following techniques observed in the malware analysis still cannot be covered with high-confidence, low-FP detection rules given currently available evidence. Each gap is documented with the specific obstacle and the evidence that would enable rule creation.
 
 | Gap | Observed Behavior | Obstacle | Evidence Needed to Close |
 |---|---|---|---|
