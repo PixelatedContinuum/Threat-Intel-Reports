@@ -101,3 +101,37 @@ test('T-0678 wire: the debugging connection lost after the browser opened is NOT
 test('T-0678 wire control: an error with no notChecked mark at the same point is still FAIL (exit 1)', () => {
   assertFail(runGate(WIRE, Object.assign({}, WIRE_ENV, { HL_STUB_CDP_HARD: '1' })), 'wire control');
 });
+
+/* ---- check-browser-sweep.js and check-browser-home.js (T-0900 C3, T-0842 R9-06). Both open the
+   browser and issue Emulation.setDeviceMetricsOverride first (setViewport). Neither gate has a
+   separate FAIL path for a browser error: each maps ANY error that escapes main() to NOT CHECKED
+   (sweep's `main().catch(... notChecked('the sweep errored ...'))`, home's `... the home gate
+   errored ...`). So the notChecked-tagged outage reads NOT CHECKED (exit 2), as the other gates
+   do, and the HL_STUB_CDP_HARD control, an untagged crash at the same point, ALSO reads NOT CHECKED
+   (exit 2) here, where downloads, report and wire read FAIL. That is the gates' current rule,
+   pinned as it is and not changed here; whether an untagged crash should be a FAIL is T-1073's. ---- */
+function emptySite() {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'hl-sweep-outage-'));
+  fs.writeFileSync(path.join(d, 'index.html'), PAGE);
+  return d;
+}
+const emptyBuilt = emptySite();
+const VIEWPORT = 'Emulation.setDeviceMetricsOverride';
+
+[['check-browser-sweep.js', /the sweep errored before finishing/],
+ ['check-browser-home.js', /the home gate errored before finishing/]].forEach((g) => {
+  const env = { HL_SITE_DIR: emptyBuilt, HL_STUB_CDP_FAIL_ON: VIEWPORT };
+
+  test('T-0900 ' + g[0] + ': the debugging connection lost at the first browser command is NOT CHECKED (exit 2), never FAIL', () => {
+    const r = runGate(g[0], env);
+    assertNotChecked(r, VIEWPORT, g[0]);
+    assert.match(r.stdout, g[1]);
+  });
+
+  test('T-0900 ' + g[0] + ' control: an untagged error at the same point reads NOT CHECKED (exit 2) under the gate\'s current rule', () => {
+    const r = runGate(g[0], Object.assign({}, env, { HL_STUB_CDP_HARD: '1' }));
+    assert.strictEqual(r.status, 2, 'current rule pinned (T-1073 owns changing it): ' + r.stdout + r.stderr);
+    assert.match(r.stdout, g[1]);
+    assert.doesNotMatch(r.stdout, /^FAIL/m);
+  });
+});
