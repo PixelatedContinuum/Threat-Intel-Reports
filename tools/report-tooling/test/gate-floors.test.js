@@ -13,6 +13,20 @@ const path = require('node:path');
 const { spawnSync, spawn } = require('node:child_process');
 const http = require('node:http');
 
+/* T-0900 (sol r1 finding 4): every child process a test starts is bounded (AGENTS.md: bound every wait).
+   spawnSync gets a timeout and a SIGKILL; a child that outlives it comes back with error.code ETIMEDOUT,
+   and boundedOk() turns that into a failed test ("NOT CHECKED: ... did not finish"), never a hang. */
+const CHILD_TIMEOUT_MS = Number(process.env.HL_TEST_CHILD_TIMEOUT_MS) || 120000;
+
+function spawnBounded(cmd, args, opts, ms) {
+  return spawnSync(cmd, args, Object.assign({ timeout: ms || CHILD_TIMEOUT_MS, killSignal: 'SIGKILL' }, opts));
+}
+
+function boundedOk(r, label) {
+  if (r.error) assert.fail('NOT CHECKED  ' + label + ' did not finish (' + r.error.code + '); the child was killed');
+  return r;
+}
+
 const TOOLING = path.join(__dirname, '..');
 const SITE = path.join(TOOLING, '..', '..');
 
@@ -33,8 +47,8 @@ function run(t, gate, args) {
   fs.copyFileSync(path.join(TOOLING, gate), path.join(t.tooling, gate));
   const env = Object.assign({}, process.env);
   delete env.NODE_PATH;
-  return spawnSync(process.execPath, [path.join(t.tooling, gate)].concat(args || []),
-    { encoding: 'utf8', env: env });
+  return boundedOk(spawnBounded(process.execPath, [path.join(t.tooling, gate)].concat(args || []),
+    { encoding: 'utf8', env: env }), gate);
 }
 
 test('check-report.js on a zero-byte file is NOT CHECKED, exit 2', () => {
@@ -126,8 +140,8 @@ function fullTooling(t) {
 function runFull(t, gate, args) {
   const env = Object.assign({}, process.env);
   delete env.NODE_PATH;
-  return spawnSync(process.execPath, [path.join(t.tooling, gate)].concat(args || []),
-    { encoding: 'utf8', env: env, cwd: t.root });
+  return boundedOk(spawnBounded(process.execPath, [path.join(t.tooling, gate)].concat(args || []),
+    { encoding: 'utf8', env: env, cwd: t.root }), gate);
 }
 
 function assertFloor(r, why) {
@@ -287,20 +301,42 @@ function tablePage(extraRow) {
     '</tbody></table></div></body></html>';
 }
 
-function verifyCorpus(t, html) {
+/* The server and the child are both torn down on every path: normal close, spawn error, and the
+   timeout (server closed, child killed by its handle, the promise rejected with NOT CHECKED). */
+function serveAndRun(html, script, args, opts, ms) {
   return new Promise((resolve, reject) => {
-    const srv = http.createServer((q, res) => { res.end(html); }).listen(0, '127.0.0.1', () => {
-      const env = Object.assign({}, process.env, {
-        HL_SITE_BASE: 'http://127.0.0.1:' + srv.address().port });
+    const srv = http.createServer((q, res) => { res.end(html); });
+    let done = false, timer = null, child = null;
+    const finish = (fn, v) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      srv.close();
+      if (srv.closeAllConnections) srv.closeAllConnections();
+      fn(v);
+    };
+    srv.listen(0, '127.0.0.1', () => {
+      const env = Object.assign({}, process.env, opts.env || {},
+        { HL_SITE_BASE: 'http://127.0.0.1:' + srv.address().port });
       delete env.NODE_PATH;
-      const c = spawn(process.execPath, [path.join(t.tooling, 'verify-corpus.js')], { env: env, cwd: t.root });
+      const c = child = spawn(process.execPath, [script].concat(args || []), { env: env, cwd: opts.cwd });
       let out = '';
       c.stdout.on('data', (d) => { out += d; });
       c.stderr.on('data', (d) => { out += d; });
-      c.on('error', (e) => { srv.close(); reject(e); });
-      c.on('close', (code) => { srv.close(); resolve({ status: code, stdout: out }); });
+      timer = setTimeout(() => {
+        c.kill('SIGKILL');
+        finish(reject, new Error('NOT CHECKED  ' + path.basename(script) + ' did not finish within ' +
+          (ms || CHILD_TIMEOUT_MS) + ' ms; the child (pid ' + c.pid + ') was killed and the server closed'));
+      }, ms || CHILD_TIMEOUT_MS);
+      c.on('error', (e) => { finish(reject, e); });
+      c.on('close', (code) => { finish(resolve, { status: code, stdout: out, pid: c.pid }); });
     });
+    srv.on('error', (e) => { finish(reject, e); });
   });
+}
+
+function verifyCorpus(t, html) {
+  return serveAndRun(html, path.join(t.tooling, 'verify-corpus.js'), [], { cwd: t.root });
 }
 
 test('verify-corpus.js with no report directory is NOT CHECKED, exit 2', () => {
@@ -330,4 +366,32 @@ test('verify-corpus.js: an unmapped technique row FAILs the sweep (exit 1); a cl
     assert.match(bad.stdout, /^FAIL {8}\/reports\/a\//m, bad.stdout);
     assert.strictEqual(bad.status, 1, bad.stdout);
   } finally { fs.rmSync(t.root, { recursive: true, force: true }); }
+});
+
+/* T-0900 finding 4 control: a fixture child that sleeps is killed within the timeout, the server is
+   closed, and the test reports NOT CHECKED (a rejection / failed assertion) instead of hanging. */
+test('a hung child is killed within the timeout and reported NOT CHECKED: sync spawn and server-backed spawn', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hl-hang-'));
+  try {
+    const hang = path.join(dir, 'hang.js');
+    fs.writeFileSync(hang, 'setTimeout(function () {}, 60000);\n');
+    const t0 = Date.now();
+    const r = spawnBounded(process.execPath, [hang], { encoding: 'utf8' }, 400);
+    assert.ok(Date.now() - t0 < 10000, 'sync child killed near the 400 ms timeout, took ' + (Date.now() - t0));
+    assert.strictEqual(r.error && r.error.code, 'ETIMEDOUT');
+    assert.throws(() => boundedOk(r, 'hang.js'), /NOT CHECKED {2}hang\.js did not finish/);
+
+    const t1 = Date.now();
+    let msg = null;
+    await serveAndRun('<html></html>', hang, [], { cwd: dir }, 400).catch((e) => { msg = e.message; });
+    assert.match(String(msg), /NOT CHECKED {2}hang\.js did not finish within 400 ms/);
+    const pid = Number(/pid (\d+)/.exec(msg)[1]);
+    let alive = true;
+    for (let i = 0; i < 50 && alive; i++) {
+      try { process.kill(pid, 0); } catch (x) { alive = false; }
+      if (alive) await new Promise((res) => setTimeout(res, 50));
+    }
+    assert.ok(!alive, 'the hung child pid ' + pid + ' is gone');
+    assert.ok(Date.now() - t1 < 10000, 'async child killed near the timeout');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
