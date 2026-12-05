@@ -71,10 +71,28 @@ test('control: the same page WITH the tag still reaches the first control, whose
        reason; the missing-tag reason belongs to the untagged page only. (A control
        copy whose tab controller never built still ends the controls today via the
        other early return; that is the row this case pins, not a promise about the
-       later controls -- see the PROPOSAL in T-0842 notes-F6.) */
+       later controls -- T-0913 A5 fixed that; the test below pins it.) */
     assert.equal(n.filter(function (x) {
       return x === 'NOT CHECKED: control: the strip row FAILS on a copy of the page without attack-coverage.js';
     }).length, 1, 'exactly one row for the first control');
+  } finally {
+    G.setLiveTokens(null);
+    G.results.length = 0;
+  }
+});
+
+test('T-0913 A5: a tagged page whose control copy never builds still runs the partial-loss and hidden-strip controls', { skip: G.results ? false : 'needs the browser gate results export, which arrives with the held vulnerability-research commits' }, async function () {
+  G.setLiveTokens(['overview', 'chain']);
+  G.results.length = 0;
+  try {
+    await G.attackStripRows(deadPage(), 'http://127.0.0.1:1/r/', TAGGED);
+    var n = names();
+    assert.ok(n.indexOf('NOT CHECKED: control: the strip row FAILS on a copy of the page without attack-coverage.js') > -1,
+      'the first control records its own row: ' + JSON.stringify(n));
+    assert.ok(n.indexOf('NOT CHECKED: control: the strip row FAILS on a copy of the page that does not draw the strip of the last mapping table') > -1,
+      'the partial-loss control ran after the first control copy never built: ' + JSON.stringify(n));
+    assert.ok(n.indexOf('NOT CHECKED: control: the strip row FAILS on a copy of the page whose strips are hidden, in the tab that holds each mapping table') > -1,
+      'the hidden-strip control ran after the first control copy never built: ' + JSON.stringify(n));
   } finally {
     G.setLiveTokens(null);
     G.results.length = 0;

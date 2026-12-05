@@ -2970,11 +2970,14 @@ async function attackStripRows(page, url, html) {
     var csrv = await SERVER.start({ [cpath]: ctl }, { root: ROOT, base: BASE });
     try {
       await setViewport(page, 1280, 900);
-      if (!(await gotoAndWait(page, csrv.origin + cpath + '#tab-' + stripTab))) { check('NOT CHECKED: ' + cname, false, 'the tab controller never built on the control copy'); return; }
-      await CDP.sleep(250);
-      var cv = attackStripVerdict(JSON.parse(await page.evaluate(ATTACK_STRIP_EXPR)));
-      if (cv.notChecked) check('NOT CHECKED: ' + cname, false, cv.detail);
-      else check(cname, !cv.ok && /has no coverage strip|has no Navigator layer button/.test(cv.why.join(' ')), 'the row said: ' + (cv.ok ? 'PASS (it cannot see a missing strip)' : cv.why.join('; ')));
+      /* T-0913 A5: a control copy whose tab controller never built records its own NOT CHECKED and the controls BELOW still run (the same remedy as the missing tag above). */
+      if (!(await gotoAndWait(page, csrv.origin + cpath + '#tab-' + stripTab))) check('NOT CHECKED: ' + cname, false, 'the tab controller never built on the control copy');
+      else {
+        await CDP.sleep(250);
+        var cv = attackStripVerdict(JSON.parse(await page.evaluate(ATTACK_STRIP_EXPR)));
+        if (cv.notChecked) check('NOT CHECKED: ' + cname, false, cv.detail);
+        else check(cname, !cv.ok && /has no coverage strip|has no Navigator layer button/.test(cv.why.join(' ')), 'the row said: ' + (cv.ok ? 'PASS (it cannot see a missing strip)' : cv.why.join('; ')));
+      }
     } finally {
       csrv.close();
     }
@@ -6410,6 +6413,7 @@ if (require.main === module) {
     hasTab: hasTab,
     clickToggle: clickToggle,
     setLiveTokens: function (t) { LIVE_TOKENS = t; },
+    results: results,
     BOX_INJECT_CARD_EXPR: BOX_INJECT_CARD_EXPR,
     panelStackVerdict: panelStackVerdict,
     featuredSponsorVerdict: featuredSponsorVerdict,
