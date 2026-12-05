@@ -29,61 +29,11 @@ var REPORT_DIR = path.join(ROOT, 'reports');
 var CATALOG = path.join(ROOT, '_data', 'catalog.yml');
 var OUT = path.join(ROOT, 'assets', 'data', 'ioc-index.json');
 
-/* `false_positive_risk` and plural `notes` are appended as a FALLBACK after the original
-   four (context, description, role, note), consulted only when none of those matched, and
-   exempt from the 90-char cap below (see CAVEAT_ROLE_KEYS) so a caveat is read in full
-   rather than trimmed to fit. Both keys are corpus-wide overloaded for purposes unrelated
-   to a blockable indicator's caveat (a detection method's own noise rating -- including a
-   routine "low" that would otherwise displace a genuinely useful existing `context` -- or
-   a plain descriptive note with no `action` field at all; see the fuller measurement in
-   lib/ioc-table-extract.js's comment on the same constant), so isBlockCaveatObject() below
-   also restricts them to an object the author marked `action: BLOCK`, matching that
-   file's fix exactly. */
-var ROLE_KEYS = ['context', 'description', 'role', 'note', 'false_positive_risk', 'notes', 'type'];
-var CAVEAT_ROLE_KEYS = { false_positive_risk: true, notes: true };
-
-function isBlockCaveatObject(node) {
-  var action = typeof node.action === 'string' ? node.action.trim().toUpperCase() : '';
-  return /^BLOCK\b/.test(action);
-}
-
-/* A bare risk rating is a detection-noise score, not a defender warning. INVERTED 2026-09-18,
-   matching the identical fix and full reasoning in lib/ioc-table-extract.js's comment on the
-   same constants (history: prefix-only, then a directive word list, both proven too broad or
-   too narrow by two independent reviews). The rule now fails toward CARRYING: `isRatingOnly()`
-   recognises three narrow shapes (bare; a single wrapping parenthetical; a single leading comma
-   plus one unpunctuated fragment, both under 80 chars), and anything else -- including anything
-   this cannot classify -- is carried, never dropped. DIRECTIVE_RX survives only as a narrower,
-   secondary net. See the other file's comment for the full history, the corpus verification, and
-   the stated residual risk this shape test cannot cover. */
-var RATING_RX = /^(none|negligible|low|medium|moderate|high|critical)\b/i;
-var DIRECTIVE_RX = /\b(notify|do\s*not|don't|never\s+block|before\s+blocking|coordinate)\b/i;
-
-function isRatingOnly(t) {
-  var m = RATING_RX.exec(t);
-  if (!m) return false;
-  var rest = t.slice(m[0].length).trim();
-  if (rest === '') return true;
-
-  var paren = /^\(([^()]*)\)$/.exec(rest);
-  if (paren) {
-    var inner = paren[1];
-    return inner.length > 0 && inner.length <= 80 && !/[,;.!?()]/.test(inner);
-  }
-
-  if (rest.charAt(0) === ',') {
-    var frag = rest.slice(1).trim();
-    return frag.length > 0 && frag.length <= 80 && !/[,;.!?()]/.test(frag);
-  }
-
-  return false;
-}
-
-function isRatingShaped(s) {
-  var t = s.trim();
-  if (DIRECTIVE_RX.test(t)) return false;
-  return isRatingOnly(t);
-}
+/* Role/caveat label rules live in lib/entry-labels.js, shared with lib/ioc-table-extract.js (T-0899 R4-07).
+   This surface alone also takes `type` as a last-resort label (see roleKeys() there for why the table
+   surface does not): the choice is made here, explicitly. */
+var EL = require('./lib/entry-labels.js');
+var ROLE_KEYS = EL.roleKeys({ withType: true });
 
 var VALUE_KEYS = ['value', 'indicator', 'ip', 'domain', 'url', 'hash',
                   'sha256', 'sha1', 'md5', 'name'];
@@ -154,29 +104,9 @@ function collect(node, out, role, roleIsCaveat, exempt, suppressBenign, tier) {
      logic is a no-op there regardless. */
   var myRole = role;
   var myRoleIsCaveat = roleIsCaveat;
-  var plainRole = null;
-  for (var p = 0; p < ROLE_KEYS.length; p++) {
-    var pk = ROLE_KEYS[p];
-    if (CAVEAT_ROLE_KEYS[pk]) continue;
-    var pv = node[pk];
-    if (typeof pv === 'string' && pv.trim() && pv.length < 90 && !C.classify(pv)) {
-      plainRole = pv.trim();
-      break;
-    }
-  }
-
-  var caveatText = null;
-  if (isBlockCaveatObject(node)) {
-    for (var c = 0; c < ROLE_KEYS.length; c++) {
-      var ck = ROLE_KEYS[c];
-      if (!CAVEAT_ROLE_KEYS[ck]) continue;
-      var cv = node[ck];
-      if (typeof cv === 'string' && cv.trim() && !C.classify(cv) && !isRatingShaped(cv)) {
-        caveatText = cv.trim();
-        break;
-      }
-    }
-  }
+  var picked = EL.pickLabels(node, ROLE_KEYS, 90);
+  var plainRole = picked.plainRole;
+  var caveatText = picked.caveatText;
 
   if (caveatText) {
     myRole = plainRole ? (plainRole + ' | ' + caveatText) : caveatText;
