@@ -445,3 +445,27 @@ test('C4: a dirty tracked file OUTSIDE tools/report-tooling/ is NOT CHECKED and 
     assert.strictEqual(ranCount(r.work), 1);
   } finally { fs.rmSync(r.root, { recursive: true, force: true }); }
 });
+
+/* T-0913 (site-review-pushes, 2026-12-05): git runs the hook with GIT_* variables set (GIT_DIR from a
+   linked worktree), and the suite inherited them, so every scratch-repo test in it ran its git commands
+   against the pushing repo and the real push was refused with a green suite. The suite must run with no
+   GIT_* variable. The fixture command records the GIT_* variables it sees; pushing from a linked worktree
+   is the case seen live. Control: the fixture really records what it is given (an exported variable
+   reaches the file when the hook is bypassed by running the command directly). */
+test('C4: the suite runs with no GIT_* variable, also when pushed from a linked worktree', () => {
+  const r = mkRepos('real');
+  try {
+    addTooling(r.work, 'check-x.js', '// one\n');
+    const wt = path.join(r.root, 'wt');
+    must(r.work, ['worktree', 'add', '-q', '-b', 'side', wt]);
+    const rec = 'env | grep "^GIT_" > ../../gitenv.txt; true';
+    const p = git(wt, ['push', 'origin', 'side'], { HL_PREPUSH_SUITE_CMD: rec });
+    assert.strictEqual(p.status, 0, p.stderr);
+    const seen = fs.readFileSync(path.join(wt, 'gitenv.txt'), 'utf8');
+    assert.strictEqual(seen, '', 'the suite saw GIT_* variables: ' + seen);
+    // control: the same command run with a GIT_* variable in its environment records it
+    const c = sh(path.join(wt, 'tools', 'report-tooling'), 'sh', ['-c', rec], { GIT_DIR: '/x' });
+    assert.strictEqual(c.status, 0);
+    assert.match(fs.readFileSync(path.join(wt, 'gitenv.txt'), 'utf8'), /^GIT_DIR=\/x$/m);
+  } finally { fs.rmSync(r.root, { recursive: true, force: true }); }
+});

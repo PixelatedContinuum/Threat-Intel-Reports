@@ -111,18 +111,30 @@ function toolingChanges(repo, localSha, remoteSha, remoteName) {
 /* Runs the site suite. Returns { ok: true } or { ok: false, notChecked: bool, why }.
    notChecked is true when the suite could not be run at all (nothing was measured), false when it ran
    and failed; both refuse. */
+/* T-0913 (site-review-pushes, 2026-12-05): git runs this hook with its own GIT_* variables set (GIT_DIR
+   at least, from a linked worktree), and the suite inherited them: every test that builds a scratch repo
+   then ran its git commands against the pushing repo ("fatal: this operation must be run in a work tree"),
+   191 tests failed and the push was refused with the suite green outside the hook. The suite runs with
+   every GIT_* variable removed, as it runs in pages.yml and by hand. */
+function suiteEnv() {
+  var env = {};
+  Object.keys(process.env).forEach(function (k) { if (!/^GIT_/.test(k)) env[k] = process.env[k]; });
+  return env;
+}
+
 function runSuite(repo) {
   var dir = path.join(repo, 'tools', 'report-tooling');
   var custom = process.env.HL_PREPUSH_SUITE_CMD;
   var timeout = Number(process.env.HL_PREPUSH_SUITE_TIMEOUT_MS) || 30 * 60 * 1000;
+  var env = suiteEnv();
   var r;
   if (custom) {
-    r = cp.spawnSync('sh', ['-c', custom], { cwd: dir, stdio: ['ignore', 2, 2], timeout: timeout });
+    r = cp.spawnSync('sh', ['-c', custom], { cwd: dir, env: env, stdio: ['ignore', 2, 2], timeout: timeout });
   } else {
     if (!fs.existsSync(path.join(dir, 'node_modules'))) {
       return { ok: false, notChecked: true, why: dir + '/node_modules is absent, so the suite cannot run. Run `npm ci` in tools/report-tooling' };
     }
-    r = cp.spawnSync('npm', ['test'], { cwd: dir, stdio: ['ignore', 2, 2], timeout: timeout });
+    r = cp.spawnSync('npm', ['test'], { cwd: dir, env: env, stdio: ['ignore', 2, 2], timeout: timeout });
   }
   if (r.error) {
     return { ok: false, notChecked: true, why: (r.error.code === 'ETIMEDOUT' ? 'the suite did not finish within ' + timeout + ' ms' : 'the suite could not be started: ' + r.error.message) };
