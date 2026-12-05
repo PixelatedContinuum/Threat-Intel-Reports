@@ -106,6 +106,24 @@ class IndicatorKeysCase(unittest.TestCase):
         self.assertIn("iocs: 7\n", text, text)
 
 
+class ContextEntriesCase(unittest.TestCase):
+    def test_entries_marked_as_victim_or_defender_context_are_not_counted(self):
+        # T-0884 review: a victim organisation and a defender-context host sat in
+        # host_indicators / network_indicators. A shared proxy marked "not
+        # operator-owned" is still an indicator and stays counted.
+        feed = ('{"host_indicators": [{"value": "Acme", "type": "victim_organization"},'
+                ' {"value": "/etc/x", "type": "file_path"}],'
+                ' "network_indicators": [{"value": "192.0.2.1", "context": "DEFENDER CONTEXT, NOT operator-controlled."},'
+                ' {"value": "192.0.2.2", "context": "Compromised third party, NOT operator infrastructure."},'
+                ' {"value": "192.0.2.3", "context": "Operator-shared infrastructure, not operator-owned."}]}')
+        root, metrics, script_path = make_scratch(with_status_lib=True, feeds={"example-iocs.json": feed})
+        rc, out = run(script_path)
+        self.assertEqual(rc, 0, out)
+        with open(metrics) as fh:
+            text = fh.read()
+        self.assertIn("iocs: 2\n", text, text)
+
+
 class FailedFeedCase(unittest.TestCase):
     def test_no_write_and_exit_1_when_a_feed_fails_to_parse(self):
         feeds = {"example-iocs.json": IOC_JSON, "broken-iocs.json": "{not json"}

@@ -229,6 +229,28 @@ def feed_is_preview(feed_path):
     return False
 
 
+def is_context_entry(e):
+    """True when a feed entry says of itself that it is not an indicator.
+
+    Some feeds keep context beside the indicators in the same list: a victim
+    organisation, or a host listed for defenders that the operator does not
+    control, or a target the operator probes. Those are not something to block,
+    so the public count leaves them out. Only explicit markers count: a victim
+    `type`, or a context that opens "DEFENDER CONTEXT" or says the entry is not
+    operator infrastructure or is a victim/target host. "Not operator-owned" or
+    "not operator-bespoke" (shared proxies, stock strings) stay counted: those
+    are still indicators (T-0884 review).
+    """
+    if not isinstance(e, dict):
+        return False
+    if "victim" in str(e.get("type", "")).lower():
+        return True
+    ctx = str(e.get("context", "")).lower()
+    return ctx.startswith("defender context") or re.search(
+        r"not operator(?: or target)? infrastructure|not operator-controlled"
+        r"|victim/target host|victim infrastructure", ctx) is not None
+
+
 def count_iocs():
     total = 0
     feeds = [f for f in glob.glob(IOC_DIR + "/*.json") if not feed_is_preview(f)]
@@ -241,7 +263,7 @@ def count_iocs():
         if isinstance(x, dict):
             for k, v in x.items():
                 if isinstance(v, list) and k.lower() in IOC_KEYS:
-                    total += len(v)
+                    total += sum(1 for e in v if not is_context_entry(e))
                 walk(v)
         elif isinstance(x, list):
             for it in x:
