@@ -136,3 +136,31 @@ test('the real corpus has 40+ published', function () {
   // caught: the test above this one fails on any catalog/front-matter conflict, and
   // check-embargo-artifacts.js FAILS on a held campaign's IOC feed sitting in the repo.
 });
+
+/* T-0902 (T-0842 card R3-04): a `#`-commented field line inside a LIVE entry is absent, as a YAML
+   reader sees it, and is named in `miscommented`. Before the fix field() read it through the `#?`
+   meant for parked blocks, so commenting out a live entry's ioc_url kept the feed published. */
+var LIVE_COMMENTED_FEED = [
+  'entries:',
+  '  - title: "Withheld Feed"',
+  '    date: 2026-07-28',
+  '    report_url: /reports/withheld-feed/',
+  '    #  ioc_url: /ioc-feeds/withheld-feed-iocs.json'
+].join('\n');
+
+test('a commented ioc_url inside a live entry is absent: no feed key, the feed reads unknown', function () {
+  var p = CS.parse(LIVE_COMMENTED_FEED);
+  assert.equal(p.status['withheld-feed-iocs.json'], undefined);
+  assert.equal(CS.statusOf(p, 'withheld-feed-iocs.json'), 'unknown');
+});
+
+test('a commented field inside a live entry is named in miscommented, never skipped silently', function () {
+  var p = CS.parse(LIVE_COMMENTED_FEED);
+  assert.deepEqual(p.miscommented, [{ title: 'Withheld Feed', field: 'ioc_url' }]);
+});
+
+test('control: a parked entry still reads its commented fields, and nothing is miscommented', function () {
+  var p = CS.parse(CATALOG);
+  assert.equal(p.status['held-campaign-iocs.json'], 'embargoed');
+  assert.deepEqual(p.miscommented, []);
+});

@@ -40,10 +40,11 @@ function basename(url) { return String(url).split('/').pop(); }
 
 function slugOf(feedFile) { return String(feedFile).replace(/-iocs\.json$/, ''); }
 
-/* Catalog signal only. Returns { status, meta } keyed by feed filename. */
+/* Catalog signal only. Returns { status, meta } keyed by feed filename, and miscommented: the `#`-commented fields inside live entries (T-0902). */
 function parse(text) {
   var lines = String(text).split(/\r?\n/);
   var status = {}, meta = {};
+  var miscommented = [];
   var cur = null;
 
   function flush() {
@@ -73,13 +74,23 @@ function parse(text) {
       continue;
     }
     if (!cur) continue;
+    // The `#?` in field() is for PARKED blocks only. Inside a live entry a `#` line is a field
+    // disabled by hand, absent to any YAML reader: honour that, and name it rather than skip it
+    // silently (T-0902, from T-0842 card R3-04). Reading it would keep a withheld feed published.
+    if (!cur.commented && isCommented(line)) {
+      var m = /^\s*#\s*-?\s*([A-Za-z_]+):/.exec(line);
+      if (m && ['date', 'severity', 'report_url', 'detection_url', 'ioc_url'].indexOf(m[1]) !== -1) {
+        miscommented.push({ title: cur.title || null, field: m[1] });
+      }
+      continue;
+    }
     ['date', 'severity', 'report_url', 'detection_url', 'ioc_url'].forEach(function (k) {
       var v = field(line, k);
       if (v !== null && cur[k] === undefined) cur[k] = v;
     });
   }
   flush();
-  return { status: status, meta: meta };
+  return { status: status, meta: meta, miscommented: miscommented };
 }
 
 /* Both signals. `unlistedBySlug` maps report slug -> true when that report's
