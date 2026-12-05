@@ -91,6 +91,21 @@ class CleanRunCase(unittest.TestCase):
         self.assertIn("iocs: 2", text)
 
 
+class IndicatorKeysCase(unittest.TestCase):
+    def test_wallet_and_host_keys_count_and_ports_do_not(self):
+        # T-0884: six indicator keys the docstring categories name were missed.
+        feed = ('{"sha256": ["aaaa"], "host_indicators": ["h1"], "network_indicators": ["n1"],'
+                ' "c2_endpoints": ["c1"], "wallets": ["w1"], "monero_wallets": ["m1"],'
+                ' "crypto_wallets": ["x1"], "ports": [443, 8080], "listening_ports": [22]}')
+        root, metrics, script_path = make_scratch(with_status_lib=True, feeds={"example-iocs.json": feed})
+        rc, out = run(script_path)
+        self.assertEqual(rc, 0, out)
+        with open(metrics) as fh:
+            text = fh.read()
+        # 1 hash + 6 newly counted keys; the three ports are not indicators alone.
+        self.assertIn("iocs: 7\n", text, text)
+
+
 class FailedFeedCase(unittest.TestCase):
     def test_no_write_and_exit_1_when_a_feed_fails_to_parse(self):
         feeds = {"example-iocs.json": IOC_JSON, "broken-iocs.json": "{not json"}

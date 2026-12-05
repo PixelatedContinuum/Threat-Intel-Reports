@@ -5,4 +5,4 @@ detection_rules: 846
 yara: 267
 sigma: 428
 suricata: 151
-iocs: 2956
+iocs: 2997

@@ -24,6 +24,9 @@ Counts:
                     generic indicator arrays). Deliberately EXCLUDES TTPs, MITRE
                     techniques, capabilities, tags, detection rules, remediation
                     steps, timeframes, notes, and other narrative content.
+                    Port lists (ports, potential_ports, listening_ports,
+                    ports_on_operator_host) are also excluded: a port alone is
+                    not a concrete indicator.
 
 detection_rules is NOT the detection manifest's total, and the two must not be
 "reconciled". At site 9e6b063 (2026-11-12) this script wrote detection_rules: 754
@@ -55,7 +58,8 @@ IOC_KEYS = {
     "sha256", "sha1", "md5", "imphash", "imphashes", "hashes",
     # IP / network endpoints
     "ipv4", "ipv6", "ips", "cidr_ranges", "infrastructure", "c2_infrastructure",
-    "loopback_c2", "reverse_dns", "asn", "asns",
+    "loopback_c2", "reverse_dns", "asn", "asns", "c2_endpoints",
+    "network_indicators",
     # domains
     "domains", "onion_addresses", "nameservers", "subdomain_patterns",
     # urls / http
@@ -71,9 +75,10 @@ IOC_KEYS = {
     "suspicious_filenames", "unc_paths", "suspicious_locations", "locations",
     "dropped_files", "files", "associated_files", "scheduled_tasks",
     "scheduled_task_objects", "service_names", "machine_ids", "appid_guid",
-    "section_names",
+    "section_names", "host_indicators",
     # identity / contact / wallets
-    "email_addresses", "cryptocurrency_wallets", "telegram_handles",
+    "email_addresses", "cryptocurrency_wallets", "wallets", "monero_wallets",
+    "crypto_wallets", "telegram_handles",
     "named_handles", "messaging_handles", "contact_handles", "operator_pseudonyms",
     "operator_panel_identifiers",
     # generic indicator collections
