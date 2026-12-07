@@ -381,6 +381,8 @@ test('T-1069: a vulnerability research report records 1i-victim-naming and 5-vic
     assert.doesNotMatch(calls, /^check_victim_naming_publish /m, 'the victim publish step must not run: ' + calls);
     const log = fs.readFileSync(path.join(h.out, 'steps.log'), 'utf8');
     VICTIM_STEPS.forEach((id) => assert.match(log, new RegExp('NOT APPLICABLE\\s+exit=0\\s+' + id + '\\s+.*names no victim'), id));
+    VICTIM_STEPS.forEach((id) => assert.match(fs.readFileSync(path.join(h.out, 'steps', id + '.txt'), 'utf8'),
+      /^NOT APPLICABLE: [^\n]*\n[^\n]*\d+ artifact\(s\) scanned[^\n]*\d+ candidate\(s\)/, id + ': the step file carries the gate\'s decision and its count line'));
     const rc = h.receipt();
     VICTIM_STEPS.forEach((id) => assert.strictEqual(rc.steps.find((x) => x.id === id).verdict, 'NOT APPLICABLE', id));
     assert.deepStrictEqual(rc.accepted_not_checked, []);

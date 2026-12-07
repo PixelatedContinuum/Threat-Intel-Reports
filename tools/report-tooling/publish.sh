@@ -39,7 +39,7 @@
 # has a vault IOC feed or a Campaign Identifier or Threat Level line is a threat report and runs them (check_victim_naming.py
 # _mixed_header_reasons).
 # The two victim steps (1i-victim-naming, 5-victim-publish) are NOT APPLICABLE for the same kind, but that is read from the gate:
-# check_victim_naming.py --applicability exits 0 ("NOT APPLICABLE: <reason>") for a vulnerability research report, and only then
+# check_victim_naming.py --applicability says "NOT APPLICABLE: <reason>" (exit 0, first line) for a vulnerability research report, and only then
 # is the step recorded NOT APPLICABLE; every other report runs both steps as before, so an advisory preview needs no
 # --accept-victim-not-checked (T-1069).
 # The last line is the one verdict line.
@@ -266,14 +266,17 @@ report_kind() {
 }
 
 # The victim steps (1i-victim-naming, 5-victim-publish) for one campaign. The gate decides whether it applies: check_victim_naming.py
-# --applicability exits 0 and prints "NOT APPLICABLE: <its reason>" for a vulnerability research report (T-1069). Only that exit 0
+# --applicability exits 0 either way; its first line "NOT APPLICABLE: <its reason>" (followed by the candidate scan and its count) names a
+# vulnerability research report (T-1069). Only exit 0 with that first line
 # records the step NOT APPLICABLE; any other exit (applies, a crash, an older checker without the flag) runs the step as before,
 # so publish.sh holds no second classification of the report kind.
 victim_step() { # id [--publish]
-  local id="$1" extra="${2:-}" decision
+  local id="$1" extra="${2:-}" decision outf="$OUT/steps/$1.txt"
   if decision="$(cd "$WF" && "$PY" "$WF/.claude/scripts/check_victim_naming.py" --slug "$VSLUG" --site "$REPO" --applicability 2>/dev/null)" \
      && [ "${decision#NOT APPLICABLE: }" != "$decision" ]; then
-    step_na "$id" "${decision#NOT APPLICABLE: }"; return 0
+    # the gate's full output (the decision line, the scan count, every candidate) is the step's output, as for any other step
+    printf '%s\n' "$decision" > "$outf"
+    step_na "$id" "$(printf '%s\n' "${decision#NOT APPLICABLE: }" | head -n 1 | cut -c1-400) [gate output with the candidate count: steps/$id.txt]"; return 0
   fi
   step "$id" --accept-nc --cwd "$WF" -- "$PY" "$WF/.claude/scripts/check_victim_naming.py" --slug "$VSLUG" --site "$REPO" ${extra:+$extra} || return 1
 }
