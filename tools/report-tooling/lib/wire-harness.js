@@ -157,97 +157,159 @@ function build(JSDOM, parts) {
   };
 }
 
-/* ---------- reading a BUILT three-tab Wire page ----------
+/* ---------- reading the BUILT Wire: a hub and three pages ----------
 
-   The live-page path above takes a published page and swaps the working tree's
-   assets onto it. A gate that runs against a build has nothing to swap: the page
-   and every asset it loads are the build's own. What it needs from this module is
-   the FACTS the browser's behaviour is asserted against, read from the static
-   HTML (the markup the server sent, before any script or stylesheet touched it),
-   so an expected row count never comes from the code that filters the rows.
+   T-1160 split the single three-tab /wire/ into a summary hub (/wire/) and three pages (/wire/headlines/,
+   /wire/nkevs/, /wire/cves/). The live-page path above takes a published page and swaps the working
+   tree's assets onto it. A gate that runs against a build has nothing to swap: the pages and every asset
+   they load are the build's own. What it needs from this module is the FACTS the browser's behaviour is
+   asserted against, read from the static HTML (the markup the server sent, before any script or
+   stylesheet touched it), so an expected row count never comes from the code that filters the rows.
 
-   Returns { tabs, sections, problems }:
-     tabs      the nav links, in order: { cls, href, id, label, count }
-     sections  by tab id (headlines, vulns, cves): { present, itemSel, rows, days,
-               dayCounts, disagreements, bars, chips }
-               rows: one record per filter item with the data-* values the
-               filter reads, lower-cased the way the filter compares them
-     problems  structural defects found while reading (a tab whose href has no
-               section, a section with no filter grid, a heading that disagrees
-               with the day its rows carry)
+   readPages(JSDOM, { hub, headlines, vulns, cves }) takes the four pages' HTML and returns
+   { nav, sections, hub, strips, problems }:
+     nav       by page key (headlines, vulns, cves): the Wire nav that page carries, in order:
+               { href, key, label, count, current }; key is the page that href names (null if none)
+     sections  by page key: { present, itemSel, rows, days, dayCounts, disagreements, bars, chips }
+               rows: one record per filter item with the data-* values the filter reads, lower-cased
+               the way the filter compares them
+     hub       the summary page: { present, bytes, elements, cards, callout, rows, more, nkev, cve }
+     strips    the child pages' Priority strips: vulns -> { n (the label's number), links, all (the
+               "All N" button's N or null) }, cves likewise
+     problems  structural defects found while reading (a page with no section, no filter grid, a
+               heading that disagrees with the day its rows carry)
 
    Nothing here decides PASS or FAIL; the caller turns facts into checks. */
 var TAB_IDS = ['headlines', 'vulns', 'cves'];
+var PAGE_PATHS = { hub: '/wire/', headlines: '/wire/headlines/', vulns: '/wire/nkevs/', cves: '/wire/cves/' };
 var AXES = ['tag', 'kind', 'list', 'sev', 'det', 'nvd', 'sig', 'vendor', 'age'];
 
-function readBuilt(JSDOM, html) {
-  var d = new JSDOM(html).window.document;
-  var problems = [];
+// The page a nav href or a link names: '/wire/nkevs/', '/wire/nkevs/#x' or a path under a site base -> 'vulns'.
+function pageKeyOf(href) {
+  var p = String(href || '').split('#')[0].split('?')[0];
+  var keys = Object.keys(PAGE_PATHS);
+  for (var i = 0; i < keys.length; i++) {
+    var w = PAGE_PATHS[keys[i]];
+    if (p === w || p.slice(-w.length) === w) return keys[i] === 'hub' && p !== w ? null : keys[i];
+  }
+  return null;
+}
 
-  var tabs = [].slice.call(d.querySelectorAll('.hl-wtabs__nav .hl-wtabs__tab')).map(function (a) {
+function readNav(d) {
+  return [].slice.call(d.querySelectorAll('.hl-wtabs__nav .hl-wtabs__tab')).map(function (a) {
     var href = a.getAttribute('href') || '';
     var n = a.querySelector('.hl-wtabs__n');
     return {
-      cls: a.className, href: href, id: href.replace(/^#/, ''),
+      href: href, key: pageKeyOf(href),
       label: (a.querySelector('.hl-wtabs__t') || a).textContent.trim(),
-      count: n ? Number(n.textContent.replace(/[^\d]/g, '')) : null
+      count: n ? Number(n.textContent.replace(/[^\d]/g, '')) : null,
+      current: a.getAttribute('aria-current') === 'page'
     };
   });
-  tabs.forEach(function (t) {
-    var sec = d.getElementById(t.id);
-    if (!sec || !sec.classList.contains('hl-wtabs__sec')) {
-      problems.push('tab "' + t.label + '" points at ' + t.href + ', which is not a .hl-wtabs__sec section');
-    }
-  });
+}
 
-  var sections = {};
-  TAB_IDS.forEach(function (id) {
-    var sec = d.getElementById(id);
-    var out = { present: !!(sec && sec.classList.contains('hl-wtabs__sec')), itemSel: null,
-      rows: [], days: [], dayCounts: {}, disagreements: [], bars: 0, chips: [] };
-    sections[id] = out;
-    if (!out.present) return;
-    var grid = sec.querySelector('[data-filter-grid]');
-    var bars = sec.querySelectorAll('[data-listing-filter]');
-    out.bars = bars.length;
-    if (!grid) { problems.push('#' + id + ' has no [data-filter-grid]'); return; }
-    out.itemSel = grid.getAttribute('data-filter-item') || null;
-    if (!out.itemSel) { problems.push('#' + id + ' grid names no data-filter-item'); return; }
-    var current = null;
-    [].slice.call(grid.querySelectorAll('[data-filter-group], ' + out.itemSel)).forEach(function (node) {
-      if (node.hasAttribute('data-filter-group')) {
-        // T-0638: a Priority group heading (the CVEs picks, the nKEVs Priority group) is not a day; its
-        // rows carry their own day, so no day is held against them.
-        if (/^\s*Priority\b/.test(node.textContent)) { current = '*'; return; }
-        current = headingToDay(node.textContent);
-        if (!current) problems.push('#' + id + ': unparseable day heading "' + node.textContent.trim() + '"');
-      } else if (node.matches(out.itemSel)) {
-        var row = { id: node.getAttribute('id') || '', title: (node.getAttribute('data-title') || '').toLowerCase(),
-          day: node.getAttribute('data-day') || '', heading: current };
-        AXES.forEach(function (a) {
-          var key = a === 'tag' ? 'data-tags' : 'data-' + a;
-          row[a] = (node.getAttribute(key) || '').toLowerCase().split('|').filter(Boolean);
-        });
-        out.rows.push(row);
-        if (row.day) out.dayCounts[row.day] = (out.dayCounts[row.day] || 0) + 1;
-        if (current && current !== '*' && row.day && row.day !== current && out.disagreements.length < 5) {
-          out.disagreements.push('#' + id + ': a row under the ' + current + ' heading carries data-day="' + row.day + '"');
-        }
-      }
-    });
-    out.days = Object.keys(out.dayCounts).sort();
-    // Chips of the section's first bar: what each names and the count it prints.
-    if (bars[0]) {
-      [].slice.call(bars[0].querySelectorAll('.hl-chip-btn')).forEach(function (b) {
-        var axis = null, value = null;
-        AXES.forEach(function (a) { if (b.hasAttribute('data-' + a)) { axis = a; value = (b.getAttribute('data-' + a) || '').toLowerCase(); } });
-        var n = b.querySelector('.hl-chip-btn__n');
-        out.chips.push({ axis: axis, value: value, label: b.textContent.trim(), cls: b.className,
-          printed: n ? Number(n.textContent.replace(/[^\d]/g, '')) : null });
+function readSection(d, id, problems) {
+  var sec = d.getElementById(id);
+  var out = { present: !!(sec && sec.classList.contains('hl-wtabs__sec')), itemSel: null,
+    rows: [], days: [], dayCounts: {}, disagreements: [], bars: 0, chips: [] };
+  if (!out.present) return out;
+  var grid = sec.querySelector('[data-filter-grid]');
+  var bars = sec.querySelectorAll('[data-listing-filter]');
+  out.bars = bars.length;
+  if (!grid) { problems.push('#' + id + ' has no [data-filter-grid]'); return out; }
+  out.itemSel = grid.getAttribute('data-filter-item') || null;
+  if (!out.itemSel) { problems.push('#' + id + ' grid names no data-filter-item'); return out; }
+  var current = null;
+  [].slice.call(grid.querySelectorAll('[data-filter-group], ' + out.itemSel)).forEach(function (node) {
+    if (node.hasAttribute('data-filter-group')) {
+      // T-0638: a Priority group heading (the CVEs picks, the nKEVs Priority group) is not a day; its
+      // rows carry their own day, so no day is held against them.
+      if (/^\s*Priority\b/.test(node.textContent)) { current = '*'; return; }
+      current = headingToDay(node.textContent);
+      if (!current) problems.push('#' + id + ': unparseable day heading "' + node.textContent.trim() + '"');
+    } else if (node.matches(out.itemSel)) {
+      var row = { id: node.getAttribute('id') || '', title: (node.getAttribute('data-title') || '').toLowerCase(),
+        day: node.getAttribute('data-day') || '', heading: current,
+        href: (node.querySelector('a.hl-wire__item') || { getAttribute: function () { return ''; } }).getAttribute('href') || '' };
+      AXES.forEach(function (a) {
+        var key = a === 'tag' ? 'data-tags' : 'data-' + a;
+        row[a] = (node.getAttribute(key) || '').toLowerCase().split('|').filter(Boolean);
       });
+      out.rows.push(row);
+      if (row.day) out.dayCounts[row.day] = (out.dayCounts[row.day] || 0) + 1;
+      if (current && current !== '*' && row.day && row.day !== current && out.disagreements.length < 5) {
+        out.disagreements.push('#' + id + ': a row under the ' + current + ' heading carries data-day="' + row.day + '"');
+      }
     }
   });
-  return { tabs: tabs, sections: sections, problems: problems };
+  out.days = Object.keys(out.dayCounts).sort();
+  // Chips of the section's first bar: what each names and the count it prints.
+  if (bars[0]) {
+    [].slice.call(bars[0].querySelectorAll('.hl-chip-btn')).forEach(function (b) {
+      var axis = null, value = null;
+      AXES.forEach(function (a) { if (b.hasAttribute('data-' + a)) { axis = a; value = (b.getAttribute('data-' + a) || '').toLowerCase(); } });
+      var n = b.querySelector('.hl-chip-btn__n');
+      out.chips.push({ axis: axis, value: value, label: b.textContent.trim(), cls: b.className,
+        printed: n ? Number(n.textContent.replace(/[^\d]/g, '')) : null });
+    });
+  }
+  return out;
+}
+
+// A Priority strip: the number its label prints, every link it draws, and the "All N ..." button's N.
+function readStrip(d, id) {
+  var nav = d.getElementById(id);
+  if (!nav) return null;
+  var n = nav.querySelector('.hl-pstrip__n');
+  var btn = nav.querySelector('.hl-pstrip__all');
+  var bm = btn ? btn.textContent.match(/All\s+(\d+)/) : null;
+  return {
+    id: id, n: n ? Number(n.textContent.replace(/[^\d]/g, '')) : null,
+    links: [].slice.call(nav.querySelectorAll('.hl-pstrip__list a')).map(function (a) { return a.getAttribute('href') || ''; }),
+    all: bm ? Number(bm[1]) : null
+  };
+}
+
+function readHub(d, html) {
+  var out = { present: false, bytes: Buffer.byteLength(html || '', 'utf8'), elements: d.getElementsByTagName('*').length,
+    cards: [], callout: '', rows: [], more: [], nkev: null, cve: null };
+  var cards = d.querySelectorAll('.hl-d-kpis a.hl-d-kpi');
+  var callout = d.querySelector('.hl-wire__callout');
+  out.present = !!(cards.length || callout || d.getElementById('hub-headlines'));
+  out.cards = [].slice.call(cards).map(function (a) {
+    var n = a.querySelector('.hl-d-kpi__n');
+    var c = a.querySelector('.hl-d-kpi__cap');
+    return { href: a.getAttribute('href') || '', key: pageKeyOf(a.getAttribute('href')), cap: c ? c.textContent.trim() : '',
+      n: n ? Number(n.textContent.replace(/[^\d]/g, '')) : null };
+  });
+  out.callout = callout ? callout.textContent.replace(/\s+/g, ' ').trim() : '';
+  out.rows = [].slice.call(d.querySelectorAll('.hl-wire .hl-wire__row')).map(function (r) {
+    var a = r.querySelector('a.hl-wire__item');
+    return { kind: r.getAttribute('data-kind') || '', day: r.getAttribute('data-day') || '', href: a ? a.getAttribute('href') : '',
+      id: r.getAttribute('id') || '' };
+  });
+  out.more = [].slice.call(d.querySelectorAll('a.hl-wire__more')).map(function (a) {
+    var m = a.textContent.match(/See all\s+(\d+)/);
+    return { href: a.getAttribute('href') || '', key: pageKeyOf(a.getAttribute('href')), n: m ? Number(m[1]) : null, text: a.textContent.trim() };
+  });
+  out.nkev = readStrip(d, 'hub-nkev-priority');
+  out.cve = readStrip(d, 'hub-cve-picks');
+  return out;
+}
+
+function readPages(JSDOM, htmls) {
+  var problems = [];
+  var docs = {};
+  Object.keys(PAGE_PATHS).forEach(function (k) { docs[k] = new JSDOM(htmls[k] || '').window.document; });
+  var nav = {}, sections = {}, strips = {};
+  TAB_IDS.forEach(function (id) {
+    nav[id] = readNav(docs[id]);
+    sections[id] = readSection(docs[id], id, problems);
+    if (!sections[id].present) problems.push(PAGE_PATHS[id] + ' has no #' + id + ' .hl-wtabs__sec section');
+  });
+  strips.vulns = readStrip(docs.vulns, 'vulns-priority');
+  strips.cves = readStrip(docs.cves, 'cves-priority-picks');
+  return { nav: nav, sections: sections, strips: strips, hub: readHub(docs.hub, htmls.hub), problems: problems };
 }
 
 /* How many of `rows` an AND of axes and a search term should leave, by the
@@ -264,5 +326,5 @@ function expectedCount(rows, want, term) {
   }).length;
 }
 
-module.exports = { build: build, headingToDay: headingToDay, readBuilt: readBuilt, expectedCount: expectedCount,
-  TAB_IDS: TAB_IDS };
+module.exports = { build: build, headingToDay: headingToDay, readPages: readPages, readHub: readHub, readSection: readSection,
+  pageKeyOf: pageKeyOf, expectedCount: expectedCount, TAB_IDS: TAB_IDS, PAGE_PATHS: PAGE_PATHS };
