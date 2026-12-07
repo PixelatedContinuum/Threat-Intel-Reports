@@ -18,7 +18,7 @@ permalink: /wire/nkevs/
 </div>
 
 <script defer src="{{ '/assets/js/listing-filter.js' | relative_url }}?v=19"></script>
-<script defer src="{{ '/assets/js/wire-chips.js' | relative_url }}?v=6"></script>
+<script defer src="{{ '/assets/js/wire-chips.js' | relative_url }}?v=7"></script>
 <script defer src="{{ '/assets/js/wire-details.js' | relative_url }}?v=11"></script>
 
 {%- else -%}

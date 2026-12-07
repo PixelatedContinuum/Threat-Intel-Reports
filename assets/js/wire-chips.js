@@ -151,27 +151,36 @@
   // the scroll brings them into view (chips are fitted when a row arrives), so the first landing misses.
   // Re-land on the row for a couple of seconds, instantly, until the heights settle. Any reader input
   // stops it at once.
+  // T-1160: the same loop serves a page opened with a hash that names a row (a hub strip link, a forwarded
+  // old link, a pasted address), which the browser scrolls to once and then misses the same way. Bounded:
+  // 25 tries, 100 ms apart (2.5 s); `instant` scrolling, so reduced motion is untouched.
+  function reland(id) {
+    var tries = 0, timer = 0, evs = ['wheel', 'touchstart', 'keydown'];
+    function stop() {
+      window.clearTimeout(timer); tries = 99;
+      evs.forEach(function (n) { window.removeEventListener(n, stop); });
+    }
+    evs.forEach(function (n) { window.addEventListener(n, stop, { passive: true }); });
+    (function tick() {
+      if (tries >= 25) { stop(); return; }
+      var el = document.getElementById(id);
+      if (el && tries > 0 && Math.abs(el.getBoundingClientRect().top - 80) > 3) {
+        el.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+      tries++;
+      timer = window.setTimeout(tick, 100);
+    })();
+  }
   document.querySelectorAll('.hl-pstrip__list a[href^="#"]').forEach(function (a) {
     a.addEventListener('click', function () {
       var id;
       try { id = decodeURIComponent(a.getAttribute('href').slice(1)); } catch (e) { return; }
-      var tries = 0, timer = 0, evs = ['wheel', 'touchstart', 'keydown'];
-      function stop() {
-        window.clearTimeout(timer); tries = 99;
-        evs.forEach(function (n) { window.removeEventListener(n, stop); });
-      }
-      evs.forEach(function (n) { window.addEventListener(n, stop, { passive: true }); });
-      (function tick() {
-        if (tries >= 25) { stop(); return; }
-        var el = document.getElementById(id);
-        if (el && tries > 0 && Math.abs(el.getBoundingClientRect().top - 80) > 3) {
-          el.scrollIntoView({ block: 'start', behavior: 'instant' });
-        }
-        tries++;
-        timer = window.setTimeout(tick, 100);
-      })();
+      reland(id);
     });
   });
+  var loadId = '';
+  try { loadId = decodeURIComponent(String(window.location.hash || '').slice(1)); } catch (e) { loadId = ''; }
+  if (loadId && document.getElementById(loadId)) reland(loadId);
   // listing-filter.js runs first and applies a shared ?cq=/?vq= search before the chip text
   // above joins data-title; re-apply it now (T-0565.1 review, settled under T-0576).
   document.dispatchEvent(new Event('hl:refilter'));
