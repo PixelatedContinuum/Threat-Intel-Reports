@@ -1483,9 +1483,9 @@ function checkVedasCopy(legend, label) {
   var out = [];
   ["VEDAS (exploit maturity)", "Estimation of Vulnerability Prevalence &amp; Exploit Maturity",
     "A.R.P. Syndicate", "150+ identifiers", "every 6 to 8 hours", "The source publishes no formula.",
-    "On the CVEs tab, I pair EPSS at least 1% with VEDAS at least 80% and CVSS at least 7.0 for the EPSS + VEDAS reason.",
+    "On the CVEs page, I pair EPSS at least 1% with VEDAS at least 80% and CVSS at least 7.0 for the EPSS + VEDAS reason.",
     "A high score is not evidence that working exploit code exists or that the CVE has been exploited",
-    "exploitation is what the nKEVs tab and CISA KEV are for", "An unscored CVE shows no VEDAS chip.",
+    "exploitation is what the nKEVs page and CISA KEV are for", "An unscored CVE shows no VEDAS chip.",
     'href="https://www.exploit.observer/"', 'href="https://github.com/ARPSyndicate/cve-scores"'
   ].forEach(function (pin) {
     if (legend.indexOf(pin) < 0) out.push(label + ' lost VEDAS copy or credit: ' + pin);
@@ -1956,6 +1956,16 @@ function checkDayLayout(src, includes, extraRoots) {
   var n = explanationPanels(src, 'vulns').panels[0] || '', c = explanationPanels(src, 'cves').panels[0] || '';
   if (n) out = out.concat(checkVedasCopy(n, 'nKEVs explanation'));
   if (c) out = out.concat(checkVedasCopy(c, 'CVEs explanation'));
+  /* T-1169: the Wire is pages now, not tabs. Reader-visible copy (comments stripped) in the
+     page files and the section and strip includes must not call a Wire page a tab; "opens in
+     a new tab" (a browser tab) is not matched. */
+  var tabRe = /\b(?:this|that) tab\b|\bthe (?:nKEVs|CVEs|Headlines) tab\b|\bnKEVs tab\b/i;
+  var visible = [src].concat(['wire-sec-headlines.html', 'wire-sec-nkevs.html', 'wire-sec-cves.html',
+    'wire-nkev-strip.html', 'wire-cve-strip.html', 'wire-cve-picks.html', 'wire-kpis.html', 'wire-prelude.html']
+    .map(function (k) { return typeof (includes && includes[k]) === 'string' ? includes[k] : ''; })).join('\n')
+    .replace(/\{%-?\s*comment\s*-?%\}[\s\S]*?\{%-?\s*endcomment\s*-?%\}/g, '').replace(/<!--[\s\S]*?-->/g, '');
+  var tabHit = visible.match(tabRe);
+  if (tabHit) out.push('reader-visible Wire copy still calls a page a tab (T-1169): "' + tabHit[0] + '"');
   ["I do not curate", 'Empirical Security', 'Every VulnCheck KEV entry stays visible.',
    'Filters open matching batches and counts show matching rows.', 'newest day first', 'at least 5 entries', 'A row in the Priority strip is never folded.',
    // T-0638: the Priority group's rule and its limit. T-0641: the strip, and that the rows stay in their days.

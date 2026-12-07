@@ -2,7 +2,7 @@
 {%- if n_np > 0 -%}
 {%- assign np_ordered = np_rows | sort: "np_rank" -%}
 {%- assign gen_day = wire.vulns_generated_at | default: wire.generated_at | date: "%Y-%m-%d" -%}
-<nav class="hl-pstrip" id="{{ include.id | default: 'vulns-priority' | escape }}" aria-label="Priority rows on the nKEVs {% if include.base %}page{% else %}tab{% endif %}" data-pagefind-ignore>
+<nav class="hl-pstrip" id="{{ include.id | default: 'vulns-priority' | escape }}" aria-label="Priority rows on the nKEVs page" data-pagefind-ignore>
 <span class="hl-pstrip__label">{% unless pp_new %}Top {% endunless %}<span class="hl-pstrip__n">{{ np_ordered.size | escape }}</span> by priority</span>
 <ul class="hl-pstrip__list">
 {%- for r in np_ordered -%}{%- if include.collapse and forloop.index > include.collapse -%}{%- break -%}{%- endif -%}

@@ -457,6 +457,18 @@ test('the count strip is required: renaming its wrapper fails the page gate', fu
   assert.match(r.problems.join(' | '), /count strip \(hl-d-kpis--wire, T-1169\) is missing/);
 });
 
+test('Wire copy says page, not tab: a reader-visible "this tab" fails the page gate (T-1169)', function () {
+  var r = checkIn('_includes/wire-sec-nkevs.html', '>This page shows the nKEVs', '>This tab shows the nKEVs');
+  assert.equal(r.status, 'FAIL');
+  assert.match(r.problems.join(' | '), /still calls a page a tab \(T-1169\): "This tab"/);
+});
+
+test('Wire copy says page, not tab: the nKEVs Priority strip label (T-1169)', function () {
+  var r = checkIn('_includes/wire-nkev-strip.html', 'Priority rows on the nKEVs page', 'Priority rows on the nKEVs tab');
+  assert.equal(r.status, 'FAIL');
+  assert.match(r.problems.join(' | '), /still calls a page a tab/);
+});
+
 /* ---- The Vulnerabilities tab (T-0396) ----
 
    Everything about `vulns:` is a WARNING, never a FAIL, because pages.yml drops
@@ -1419,9 +1431,9 @@ test('VEDAS legend claims and source hrefs are pinned separately in each tab', f
   assert.equal(checkRealPages().status, 'PASS');
   var pins = ['VEDAS (exploit maturity)', 'Estimation of Vulnerability Prevalence &amp; Exploit Maturity',
     '150+ identifiers', 'every 6 to 8 hours', 'The source publishes no formula.',
-    'On the CVEs tab, I pair EPSS at least 1% with VEDAS at least 80% and CVSS at least 7.0 for the EPSS + VEDAS reason.',
+    'On the CVEs page, I pair EPSS at least 1% with VEDAS at least 80% and CVSS at least 7.0 for the EPSS + VEDAS reason.',
     'A high score is not evidence that working exploit code exists or that the CVE has been exploited',
-    'exploitation is what the nKEVs tab and CISA KEV are for', 'An unscored CVE shows no VEDAS chip.',
+    'exploitation is what the nKEVs page and CISA KEV are for', 'An unscored CVE shows no VEDAS chip.',
     'href="https://www.exploit.observer/"', 'href="https://github.com/ARPSyndicate/cve-scores"'];
   pins.forEach(function (pin) {
     /* T-1160: the two legends are the nKEVs and CVEs section includes; every copy of a pin
