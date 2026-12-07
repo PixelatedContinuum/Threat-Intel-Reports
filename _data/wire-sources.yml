@@ -68,6 +68,12 @@ sources:
   # the Wire. This guards against `report` ever being added to its scope, which
   # would wrap botnet, threat-actor and ransomware entries as Reports.
   VulnCheck: exclude
+  # Added 2026-12-07 (T-1158). CUDESO events arrive through the Botvrij.eu MISP
+  # feed and OpenCTI's MISP connector, which makes each one a Report whose first
+  # link is our internal MISP event page, not the publisher's article. The real
+  # article is a MISP `link` attribute the exporter never sees, so there is
+  # nothing usable for a reader to click.
+  CUDESO: exclude
 
 default: news
 
