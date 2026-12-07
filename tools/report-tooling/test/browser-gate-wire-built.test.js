@@ -223,11 +223,11 @@ test('startDir rejects a path that is not a directory', async function () {
   await assert.rejects(PS.startDir('/definitely/not/a/dir'), /is not a directory/);
 });
 
-function runGate(env, args) {
+function runGate(env, args, timeoutMs) {
   var e = {};
   Object.keys(process.env).forEach(function (k) { if (!/^HL_/.test(k)) e[k] = process.env[k]; });
   Object.keys(env).forEach(function (k) { e[k] = env[k]; });
-  return childProcess.spawnSync(process.execPath, [GATE].concat(args || []), { env: e, encoding: 'utf8', timeout: 120000 });
+  return childProcess.spawnSync(process.execPath, [GATE].concat(args || []), { env: e, encoding: 'utf8', timeout: timeoutMs || 120000 });
 }
 
 test('GATE: an HL_SITE_DIR that is not a directory is NOT CHECKED (exit 2), never a pass', function () {
@@ -267,10 +267,11 @@ test('T-1160 GATE: a page of the four that cannot be loaded is NOT CHECKED (exit
 var LIVE = process.env.HL_CDP_LIVE_TESTS === '1';
 var SKIP = LIVE ? false : 'NOT CHECKED: set HL_CDP_LIVE_TESTS=1 to launch the real browser';
 
-test('GATE (real browser): the four pages with no scripts and no stylesheet cannot pass, and say why (exit 1)', { skip: SKIP }, function (t) {
+test('GATE (real browser): the four pages with no scripts and no stylesheet cannot pass, and say why (exit 1)', { skip: SKIP, timeout: 420000 }, function (t) {
   var found = CDP.findBrowser();
   if (!found.path) { t.skip('NOT CHECKED: ' + found.error); return; }
-  var r = runGate({ HL_SITE_DIR: writeSite(wirePages()) });
+  // A bare page set fails nearly every row, and each failed wait costs a second or more: about 150 s on this machine.
+  var r = runGate({ HL_SITE_DIR: writeSite(wirePages()) }, [], 400000);
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.match(r.stdout, /^FAIL\s+\/wire\/ in a real browser, BUILT mode/m);
   assert.match(r.stdout, /FAIL\s+the filter modules started/);

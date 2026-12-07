@@ -492,6 +492,15 @@ async function runBuilt() {
   var labels = LABELS;
   var F = { sections: S, strips: facts.strips, hub: facts.hub, headlineHrefs: S.headlines.rows.map(function (r) { return r.href; }) };
   var COUNT_READY = '!!document.querySelector("[data-filter-count]")&&/^Showing /.test(document.querySelector("[data-filter-count]").textContent)';
+  /* The count line is how a page says its filter module started. The first time it never shows, the modules are dead on this build and
+     the "filter modules started" row says so; every later wait for it is then short, so a broken build fails in minutes rather than
+     spending 15 seconds on each of the ~60 page loads. */
+  var countWait = 15000;
+  var waitCount = async function () {
+    var ok = await until(COUNT_READY, countWait);
+    if (!ok) countWait = 800;
+    return ok;
+  };
 
   try {
     /* Third-party https is cut off before the page loads. The pages ask for
@@ -516,8 +525,8 @@ async function runBuilt() {
     var visit = async function (key, suffix) {
       await page.send('Page.navigate', { url: 'about:blank' });
       await page.send('Page.navigate', { url: origin + PG[key] + (suffix || '') });
-      if (key === 'hub') await until('document.readyState==="complete"&&!!document.getElementById("hub-headlines")', 10000);
-      else await until(COUNT_READY, 15000);
+      if (key === 'hub') await until('document.readyState==="complete"', 10000);
+      else await waitCount();
       await sleep(250);
     };
     var shot = async function (name) {
@@ -548,7 +557,7 @@ async function runBuilt() {
       await page.click('[data-hlgate="1"]');
       var there = await until('location.pathname===' + JSON.stringify(pathname), 10000);
       if (there) {
-        if (key === 'hub') await until('document.readyState==="complete"', 10000); else await until(COUNT_READY, 15000);
+        if (key === 'hub') await until('document.readyState==="complete"', 10000); else await waitCount();
         await sleep(300);
       }
       return there;
@@ -818,13 +827,15 @@ async function runBuilt() {
       }
       return { ok: why.length === 0, detail: why.length ? why.join('; ') : 'landed ' + st.p + st.s + st.h + (c.filter ? ', ' + st.line : '') };
     }
+    var fwWait = 8000;
     async function runForward(c) {
       await page.send('Page.navigate', { url: 'about:blank' });
       await page.send('Page.navigate', { url: origin + PG.hub + c.suffix });
       if (c.stay) await sleep(1500);
       else {
-        await until('location.pathname!==' + JSON.stringify(PG.hub), 8000);
-        await until(COUNT_READY, 15000);
+        // The first old link that never leaves the hub says forwarding is dead on this build; the later waits are then short.
+        if (!(await until('location.pathname!==' + JSON.stringify(PG.hub), fwWait))) fwWait = 600;
+        await waitCount();
         await sleep(700);
       }
       var st = await page.json(LAND_JS);
