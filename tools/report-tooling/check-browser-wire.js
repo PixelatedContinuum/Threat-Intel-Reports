@@ -490,6 +490,8 @@ async function runBuilt() {
   var S = facts.sections;
   var ids = HARNESS.TAB_IDS;
   var labels = LABELS;
+  /* T-1169: what each count-strip tile is captioned (the CVEs tile reads "Significant new CVEs"). */
+  var tileCap = { headlines: 'Headlines', vulns: 'nKEVs', cves: 'Significant new CVEs' };
   var F = { sections: S, strips: facts.strips, hub: facts.hub, headlineHrefs: S.headlines.rows.map(function (r) { return r.href; }) };
   var COUNT_READY = '!!document.querySelector("[data-filter-count]")&&/^Showing /.test(document.querySelector("[data-filter-count]").textContent)';
   /* The count line is how a page says its filter module started. The first time it never shows, the modules are dead on this build and
@@ -573,13 +575,13 @@ async function runBuilt() {
       }
       navNames.push(nv.map(function (t) { return t.label; }).join());
     });
-    chk('each of the three pages holds the section it names, and carries the Wire nav to all three pages with its own link current',
+    chk('each of the three pages holds the section it names, and carries the Wire count strip linking all three pages with its own tile current',
       navBad.length === 0 && facts.problems.length === 0, ids.length, 'pages',
       ids.map(function (i) { return PG[i] + ' #' + i; }).join(', ') + (navBad.length ? '  BAD: ' + navBad.join('; ') : '') +
         (facts.problems.length ? '  PROBLEMS: ' + facts.problems.join('; ') : ''));
 
-    chk('the nav is named Headlines, nKEVs and CVEs on every page',
-      navNames.every(function (n) { return n === 'Headlines,nKEVs,CVEs'; }), ids.length * 3, 'nav links', 'found: ' + navNames.join(' | '));
+    chk('the nav tiles are captioned Headlines, nKEVs and Significant new CVEs on every page',
+      navNames.every(function (n) { return n === 'Headlines,nKEVs,Significant new CVEs'; }), ids.length * 3, 'nav links', 'found: ' + navNames.join(' | '));
 
     var empties = ids.filter(function (i) { return !S[i].rows.length; });
     chk('every page section holds rows',
@@ -718,15 +720,16 @@ async function runBuilt() {
     } catch (e) { aborted('the hub checks', e); }
 
     /* ---- 3. the pages' own state and the nav between them ---- */
-    var tabSel = { headlines: '.hl-wtabs__tab--h', vulns: '.hl-wtabs__tab--v', cves: '.hl-wtabs__tab--c' };
+    /* T-1169: the nav is the count strip's three links (.hl-d-kpis--wire), not the old tab row. */
+    var tabSel = { headlines: '.hl-d-kpis--wire a.hl-d-kpi[href*="/wire/headlines/"]', vulns: '.hl-d-kpis--wire a.hl-d-kpi[href*="/wire/nkevs/"]', cves: '.hl-d-kpis--wire a.hl-d-kpi[href*="/wire/cves/"]' };
     var afterLoadBad = ids.filter(function (i) { return !(firstShown[i].own && firstShown[i].others === 0 && firstShown[i].hash === ''); });
     chk('each page opens with no hash showing its own section, and carries none of the other two',
       afterLoadBad.length === 0, ids.length, 'pages', JSON.stringify(firstShown));
 
     try {
     var styleTuple = function () {
-      return page.json('[].map.call(document.querySelectorAll(".hl-wtabs__tab"),function(a){var c=getComputedStyle(a);' +
-        'return c.backgroundColor+"|"+c.boxShadow+"|"+c.color+"|"+(a.getAttribute("aria-current")||"")})');
+      return page.json('[].map.call(document.querySelectorAll(".hl-d-kpis--wire a.hl-d-kpi"),function(a){var c=getComputedStyle(a);' +
+        'return c.backgroundColor+"|"+c.boxShadow+"|"+c.color})');
     };
     await visit('headlines');
     var order = ['vulns', 'cves', 'headlines'];
@@ -734,9 +737,9 @@ async function runBuilt() {
       var tid = order[ti];
       var there = await clickTo(tabSel[tid], PG[tid], tid);
       var st = { own: await shown(tid), others: await ev('[' + ids.filter(function (k) { return k !== tid; }).map(function (k) { return JSON.stringify(k); }).join() + '].filter(function(k){return !!document.getElementById(k)}).length') };
-      var cur = await ev('[].filter.call(document.querySelectorAll(".hl-wtabs__tab"),function(a){return a.getAttribute("aria-current")==="page"}).map(function(a){return a.querySelector(".hl-wtabs__t").textContent}).join()');
+      var cur = await ev('[].filter.call(document.querySelectorAll(".hl-d-kpis--wire a.hl-d-kpi"),function(a){return a.getAttribute("aria-current")==="page"}).map(function(a){return a.querySelector(".hl-d-kpi__cap").textContent}).join()');
       chk('a real click on the ' + labels[tid] + ' link in the nav lands on ' + PG[tid] + ', shows #' + tid + ', drops the other two sections and marks that link current',
-        there && st.own && st.others === 0 && cur === labels[tid], ids.length, 'pages',
+        there && st.own && st.others === 0 && cur === tileCap[tid], ids.length, 'pages',
         'landed ' + there + ', ' + JSON.stringify(st) + ', current link "' + cur + '"');
       var tup = await styleTuple();
       var ci = ids.indexOf(tid);

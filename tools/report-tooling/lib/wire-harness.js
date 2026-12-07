@@ -195,13 +195,17 @@ function pageKeyOf(href) {
   return null;
 }
 
+/* T-1169: the nav between the three pages is the hub's count strip (_includes/wire-kpis.html), on the pages as on the hub: the
+   three links in .hl-d-kpis--wire, each tile's label in .hl-d-kpi__cap and its count in .hl-d-kpi__n. The plain last-update tile is a div,
+   not a link, so it is not read here. */
 function readNav(d) {
-  return [].slice.call(d.querySelectorAll('.hl-wtabs__nav .hl-wtabs__tab')).map(function (a) {
+  return [].slice.call(d.querySelectorAll('.hl-d-kpis--wire a.hl-d-kpi')).map(function (a) {
     var href = a.getAttribute('href') || '';
-    var n = a.querySelector('.hl-wtabs__n');
+    var n = a.querySelector('.hl-d-kpi__n');
+    var c = a.querySelector('.hl-d-kpi__cap');
     return {
       href: href, key: pageKeyOf(href),
-      label: (a.querySelector('.hl-wtabs__t') || a).textContent.trim(),
+      label: (c || a).textContent.trim(),
       count: n ? Number(n.textContent.replace(/[^\d]/g, '')) : null,
       current: a.getAttribute('aria-current') === 'page'
     };

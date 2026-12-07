@@ -110,7 +110,11 @@ test('the Wire skin keeps the live colour variables: publisher and topic hues, t
   const wire = ['wire/index.md', 'wire/headlines.md', 'wire/nkevs.md', 'wire/cves.md'].map(read).join('\n') + '\n' +
     fs.readdirSync(path.join(root, '_includes')).filter((n) => /^wire-.*\.html$/.test(n)).map((n) => read('_includes/' + n)).join('\n');
   for (const k of ["'/wire/headlines/'", "'/wire/nkevs/'", "'/wire/cves/'", 'data-filter-state="query"', 'hl-wire__row', 'data-filter-grid']) assert.ok(wire.includes(k), k);
-  assert.equal((read('_includes/wire-nav.html').match(/include d-icon\.html/g) || []).length, 3, 'one icon per tab');
+  /* T-1169: the tab row (wire-nav.html) is gone; the count strip is the nav on the hub and the three pages, one marked tile per page. */
+  assert.equal(fs.existsSync(path.join(root, '_includes/wire-nav.html')), false, 'the old tab row include is gone');
+  assert.equal((read('_includes/wire-kpis.html').match(/<a class="hl-d-kpi"/g) || []).length, 3, 'one link tile per page');
+  assert.equal((read('_includes/wire-kpis.html').match(/aria-current="page"/g) || []).length, 3, 'each tile can be the current one');
+  for (const f of ['headlines', 'nkevs', 'cves']) assert.match(read('wire/' + f + '.md'), /\{% include wire-kpis\.html cur="[hvc]" %\}/, f + ' page carries the strip');
 });
 
 test('the icon include prints a decorative svg only: aria-hidden, no title, no text, nothing for an unknown name', () => {

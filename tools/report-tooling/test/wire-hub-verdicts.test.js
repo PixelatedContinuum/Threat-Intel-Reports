@@ -55,7 +55,7 @@ function exercise(label, pages) {
 var SYNTH = (function () {
   var row = function (cls, attrs, title) { return '<div class="' + cls + '" ' + attrs + '><a class="hl-wire__item" href="https://pub.example/' + title + '">' + title + '</a></div>'; };
   var card = function (href, n, cap) { return '<a class="hl-d-kpi" href="' + href + '"><span class="hl-d-kpi__n">' + n + '</span><span class="hl-d-kpi__cap">' + cap + '</span></a>'; };
-  var nav = '<nav class="hl-wtabs__nav"><a class="hl-wtabs__tab" href="/wire/headlines/"><span class="hl-wtabs__t">Headlines</span><span class="hl-wtabs__n">2</span></a></nav>';
+  var nav = '<div class="hl-d-kpis hl-d-kpis--wire"><a class="hl-d-kpi" href="/wire/headlines/"><span class="hl-d-kpi__n">2</span><span class="hl-d-kpi__cap">Headlines</span></a></div>';
   var headlines = '<html><body>' + nav + '<section id="headlines" class="hl-wtabs__sec"><div class="hl-wire" data-filter-grid data-filter-item=".hl-wire__row">' +
     '<div class="hl-wire__day" data-filter-group>Monday 2 November 2026</div>' +
     row('hl-wire__row', 'id="h-a" data-kind="news" data-day="2026-11-02"', 'a') + row('hl-wire__row', 'id="h-b" data-kind="research" data-day="2026-11-02"', 'b') + '</div></section></body></html>';

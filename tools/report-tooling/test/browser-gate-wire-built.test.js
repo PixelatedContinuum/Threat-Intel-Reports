@@ -30,11 +30,12 @@ function row(cls, attrs, title) {
 }
 
 function nav(cur) {
-  var t = function (cls, href, label, n, key) {
-    return '<a class="hl-wtabs__tab ' + cls + '" href="' + href + '"' + (cur === key ? ' aria-current="page"' : '') + '><span class="hl-wtabs__t">' + label + '</span><span class="hl-wtabs__n">' + n + '</span></a>';
+  /* T-1169: the count strip the hub and the three pages share (_includes/wire-kpis.html), the current page's tile marked. */
+  var t = function (href, label, n, key) {
+    return '<a class="hl-d-kpi" href="' + href + '"' + (cur === key ? ' aria-current="page"' : '') + '><span class="hl-d-kpi__n">' + n + '</span><span class="hl-d-kpi__cap">' + label + '</span></a>';
   };
-  return '<nav class="hl-wtabs__nav">' + t('hl-wtabs__tab--h', '/wire/headlines/', 'Headlines', 4, 'headlines') +
-    t('hl-wtabs__tab--v', '/wire/nkevs/', 'nKEVs', 2, 'vulns') + t('hl-wtabs__tab--c', '/wire/cves/', 'CVEs', 1, 'cves') + '</nav>';
+  return '<div class="hl-d-kpis hl-d-kpis--wire">' + t('/wire/headlines/', 'Headlines', 4, 'headlines') +
+    t('/wire/nkevs/', 'nKEVs', 2, 'vulns') + t('/wire/cves/', 'Significant new CVEs', 1, 'cves') + '</div>';
 }
 
 /* The Wire in the shape the templates emit since T-1160, small enough to count by hand: Headlines 4 rows over 2 days (3 news, 1 research;
@@ -101,7 +102,7 @@ test('readPages reads the nav, rows, days, chips, strips and the hub of the hub-
   assert.deepEqual(f.problems, []);
   ['headlines', 'vulns', 'cves'].forEach(function (k) {
     assert.deepEqual(f.nav[k].map(function (t) { return t.key + ':' + t.label + ':' + t.count + ':' + t.current; }),
-      ['headlines:Headlines:4:' + (k === 'headlines'), 'vulns:nKEVs:2:' + (k === 'vulns'), 'cves:CVEs:1:' + (k === 'cves')]);
+      ['headlines:Headlines:4:' + (k === 'headlines'), 'vulns:nKEVs:2:' + (k === 'vulns'), 'cves:Significant new CVEs:1:' + (k === 'cves')]);
   });
   assert.equal(f.sections.headlines.rows.length, 4);
   assert.equal(f.sections.vulns.rows.length, 2);

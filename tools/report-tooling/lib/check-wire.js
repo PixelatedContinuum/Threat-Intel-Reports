@@ -1431,10 +1431,10 @@ function checkPage(src, includes, agentPages) {
     problems.push('the page lost data-wire-layout="days", the marker of the day layout every pin below is written for');
   }
   problems = problems.concat(checkDayLayout(src, includes, agentPages));
-  /* T-1160: the tab nav region is the page files plus the includes that carry the nav and
+  /* T-1160, T-1169: the count strip region is the page files plus the includes that carry the strip (wire-kpis.html) and
      the count assigns; the row templates' sections stay out of it, as they did. */
   var navRegion = pageRoots + '\n' +
-    (typeof (includes && includes['wire-nav.html']) === 'string' ? includes['wire-nav.html'] : '') + '\n' +
+    (typeof (includes && includes['wire-kpis.html']) === 'string' ? includes['wire-kpis.html'] : '') + '\n' +
     (typeof (includes && includes['wire-prelude.html']) === 'string' ? includes['wire-prelude.html'] : '');
   problems = problems.concat(checkTabNav(navRegion));
   problems = problems.concat(checkNkevRow(src));
@@ -1588,7 +1588,7 @@ function checkNkevRow(src) {
 }
 
 /* The tab nav (G3, r2). The three tab counts (n_headlines, n_vulns, n_cves) print in
-   hl-wtabs__nav, outside every <section>, so the section-scoped checkers never read them and
+   the count strip (hl-d-kpis--wire, T-1169), outside every <section>, so the section-scoped checkers never read them and
    the gate passed a hostile count straight through. Coverage here is the whole page outside
    the sections - the page header, the tab nav, the no-data else branches, the script tag and
    the footer include - held to the same rule the row templates are: every {{ }} output must
@@ -1617,8 +1617,8 @@ function checkTabNav(src) {
         'other page check covers');
     }
   }
-  if (!/<nav class="hl-wtabs__nav"/.test(src)) {
-    problems.push('the tab nav (hl-wtabs__nav) is missing, so the page has no visible tab list');
+  if (!/<div class="hl-d-kpis hl-d-kpis--wire"/.test(src)) {
+    problems.push('the count strip (hl-d-kpis--wire, T-1169) is missing, so the page has no visible page list');
     return problems;
   }
   // Everything outside a section: strip each marked <section> ... </section> span, leaving the
@@ -1657,7 +1657,7 @@ var INCLUDE_LINKS = {
      the old single page carried inline, so they are allowed the links the page built:
      the three page routes (nav), each row's own anchor on its page (strips), and a
      headline's publisher url (the row). Nothing else. */
-  'wire-nav.html': [
+  'wire-kpis.html': [
     /^href="\{\{ '\/wire\/headlines\/' \| relative_url \}\}"/,
     /^href="\{\{ '\/wire\/nkevs\/' \| relative_url \}\}"/,
     /^href="\{\{ '\/wire\/cves\/' \| relative_url \}\}"/
@@ -1965,7 +1965,7 @@ function checkDayLayout(src, includes, extraRoots) {
    'I group rows by the day of the latest exploitation event I know of for the CVE', 'I group rows by the day VulnCheck added them',
    'CISA KEV 17 Nov &middot; VulnCheck 4 Nov', 'First seen here 17 Nov &middot; VulnCheck dated 25 Oct', 'not in VulnCheck KEV',
    'canary network recorded exploitation of the CVE', 'Neither adds Priority points.',
-   'The Priority strip at the top of this tab', 'the row stays in its own day with its Priority badge'
+   'The Priority strip at the top of this page', 'the row stays in its own day with its Priority badge'
   ].forEach(function (pin) { if (!n.includes(pin)) out.push('nKEVs explanation lost: ' + pin); });
   ['seven reasons', 'WordPress-class', 'unauthenticated', 'five weakness groups', '8.3%', '7.0%', '6.4%',
    'after seeing the data', '6.3%', '8.6%', '3.7%', '123 of 244', '50%', 'one-third trigger', 'does not admit',
@@ -1974,7 +1974,7 @@ function checkDayLayout(src, includes, extraRoots) {
    'three new picks', 'last 30 days', '10.3%', '3.3%', 'about 4 in 10', 'CVSS 7.0 floor', 'was not blind',
    'A pick is a priority, not evidence of exploitation', 'outside that cap', 'exploit evidence',
    // T-0641: the strip links to the latest picks; every pick stays in its publication day.
-   'The strip at the top of this tab links to my latest daily picks', 'every pick stays in the day its CVE was published',
+   'The strip at the top of this page links to my latest daily picks', 'every pick stays in the day its CVE was published',
    'The Priority picks are my daily shortlist', 'sit in their own days',
    // T-0665: the Just published rows, what they are and that they are not evidence of exploitation.
    'each of the last seven published days shows its three highest ranked CVEs as Just published rows', 'These rows are new and unproven',

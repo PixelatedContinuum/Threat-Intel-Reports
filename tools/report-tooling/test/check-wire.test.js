@@ -407,7 +407,7 @@ test('the real wire/index.md passes the page gate (the legend and the day deriva
 
 /* ---- The tab nav, G3 (r2): the three tab counts print outside every section ----
 
-   The counts sit in hl-wtabs__nav before the first <section>, so the section-scoped
+   The counts sit in the count strip (T-1169, formerly hl-wtabs__nav) before the first <section>, so the section-scoped
    checkers never read them and r2 passed a hostile count straight to the page. The
    rule is the row templates': every output outside the sections is escaped, numeric,
    or one of the three tab counts - printed only while its assign still forces the
@@ -418,7 +418,7 @@ test('a hostile print in the tab nav region is seen; the same print inside a sec
   // T-1160: the region is the four page files plus the includes that carry the nav and the
   // count assigns, exactly the page-level surface the old single wire/index.md gave it.
   var inc = realIncludes();
-  var region = wirePageFiles().join('\n') + '\n' + inc['wire-nav.html'] + '\n' + inc['wire-prelude.html'];
+  var region = wirePageFiles().join('\n') + '\n' + inc['wire-kpis.html'] + '\n' + inc['wire-prelude.html'];
   assert.equal(CW.checkTabNav(region).join(' '), '');
   // strip only complete section spans: a <section> with no close leaves its whole body in
   // the checked region instead of silently widening to EOF
@@ -438,15 +438,23 @@ test('the real tab nav: one un-forcing mutation per count, and a raw re-derivati
     ['{%- assign n_headlines = wire.counts.research | plus: wire.counts.news -%}',
      '{%- assign n_headlines = wire.counts.research -%}',
      /n_headlines .* is no longer forced to a number in its assign/],
-    ['<span class="hl-wtabs__n">{{ n_vulns | plus: 0 }}</span>',
-     '<span class="hl-wtabs__n">{{ wire.vulns_counts.total }}</span>',
-     /tab nav region .* prints \{\{ wire\.vulns_counts\.total \}\} without escape/]
+    /* T-1169: the counts print in the shared strip include now. */
+    ['<span class="hl-d-kpi__n">{{ n_vulns | plus: 0 }}</span>',
+     '<span class="hl-d-kpi__n">{{ wire.vulns_counts.total }}</span>',
+     /prints \{\{ wire\.vulns_counts\.total \}\} without escape/]
   ];
   mutants.forEach(function (m, i) {
     var r = checkMutated(m[0], m[1]);
     assert.equal(r.status, 'FAIL', 'tab nav mutation ' + i + ': ' + m[0]);
     assert.match(r.problems.join(' | '), m[2], 'mutation ' + i + ' wrong problem');
   });
+});
+
+/* T-1169 control: a page set with no count strip fails the page gate (control: the real pages pass, above). */
+test('the count strip is required: renaming its wrapper fails the page gate', function () {
+  var r = checkMutated('<div class="hl-d-kpis hl-d-kpis--wire"', '<div class="hl-d-kpis hl-d-kpis--gone"');
+  assert.equal(r.status, 'FAIL');
+  assert.match(r.problems.join(' | '), /count strip \(hl-d-kpis--wire, T-1169\) is missing/);
 });
 
 /* ---- The Vulnerabilities tab (T-0396) ----
@@ -1151,7 +1159,7 @@ test('the gate follows the include chain: every wire-* include the page names is
      include list is the whole wire-* set, so a new include cannot sit outside the gate. */
   assert.deepEqual(Object.keys(inc).sort(),
     agentIncs.concat(['wire-cve-picks.html', 'wire-cve-strip.html', 'wire-cve-why.html', rowInc, 'wire-fold-keys.html', 'wire-fold.html',
-     'wire-headline-row.html', 'wire-nav.html', 'wire-nkev-priority.html', 'wire-nkev-strip.html', 'wire-np-rows.html', 'wire-prelude.html',
+     'wire-headline-row.html', 'wire-kpis.html', 'wire-nkev-priority.html', 'wire-nkev-strip.html', 'wire-np-rows.html', 'wire-prelude.html',
      'wire-sec-cves.html', 'wire-sec-headlines.html', 'wire-sec-nkevs.html', 'wire-vuln-epss.html', 'wire-vuln-new.html',
      'wire-vuln-news.html', 'wire-vuln-rules.html', 'wire-vuln-sev.html', 'wire-vuln-vedas.html']).sort());
   var page = wirePageFiles();
@@ -1570,7 +1578,7 @@ test('T-0628 the cap of 250 counts the rows below the picks, not the picks', fun
 test('T-0628 the page template: the picks group, filter chip and pick strip are pinned, and losing one fails the page check', function () {
   assert.equal(checkRealPages().status, 'PASS');
   ['id="{{ include.id | default: \'cves-priority-picks\' | escape }}"', 'data-sig="pick">Priority picks', 'class="hl-vuln__pick"', 'A pick is a priority, not evidence of exploitation',
-    'was not blind', '10.3%', 'outside that cap', 'data-pstrip-chip="pick"', 'class="hl-pstrip__new">new today</span>', 'The strip at the top of this tab links to my latest daily picks',
+    'was not blind', '10.3%', 'outside that cap', 'data-pstrip-chip="pick"', 'class="hl-pstrip__new">new today</span>', 'The strip at the top of this page links to my latest daily picks',
     'every pick stays in the day its CVE was published'].forEach(function (pin) {
     assert.equal(checkMutatedAll(pin, 'removed').status, 'FAIL', pin);
   });
@@ -1922,7 +1930,7 @@ test('T-0638 np_top caps the group: over the cap warns, a full group may leave l
 
 test('T-0638 the page template: the Priority group, its chip, strip and panel text are pinned, and losing one fails the page check', function () {
   assert.equal(checkRealPages().status, 'PASS');
-  ['id="{{ include.id | default: \'vulns-priority\' | escape }}"', 'data-sig="np">Priority group', 'sort: "np_rank"', 'hl-vuln__np', 'class="hl-pstrip__new">new</span>', 'The Priority strip at the top of this tab', 'the row stays in its own day with its Priority badge', 'my patch-first order',
+  ['id="{{ include.id | default: \'vulns-priority\' | escape }}"', 'data-sig="np">Priority group', 'sort: "np_rank"', 'hl-vuln__np', 'class="hl-pstrip__new">new</span>', 'The Priority strip at the top of this page', 'the row stays in its own day with its Priority badge', 'my patch-first order',
     'needs 5 points', 'The strip holds the highest-scoring rows', 'The strip holds every row that scores 5 or more points', 'product classes are my judgment', 'I have not measured it'].forEach(function (pin) {
     assert.equal(checkMutatedAll(pin, 'removed').status, 'FAIL', pin);
   });
