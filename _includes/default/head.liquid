@@ -47,7 +47,7 @@
     <!-- RSS -->
     <link rel="alternate" type="application/atom+xml" title="{{ site.title | default: 'Title' }}" href="{{ 'feed.xml' | absolute_url }}"/>
     <link rel="alternate" type="application/feed+json" title="{{ site.title | default: 'Title' }}" href="{{ 'feed.json' | absolute_url }}"/>
-    {%- if page.url == '/wire/' %}
+    {%- if page.hl_idx == 'wire' %}
     <link rel="alternate" type="application/atom+xml" title="{{ site.title | default: 'Title' }}: The Wire" href="{{ 'wire/feed.xml' | absolute_url }}"/>
     <link rel="alternate" type="application/json" title="{{ site.title | default: 'Title' }}: The Wire, agent feed (machine-readable JSON; start here)" href="{{ 'wire/agent/index.json' | absolute_url }}"/>
     {%- endif %}

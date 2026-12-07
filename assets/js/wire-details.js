@@ -21,6 +21,12 @@
    The reader-facing lines are the design's wording, quoted from
    tasks/runs/T-0532/design.md. */
 
+/* T-1160: the Headlines page's address, from whichever Wire page this is (the nKEVs and CVEs
+   pages sit beside it, under the same /wire/ path, with or without a site base path). */
+function headlinesPath() {
+  return location.pathname.replace(/\/wire\/(?:nkevs|cves|headlines)\/?$/, '/wire/headlines/');
+}
+
 /* --- field shapes (the same shapes check-wire holds) ------------------------ */
 var CVE_SHAPE = /^CVE-\d{4}-\d{4,}$/;
 var CWE_SHAPE = /^CWE-\d+$/;
@@ -662,7 +668,7 @@ function secLinks(panel, d, cveId) {
     var row2 = el('p', 'hl-dt__line');
     row2.textContent = 'Wire headlines: ';
     var a = el('a', 'hl-dt__link', Math.floor(st) + ' naming this CVE');
-    a.href = location.pathname + '?q=' + encodeURIComponent(cveId.toLowerCase()) + '#headlines';
+    a.href = headlinesPath() + '?q=' + encodeURIComponent(cveId.toLowerCase());
     row2.appendChild(a);
     row2.appendChild(document.createTextNode('.'));
     panel.appendChild(row2);

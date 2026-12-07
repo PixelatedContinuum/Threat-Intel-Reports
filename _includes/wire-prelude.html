@@ -1,0 +1,12 @@
+{%- assign wire = site.data.wire -%}
+{%- assign wp_batch_group_min = 5 -%}
+{%- assign wp_unauth_group_min = 2 -%}
+{%- assign product_group_min = 5 -%}
+{%- comment -%} T-0667: ev_new is true once the exporter writes the event day (it adds vulns_counts.event_moved with it). Data from before that renders as it did, and the panel keeps the text that was true of it (the site deploys before the exporter). {%- endcomment -%}
+{%- assign ev_new = false -%}{%- if wire.vulns_counts.event_moved != nil -%}{%- assign ev_new = true -%}{%- endif -%}
+{%- assign pp_new = false -%}{%- if wire.vulns_counts.np_per_product == true -%}{%- assign pp_new = true -%}{%- endif -%}
+{%- comment -%} T-0668: cisa_pt is true while the data still carries a "cisa" reason worth 1 point (older exports, and after any rollback of the exporter); the score text then says a CISA listing earns 1 point. Once no row has it, a KEV listing earns none. {%- endcomment -%}
+{%- assign cisa_pt = false -%}{%- for nrow in wire.vulns -%}{%- if nrow.np_reasons contains "cisa" -%}{%- assign cisa_pt = true -%}{%- break -%}{%- endif -%}{%- endfor -%}
+{%- assign n_headlines = wire.counts.research | plus: wire.counts.news -%}
+{%- assign n_vulns = wire.vulns_counts.total | default: 0 | plus: 0 -%}
+{%- assign n_cves = wire.cves_counts.total | default: 0 | plus: 0 -%}

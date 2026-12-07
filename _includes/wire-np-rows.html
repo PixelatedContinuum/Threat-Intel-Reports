@@ -1,0 +1,16 @@
+{%- comment -%} T-1160: the nKEV Priority rows and the flag counts, shared by the nKEVs page and the hub. Sets np_rows, n_np, n_canary, n_ransom, n_dated, n_flags. Moved unchanged from the old wire/index.md. {%- endcomment -%}
+{%- assign np_rows = "" | split: "" -%}
+{%- assign n_canary = 0 -%}{%- assign n_ransom = 0 -%}{%- assign n_dated = 0 -%}
+{%- for nrow in wire.vulns -%}
+{%- assign np_r = nrow.np_rank | plus: 0 -%}
+{%- assign np_head = nrow.cve | slice: 0, 4 -%}{%- assign np_alen = nrow.added | size -%}
+{%- if np_r > 0 and np_head == "CVE-" and np_alen == 10 -%}{%- assign np_rows = np_rows | push: nrow -%}{%- endif -%}
+{%- comment -%} T-0667: the flag chips and the two-date rows, counted over the rows the row template draws. {%- endcomment -%}
+{%- if np_head == "CVE-" and np_alen == 10 -%}
+{%- if nrow.canary == true -%}{%- assign n_canary = n_canary | plus: 1 -%}{%- endif -%}
+{%- if nrow.ransomware == true -%}{%- assign n_ransom = n_ransom | plus: 1 -%}{%- endif -%}
+{%- assign np_ev = nrow.event | default: nrow.added -%}{%- if np_ev != nrow.added -%}{%- assign n_dated = n_dated | plus: 1 -%}{%- endif -%}
+{%- endif -%}
+{%- endfor -%}
+{%- assign n_np = np_rows.size -%}
+{%- assign n_flags = n_canary | plus: n_ransom -%}
