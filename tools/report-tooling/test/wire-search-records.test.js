@@ -357,3 +357,16 @@ test('T-0668 F1 order: a row with citation 2026-10-20, CISA 2026-11-01, VulnChec
   var only = rec(withNkev({ added: '2026-11-16', cisa_added: '2026-11-16', cisa_only: true, desc: 'd' }), 'cve-cve-2026-0001').content;
   assert.ok(only.indexOf('Added to VulnCheck') < 0 && only.indexOf('Not in VulnCheck KEV.') > -1, only);
 });
+
+test('readEntry waits for an entry file the Pagefind backend is still writing, and gives up with the parse error when it never completes (T-1159)', async function () {
+  var B = require('../build-search-index.js');
+  var dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wre-'));
+  var f = path.join(dir, 'pagefind-entry.json');
+  fs.writeFileSync(f, '');                                     // what CI read: an empty file
+  setTimeout(function () { fs.writeFileSync(f, JSON.stringify({ languages: { en: { page_count: 3 } } })); }, 120);
+  var got = await B.readEntry(dir, 20, 25);
+  assert.strictEqual(got.entry.languages.en.page_count, 3);
+  assert.ok(got.tries > 1, 'it read more than once: ' + got.tries);
+  fs.writeFileSync(f, '{"languages":');                        // truncated and never finished
+  await assert.rejects(B.readEntry(dir, 3, 5), /JSON.*after 3 reads/);
+});

@@ -24,6 +24,19 @@ var os = require('node:os');
 var path = require('node:path');
 var R = require('./lib/wire-search-records.js');
 
+// Pagefind's writeFiles can resolve before its backend has finished writing the bundle: CI read an empty pagefind-entry.json about once in 20 builds
+// ("Unexpected end of JSON input", T-1159), never reproduced locally. So the entry file is re-read until it parses, at most 50 times 100 ms apart (5 s),
+// and only then is the backend closed (close() kills it, which could cut a write still in flight). Returns { entry, tries }; throws the last error.
+async function readEntry(bundleDir, reads, gapMs) {
+  reads = reads || 50; gapMs = gapMs || 100;
+  var f = path.join(bundleDir, 'pagefind-entry.json'), last;
+  for (var t = 1; t <= reads; t++) {
+    try { return { entry: JSON.parse(fs.readFileSync(f, 'utf8')), tries: t }; }
+    catch (e) { last = e; if (t < reads) await new Promise(function (r) { setTimeout(r, gapMs); }); }
+  }
+  throw new Error(last.message + ' (after ' + reads + ' reads, ' + gapMs + ' ms apart)');
+}
+
 async function main() {
   var argv = process.argv.slice(2), site = path.join(__dirname, '..', '..', '_site'), out = path.join(os.tmpdir(), 'wire-search-records.json'), wireBundle = null;
   for (var a = 0; a < argv.length; a++) {
@@ -85,7 +98,12 @@ async function main() {
   // The bundle's own entry file holds that number (pages + custom records), so the line the workflow greps keeps its old meaning.
   var shown = dir.page_count + ' (files parsed; the index entry could not be read)';
   try {
-    var entry = JSON.parse(fs.readFileSync(path.join(site, 'pagefind', 'pagefind-entry.json'), 'utf8'));
+    var got = await readEntry(path.join(site, 'pagefind')), entry = got.entry;
+    if (got.tries > 1) console.log('NOTE  pagefind-entry.json parsed on read ' + got.tries + ' (the backend was still writing it)');
+    if (wireBundle) {
+      var got2 = await readEntry(path.join(site, wireBundle));
+      if (got2.tries > 1) console.log('NOTE  ' + wireBundle + '/pagefind-entry.json parsed on read ' + got2.tries + ' (the backend was still writing it)');
+    }
     var total = Object.keys(entry.languages).reduce(function (n, l) { return n + entry.languages[l].page_count; }, 0);
     var inFirst = wireBundle ? 0 : added;
     shown = String(total - inFirst);
@@ -96,4 +114,5 @@ async function main() {
   return rc;
 }
 
-main().then(function (rc) { process.exit(rc); }, function (e) { console.log('FAIL  ' + (e && e.stack || e)); process.exit(1); });
+module.exports = { readEntry: readEntry };
+if (require.main === module) main().then(function (rc) { process.exit(rc); }, function (e) { console.log('FAIL  ' + (e && e.stack || e)); process.exit(1); });
