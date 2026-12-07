@@ -543,3 +543,37 @@ test('a one-word FP risk is lower-cased, a sentence is kept as authored', functi
   assert.equal(byVal['one.example'].fp_risk, 'low');
   assert.equal(byVal['two.example'].fp_risk, 'Medium: Qihoo 360 also resolves this name.');
 });
+
+/* T-1071: the not-typed counter's shape rule for the 121-300 char band. */
+function untypedOf(v) {
+  return X.summarise({ n: [v] }).untyped;
+}
+
+test('T-1071: a 150-char space-free token or a 150-char path leaves the band counted as not typed', function () {
+  var token = 'Zm9v' + 'QmFy'.repeat(36) + '=='.slice(0, 2);
+  assert.ok(token.length > 120 && token.length <= 300 && token.indexOf(' ') === -1);
+  assert.equal(C.classify(token), null);
+  assert.equal(untypedOf(token), 1);
+  var p = '~/' + 'seg/'.repeat(37) + 'x';   // a path no path rule types: it falls to the not-typed count
+  assert.ok(p.length > 120 && p.length <= 300);
+  assert.equal(untypedOf(p), 1);
+  var urls = 'http://1.2.3.4/a.php?x=1; http://5.6.7.8/files/setup2.exe; http://9.9.9.9/b.php?pub=abcdefghij; http://3.3.3.3/zzzzzzzzzzzz';
+  assert.ok(urls.length > 120, 'fixture must sit in the band, got ' + urls.length);
+  assert.equal(untypedOf(urls), 1);
+});
+
+test('T-1071 control: a 150-char sentence containing a slash is prose and does not count', function () {
+  var s = 'Monitor the /health endpoint and alert on repeated requests from a single source; compare the response against the baseline for this service version and host.';
+  assert.ok(s.length > 120 && s.length <= 300 && /\//.test(s));
+  assert.equal(untypedOf(s), 0);
+  var starts = '/health returns a JSON body whose field combination is common in many frameworks and should be treated as a weak signal only, never as an indicator by itself.';
+  assert.ok(starts.length > 120);
+  assert.equal(untypedOf(starts), 0);
+  assert.equal(X.bandShaped('C:\\Program Files\\Some Vendor\\Tool Suite\\app.exe and then it runs the installer quietly in the background'), false);
+});
+
+test('T-1071: the band stays capped at 300 and the 120 rule is unchanged', function () {
+  assert.equal(untypedOf('a'.repeat(301)), 0);
+  assert.equal(untypedOf('a'.repeat(120)), 1);
+  assert.equal(untypedOf('Monitor for this /x thing in the logs'), 1);   // <=120 slash rule, unchanged
+});

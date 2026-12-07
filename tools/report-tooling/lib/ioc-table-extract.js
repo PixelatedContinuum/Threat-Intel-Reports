@@ -485,6 +485,28 @@ function typeRank(t) {
   return i === -1 ? TYPE_ORDER.length : i;
 }
 
+/* T-1071 (T-0842 R4-02's residual gap): the not-typed counter's length cap is 120,
+   so a value of 121-300 chars that fails typing was counted nowhere, while a
+   plain length alignment to 300 counts prose (measured: +58 values on 24 feeds,
+   detection guidance that happens to contain a slash). This is the SHAPE rule for
+   that band. A long value counts only when it is built like an indicator, not
+   like a sentence:
+     - no space at all (an encoded key, a long hash-like token, a long path); or
+     - it BEGINS with a path root (`C:\`, `/`, `~`, `%VAR%`, `HKLM\`) or a URL
+       scheme, and fewer than half its words are plain alphabetic words (a URL
+       list, a path with spaces in a directory name). A sentence that merely
+       mentions a path begins with a word, or is mostly words, and stays out.
+   The 120-char rule above is deliberately unchanged: it counts any slash value,
+   and widening THAT is the measured inflation. */
+var BAND_START_RX = /^(?:[A-Za-z]:[\\/]|[\\/~]|%[A-Za-z_]+%|HK[A-Z_]+\\|[A-Za-z][A-Za-z0-9+.\-]*:\/\/)/;
+function bandShaped(s) {
+  if (s.indexOf(' ') === -1) return true;
+  if (!BAND_START_RX.test(s)) return false;
+  var words = s.split(/\s+/).filter(Boolean);
+  var plain = words.filter(function (w) { return /^[A-Za-z]+[,.;:]?$/.test(w); }).length;
+  return plain * 2 < words.length;
+}
+
 /* Runs the walk once against one root node, with its own role-label preference
    and length cap, honouring `exempt` for a top-level key the caller does not
    want descended into. Returns { rows, untyped, keys }; `keys` is the same
@@ -619,6 +641,7 @@ function runWalk(root, roleKeys, roleMaxLen, exempt, suppressBenign) {
     if (enhanced && ctx.length && NON_INDICATOR_KEYS[ctx[ctx.length - 1]]) return;
     if (enhanced && ctx.indexOf('metadata') !== -1) return;
     if (s.length <= 120 && (s.indexOf(' ') === -1 || /[\\/]/.test(s))) untyped++;
+    else if (s.length > 120 && s.length <= 300 && bandShaped(s)) untyped++;
   }
 
   /* The SAME value (type:value key) can appear as more than one raw JSON object -- the
@@ -809,7 +832,7 @@ function summarise(feed) {
 function extract(feed) { return summarise(feed).rows; }
 
 module.exports = {
-  extract: extract, summarise: summarise, hostType: hostType,
+  extract: extract, summarise: summarise, hostType: hostType, bandShaped: bandShaped,
   TYPE_ORDER: TYPE_ORDER, EXEMPT_TOP: EXEMPT_TOP,
   NB_ROLE_KEYS: NB_ROLE_KEYS
 };

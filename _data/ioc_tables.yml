@@ -14977,7 +14977,7 @@
   report_url: "/reports/zerotrace-74-0-42-25-20260316/"
   detection_url: "/hunting-detections/opendirectory-74-0-42-25-20260316-detections"
   total: 164
-  untyped: 35
+  untyped: 36
   counts:
     domain: 5
     filename: 34
@@ -15995,7 +15995,7 @@
   report_url: "/reports/opendirectory-79-137-192-3-20260515/"
   detection_url: "/hunting-detections/opendirectory-79-137-192-3-20260515-detections"
   total: 85
-  untyped: 143
+  untyped: 145
   counts:
     domain: 16
     filename: 16
@@ -21517,7 +21517,7 @@
   report_url: "/reports/webshells-to-the-cloud/"
   detection_url: "/hunting-detections/webshells-to-the-cloud-detections"
   total: 17
-  untyped: 7
+  untyped: 8
   counts:
     domain: 2
     filename: 4
