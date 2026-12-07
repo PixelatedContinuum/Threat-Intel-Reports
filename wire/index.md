@@ -18,12 +18,7 @@ position: 2.5
 {%- include wire-np-rows.html -%}
 {%- include wire-cve-picks.html -%}
 
-<div class="hl-d-kpis hl-d-kpis--wire" style="--fc: 4;">
-  <a class="hl-d-kpi" href="{{ '/wire/headlines/' | relative_url }}" style="--kc: #58a6ff;"><span class="hl-d-kpi__n">{{ n_headlines }}</span><span class="hl-d-kpi__cap">Headlines</span><span class="hl-d-kpi__note">last {{ wire.window_days | plus: 0 }} days</span></a>
-  <a class="hl-d-kpi" href="{{ '/wire/nkevs/' | relative_url }}" style="--kc: #bc8cff;"><span class="hl-d-kpi__n">{{ n_vulns }}</span><span class="hl-d-kpi__cap">nKEVs</span><span class="hl-d-kpi__note">{% if ev_new %}VulnCheck or CISA KEV, by latest event{% else %}new to VulnCheck KEV{% endif %}</span></a>
-  <a class="hl-d-kpi" href="{{ '/wire/cves/' | relative_url }}" style="--kc: #2dd4bf;"><span class="hl-d-kpi__n">{{ n_cves }}</span><span class="hl-d-kpi__cap">Significant new CVEs</span><span class="hl-d-kpi__note">not yet on a KEV list</span></a>
-  <div class="hl-d-kpi" style="--kc: #7ee787;"><span class="hl-d-kpi__n hl-d-kpi__n--sm">{{ wire.generated_at | date: "%H:%M" | escape }} UTC</span><span class="hl-d-kpi__cap">Last data update</span><span class="hl-d-kpi__note">{{ wire.generated_at | date: "%-d %B %Y" | escape }}, at capture</span></div>
-</div>
+{% include wire-kpis.html %}
 
 <div class="hl-wire__callout hl-wire__callout--h">The Wire is my running feed of threat news and newly dangerous vulnerabilities, pulled every 15 minutes from the OpenCTI instance I run myself, and every item links to its original publisher. Headlines are the day's research and reporting. nKEVs are CVEs newly known to be exploited, added to VulnCheck's or CISA's KEV catalog. CVEs are significant new flaws not yet on either list, so you can see which may be exploited next. Each page explains how its items are picked and scored.</div>
 

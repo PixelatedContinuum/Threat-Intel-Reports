@@ -11,8 +11,9 @@ permalink: /wire/nkevs/
 {% include wire-prelude.html %}
 {%- if wire and wire.items and wire.items != empty -%}
 
+{% include wire-kpis.html cur="v" %}
+
 <div class="hl-wtabs hl-wtabs--pages">
-{% include wire-nav.html cur="v" %}
 
 {% include wire-sec-nkevs.html %}
 </div>

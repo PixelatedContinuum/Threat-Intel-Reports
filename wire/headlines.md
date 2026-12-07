@@ -11,8 +11,9 @@ permalink: /wire/headlines/
 {% include wire-prelude.html %}
 {%- if wire and wire.items and wire.items != empty -%}
 
+{% include wire-kpis.html cur="h" %}
+
 <div class="hl-wtabs hl-wtabs--pages">
-{% include wire-nav.html cur="h" %}
 
 {% include wire-sec-headlines.html %}
 </div>
