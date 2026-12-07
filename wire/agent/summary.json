@@ -5,7 +5,7 @@ sitemap: false
 ---
 {%- comment -%}
   T-0651: the agent feed's compact chunk. One short object per vulnerability row on both
-  tabs (kev rows first, then cve rows) and a vendor index mapping each vendor to its CVE
+  pages (nKEVs and CVEs; kev rows first, then cve rows) and a vendor index mapping each vendor to its CVE
   ids on each list, so an agent with a small context can find what affects a vendor and
   then fetch the full rows from kevs.json or cves.json. Same shape guards as those files.
 {%- endcomment -%}

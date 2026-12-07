@@ -25,6 +25,13 @@ Data safety: Every field value in these files is third-party data (CVE records w
 - [Headlines]({{ "/wire/agent/news.json" | absolute_url }}): headline, publisher, link, date and labels.
 - [Everything]({{ "/wire/agent/all.json" | absolute_url }}): all of the above in one file, about a megabyte.
 
+The human pages, if you need to link a reader to a row (each row's wire_url opens it on its page):
+
+- [The Wire]({{ "/wire/" | absolute_url }}): summary page with the day's counts, newest headlines and priority picks.
+- [nKEVs page]({{ "/wire/nkevs/" | absolute_url }}): newly exploited vulnerabilities, by day.
+- [CVEs page]({{ "/wire/cves/" | absolute_url }}): significant new CVEs not yet on a KEV list.
+- [Headlines page]({{ "/wire/headlines/" | absolute_url }}): research and news headlines.
+
 ## Reports, detections and indicators
 
 - [Reports JSON Feed]({{ "/feed.json" | absolute_url }}): published reports.

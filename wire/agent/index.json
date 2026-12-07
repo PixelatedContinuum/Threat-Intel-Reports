@@ -19,9 +19,10 @@ sitemap: false
 {%- assign k_n = k_rows.size -%}{%- assign c_n = c_rows.size -%}
 {
 "name": "The Hunter's Ledger: The Wire, agent feed",
-"about": "A machine-readable copy of The Wire (https://the-hunters-ledger.com/wire/): exploited vulnerabilities (VulnCheck KEV or CISA KEV, dated by the latest exploitation event), significant new CVEs not yet on a KEV list, and threat intelligence headlines, over a rolling window. It holds the same data the page renders, rebuilt with the site on every Wire refresh (about every 15 minutes).",
+"about": "A machine-readable copy of The Wire (https://the-hunters-ledger.com/wire/, a summary page linking to three pages: Headlines at /wire/headlines/, nKEVs at /wire/nkevs/ and CVEs at /wire/cves/): exploited vulnerabilities (VulnCheck KEV or CISA KEV, dated by the latest exploitation event), significant new CVEs not yet on a KEV list, and threat intelligence headlines, over a rolling window. It holds the same data those pages render, rebuilt with the site on every Wire refresh (about every 15 minutes).",
 "site": {{ "/" | absolute_url | jsonify }},
 "page": {{ "/wire/" | absolute_url | jsonify }},
+"pages": {"summary": {{ "/wire/" | absolute_url | jsonify }}, "headlines": {{ "/wire/headlines/" | absolute_url | jsonify }}, "kevs": {{ "/wire/nkevs/" | absolute_url | jsonify }}, "cves": {{ "/wire/cves/" | absolute_url | jsonify }}},
 "generated_at": {{ wire.generated_at | date: "%Y-%m-%dT%H:%M:%SZ" | jsonify }},
 "kevs_generated_at": {{ wire.vulns_generated_at | jsonify }},
 "cves_generated_at": {{ wire.cves_generated_at | jsonify }},
@@ -55,7 +56,7 @@ sitemap: false
   "list": "'kev' (in VulnCheck KEV or CISA KEV, dated by the latest exploitation event, already exploited) or 'cve' (significant new CVE on neither KEV list).",
   "on_vulncheck_kev": "true for a kev row, false for every cve row and for a kev row built from CISA's catalog alone (the row's cisa_only key), which VulnCheck does not list.",
   "on_cisa_kev": "true when the CVE is also on CISA's KEV catalog.",
-  "wire_url": "The row on The Wire page.",
+  "wire_url": "The row on its Wire page: /wire/nkevs/ for kev rows, /wire/cves/ for cve rows.",
   "nvd_url": "The CVE's NVD record.",
   "cve": "The CVE id as the source gives it (same as id).",
   "vendor": "Vendor as the source gives it. '' when none is given.",
@@ -104,14 +105,14 @@ sitemap: false
   "epss_pre": "EPSS 7 days before the KEV add, for comparison with epss (EPSS often rises after exploitation is public).",
   "ratio_now": "(CVSS / 10) / EPSS now. Above 1, severity runs ahead of predicted likelihood.",
   "ratio_pre": "The same ratio using epss_pre.",
-  "prio": "The row's position in the nKEVs tab's display order (1 is first): CISA-listed first, then no-login network flaws, then public tooling, then higher EPSS.",
+  "prio": "The row's position in the nKEVs page's display order (1 is first): CISA-listed first, then no-login network flaws, then public tooling, then higher EPSS.",
   "np_score": "The site author's patch-first score: 1 point each for a no-login network flaw, CVSS 9.0 or more, public tooling, and disclosure under 30 days before the VulnCheck add; 2 points for a patch-first product class (1 for an operating system or browser). {% if cisa_pt %}A KEV listing (VulnCheck or CISA) puts a row on the list; in this export a CISA KEV listing also earns 1 point.{% else %}A KEV listing (VulnCheck or CISA) puts a row on the list and earns no point.{% endif %} Higher means patch sooner. It ranks flaws that are already exploited; it predicts nothing and has not been measured against outcomes.",
   "np_reasons": "Which of those points the row earned: noauth, critical, class, tooling, fresh. An older export may also list cisa, worth 1 point.",
   "np_class": "The patch-first product class that earned the class points, or ''.",
   "np_rank": "Position in the nKEVs Priority strip. 0 when the row is not in it. The strip holds every row scoring 5 or more, one row per product (the best ranked row of a product has the rank, the others 0), ordered by score, then event day, then EPSS, then CVE id.",
-  "event": "The row's day on the nKEVs tab (YYYY-MM-DD): the latest of added, cisa_added and first_seen, where first_seen counts only when it is 2 or more days after added. Rows from before this key are listed by added.",
+  "event": "The row's day on the nKEVs page (YYYY-MM-DD): the latest of added, cisa_added and first_seen, where first_seen counts only when it is 2 or more days after added. Rows from before this key are listed by added.",
   "event_src": "Which date set event: vulncheck (the VulnCheck add), cisa (the CISA KEV add) or first_seen (the day The Wire first published the row). A row built from CISA's catalog alone, with no VulnCheck record, has cisa.",
-  "first_seen": "The day The Wire first published the CVE on this tab, or '' when the exporter could not read its record of it.",
+  "first_seen": "The day The Wire first published the CVE on its page (nKEVs or CVEs), or '' when the exporter could not read its record of it.",
   "canary": "true when VulnCheck's canary network recorded exploitation of the CVE (VulnCheck's flag, not CISA's or the vendor's). Scores no Priority points.",
   "ransomware": "true when VulnCheck or CISA marks the CVE as used in known ransomware campaigns. Scores no Priority points."
 },
@@ -139,7 +140,7 @@ sitemap: false
   "canary": "kev rows, as event_src: the VulnCheck canary flag.",
   "ransomware": "kev rows, as event_src: the known-ransomware-use flag.",
   "priority": "np_score for kev rows, pick_score for cve rows.",
-  "priority_listed": "true when the row is in its tab's Priority strip (kev) or is a daily priority pick (cve).",
+  "priority_listed": "true when the row is in its page's Priority strip (kev) or is a daily priority pick (cve).",
   "fresh": "cve rows only: true for a Just published row (fresh_score is its score, 0 otherwise). Not a pick: priority and priority_listed describe picks only.",
   "other keys": "As in row_keys_common."
 },
@@ -162,7 +163,7 @@ sitemap: false
   "Metasploit modules: Rapid7's metasploit-framework module index. Exploit-DB entries: Exploit-DB's own index. Proofs of concept: nomi-sec PoC-in-GitHub.",
   "Detection rules: Emerging Threats ET Open, ProjectDiscovery Nuclei templates, cisagov/SIGMA_Rules, Snort 3 community ruleset.",
   "Headlines: each item's own publisher. Headline, attribution and link only.",
-  "The CVEs tab's selection rule, the priority scores and the product classes are the site author's own. Attribute them to The Hunter's Ledger."
+  "The CVEs page's selection rule, the priority scores and the product classes are the site author's own. Attribute them to The Hunter's Ledger."
 ],
 
 "other_machine_readable_feeds": {

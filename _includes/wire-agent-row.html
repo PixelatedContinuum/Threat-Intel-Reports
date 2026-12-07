@@ -14,8 +14,8 @@
   then the row's own keys, each with its comma at its FRONT, so no absence can leave a
   trailing comma. Every value is emitted through | jsonify (check-wire.js holds this
   file to that rule): a quote, a backslash or a control character cannot change the JSON
-  shape. wire_url is the row's own element id on /wire/ (cve-<id> on nKEVs, cves-<id> on
-  CVEs), so it opens the row on the page.
+  shape. wire_url is the row's own element id on its page (cve-<id> on /wire/nkevs/,
+  cves-<id> on /wire/cves/), so it opens the row on that page.
 {%- endcomment -%}
 {%- assign ar = include.r -%}
 {%- assign a_skip = "epss_spark,summary,context,originalDescription,original_description,description,model_summary" | split: "," -%}
