@@ -13,7 +13,9 @@
              counts    records built per section (equal to source by construction; a mismatch is a problem)
              problems  anything the builder could not do (a row with no id, a duplicate id, a row with no Details entry)
 
-   ROW IDS (the page's rules, wire/index.md):  nKEV  #cve-<cve lowercased>   CVE  #cves-<cve lowercased>   headline  #h-<date to the minute>-<source slug>-<url slug tail>.
+   ROW IDS (the pages' rules: wire-sec-nkevs.html, wire-sec-cves.html and wire-headline-row.html):
+   nKEV #cve-<cve lowercased> on /wire/nkevs/, CVE #cves-<cve lowercased> on /wire/cves/,
+   headline #h-<date to the minute>-<source slug>-<url slug tail> on /wire/headlines/.
    A headline item of kind "vuln" is a digest link to an nKEV row, so it has no id and no record.
 
    TEXT   what the Details pane shows (assets/js/wire-details.js): the CVE record text (desc, or the title when the CVE has no desc), CWE ids, affected terms, the fixed-in versions,
@@ -26,7 +28,9 @@ var fs = require('node:fs');
 var path = require('node:path');
 
 var SECTIONS = { nkev: 'Wire: nKEV', cves: 'Wire: CVEs', headlines: 'Wire: Headlines' };
-var WIRE_URL = '/wire/';
+/* T-1160: each row lives on its own page (the hub at /wire/ carries no row ids). */
+var WIRE_URLS = { nkev: '/wire/nkevs/', cves: '/wire/cves/', headlines: '/wire/headlines/' };
+var WIRE_URL = WIRE_URLS;
 
 /* The defang every indexed string goes through. Two existing pieces, composed; no new form:
      1. defangText from assets/js/ioc-classify.js, the site's script-side free-text defang (the forms of _includes/defang-text.html);
@@ -213,11 +217,18 @@ function parseDetails(text, label, problems) {
   } catch (e) { problems.push(label + ' does not parse: ' + e.message); return {}; }
 }
 
-/* in: { document (a DOM document of wire/index.html), nkevDetails (JSON text or null), cveDetails (JSON text or null), defangText (optional) } */
+/* in: { documents ({headlines, nkevs, cves}: DOM documents of the three built pages, or
+         `document` for a single page holding all three, as the pre-T-1160 page and fixtures do),
+         nkevDetails (JSON text or null), cveDetails (JSON text or null), defangText (optional) } */
 function buildRecords(input) {
   var defang = input.defangText || makeDefang(input.allow || defaultAllow());
-  var doc = input.document;
+  var docs = input.documents || { headlines: input.document, nkevs: input.document, cves: input.document };
   var problems = [];
+  if (input.documents) {
+    ['headlines', 'nkevs', 'cves'].forEach(function (k) {
+      if (!docs[k]) problems.push('wire/' + k + '/index.html is absent, so its rows were not indexed');
+    });
+  }
   var nk = parseDetails(input.nkevDetails, 'details-nkev.json', problems);
   var cv = parseDetails(input.cveDetails, 'details-cves.json', problems);
   var records = [], seen = {};
@@ -233,7 +244,7 @@ function buildRecords(input) {
     var meta = { title: defang(squash(title)), section: name };
     if (date) meta.date = date;
     records.push({
-      url: WIRE_URL + '#' + id,
+      url: WIRE_URLS[sectionKey] + '#' + id,
       content: lines.map(function (l) { return defang(squash(l)); }).filter(Boolean).join('\n'),
       language: 'en',
       meta: meta,
@@ -242,7 +253,8 @@ function buildRecords(input) {
     counts[sectionKey]++;
   }
 
-  function cveTab(sel, prefix, sectionKey, rows, isCves) {
+  function cveTab(doc, sel, prefix, sectionKey, rows, isCves) {
+    if (!doc) return;
     Array.prototype.forEach.call(doc.querySelectorAll(sel), function (row) {
       source[sectionKey]++;
       var id = row.getAttribute('id') || '';
@@ -263,10 +275,10 @@ function buildRecords(input) {
       add(sectionKey, id, title || id, lines, date);
     });
   }
-  cveTab('#vulns .hl-vuln', 'cve-', 'nkev', nk, false);
-  cveTab('#cves .hl-vuln', 'cves-', 'cves', cv, true);
+  cveTab(docs.nkevs, '#vulns .hl-vuln', 'cve-', 'nkev', nk, false);
+  cveTab(docs.cves, '#cves .hl-vuln', 'cves-', 'cves', cv, true);
 
-  Array.prototype.forEach.call(doc.querySelectorAll('#headlines .hl-wire__row'), function (row) {
+  Array.prototype.forEach.call((docs.headlines || { querySelectorAll: function () { return []; } }).querySelectorAll('#headlines .hl-wire__row'), function (row) {
     if (row.getAttribute('data-kind') === 'vuln') { source.vulnDigest++; return; }
     source.headlines++;
     var t = row.querySelector('.hl-wire__title'), s = row.querySelector('.hl-wire__src');
@@ -284,14 +296,14 @@ function buildRecords(input) {
   return { records: records, counts: counts, source: source, noDetails: noDetails, problems: problems, defang: defang.stats || null };
 }
 
-/* Convenience for the CLI and tests: read the three files of a built site. */
+/* Convenience for the CLI and tests: read the three built pages and the two Details files. */
 function buildFromSite(siteDir, opts) {
   var JSDOM = require('jsdom').JSDOM;
-  var page = path.join(siteDir, 'wire', 'index.html');
-  if (!fs.existsSync(page)) return null;
   var rd = function (f) { var p = path.join(siteDir, 'wire', f); return fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null; };
-  var dom = new JSDOM(fs.readFileSync(page, 'utf8'));
-  return buildRecords({ document: dom.window.document, nkevDetails: rd('details-nkev.json'), cveDetails: rd('details-cves.json'), defangText: opts && opts.defangText });
+  var rdPage = function (dir) { var p = path.join(siteDir, 'wire', dir, 'index.html'); return fs.existsSync(p) ? new JSDOM(fs.readFileSync(p, 'utf8')).window.document : null; };
+  var documents = { headlines: rdPage('headlines'), nkevs: rdPage('nkevs'), cves: rdPage('cves') };
+  if (!documents.headlines && !documents.nkevs && !documents.cves) return null;
+  return buildRecords({ documents: documents, nkevDetails: rd('details-nkev.json'), cveDetails: rd('details-cves.json'), defangText: opts && opts.defangText });
 }
 
 module.exports = { makeDefang: makeDefang, buildRecords: buildRecords, buildFromSite: buildFromSite, detailLines: detailLines, SECTIONS: SECTIONS, WIRE_URL: WIRE_URL };

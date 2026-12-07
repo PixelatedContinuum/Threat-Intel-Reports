@@ -8,7 +8,7 @@ sitemap: false
   The Wire's nKEVs tab (was Vulnerabilities, renamed in T-0468) as an Atom feed: one entry per CVE in VulnCheck's
   or CISA's Known Exploited Vulnerabilities catalog whose latest exploitation event is in the window, newest
   first, from the same `vulns:` rows /wire/ renders (_data/wire.yml, written by
-  wire_export.py from VulnCheck's API). Each entry links to its row on /wire/.
+  wire_export.py from VulnCheck's API). Each entry links to its row on /wire/nkevs/.
   There is no description: the rows carry none, by the Wire's rule. The
   subtitle carries the VulnCheck attribution the tab's callout carries.
   Without vulnerability data this is a valid, empty feed rather than a 404.
@@ -22,7 +22,7 @@ sitemap: false
   <title>{{ site.title | xml_escape }}: The Wire, nKEVs (new known exploited vulnerabilities)</title>
   <subtitle>This feed shows CVEs in VulnCheck's Known Exploited Vulnerabilities (KEV) catalog as VulnCheck publishes it, and CVEs on CISA's KEV catalog, dated by the latest exploitation event. I do not curate or track this data myself; every entry comes from VulnCheck or CISA, and VulnCheck's catalog is at vulncheck.com/kev.</subtitle>
   <link href="{{ site.url }}/wire/vulns.xml" rel="self" type="application/atom+xml"/>
-  <link href="{{ site.url }}/wire/#vulns" rel="alternate" type="text/html"/>
+  <link href="{{ site.url }}/wire/nkevs/" rel="alternate" type="text/html"/>
   <link href="https://www.vulncheck.com/kev" rel="via" type="text/html" title="VulnCheck KEV"/>
   <updated>{% if wire and wire.vulns_generated_at and wire.vulns_generated_at != "" %}{{ wire.vulns_generated_at | date_to_xmlschema }}{% elsif wire and wire.generated_at %}{{ wire.generated_at | date_to_xmlschema }}{% else %}{{ site.time | date_to_xmlschema }}{% endif %}</updated>
   <id>{{ site.url }}/wire/vulns.xml</id>
@@ -45,7 +45,7 @@ sitemap: false
   {%- assign cisa_only = false %}{% if r.cisa_only == true %}{% assign cisa_only = true %}{% endif %}
   <entry>
     <title>{{ r.cve | xml_escape }}{% if r.vendor and r.vendor != "" %}: {{ r.vendor | xml_escape }} {{ r.product | xml_escape }}{% endif %}</title>
-    <link href="{{ site.url }}/wire/#cve-{{ r.cve | downcase | xml_escape }}" rel="alternate" type="text/html"/>
+    <link href="{{ site.url }}/wire/nkevs/#cve-{{ r.cve | downcase | xml_escape }}" rel="alternate" type="text/html"/>
     <link href="https://nvd.nist.gov/vuln/detail/{{ r.cve | xml_escape }}" rel="related" type="text/html" title="NVD"/>
     {%- comment %} T-0407: the reports VulnCheck cites as evidence of exploitation, and a public Nuclei template. {% endcomment %}
     {%- for rp in r.reports limit: 3 %}{% assign rp_head = rp.url | slice: 0, 8 %}{% if rp_head == "https://" %}
@@ -62,7 +62,7 @@ sitemap: false
     {%- for sid in r.snort3_sids %}
     <link href="https://www.snort.org/rule_docs/1-{{ sid | xml_escape }}" rel="related" type="text/html" title="Snort 3 community rule"/>
     {%- endfor %}
-    <id>{{ site.url }}/wire/#cve-{{ r.cve | downcase | xml_escape }}</id>
+    <id>{{ site.url }}/wire/nkevs/#cve-{{ r.cve | downcase | xml_escape }}</id>
     <published>{{ vday | xml_escape }}T00:00:00Z</published>
     <updated>{{ vday | xml_escape }}T00:00:00Z</updated>
     {%- unless cisa_only %}

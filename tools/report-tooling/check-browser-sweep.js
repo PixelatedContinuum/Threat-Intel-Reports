@@ -101,7 +101,7 @@ function pages() {
   var ioc = slug && fs.existsSync(path.join(SITE_DIR, 'ioc-feeds', slug, 'index.html')) ? '/ioc-feeds/' + slug + '/' : first('ioc-feeds', function () { return true; });
   var list = [
     ['home', '/'], ['reports index', '/reports/'], ['a report', rep], ['a report with code and tables', pickDenseReport()], ['its detection page', det], ['an IOC feed page', ioc],
-    ['Wire headlines', '/wire/#headlines'], ['Wire nKEVs', '/wire/#vulns'], ['Wire CVEs', '/wire/#cves'],
+    ['Wire headlines', '/wire/headlines/'], ['Wire nKEVs', '/wire/nkevs/'], ['Wire CVEs', '/wire/cves/'],
     ['actors index', '/actors/'], ['an actor', first('actors', function (n) { return /^UTA/.test(n); })],
     ['families index', '/families/'], ['a family', first('families', function () { return true; })],
     ['techniques index', '/techniques/'], ['a technique', first('techniques', function (n) { return /^T\d/.test(n); })],
@@ -220,7 +220,7 @@ async function main() {
 
     if (ONLY.indexOf('keyboard') > -1) {
       await setViewport(page, 1440, 900);
-      var KB = [['home', '/', 60], ['a report', pickReport(), 45], ['Wire headlines', '/wire/#headlines', 60], ['search', '/search/', 25]];
+      var KB = [['home', '/', 60], ['a report', pickReport(), 45], ['Wire headlines', '/wire/headlines/', 60], ['search', '/search/', 25]];
       for (var ki = 0; ki < KB.length; ki++) {
         if (!KB[ki][1]) { LEDGER.skipped('keyboard: ' + KB[ki][0], 'no such page'); continue; }
         await load(page, origin + KB[ki][1]);

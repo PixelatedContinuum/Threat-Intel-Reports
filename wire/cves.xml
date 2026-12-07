@@ -8,7 +8,7 @@ sitemap: false
   The Wire's CVEs tab (T-0522) as an Atom feed: one entry per CVE the exporter's selection
   rule lists (significant, recent, not yet on a KEV list, with a public exploit, a public
   rule or a high EPSS percentile), from the same `cves:` rows /wire/ renders (_data/wire.yml,
-  written by wire_export.py). Each entry links to its row on /wire/. Modelled on vulns.xml:
+  written by wire_export.py). Each entry links to its row on /wire/cves/. Modelled on vulns.xml:
   data fields only, no description, and nothing from cve.now's model-written summaries.
   Metasploit and Exploit-DB entries are claimed only when confirmed against their publishers' indexes.
   Without CVE data this is a valid, empty feed rather than a 404.
@@ -19,13 +19,13 @@ sitemap: false
   <title>{{ site.title | xml_escape }}: The Wire, CVEs (significant new CVEs not yet on a KEV list)</title>
   <subtitle>This feed is my selection of new CVEs with a confirmed Metasploit module or Exploit-DB entry, a Nuclei template, an ET Open rule, a high EPSS percentile, WordPress-class unauthenticated flaws in the selected weakness groups, or EPSS at least 1% paired with VEDAS exploit maturity at least 80% and CVSS at least 7.0, that are not on VulnCheck KEV or CISA KEV. Being listed does not mean exploitation has been seen. It also carries my daily priority picks, three new ones a day ranked on exploit evidence, impact and product class, which sit outside the cap. It also carries my Just published rows, the three highest ranked CVEs from each of the last seven days, ranked on product and severity with no evidence of exploitation yet, also outside the cap. The feed shows at most 250 CVEs apart from the picks and the Just published rows, with baseline-admitted rows before WordPress-only additions, then ranked within each tier by how many reasons they meet, then EPSS, then exploit maturity, then CVSS. Listing, titles, SSVC (CISA's assessment), fixed versions and advisory ids come from cve.now (CC BY 4.0); scores from NVD through VulnCheck, unless a row says cve.now; exploits from Rapid7's and Exploit-DB's own indexes; KEV products from CISA; EPSS from FIRST; VEDAS exploit maturity from A.R.P. Syndicate.</subtitle>
   <link href="{{ site.url }}/wire/cves.xml" rel="self" type="application/atom+xml"/>
-  <link href="{{ site.url }}/wire/#cves" rel="alternate" type="text/html"/>
+  <link href="{{ site.url }}/wire/cves/" rel="alternate" type="text/html"/>
   <link href="https://cve.now/" rel="via" type="text/html" title="cve.now"/>
   <updated>{% if wire and wire.cves_generated_at and wire.cves_generated_at != "" %}{{ wire.cves_generated_at | date_to_xmlschema }}{% elsif wire and wire.generated_at %}{{ wire.generated_at | date_to_xmlschema }}{% else %}{{ site.time | date_to_xmlschema }}{% endif %}</updated>
   <id>{{ site.url }}/wire/cves.xml</id>
   <author>
     <name>{{ site.title | xml_escape }}</name>
-    <uri>{{ site.url }}/wire/#cves</uri>
+    <uri>{{ site.url }}/wire/cves/</uri>
   </author>
   <rights>Listing, titles, SSVC, fixed versions and advisory ids from cve.now (CC BY 4.0); scores from NVD through VulnCheck, unless a row says cve.now; exploits from Rapid7 and Exploit-DB; KEV products from CISA; EPSS from FIRST; VEDAS exploit maturity from A.R.P. Syndicate (github.com/ARPSyndicate/cve-scores). Selection by {{ site.title | xml_escape }}.</rights>
 {%- if wire and wire.cves and wire.cves != empty %}
@@ -39,7 +39,7 @@ sitemap: false
   {%- assign msf_len = r.msf | size %}{% assign edb_len = r.edb | size %}
   <entry>
     <title>{{ r.cve | xml_escape }}{% if r.vendor and r.vendor != "" %}: {{ r.vendor | xml_escape }} {{ r.product | xml_escape }}{% endif %}</title>
-    <link href="{{ site.url }}/wire/#cves-{{ r.cve | downcase | xml_escape }}" rel="alternate" type="text/html"/>
+    <link href="{{ site.url }}/wire/cves/#cves-{{ r.cve | downcase | xml_escape }}" rel="alternate" type="text/html"/>
     <link href="https://nvd.nist.gov/vuln/detail/{{ r.cve | xml_escape }}" rel="related" type="text/html" title="NVD"/>
     <link href="https://cve.now/{{ r.cve | xml_escape }}" rel="related" type="text/html" title="cve.now"/>
     {%- comment %} Metasploit modules and Exploit-DB entries are linked as the Exploits popover links them. {% endcomment %}
@@ -49,7 +49,7 @@ sitemap: false
     {%- for e in r.edb %}
     <link href="https://www.exploit-db.com/exploits/{{ e | uri_escape | xml_escape }}" rel="related" type="text/html" title="Exploit-DB entry"/>
     {%- endfor %}
-    <id>{{ site.url }}/wire/#cves-{{ r.cve | downcase | xml_escape }}</id>
+    <id>{{ site.url }}/wire/cves/#cves-{{ r.cve | downcase | xml_escape }}</id>
     <published>{{ vday | xml_escape }}T00:00:00Z</published>
     <updated>{{ vday | xml_escape }}T00:00:00Z</updated>
     <category term="cves-tab" label="CVEs tab"/>

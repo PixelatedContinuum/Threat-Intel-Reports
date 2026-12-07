@@ -14,11 +14,11 @@
 {%- assign b_co = false -%}{%- if br.cisa_only == true -%}{%- assign b_co = true -%}{%- endif -%}
 {%- if b_cisa_len == 10 -%}{%- assign b_cisa = true -%}{%- else -%}{%- assign b_cisa = false -%}{%- endif -%}
 {%- if include.list == "kev" -%}
-{%- assign b_anchor = "#cve-" | append: b_id -%}{%- if b_co -%}{%- assign b_vc = false -%}{%- else -%}{%- assign b_vc = true -%}{%- endif -%}{%- assign b_date = br.event | default: br.added -%}{%- assign b_score = br.np_score -%}
+{%- assign b_anchor = "#cve-" | append: b_id -%}{%- assign b_page = "/wire/nkevs/" -%}{%- if b_co -%}{%- assign b_vc = false -%}{%- else -%}{%- assign b_vc = true -%}{%- endif -%}{%- assign b_date = br.event | default: br.added -%}{%- assign b_score = br.np_score -%}
 {%- assign b_np = br.np_rank | plus: 0 -%}{%- if b_np > 0 -%}{%- assign b_listed = true -%}{%- else -%}{%- assign b_listed = false -%}{%- endif -%}
 {%- else -%}
-{%- assign b_anchor = "#cves-" | append: b_id -%}{%- assign b_vc = false -%}{%- assign b_date = br.published -%}{%- assign b_score = br.pick_score -%}
+{%- assign b_anchor = "#cves-" | append: b_id -%}{%- assign b_page = "/wire/cves/" -%}{%- assign b_vc = false -%}{%- assign b_date = br.published -%}{%- assign b_score = br.pick_score -%}
 {%- assign b_pd = br.pick_day | append: "" | size -%}{%- if b_pd > 0 -%}{%- assign b_listed = true -%}{%- else -%}{%- assign b_listed = false -%}{%- endif -%}
 {%- endif -%}
-{%- assign b_wire = "/wire/" | absolute_url | append: b_anchor -%}
+{%- assign b_wire = b_page | absolute_url | append: b_anchor -%}
 {"id": {{ br.cve | jsonify }}, "list": {{ include.list | jsonify }}, "on_vulncheck_kev": {{ b_vc | jsonify }}, "on_cisa_kev": {{ b_cisa | jsonify }}, "date": {{ b_date | jsonify }}, "vendor": {{ br.vendor | jsonify }}, "product": {{ br.product | jsonify }}, "title": {{ br.title | jsonify }}, "severity": {{ br.severity | jsonify }}, "cvss": {{ br.cvss | jsonify }}, "cwe": {{ br.cwe | jsonify }}, "epss": {{ br.epss | jsonify }}, "epss_pct": {{ br.epss_pct | jsonify }}, "priority": {{ b_score | jsonify }}, "priority_listed": {{ b_listed | jsonify }}{% if include.list == "kev" %}{% if br.event_src and br.event_src != "" %}{% if br.canary == true %}{% assign b_canary = true %}{% else %}{% assign b_canary = false %}{% endif %}{% if br.ransomware == true %}{% assign b_ransom = true %}{% else %}{% assign b_ransom = false %}{% endif %}, "event_src": {{ br.event_src | jsonify }}, "canary": {{ b_canary | jsonify }}, "ransomware": {{ b_ransom | jsonify }}{% endif %}{% endif %}{% if include.list == "cve" %}{% if br.fresh == true %}{% assign b_fresh = true %}{% else %}{% assign b_fresh = false %}{% endif %}, "fresh": {{ b_fresh | jsonify }}, "fresh_score": {{ br.fresh_score | default: 0 | jsonify }}{% endif %}, "wire_url": {{ b_wire | jsonify }}}

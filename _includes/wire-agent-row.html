@@ -22,9 +22,9 @@
 {%- assign a_id = ar.cve | downcase -%}
 {%- assign a_cisa_len = ar.cisa_added | append: "" | size -%}
 {%- assign a_co = false -%}{%- if ar.cisa_only == true -%}{%- assign a_co = true -%}{%- endif -%}
-{%- if include.list == "kev" -%}{%- assign a_anchor = "#cve-" | append: a_id -%}{%- if a_co -%}{%- assign a_vc = false -%}{%- else -%}{%- assign a_vc = true -%}{%- endif -%}{%- else -%}{%- assign a_anchor = "#cves-" | append: a_id -%}{%- assign a_vc = false -%}{%- endif -%}
+{%- if include.list == "kev" -%}{%- assign a_anchor = "#cve-" | append: a_id -%}{%- assign a_page = "/wire/nkevs/" -%}{%- if a_co -%}{%- assign a_vc = false -%}{%- else -%}{%- assign a_vc = true -%}{%- endif -%}{%- else -%}{%- assign a_anchor = "#cves-" | append: a_id -%}{%- assign a_page = "/wire/cves/" -%}{%- assign a_vc = false -%}{%- endif -%}
 {%- if a_cisa_len == 10 -%}{%- assign a_cisa = true -%}{%- else -%}{%- assign a_cisa = false -%}{%- endif -%}
-{%- assign a_wire = "/wire/" | absolute_url | append: a_anchor -%}
+{%- assign a_wire = a_page | absolute_url | append: a_anchor -%}
 {%- assign a_nvd = "https://nvd.nist.gov/vuln/detail/" | append: ar.cve -%}
 {"id": {{ ar.cve | jsonify }}, "list": {{ include.list | jsonify }}, "on_vulncheck_kev": {{ a_vc | jsonify }}, "on_cisa_kev": {{ a_cisa | jsonify }}, "wire_url": {{ a_wire | jsonify }}, "nvd_url": {{ a_nvd | jsonify }}
 {%- for kv in ar -%}{%- unless a_skip contains kv[0] -%}, {{ kv[0] | jsonify }}: {{ kv[1] | jsonify }}{%- endunless -%}{%- endfor -%}

@@ -6,7 +6,7 @@
   nothing is linked that the page does not link.
 {%- endcomment -%}
 {%- assign dr = include.r -%}{%- assign d_id = dr.cve | downcase -%}
-{%- if include.list == "kev" -%}{%- assign d_anchor = "#cve-" | append: d_id -%}{%- else -%}{%- assign d_anchor = "#cves-" | append: d_id -%}{%- endif -%}
+{%- if include.list == "kev" -%}{%- assign d_anchor = "#cve-" | append: d_id -%}{%- assign d_page = "/wire/nkevs/" -%}{%- else -%}{%- assign d_anchor = "#cves-" | append: d_id -%}{%- assign d_page = "/wire/cves/" -%}{%- endif -%}
 {%- assign d_cisa_len = dr.cisa_added | append: "" | size -%}
 <section id="{{ d_id | escape }}">
 <h3>{{ dr.cve | escape }}: {% if dr.vendor and dr.vendor != "" %}{{ dr.vendor | escape | replace: "&#39;", "'" | replace: "&quot;", '"' }} {% endif %}{{ dr.product | escape | replace: "&#39;", "'" | replace: "&quot;", '"' }}{% if dr.title and dr.title != "" %}. {{ dr.title | escape | replace: "&#39;", "'" | replace: "&quot;", '"' }}{% endif %}</h3>
@@ -25,6 +25,6 @@
 {%- assign d_ex = dr.msf | size | plus: 0 %}{% assign d_edb = dr.edb | size | plus: 0 %}{% if d_ex > 0 or d_edb > 0 %}<dt>Public exploits</dt><dd>{% if d_ex > 0 %}Metasploit: {{ dr.msf | join: ", " | escape }}{% endif %}{% if d_ex > 0 and d_edb > 0 %}; {% endif %}{% if d_edb > 0 %}Exploit-DB: {{ dr.edb | join: ", " | escape }}{% endif %} (untested)</dd>{% endif %}
 {%- assign d_et = dr.et_sids | size | plus: 0 %}{% assign d_cs = dr.cisa_sigma | size | plus: 0 %}{% assign d_sn = dr.snort3_sids | size | plus: 0 %}{% if d_et > 0 or d_cs > 0 or d_sn > 0 or dr.nuclei != "" %}<dt>Detection rules</dt><dd>{% if d_et > 0 %}ET Open SIDs {{ dr.et_sids | join: ", " | escape }}. {% endif %}{% if dr.nuclei and dr.nuclei != "" %}Nuclei {{ dr.nuclei | escape }}. {% endif %}{% if d_cs > 0 %}CISA Sigma {{ dr.cisa_sigma | join: ", " | escape }}. {% endif %}{% if d_sn > 0 %}Snort 3 community SIDs {{ dr.snort3_sids | join: ", " | escape }}.{% endif %}</dd>{% endif %}
 {%- if dr.desc and dr.desc != "" %}<dt>Description</dt><dd>{{ dr.desc | escape | replace: "&#39;", "'" | replace: "&quot;", '"' }}</dd>{% endif %}
-<dt>Links</dt><dd><a href="https://nvd.nist.gov/vuln/detail/{{ dr.cve | escape }}">NVD</a>, <a href="{{ '/wire/' | relative_url }}{{ d_anchor | escape }}">The Wire</a></dd>
+<dt>Links</dt><dd><a href="https://nvd.nist.gov/vuln/detail/{{ dr.cve | escape }}">NVD</a>, <a href="{{ d_page | relative_url | escape }}{{ d_anchor | escape }}">The Wire</a></dd>
 </dl>
 </section>
