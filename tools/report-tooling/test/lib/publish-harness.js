@@ -53,6 +53,16 @@ const PY_STUB = `import os, sys
 name = '__NAME__'
 if '--publish' in sys.argv:
     name += '_publish'
+if '--applicability' in sys.argv:
+    # T-1069: the gate's own N/A decision. Default 1 = the gate applies; STUB_RC_<name>_applicability=0 = NOT APPLICABLE.
+    name += '_applicability'
+    with open(os.environ['STUB_LOG'], 'a') as f:
+        f.write(name + ' ' + ' '.join(sys.argv[1:]) + '\\n')
+    if int(os.environ.get('STUB_RC_' + name, '1')) == 0:
+        print('NOT APPLICABLE: stub reason, a vulnerability research report names no victim')
+        sys.exit(0)
+    print('APPLICABLE: stub')
+    sys.exit(1)
 with open(os.environ['STUB_LOG'], 'a') as f:
     f.write(name + ' ' + ' '.join(sys.argv[1:]) + '\\n')
 w = os.environ.get('STUB_WRITE_' + name)

@@ -364,6 +364,59 @@ test('A2: an Advisory header on a report that has a vault IOC feed, or a Threat 
   }
 });
 
+// ---- T-1069: the victim steps are NOT APPLICABLE when check_victim_naming.py says so ----
+const VICTIM_STEPS = ['1i-victim-naming', '5-victim-publish'];
+const NA_RC = { STUB_RC_check_victim_naming_applicability: '0', STUB_RC_check_victim_naming: '2' };
+
+test('T-1069: a vulnerability research report records 1i-victim-naming and 5-victim-publish NOT APPLICABLE from the gate\'s own --applicability decision, runs neither victim check, and exits 0 with no --accept-victim-not-checked', () => {
+  const h = H.mk();
+  try {
+    asAdvisory(h);
+    // the stubbed victim gate would exit 2 (NOT CHECKED) if the step ran: only the N/A decision gets the run through
+    const r = h.run(withVault(h), NA_RC);
+    assert.strictEqual(r.status, 0, r.stdout);
+    const calls = h.log().join('\n');
+    assert.match(calls, /^check_victim_naming_applicability --slug demo-campaign --site .* --applicability/m, calls);
+    assert.doesNotMatch(calls, /^check_victim_naming --slug/m, 'the victim step must not run: ' + calls);
+    assert.doesNotMatch(calls, /^check_victim_naming_publish /m, 'the victim publish step must not run: ' + calls);
+    const log = fs.readFileSync(path.join(h.out, 'steps.log'), 'utf8');
+    VICTIM_STEPS.forEach((id) => assert.match(log, new RegExp('NOT APPLICABLE\\s+exit=0\\s+' + id + '\\s+.*names no victim'), id));
+    const rc = h.receipt();
+    VICTIM_STEPS.forEach((id) => assert.strictEqual(rc.steps.find((x) => x.id === id).verdict, 'NOT APPLICABLE', id));
+    assert.deepStrictEqual(rc.accepted_not_checked, []);
+    assert.deepStrictEqual(rc.denominator, { steps_run: 21, pass: 21, fail: 0, not_checked: 0, not_applicable: 5 });
+    assert.strictEqual(rc.overall_exit, 0);
+    assert.match(lastLine(r.stdout), /PASS  \(21 steps run: 21 PASS, 0 FAIL, 0 NOT CHECKED, 5 NOT APPLICABLE/);
+  } finally { h.cleanup(); }
+});
+
+test('T-1069 control: a threat report still runs both victim steps as before: NOT CHECKED stops the run (exit 2), and --accept-victim-not-checked still accepts it; and the N/A is the gate\'s decision, not publish.sh\'s kind (an Advisory report the gate says applies keeps both steps)', () => {
+  let h = H.mk();
+  try {
+    const r = h.run(withVault(h), { STUB_RC_check_victim_naming: '2' });
+    assert.strictEqual(r.status, 2, r.stdout);
+    assert.strictEqual(h.stepIds().pop(), '1i-victim-naming');
+    assert.strictEqual(h.receipt().steps.find((x) => x.id === '1i-victim-naming').verdict, 'NOT CHECKED');
+  } finally { h.cleanup(); }
+  h = H.mk();
+  try {
+    const r = h.run(withVault(h).concat(['--accept-victim-not-checked']), { STUB_RC_check_victim_naming: '2', STUB_RC_check_victim_naming_publish: '2' });
+    assert.strictEqual(r.status, 0, r.stdout);
+    const rc = h.receipt();
+    assert.deepStrictEqual(rc.accepted_not_checked, VICTIM_STEPS);
+    VICTIM_STEPS.forEach((id) => assert.strictEqual(rc.steps.find((x) => x.id === id).verdict, 'NOT CHECKED', id));
+    assert.strictEqual(rc.denominator.not_applicable, 0);
+  } finally { h.cleanup(); }
+  h = H.mk();
+  try {
+    asAdvisory(h); // publish.sh reads this as a vulnerability research report (Step 6 N/A); the gate says the victim gate applies
+    const r = h.run(withVault(h), { STUB_RC_check_victim_naming: '2' });
+    assert.strictEqual(r.status, 2, r.stdout);
+    assert.strictEqual(h.stepIds().pop(), '1i-victim-naming');
+    assert.strictEqual(h.receipt().steps.find((x) => x.id === '1i-victim-naming').verdict, 'NOT CHECKED');
+  } finally { h.cleanup(); }
+});
+
 test('B3: without --accept-victim-not-checked a NOT CHECKED victim gate stops the run (exit 2); with it the run continues, the step stays NOT CHECKED, the receipt lists it, the exit is 0 and pre-push accepts the receipt', () => {
   let h = H.mk();
   try {

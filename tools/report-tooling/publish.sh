@@ -38,6 +38,10 @@
 # from the report's own file the way check-tabs.js kindOf does (`**Advisory:**` in the first 40 body lines); a report that also
 # has a vault IOC feed or a Campaign Identifier or Threat Level line is a threat report and runs them (check_victim_naming.py
 # _mixed_header_reasons).
+# The two victim steps (1i-victim-naming, 5-victim-publish) are NOT APPLICABLE for the same kind, but that is read from the gate:
+# check_victim_naming.py --applicability exits 0 ("NOT APPLICABLE: <reason>") for a vulnerability research report, and only then
+# is the step recorded NOT APPLICABLE; every other report runs both steps as before, so an advisory preview needs no
+# --accept-victim-not-checked (T-1069).
 # The last line is the one verdict line.
 #
 # THE STEPS, in run order (rows of the "Run order: preview and go-live" table whose Preview column says "runs"):
@@ -261,6 +265,19 @@ report_kind() {
     console.log(adv && !mixed ? "vuln" : "threat");' "$SITE_MD" "$VAULT_ROOT/ioc-feeds/$VSLUG-iocs.json" 2>/dev/null
 }
 
+# The victim steps (1i-victim-naming, 5-victim-publish) for one campaign. The gate decides whether it applies: check_victim_naming.py
+# --applicability exits 0 and prints "NOT APPLICABLE: <its reason>" for a vulnerability research report (T-1069). Only that exit 0
+# records the step NOT APPLICABLE; any other exit (applies, a crash, an older checker without the flag) runs the step as before,
+# so publish.sh holds no second classification of the report kind.
+victim_step() { # id [--publish]
+  local id="$1" extra="${2:-}" decision
+  if decision="$(cd "$WF" && "$PY" "$WF/.claude/scripts/check_victim_naming.py" --slug "$VSLUG" --site "$REPO" --applicability 2>/dev/null)" \
+     && [ "${decision#NOT APPLICABLE: }" != "$decision" ]; then
+    step_na "$id" "${decision#NOT APPLICABLE: }"; return 0
+  fi
+  step "$id" --accept-nc --cwd "$WF" -- "$PY" "$WF/.claude/scripts/check_victim_naming.py" --slug "$VSLUG" --site "$REPO" ${extra:+$extra} || return 1
+}
+
 finish_receipt() {
   local oe="$1" rc=0
   "$NODE" "$TOOLS/lib/publish-receipt.js" --repo "$REPO" --slug "$SLUG" --out "$OUT" --steps "$STEPS_TSV" \
@@ -316,8 +333,8 @@ run_all() {
   step 6-bundle-staleness --cwd "$WF/Projects/report-to-stix" -- "$GATES_PY" check_bundle_staleness.py --bundles "$STIX/bundles" \
     --vault "$VAULT_ROOT" --catalog "$REPO/_data/catalog.yml" || return 1
   fi
-  step 1i-victim-naming --accept-nc --cwd "$WF" -- "$PY" "$WF/.claude/scripts/check_victim_naming.py" --slug "$VSLUG" --site "$REPO" || return 1
-  step 5-victim-publish --accept-nc --cwd "$WF" -- "$PY" "$WF/.claude/scripts/check_victim_naming.py" --slug "$VSLUG" --site "$REPO" --publish || return 1
+  victim_step 1i-victim-naming || return 1
+  victim_step 5-victim-publish --publish || return 1
   step 5-uta-log -- "$N" "$T/check-preview-files.js" uta-log "$SLUG" --repo "$REPO" --vault-root "$VAULT_ROOT" --vault-slug "$VSLUG" || return 1
   local gv=(); [ -n "$VIEWS" ] && gv+=(--views "$VIEWS"); [ -n "$ASSETS" ] && gv+=(--assets "$ASSETS")
   if [ -n "$VAULT_DIR" ]; then
@@ -525,7 +542,7 @@ run_golive() {
     step 6-public-copy --cwd "$REPO" --rewrites "$REPO" -- g_public_copy || return 1
     step 6-public-bundle-safety --cwd "$WF/Projects/report-to-stix" -- "$PY" check_bundle_safety.py --bundles "$REPO/stix" --feeds "$REPO/ioc-feeds" || return 1
   fi
-  step 1i-victim-naming --accept-nc --cwd "$WF" -- "$PY" "$WF/.claude/scripts/check_victim_naming.py" --slug "$VSLUG" --site "$REPO" || return 1
+  victim_step 1i-victim-naming || return 1
 
   # --- 4h MISP feed and STIX manifest: after the public bundle copy and the final detection page
   if [ "$kind" = vuln ]; then step_missing 4h-misp "vulnerability research report: not run to date (report-preparation.md); recorded NOT CHECKED, not skipped" || return 1
@@ -547,7 +564,7 @@ run_golive() {
     step_na 1d-tabs-site "the report carries no hl-tab- line: not a tabbed report (preview-and-go-live.md, go-live step 7: the tabbed-report check)"
   fi
   step 1h-ioc-feeds -- "$N" "$T/check-ioc-feeds.js" || return 1
-  step 5-victim-publish --accept-nc --cwd "$WF" -- "$PY" "$WF/.claude/scripts/check_victim_naming.py" --slug "$VSLUG" --site "$REPO" --publish || return 1
+  victim_step 5-victim-publish --publish || return 1
   step 5-uta-log -- "$N" "$T/check-preview-files.js" uta-log "$SLUG" --repo "$REPO" --vault-root "$VAULT_ROOT" --vault-slug "$VSLUG" || return 1
   local gv=(); [ -n "$VIEWS" ] && gv+=(--views "$VIEWS"); [ -n "$ASSETS" ] && gv+=(--assets "$ASSETS")
   if [ -n "$VAULT_DIR" ]; then
