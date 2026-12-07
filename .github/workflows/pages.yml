@@ -220,8 +220,11 @@ jobs:
       # cards come from the layout; a report's own text is gated at its source by the check-defang.js loop in the Source-side gates step: the render defangs first, so this rendered gate cannot back it up).
       # --records adds the text the search index holds for the Wire rows (T-0548): /pagefind/ is excluded from the page scan, so the records the index step wrote are the gated input.
       # Exit 0 PASS, 1 FAIL (a page the build just produced carries a raw or clickable indicator: fail the job), 2 NOT CHECKED (warn, as the other gates do).
+      # T-1160: the split Wire pages (about 3.7 MB of HTML between them, plus every other page) needed a 4 GB heap to scan locally; Node's default heap ran out.
       - name: Gate the rendered pages for raw indicators
         working-directory: tools/report-tooling
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
         run: |
           set +e
           node check-defang.js --site ../../_site --records /tmp/wire-search-records.json
