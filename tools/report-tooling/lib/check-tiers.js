@@ -70,8 +70,9 @@ function shapeAdvisories(sequence) {
   return shapeAdvisoryList(sequence).map(function (a) { return a.message; });
 }
 
-/* The same advisories with the section each one is about, so an accepted exception can be
-   matched to it by section text. */
+/* The same advisories with the section each one is about. An accepted exception matches by
+   the report's tier sequence (T-1070); the section text is used only to match an entry that
+   has no `sequence` (the pre-T-1070 form). */
 function shapeAdvisoryList(sequence) {
   var advisories = [];
   var first3 = -1;

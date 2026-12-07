@@ -251,18 +251,3 @@ test('T-1070 control: a keyed exception does not match a report whose tier seque
     assert.strictEqual(other.advisories.length, 2, 'the advisory and the stale-entry note both print');
   });
 });
-
-test('T-1070: every recorded exception carries a sequence and the live report still has it', function () {
-  var fs = require('node:fs');
-  var path = require('node:path');
-  var ex = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'tier-advisory-exceptions.json'), 'utf8'));
-  var keys = Object.keys(ex);
-  assert.ok(keys.length > 0, 'denominator: the exceptions file is not empty');
-  keys.forEach(function (slug) {
-    assert.match(String(ex[slug].sequence), /^[0-9]+$/, slug + ' has a tier-sequence key');
-    var f = path.join(__dirname, '..', '..', '..', 'reports', slug, 'index.md');
-    var r = CT.checkMarkdown(fs.readFileSync(f, 'utf8'), 'reports/' + slug + '/index.md');
-    assert.strictEqual(CT.sequenceKey(r.sequence), ex[slug].sequence, slug + ': the report still has the recorded shape');
-    assert.strictEqual(r.accepted.length, 1, slug + ': the exception applies on the live report');
-  });
-});

@@ -2,161 +2,161 @@
   "AdvancedRouterScanner": {
     "section": "2. Tool Overview (poc.py)",
     "sequence": "1132222222122222",
-    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. The report's body is the teardown straight after the Tier 1 brief, with the Tier 2 reference sections after it (tier sequence 1132222222122222). Moving sections of a published report is an editorial revision, left for the report's next revision."
+    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. The report's body is the teardown straight after the Tier 1 brief, with the Tier 2 reference sections after it. Moving sections of a published report is an editorial revision, left for the report's next revision."
   },
   "Hybrid-Loader-Stealer-Sogou": {
     "section": "Comprehensive Malware Analysis",
     "sequence": "113333333233232321222",
-    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. The report's body is the teardown straight after the Tier 1 brief, with the Tier 2 reference sections after it (tier sequence 113333333233232321222). Moving sections of a published report is an editorial revision, left for the report's next revision."
+    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. The report's body is the teardown straight after the Tier 1 brief, with the Tier 2 reference sections after it. Moving sections of a published report is an editorial revision, left for the report's next revision."
   },
   "ai-agent-frameworks-2026-05-23": {
     "section": "4. Technical Capabilities Deep-Dive: Per Case",
     "sequence": "121233322222222",
-    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design (tier sequence 121233322222222)."
+    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design."
   },
   "arsenal-237-new-files": {
     "section": "Component Analysis Index",
     "sequence": "1122232222212222",
-    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design (tier sequence 1122232222212222)."
+    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design."
   },
   "bellamain-turkish-phaas-79-137-192-3-20260516": {
     "section": "5. Technical Capabilities Deep-Dive",
     "sequence": "12123332222222",
-    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design (tier sequence 12123332222222)."
+    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design."
   },
   "dual-rat-analysis": {
     "section": "Sample 1: Quasar RAT Analysis",
     "sequence": "1332232222",
-    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. The report's body is the teardown straight after the Tier 1 brief, with the Tier 2 reference sections after it (tier sequence 1332232222). Moving sections of a published report is an editorial revision, left for the report's next revision."
+    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. The report's body is the teardown straight after the Tier 1 brief, with the Tier 2 reference sections after it. Moving sections of a published report is an editorial revision, left for the report's next revision."
   },
   "evilsoul-engine-stealer-maas-144-172-103-98": {
     "section": "5. Technical Capabilities: The Built Stealer Payload",
     "sequence": "11223333322222222",
-    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design (tier sequence 11223333322222222)."
+    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design."
   },
   "flaskc2-postex-toolkit-67-215-232-25": {
     "section": "4. The MSSQL CLR Reverse-Shell Backdoor (cmd_exec.dll)",
     "sequence": "12233332221222",
-    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design (tier sequence 12233332221222)."
+    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design."
   },
   "ghost-cryptojacker-vova75rus-77.110.96.200": {
     "section": "4. Technical Capabilities Deep-Dive",
     "sequence": "1123332222222",
-    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design (tier sequence 1123332222222)."
+    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design."
   },
   "inkognito-russian-vpn-phishing-185-221-196-118-20260516": {
     "section": "4. Capabilities Deep-Dive",
     "sequence": "1223332222222",
-    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design (tier sequence 1223332222222)."
+    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design."
   },
   "kaido-quasar-rat-144-172-109-203": {
     "section": "4. Technical Capabilities Deep-Dive",
     "sequence": "1123332222222",
-    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design (tier sequence 1123332222222)."
+    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design."
   },
   "malware-analysis-houselet": {
     "section": "2. File & Build Characteristics",
     "sequence": "1113333322222212",
-    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. The report's body is the teardown straight after the Tier 1 brief, with the Tier 2 reference sections after it (tier sequence 1113333322222212). Moving sections of a published report is an editorial revision, left for the report's next revision."
+    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. The report's body is the teardown straight after the Tier 1 brief, with the Tier 2 reference sections after it. Moving sections of a published report is an editorial revision, left for the report's next revision."
   },
   "multivector-ecommerce-rce-toolkit-192-3-1-116": {
     "section": "6. Anchor 1: A Rent-to-Own Platform, Confirmed Multi-Victim Data Theft",
     "sequence": "1212233322222222",
-    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design (tier sequence 1212233322222222)."
+    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design."
   },
   "new-files-found-20260408": {
     "section": "4. Technical Analysis",
     "sequence": "122322222222222",
-    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design (tier sequence 122322222222222)."
+    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design."
   },
   "open-directory-172-105-0-126-20260406": {
     "section": "2. Sample Inventory & Static Analysis",
     "sequence": "113322222221222",
-    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. The report's body is the teardown straight after the Tier 1 brief, with the Tier 2 reference sections after it (tier sequence 113322222221222). Moving sections of a published report is an editorial revision, left for the report's next revision."
+    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. The report's body is the teardown straight after the Tier 1 brief, with the Tier 2 reference sections after it. Moving sections of a published report is an editorial revision, left for the report's next revision."
   },
   "open-directory-193-56-255-154-xiebroc2": {
     "section": "4. Technical Capabilities: XiebroC2 v3.1 Deep-Dive",
     "sequence": "111222333333333333333332222222222222222222222222",
-    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design (tier sequence 111222333333333333333332222222222222222222222222)."
+    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design."
   },
   "opendirectory-216-126-227-49-cve-2026-41940-cpanel-harvester-20260517": {
     "section": "4. Technical Capabilities Deep-Dive",
     "sequence": "1223232222222",
-    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design (tier sequence 1223232222222)."
+    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design."
   },
   "opendirectory-45-130-148-125-20260430": {
     "section": "4. Technical Analysis: Static Findings",
     "sequence": "11223322222222222",
-    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design (tier sequence 11223322222222222)."
+    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design."
   },
   "opendirectory-62-60-237-100-20260506": {
     "section": "4. Static Analysis: Distribution Layer",
     "sequence": "1122333222222222",
-    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design (tier sequence 1122333222222222)."
+    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design."
   },
   "opendirectory-79-137-192-3-20260515": {
     "section": "4. Capabilities Deep-Dive",
     "sequence": "1223332222222",
-    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design (tier sequence 1223332222222)."
+    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design."
   },
   "quasar-xworm-powershell": {
     "section": "Technical Analysis",
     "sequence": "1322222",
-    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. The report's body is the teardown straight after the Tier 1 brief, with the Tier 2 reference sections after it (tier sequence 1322222). Moving sections of a published report is an editorial revision, left for the report's next revision."
+    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. The report's body is the teardown straight after the Tier 1 brief, with the Tier 2 reference sections after it. Moving sections of a published report is an editorial revision, left for the report's next revision."
   },
   "remcos-opendirectory": {
     "section": "3. PERSISTENCE MECHANISMS",
     "sequence": "1123332222222",
-    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design (tier sequence 1123332222222)."
+    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design."
   },
   "rovodev-mirai-matrix-c2-87.106.143.220": {
     "section": "4. Capabilities Deep-Dive",
     "sequence": "11233322222222",
-    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design (tier sequence 11233322222222)."
+    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design."
   },
   "russian-gemini-credential-mill-213.165.51.115": {
     "section": "4. Capabilities Deep-Dive",
     "sequence": "11233322222222",
-    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design (tier sequence 11233322222222)."
+    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design."
   },
   "seasia-gov-exploitation-toolkit-144-172-106-236": {
     "section": "4. Technical Analysis: The Exploitation Toolkit",
     "sequence": "1123222222222222",
-    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design (tier sequence 1123222222222222)."
+    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design."
   },
   "shadow-xworm-opendirectory": {
     "section": "5. Technical Analysis: Shadow RAT v2[.]6[.]4[.]0",
     "sequence": "1111233222222222",
-    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design (tier sequence 1111233222222222). The heading was defanged after the review; the section pin updated to the defanged text (T-0842 R3-01)."
+    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design. The heading was defanged after the review; the section pin updated to the defanged text (T-0842 R3-01)."
   },
   "sliver-open-directory": {
     "section": "3. Kill Chain Analysis",
     "sequence": "112332222222222",
-    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design (tier sequence 112332222222222)."
+    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design."
   },
   "turkish-arpa-openclaw-state-insurer-209.38.205.158": {
     "section": "4. Capabilities Deep-Dive",
     "sequence": "11233322222222",
-    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design (tier sequence 11233322222222)."
+    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design."
   },
   "webserver-compromise-kit-91-236-230-250": {
     "section": "Technical Analysis",
     "sequence": "1123222222222",
-    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design (tier sequence 1123222222222)."
+    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design."
   },
   "webshells-to-the-cloud": {
     "section": "Technical Analysis",
     "sequence": "13322",
-    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. The report's body is the teardown straight after the Tier 1 brief, with the Tier 2 reference sections after it (tier sequence 13322). Moving sections of a published report is an editorial revision, left for the report's next revision."
+    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. The report's body is the teardown straight after the Tier 1 brief, with the Tier 2 reference sections after it. Moving sections of a published report is an editorial revision, left for the report's next revision."
   },
   "zerotrace-74-0-42-25-20260316": {
     "section": "5. Technical Capabilities Deep-Dive",
     "sequence": "111232222222222222",
-    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design (tier sequence 111232222222222222)."
+    "reason": "Reviewed 2026-10-17 (T-0213), not reordered. Canonical report order (report-structure-template: executive framing and scope, then the technical descent, then the reference apparatus): the Tier 2 sections after the teardown carry the findings and reference sections, so the teardown sits in the first third by design."
   },
   "inv-2026-083-federal-ad-credential-access-rig": {
     "section": "6. Technical Teardown: The Linux HTTPS Agent",
     "sequence": "11222333222222122",
-    "reason": "Reviewed 2026-11-15 (T-0634), not reordered. The three teardowns follow the attack chain on purpose: they are the evidence that the Tier 2 sections after them (timeline, infrastructure, ATT&CK, detections, actor assessment) cite, they are collapsed by default, and on the tabbed page each later Tier 2 section opens in its own tab (tier sequence 11222333222222122)."
+    "reason": "Reviewed 2026-11-15 (T-0634), not reordered. The three teardowns follow the attack chain on purpose: they are the evidence that the Tier 2 sections after them (timeline, infrastructure, ATT&CK, detections, actor assessment) cite, they are collapsed by default, and on the tabbed page each later Tier 2 section opens in its own tab."
   }
 }
