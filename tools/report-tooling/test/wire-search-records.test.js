@@ -57,12 +57,14 @@ test('one record per nKEV, CVE and non-digest headline row; the vuln digest item
   assert.deepStrictEqual(b.problems, []);
 });
 
-test('each record url is the row anchor the page really has', function () {
+test('each record url is the row anchor on the page that really has it', function () {
   var b = build();
   var urls = b.records.map(function (r) { return r.url; }).sort();
-  assert.deepStrictEqual(urls, ['/wire/#cve-cve-2026-0001', '/wire/#cve-cve-2026-0002', '/wire/#cves-cve-2026-0003', '/wire/#h-202610291400-palo-alto-networks-php', '/wire/#h-202611011957-bleepingcomputer-fbi-links']);
+  /* T-1160: the three pages own their rows; the hub carries no row id. */
+  assert.deepStrictEqual(urls, ['/wire/cves/#cves-cve-2026-0003', '/wire/headlines/#h-202610291400-palo-alto-networks-php',
+    '/wire/headlines/#h-202611011957-bleepingcomputer-fbi-links', '/wire/nkevs/#cve-cve-2026-0001', '/wire/nkevs/#cve-cve-2026-0002']);
   var doc = new JSDOM(wirePage()).window.document;
-  b.records.forEach(function (r) { assert.ok(doc.getElementById(r.url.split('#')[1]), r.url + ' is an id on the page'); });
+  b.records.forEach(function (r) { assert.ok(doc.getElementById(r.url.split('#')[1]), r.url + ' is an id on its page'); });
 });
 
 test('section filter and meta: the three names, a title and a date', function () {
@@ -150,8 +152,10 @@ test('build-search-index.js on a fixture site: pages and Wire records indexed, a
   var dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wsi-'));
   var site = path.join(dir, '_site');
   fs.mkdirSync(path.join(site, 'wire'), { recursive: true });
+  /* T-1160: the built site has one page per section; the fixture page holds all three, so it
+     is written to each path and the builder scopes its queries by section id. */
+  ['headlines', 'nkevs', 'cves'].forEach(function (d) { fs.mkdirSync(path.join(site, 'wire', d), { recursive: true }); fs.writeFileSync(path.join(site, 'wire', d, 'index.html'), wirePage()); });
   fs.mkdirSync(path.join(site, 'reports', 'one'), { recursive: true });
-  fs.writeFileSync(path.join(site, 'wire', 'index.html'), wirePage());
   fs.writeFileSync(path.join(site, 'wire', 'details-nkev.json'), NKEV);
   fs.writeFileSync(path.join(site, 'wire', 'details-cves.json'), CVES);
   fs.writeFileSync(path.join(site, 'reports', 'one', 'index.html'), '<!DOCTYPE html><html lang="en"><head><title>Langflow campaign</title></head><body data-pagefind-body><h1>Langflow campaign</h1><p>A report about Langflow.</p></body></html>');
@@ -170,7 +174,7 @@ test('build-search-index.js on a fixture site: pages and Wire records indexed, a
   // a query through the bundle's own Node entry: the Wire CVE row is among the results for "langflow"
   return require('../lib/pagefind-query.js').search(path.join(site, 'pagefind'), 'langflow').then(function (res) {
     var urls = res.map(function (x) { return x.url; });
-  assert.ok(urls.some(function (u) { return u.indexOf('/wire/#cves-cve-2026-0003') === 0; }), 'results: ' + urls.join(', '));
+  assert.ok(urls.some(function (u) { return u.indexOf('/wire/cves/#cves-cve-2026-0003') === 0; }), 'results: ' + urls.join(', '));
   assert.ok(urls.some(function (u) { return u.indexOf('/reports/one') === 0; }), 'the report page is still indexed');
   assert.ok(!urls.some(function (u) { return u.indexOf('/reports/secret') === 0; }), 'a page without data-pagefind-body stays out: ' + urls.join(', '));
   });
@@ -180,8 +184,8 @@ test('--wire-bundle writes the Wire records to a second bundle and leaves the fi
   var dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wsb-'));
   var site = path.join(dir, '_site');
   fs.mkdirSync(path.join(site, 'wire'), { recursive: true });
+  ['headlines', 'nkevs', 'cves'].forEach(function (d) { fs.mkdirSync(path.join(site, 'wire', d), { recursive: true }); fs.writeFileSync(path.join(site, 'wire', d, 'index.html'), wirePage()); });
   fs.mkdirSync(path.join(site, 'reports', 'one'), { recursive: true });
-  fs.writeFileSync(path.join(site, 'wire', 'index.html'), wirePage());
   fs.writeFileSync(path.join(site, 'wire', 'details-nkev.json'), NKEV);
   fs.writeFileSync(path.join(site, 'wire', 'details-cves.json'), CVES);
   fs.writeFileSync(path.join(site, 'reports', 'one', 'index.html'), '<!DOCTYPE html><html lang="en"><head><title>One</title></head><body data-pagefind-body><h1>One</h1><p>a report</p></body></html>');
@@ -206,8 +210,11 @@ test('the workflow builds the Wire bundle, the search page merges the same name 
   assert.ok(mi, 'search/index.md passes mergeIndex with bundlePath and indexWeight');
   assert.strictEqual(mi[1], name);
   assert.ok(parseFloat(mi[2]) > 0 && parseFloat(mi[2]) < 1);
-  var wire = fs.readFileSync(path.join(ROOT, 'wire', 'index.md'), 'utf8');
-  assert.match(wire, /wire-details\.js' \| relative_url \}\}\?v=10"/);
+  /* T-1160: the details renderer loads on the three row pages, at the cache-bust version they ship. */
+  ['headlines', 'nkevs', 'cves'].forEach(function (d) {
+    var page = fs.readFileSync(path.join(ROOT, 'wire', d + '.md'), 'utf8');
+    assert.match(page, /wire-details\.js' \| relative_url \}\}\?v=11"/, d);
+  });
 });
 
 test('the defang page scan leaves the Wire bundle directory out like /pagefind/', function () {

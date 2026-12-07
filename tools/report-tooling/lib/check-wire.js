@@ -1334,37 +1334,86 @@ function check(doc, sources, now, remote) {
    `src` is the text of wire/index.md, or null when it could not be read. This
    pins template STRUCTURE, not rendered output; that a reader's browser then
    filters correctly is the browser check. */
-function checkPage(src, includes, agentPages) {
-  if (src === null || src === undefined) {
-    return verdict('NOT CHECKED', 'wire/index.md is absent or unreadable, so ' +
-      'nothing was verified about how the page derives each row\'s day.');
+/* T-1160: /wire/ is four page files (the hub and the three pages) plus the wire-*
+   includes they name. The old single page held every row template inline, and the page
+   gate's pins read one `src`; so the gate's template corpus is the pages joined with
+   every wire-* include reachable from them, walked once (an include named twice is read
+   once). The page-level region check (checkTabNav) still runs on the page files, with the
+   nav and prelude includes appended, so it sees the same page-level surface the old
+   single page gave it and not the row templates. */
+function wireCorpus(src, includes) {
+  var seen = Object.create(null);
+  var out = [src];
+  function walk(text) {
+    (String(text).match(/\{%-?\s*include\s+(wire-[\w.-]+)/g) || []).forEach(function (m) {
+      var name = m.replace(/^\{%-?\s*include\s+/, '');
+      if (seen[name]) return;
+      seen[name] = 1;
+      var inc = includes && includes[name];
+      if (typeof inc !== 'string') return;   // the escape walk says NOT CHECKED for this name
+      out.push(inc);
+      walk(inc);
+    });
   }
+  walk(src);
+  return out.join('\n');
+}
 
-  var problems = [];
-
+/* T-1160: the day-derivation pins, run on the template that draws the headline rows (and on
+   the corpus, so a missing pin is named once however the files are laid out). */
+function dayDerivationProblems(text, where) {
+  var out = [];
   // The single derivation that both the heading and the filter must share.
-  if (!/\{%-?\s*assign\s+day\s*=\s*i\.date\s*\|\s*date:\s*["']%Y-%m-%d["']/.test(src)) {
-    problems.push('the `day` assign from i.date is missing or changed shape, so ' +
+  if (!/\{%-?\s*assign\s+day\s*=\s*i\.date\s*\|\s*date:\s*["']%Y-%m-%d["']/.test(text)) {
+    out.push(where + ': the `day` assign from i.date is missing or changed shape, so ' +
       'the grouping and the day filter no longer share one derivation');
   }
-
   // The row must carry that variable, not its own copy of the expression.
-  if (!/data-day="\{\{-?\s*day\s*-?\}\}"/.test(src)) {
-    if (/data-day="\{\{[^}]*i\.date/.test(src)) {
-      problems.push('data-day re-derives the day from i.date instead of carrying ' +
+  if (!/data-day="\{\{-?\s*day\s*-?\}\}"/.test(text)) {
+    if (/data-day="\{\{[^}]*i\.date/.test(text)) {
+      out.push(where + ': data-day re-derives the day from i.date instead of carrying ' +
         'the `day` variable the heading grouping already computed. Two ' +
         'definitions of one rule; use {{ day }}');
     } else {
-      problems.push('rows carry no data-day="{{ day }}", so the day filter on ' +
+      out.push(where + ': rows carry no data-day="{{ day }}", so the day filter on ' +
         '/wire/ has nothing to match against and silently shows everything');
     }
   }
-
   // The heading grouping must still be driven by that same variable.
-  if (!/\{%-?\s*if\s+day\s*!=\s*current_day\s*-?%\}/.test(src)) {
-    problems.push('day headings are no longer grouped on the `day` variable, so ' +
+  if (!/\{%-?\s*if\s+day\s*!=\s*current_day\s*-?%\}/.test(text)) {
+    out.push(where + ': day headings are no longer grouped on the `day` variable, so ' +
       'a heading and the rows beneath it can disagree about the date');
   }
+  return out;
+}
+
+function checkPage(src, includes, agentPages) {
+  var roots = Array.isArray(src) ? src : [src];
+  for (var ri = 0; ri < roots.length; ri++) {
+    if (typeof roots[ri] !== 'string') {
+      return verdict('NOT CHECKED', 'one of the Wire page files is absent or unreadable, so ' +
+        'nothing was verified about how the pages derive each row\'s day.');
+    }
+  }
+  if (!roots.length || roots[0] === null || roots[0] === undefined) {
+    return verdict('NOT CHECKED', 'wire/index.md is absent or unreadable, so ' +
+      'nothing was verified about how the page derives each row\'s day.');
+  }
+  var pageRoots = roots.join('\n');
+  var src = wireCorpus(pageRoots, includes);
+
+  var problems = [];
+  problems = problems.concat(dayDerivationProblems(src, 'the Wire template corpus'));
+  /* T-1160: the headline rows and their grouping moved into two includes. The corpus
+     check above only says the pins exist somewhere; this one binds them to the template
+     that actually draws the rows, so a broken day derivation there cannot hide behind a
+     second copy elsewhere (the hub's 24h loop carries one too). */
+  var hlTemplate = '';
+  if (includes && typeof includes['wire-sec-headlines.html'] === 'string') {
+    hlTemplate += includes['wire-sec-headlines.html'] + '\n' +
+      (typeof includes['wire-headline-row.html'] === 'string' ? includes['wire-headline-row.html'] : '');
+  }
+  if (hlTemplate) problems = problems.concat(dayDerivationProblems(hlTemplate, 'the Headlines page'));
 
   /* The filter module reaches the reader through a versioned URL. Shipping new
      markup against a cached older script is invisible on a fresh browser and
@@ -1382,7 +1431,12 @@ function checkPage(src, includes, agentPages) {
     problems.push('the page lost data-wire-layout="days", the marker of the day layout every pin below is written for');
   }
   problems = problems.concat(checkDayLayout(src, includes, agentPages));
-  problems = problems.concat(checkTabNav(src));
+  /* T-1160: the tab nav region is the page files plus the includes that carry the nav and
+     the count assigns; the row templates' sections stay out of it, as they did. */
+  var navRegion = pageRoots + '\n' +
+    (typeof (includes && includes['wire-nav.html']) === 'string' ? includes['wire-nav.html'] : '') + '\n' +
+    (typeof (includes && includes['wire-prelude.html']) === 'string' ? includes['wire-prelude.html'] : '');
+  problems = problems.concat(checkTabNav(navRegion));
   problems = problems.concat(checkNkevRow(src));
   problems = problems.concat(checkHeadlineRow(src));
 
@@ -1578,6 +1632,7 @@ function checkTabNav(src) {
     var inner = out.replace(/^\{\{-?\s*/, '').replace(/\s*-?\}\}$/, '');
     if (/\|\s*escape\b/.test(inner)) return;
     if (NUMERIC_END.test(inner)) return;
+    if (/\.size\s*$/.test(inner)) return;   // Liquid's MethodLiteral: an array's size is a number
     if (/^'[^']*'\s*\|\s*relative_url$/.test(inner)) return;   // a quoted site path, not data
     for (var i = 0; i < TAB_FORCED.length; i++) {
       if (new RegExp('^(?:' + TAB_FORCED[i][0] + ')$').test(inner)) return; // pin checked unconditionally above
@@ -1597,7 +1652,19 @@ var INCLUDE_LINKS = {
     /^href="https:\/\/github\.com\/projectdiscovery\/nuclei-templates\/blob\/main\//, /^href="https:\/\/github\.com\/cisagov\/SIGMA_Rules\/blob\/develop\//,
     /^href="https:\/\/www\.snort\.org\/rule_docs\//
   ],
-  'wire-vuln-news.html': [/^href="\{\{ '\/wire\/' \| relative_url \}\}\?q=/],
+  'wire-vuln-news.html': [/^href="\{\{ '\/wire\/headlines\/' \| relative_url \}\}\?q=/],
+  /* T-1160: the split-out page chrome and shared row/strip includes. These hold markup
+     the old single page carried inline, so they are allowed the links the page built:
+     the three page routes (nav), each row's own anchor on its page (strips), and a
+     headline's publisher url (the row). Nothing else. */
+  'wire-nav.html': [
+    /^href="\{\{ '\/wire\/headlines\/' \| relative_url \}\}"/,
+    /^href="\{\{ '\/wire\/nkevs\/' \| relative_url \}\}"/,
+    /^href="\{\{ '\/wire\/cves\/' \| relative_url \}\}"/
+  ],
+  'wire-headline-row.html': [/^href="\{\{ href \| escape \}\}"/],
+  'wire-nkev-strip.html': [/^href="\{\{ include\.base \| escape \}\}#cve-/],
+  'wire-cve-strip.html': [/^href="\{\{ include\.base \| escape \}\}#cves-/],
   /* T-0842 (card R8-01): the agent surface's includes, reached by walking the
      wire/agent/*.html pages. Their links are the same classes /wire/ links:
      the detail pages (by bucket slug), NVD, the row on /wire/ itself, and the
@@ -1606,7 +1673,7 @@ var INCLUDE_LINKS = {
   'wire-agent-bucket.html': [/^href="\{\{ '\/wire\/agent\/detail\/' \| relative_url \}\}/],
   'wire-agent-detail.html': [
     /^href="https:\/\/nvd\.nist\.gov\/vuln\/detail\//,
-    /^href="\{\{ '\/wire\/' \| relative_url \}\}/,
+    /^href="\{\{ d_page \| relative_url \| escape \}\}\{\{ d_anchor \| escape \}\}"/,
     /^href="\{\{ rp\.url \| escape \}\}"/
   ]
 };
@@ -1870,10 +1937,20 @@ function checkDetailsPage(src) {
   return verdict(problems.length ? 'FAIL' : 'PASS', null, problems, [], null);
 }
 
-module.exports = { keyGroup: keyGroup, reasonOrderProblems: reasonOrderProblems, reconcileCount: reconcileCount, explanationPanels: explanationPanels, checkHeadlineRow: checkHeadlineRow, check: check, checkPage: checkPage, checkTabCss: checkTabCss, checkCvesFeed: checkCvesFeed, checkVulnsFeed: checkVulnsFeed, checkTabNav: checkTabNav, checkDetailsPage: checkDetailsPage, checkDetailsScript: checkDetailsScript, checkDetailsJsonPage: checkDetailsJsonPage, STALE_HOURS: STALE_HOURS,
+module.exports = { keyGroup: keyGroup, reasonOrderProblems: reasonOrderProblems, reconcileCount: reconcileCount, explanationPanels: explanationPanels, checkHeadlineRow: checkHeadlineRow, check: check, checkPage: checkPage, checkTabCss: checkTabCss, checkCvesFeed: checkCvesFeed, checkVulnsFeed: checkVulnsFeed, checkTabNav: checkTabNav, checkDetailsPage: checkDetailsPage, checkDetailsScript: checkDetailsScript, checkDetailsJsonPage: checkDetailsJsonPage, wireCorpus: wireCorpus, STALE_HOURS: STALE_HOURS,
   VULNS_STALE_HOURS: VULNS_STALE_HOURS };
 
 
+/* T-1160: the includes that are the page body P1 moved out of wire/index.md unchanged.
+   Their escaping, links and copy are held by the section-specific checks the page always
+   had (checkNkevRow, the CVEs section scan, checkHeadlineRow, checkDayLayout's pins and
+   checkTabNav); the include-wide row-renderer rules below were never applied to page body
+   and applying them now would change the strength rather than keep it. The walk still
+   follows the includes they name, so a nested include is checked as the include it is. */
+var PAGE_BODY_INCLUDES = {
+  'wire-sec-headlines.html': 1, 'wire-sec-nkevs.html': 1, 'wire-sec-cves.html': 1,
+  'wire-prelude.html': 1, 'wire-np-rows.html': 1, 'wire-cve-picks.html': 1
+};
 function checkDayLayout(src, includes, extraRoots) {
   var out = [];
   var n = explanationPanels(src, 'vulns').panels[0] || '', c = explanationPanels(src, 'cves').panels[0] || '';
@@ -1910,9 +1987,9 @@ function checkDayLayout(src, includes, extraRoots) {
    // T-0628: the Priority picks group, its filter chip and the pick strip on a row.
    // T-0638: the nKEVs Priority filter chip and the reason strip on a row.
    // T-0641: the Priority strip on each tab (rows stay in their days), its new marker and the All picks button.
-   'class="hl-pstrip" id="vulns-priority"', 'data-sig="np">Priority group', 'assign np_rows = np_rows | push: nrow', 'sort: "np_rank"', 'hl-vuln__np',
-   'class="hl-pstrip hl-pstrip--cves" id="cves-priority-picks"', 'data-sig="pick">Priority picks', 'class="hl-vuln__pick"',
-   'href="#cve-{{ r.cve | downcase | escape }}"', 'href="#cves-{{ r.cve | downcase | escape }}"', 'class="hl-pstrip__new">new</span>',
+   'class="hl-pstrip" id="{{ include.id | default: \'vulns-priority\' | escape }}"', 'data-sig="np">Priority group', 'assign np_rows = np_rows | push: nrow', 'sort: "np_rank"', 'hl-vuln__np',
+   'class="hl-pstrip hl-pstrip--cves" id="{{ include.id | default: \'cves-priority-picks\' | escape }}"', 'data-sig="pick">Priority picks', 'class="hl-vuln__pick"',
+   'href="{{ include.base | escape }}#cve-{{ r.cve | downcase | escape }}"', 'href="{{ include.base | escape }}#cves-{{ r.cve | downcase | escape }}"', 'class="hl-pstrip__new">new</span>',
    'class="hl-pstrip__new">new today</span>', 'data-pstrip-chip="pick"', 'assign latest_pick_day = picks_raw | group_by: "pick_day"',
    'data-sig="kev_product">Product exploited before', 'kev_product{% endif %}"', 'Product exploited before</dt><dd>Filter only, never admits',
    // T-0667: the event day on the row (both dates, worded by source), the canary and ransomware chips and their filter chips, the count of each from the rows.
@@ -1976,10 +2053,14 @@ function checkDayLayout(src, includes, extraRoots) {
       var inc = includes && includes[name];
       if (typeof inc !== 'string') { out.push('NOT CHECKED: _includes/'+name+' could not be read'); return; }
       var clean = inc.replace(/\{%-?\s*comment\s*-?%\}[\s\S]*?\{%-?\s*endcomment\s*-?%\}/g, '');
+      if (!PAGE_BODY_INCLUDES[name]) {
       // Only captured, already-audited row HTML may bypass escaping here.
       unescapedOutputs(clean).filter(function (m) {
         if (name === 'wire-fold.html' && /^\{\{ (?:member_html|row_html) \}\}$/.test(m)) return false;
         var inner = m.replace(/^\{\{-?\s*/, '').replace(/\s*-?\}\}$/, '');
+        /* T-1160: the headline row's bare prints are the ones checkHeadlineRow allows
+           (HEADLINE_BARE: tgt, day, i.source | slugify), read from the same list. */
+        if (name === 'wire-headline-row.html' && HEADLINE_BARE.test(inner)) return false;
         /* T-0842 (card R8-01): the agent feed's JSON includes (wire-agent-row/brief) are
            checkDetailsJsonPage's surface, held by AGENT_FILES to | jsonify on every value;
            they are not held to this walk's escape rule as well. A bare, non-jsonify print
@@ -1995,6 +2076,7 @@ function checkDayLayout(src, includes, extraRoots) {
       (clean.match(/href="[^"]*"/g) || []).forEach(function (href) {
         if (!(INCLUDE_LINKS[name] || []).some(function (re) { return re.test(href); })) out.push('_includes/'+name+' links to '+href+' outside its allowed targets');
       });
+      }
       walk(clean);
     });
   }

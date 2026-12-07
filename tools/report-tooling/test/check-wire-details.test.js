@@ -18,7 +18,14 @@ var CW = require('../lib/check-wire.js');
 var ROOT = path.join(__dirname, '..', '..', '..');
 function read(p) { return fs.readFileSync(path.join(ROOT, p), 'utf8'); }
 
-var INDEX = read('wire/index.md');
+/* T-1160: the row templates, the sections and their panels moved into includes; the
+   Details structure check reads the same corpus the gate composes (the four page files
+   plus the wire-* includes they name). */
+var WIRE_PAGES = ['wire/index.md', 'wire/headlines.md', 'wire/nkevs.md', 'wire/cves.md'].map(read);
+var INCLUDES = {};
+fs.readdirSync(path.join(ROOT, '_includes')).filter(function (n) { return /^wire-.*\.html$/.test(n); })
+  .forEach(function (n) { INCLUDES[n] = read('_includes/' + n); });
+var INDEX = CW.wireCorpus(WIRE_PAGES.join('\n'), INCLUDES);
 var DETAIL_JS = read('assets/js/wire-details.js');
 var JSON_N = read('wire/details-nkev.json');
 var JSON_C = read('wire/details-cves.json');
@@ -107,7 +114,7 @@ test('an unreadable renderer is NOT CHECKED, never a pass', function () {
 
 var TOGGLE_RE = /<button type="button" class="hl-dt" aria-expanded="false" hidden title="Show details"><span class="hl-dt__sr">Details<\/span><\/button>/;
 
-test('wire/index.md carries the Details toggle in the nKEV and CVEs row templates', function () {
+test('the Wire pages and their row includes carry the Details toggle in the nKEV and CVEs row templates', function () {
   var r = CW.checkDetailsPage(INDEX);
   assert.equal(r.status, 'PASS', JSON.stringify(r.problems));
 });
@@ -145,7 +152,9 @@ test('a Details toggle on the headline row fails', function () {
 
 test('a page whose headlines wrapper is gone fails', function () {
   // T-0548: the wrapper now carries a conditional id (the search anchor) between its class and data-title
-  var bad = INDEX.replace('<div class="hl-wire__row"{% if h_id != "" %} id="{{ h_id | escape }}"{% endif %} data-title=', '<div data-title=');
+  /* T-1160: the hub's rows carry no id (include.no_id), so the condition gained that clause. */
+  var bad = INDEX.replace('<div class="hl-wire__row"{% if h_id != "" and include.no_id != true %} id="{{ h_id | escape }}"{% endif %} data-title=', '<div data-title=');
+  assert.notEqual(bad, INDEX, 'the mutation must apply');
   assert.equal(CW.checkDetailsPage(bad).status, 'FAIL');
 });
 
@@ -239,7 +248,7 @@ test('a vector with no cvss warns, exactly as the CVEs tab always held', functio
 
 test('the Headlines row escapes every feed value (T-0532, review P1)', function () {
   var row = INDEX.split('\n').filter(function (l) { return l.indexOf('<div class="hl-wire__row"') === 0; })[0];
-  assert.ok(row, 'the headline row is in wire/index.md');
+  assert.ok(row, 'the headline row is in the Wire template corpus');
   assert.deepEqual(CW.checkHeadlineRow(INDEX), []);
   ['{{ i.title | escape }}', '{{ i.source | escape }}', '{{ l | escape }}', '{{ href | escape }}'].forEach(function (needle) {
     var broken = INDEX.replace(needle, needle.replace(' | escape', ''));

@@ -295,9 +295,8 @@ test('an unreadable page is NOT CHECKED, never a pass', function () {
 
 test('re-deriving the day on the row is caught as a second definition', function () {
   // Internally consistent today, and still two definitions of one rule.
-  var bad = readReal('wire/index.md').replace('data-day="{{ day }}"',
+  var r = checkMutated('data-day="{{ day }}"',
     'data-day="{{ i.date | date: \'%Y-%m-%d\' }}"');
-  var r = CW.checkPage(bad, realIncludes());
   assert.equal(r.status, 'FAIL');
   assert.match(r.problems.join(' '), /re-derives the day/i);
 });
@@ -305,23 +304,20 @@ test('re-deriving the day on the row is caught as a second definition', function
 test('dropping data-day entirely is caught', function () {
   // The filter would then match nothing and the page would show everything,
   // which reads as a working control that quietly ignores the reader.
-  var bad = readReal('wire/index.md').replace(' data-day="{{ day }}"', '');
-  var r = CW.checkPage(bad, realIncludes());
+  var r = checkMutated(' data-day="{{ day }}"', '');
   assert.equal(r.status, 'FAIL');
   assert.match(r.problems.join(' '), /no data-day/i);
 });
 
 test('losing the day assign is caught', function () {
-  var bad = readReal('wire/index.md').replace('{%- assign day = i.date | date: "%Y-%m-%d" -%}', '');
-  var r = CW.checkPage(bad, realIncludes());
+  var r = checkMutatedAll('{%- assign day = i.date | date: "%Y-%m-%d" -%}', '');
   assert.equal(r.status, 'FAIL');
   assert.match(r.problems.join(' '), /share one derivation/i);
 });
 
 test('grouping headings on something other than `day` is caught', function () {
-  var bad = readReal('wire/index.md').replace('{%- if day != current_day -%}',
+  var r = checkMutated('{%- if day != current_day -%}',
     '{%- if i.date != current_day -%}');
-  var r = CW.checkPage(bad, realIncludes());
   assert.equal(r.status, 'FAIL');
   assert.match(r.problems.join(' '), /no longer grouped on the `day` variable/i);
 });
@@ -329,8 +325,7 @@ test('grouping headings on something other than `day` is caught', function () {
 test('a missing cache-bust on the filter script is caught', function () {
   // New markup against a cached old script is invisible on a fresh browser and
   // total on a returning one. It has already happened here once.
-  var bad = readReal('wire/index.md').replace(/(listing-filter\.js[^"]*)\?v=\d+/, '$1');
-  var r = CW.checkPage(bad, realIncludes());
+  var r = checkMutatedAll('?v=19', '');
   assert.equal(r.status, 'FAIL');
   assert.match(r.problems.join(' '), /cache-bust/i);
 });
@@ -354,12 +349,59 @@ function realIncludes() {
   return out;
 }
 
-test('the real wire/index.md passes the page gate (the legend and the day derivation)', function () {
-  var fs = require('node:fs');
-  var path = require('node:path');
-  var real = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'wire', 'index.md'), 'utf8');
+/* T-1160: the Wire is four page files plus the wire-* includes they name. These helpers
+   give the page tests the same surface the old single wire/index.md gave them: every page
+   file and every include, and a mutation that lands in whichever of them holds the pin. */
+var WIRE_PAGE_FILES = ['wire/index.md', 'wire/headlines.md', 'wire/nkevs.md', 'wire/cves.md'];
+function wirePageFiles() { return WIRE_PAGE_FILES.map(readReal); }
+function wireText() {
   var inc = realIncludes();
-  var r = CW.checkPage(real, inc);
+  return wirePageFiles().join('\n') + '\n' + Object.keys(inc).map(function (n) { return inc[n]; }).join('\n');
+}
+function checkRealPages() { return CW.checkPage(wirePageFiles(), realIncludes()); }
+function checkMutatedAll(from, to) {
+  var inc = realIncludes();
+  var pages = wirePageFiles();
+  var hit = false;
+  pages = pages.map(function (p) { if (p.indexOf(from) > -1) { hit = true; return p.split(from).join(to); } return p; });
+  Object.keys(inc).forEach(function (n) {
+    if (inc[n].indexOf(from) > -1) { hit = true; inc[n] = inc[n].split(from).join(to); }
+  });
+  assert.ok(hit, 'mutation target is present in a page file or an include: ' + from);
+  return CW.checkPage(pages, inc);
+}
+function checkMutated(from, to) { return checkMutatedAllOnce(from, to); }
+/* T-1160: mutate one named source (a page file or an include), for a pin the two tabs share
+   where a first-match replace would land in the other tab's copy. */
+function checkIn(file, from, to) {
+  var inc = realIncludes();
+  var key = file.replace(/^_includes\//, '');
+  var pages = Object.fromEntries(WIRE_PAGE_FILES.map(function (f) { return [f, readReal(f)]; }));
+  var all = Object.assign({}, pages, inc);
+  assert.ok(all[key] && all[key].indexOf(from) > -1, file + ' carries the mutation target: ' + from);
+  all[key] = all[key].split(from).join(to);
+  return CW.checkPage(WIRE_PAGE_FILES.map(function (f) { return all[f] || pages[f]; }),
+    Object.fromEntries(Object.keys(inc).map(function (n) { return [n, all[n]]; })));
+}
+function checkMutatedAllOnce(from, to) {
+  var inc = realIncludes();
+  var pages = wirePageFiles();
+  var hit = false;
+  for (var i = 0; i < pages.length && !hit; i++) {
+    if (pages[i].indexOf(from) > -1) { pages[i] = pages[i].replace(from, to); hit = true; }
+  }
+  if (!hit) {
+    var names = Object.keys(inc);
+    for (var j = 0; j < names.length; j++) {
+      if (inc[names[j]].indexOf(from) > -1) { inc[names[j]] = inc[names[j]].replace(from, to); hit = true; break; }
+    }
+  }
+  assert.ok(hit, 'mutation target is present in a page file or an include: ' + from);
+  return CW.checkPage(pages, inc);
+}
+
+test('the real wire/index.md passes the page gate (the legend and the day derivation)', function () {
+  var r = checkRealPages();
   assert.equal(r.status, 'PASS', r.problems.join(' | '));
 });
 
@@ -373,17 +415,19 @@ test('the real wire/index.md passes the page gate (the legend and the day deriva
 test('a hostile print in the tab nav region is seen; the same print inside a section is that section checker\'s, not this one\'s', function () {
   // The un-stripped scan is region-scoped: a raw data print inside a section is not this
   // checker's finding (the section checkers own it), so checkTabNav alone must stay silent.
-  assert.equal(CW.checkTabNav(readReal('wire/index.md')).join(' '), '');
+  // T-1160: the region is the four page files plus the includes that carry the nav and the
+  // count assigns, exactly the page-level surface the old single wire/index.md gave it.
+  var inc = realIncludes();
+  var region = wirePageFiles().join('\n') + '\n' + inc['wire-nav.html'] + '\n' + inc['wire-prelude.html'];
+  assert.equal(CW.checkTabNav(region).join(' '), '');
   // strip only complete section spans: a <section> with no close leaves its whole body in
   // the checked region instead of silently widening to EOF
-  var dangling = readReal('wire/index.md').replace('<section id="headlines" class="hl-wtabs__sec" data-filter-scope>', '');
+  var dangling = region + '\n' + inc['wire-sec-headlines.html'].replace('<section id="headlines" class="hl-wtabs__sec" data-filter-scope>', '');
   assert.match(CW.checkTabNav(dangling).join(' '), /tab nav region .* without escape/);
 });
 
 test('the real tab nav: one un-forcing mutation per count, and a raw re-derivation, each fails the page gate (control: the real page passes)', function () {
-  var page = readReal('wire/index.md');
-  var inc = realIncludes();
-  assert.equal(CW.checkPage(page, inc).status, 'PASS');
+  assert.equal(checkRealPages().status, 'PASS');
   var mutants = [
     ['{%- assign n_vulns = wire.vulns_counts.total | default: 0 | plus: 0 -%}',
      '{%- assign n_vulns = wire.vulns_counts.total | default: 0 -%}',
@@ -394,13 +438,12 @@ test('the real tab nav: one un-forcing mutation per count, and a raw re-derivati
     ['{%- assign n_headlines = wire.counts.research | plus: wire.counts.news -%}',
      '{%- assign n_headlines = wire.counts.research -%}',
      /n_headlines .* is no longer forced to a number in its assign/],
-    ['<span class="hl-wtabs__n">{{ n_vulns }}</span>',
+    ['<span class="hl-wtabs__n">{{ n_vulns | plus: 0 }}</span>',
      '<span class="hl-wtabs__n">{{ wire.vulns_counts.total }}</span>',
      /tab nav region .* prints \{\{ wire\.vulns_counts\.total \}\} without escape/]
   ];
   mutants.forEach(function (m, i) {
-    assert.ok(page.indexOf(m[0]) > -1, 'tab nav mutation ' + i + ' anchor missing: ' + m[0]);
-    var r = CW.checkPage(page.replace(m[0], m[1]), inc);
+    var r = checkMutated(m[0], m[1]);
     assert.equal(r.status, 'FAIL', 'tab nav mutation ' + i + ': ' + m[0]);
     assert.match(r.problems.join(' | '), m[2], 'mutation ' + i + ' wrong problem');
   });
@@ -1104,10 +1147,14 @@ test('the gate follows the include chain: every wire-* include the page names is
   var rowInc = 'wire-details-row.html';
   var agentIncs = ['wire-agent-brief.html', 'wire-agent-bucket.html', 'wire-agent-bucketof.html', 'wire-agent-detail.html', 'wire-agent-list.html', 'wire-agent-row.html', 'wire-agent-select.html'];
   var inc = realIncludes();
+  /* T-1160: the page files name the split-out page body and its shared pieces; the
+     include list is the whole wire-* set, so a new include cannot sit outside the gate. */
   assert.deepEqual(Object.keys(inc).sort(),
-    agentIncs.concat(['wire-cve-why.html', rowInc, 'wire-fold-keys.html', 'wire-fold.html', 'wire-nkev-priority.html', 'wire-vuln-epss.html', 'wire-vuln-new.html',
+    agentIncs.concat(['wire-cve-picks.html', 'wire-cve-strip.html', 'wire-cve-why.html', rowInc, 'wire-fold-keys.html', 'wire-fold.html',
+     'wire-headline-row.html', 'wire-nav.html', 'wire-nkev-priority.html', 'wire-nkev-strip.html', 'wire-np-rows.html', 'wire-prelude.html',
+     'wire-sec-cves.html', 'wire-sec-headlines.html', 'wire-sec-nkevs.html', 'wire-vuln-epss.html', 'wire-vuln-new.html',
      'wire-vuln-news.html', 'wire-vuln-rules.html', 'wire-vuln-sev.html', 'wire-vuln-vedas.html']).sort());
-  var page = readReal('wire/index.md');
+  var page = wirePageFiles();
   var r = CW.checkPage(page, inc);
   assert.equal(r.status, 'PASS', r.problems.join(' | '));
   // an include the page names but the caller did not supply is NOT CHECKED, never a pass
@@ -1125,7 +1172,7 @@ test('the gate follows the include chain: every wire-* include the page names is
 
 test('one escaping mutation per include, and one PoC mutation per include, each fails the page gate', function () {
   var inc = realIncludes();
-  var page = readReal('wire/index.md');
+  var page = wirePageFiles();
   var escapes = {
     'wire-vuln-sev.html': ['CVSS v{{ r.cvss_version | escape }}', 'CVSS v{{ r.cvss_version }}'],
     'wire-vuln-news.html': ['name {{ r.cve | escape }}', 'name {{ r.cve }}'],
@@ -1151,7 +1198,7 @@ test('one escaping mutation per include, and one PoC mutation per include, each 
 
 test('an include may build only its own link targets, and one that builds none may not add one', function () {
   var inc = realIncludes();
-  var page = readReal('wire/index.md');
+  var page = wirePageFiles();
   var sev = Object.assign({}, inc); sev['wire-vuln-sev.html'] = inc['wire-vuln-sev.html'] + '<a href="https://github.com/x/y">x</a>';
   assert.match(CW.checkPage(page, sev).problems.join(' '), /wire-vuln-sev\.html links to href="https:\/\/github\.com\/x\/y"/);
   var rules = Object.assign({}, inc); rules['wire-vuln-rules.html'] = inc['wire-vuln-rules.html'] + '<a href="https://evil.test/r">x</a>';
@@ -1161,20 +1208,17 @@ test('an include may build only its own link targets, and one that builds none m
 });
 
 test('retired reason cannot return to page or include, and tooling copy is pinned', function () {
-  var page=readReal('wire/index.md'), inc=realIncludes();
-  assert.equal(CW.checkPage(page,inc).status,'PASS');
+  var page=wireText(), inc=realIncludes();
+  assert.equal(checkRealPages().status,'PASS');
   var bad=Object.assign({},inc); bad['wire-cve-why.html']+='crit_noauth_kev_product';
-  assert.match(CW.checkPage(page,bad).problems.join(' '),/retired/);
+  assert.match(CW.checkPage(wirePageFiles(),bad).problems.join(' '),/retired/);
   ['seven reasons', 'a ProjectDiscovery Nuclei template',
    "Nuclei templates come from ProjectDiscovery's template index; ET Open rules come from Emerging Threats' Suricata ruleset.",
    'the tooling reasons together admitted 53 CVEs, eight later listed on VulnCheck KEV; Nuclei accounted for seven of 34.'
   ].forEach(function (pin) {
     // Mutate the callout's reason count even when the explanation repeats it.
-    var changed = pin === 'seven reasons'
-      ? page.replace(/(<details class="hl-wire-explanation" id="cves-explanation"[\s\S]*?)seven reasons/, '$1removed')
-      : page.replace(pin, 'removed');
-    assert.notEqual(changed, page, pin);
-    assert.equal(CW.checkPage(changed,inc).status,'FAIL',pin);
+    var r = checkMutatedAll(pin, 'removed');
+    assert.equal(r.status,'FAIL',pin);
   });
 });
 
@@ -1185,18 +1229,12 @@ test('retired reason cannot return to page or include, and tooling copy is pinne
    DISPLAYED_LABELS, so a template that draws three while the gate checks two would
    render the grey-chip regression the check exists for and still pass. */
 test('the template still draws exactly the gate\'s DISPLAYED_LABELS: the labels loop keeps its limit: 2', function () {
-  var page = readReal('wire/index.md');
-  var inc = realIncludes();
-  assert.equal(CW.checkPage(page, inc).status, 'PASS', 'control: the real page passes');
-  var bad = page.replace('for l in i.labels limit: 2', 'for l in i.labels limit: 3');
-  assert.notEqual(bad, page, 'the mutation changed the page');
-  var r = CW.checkPage(bad, inc);
+  assert.equal(checkRealPages().status, 'PASS', 'control: the real pages pass');
+  var r = checkMutated('for l in i.labels limit: 2', 'for l in i.labels limit: 3');
   assert.equal(r.status, 'FAIL', 'a changed label limit must fail the page gate');
   assert.match(r.problems.join(' '), /labels limit: 2/);
   // And dropping the loop entirely loses the pin the same way.
-  var gone = page.replace(' limit: 2', '');
-  assert.notEqual(gone, page, 'the removal changed the page');
-  assert.match(CW.checkPage(gone, inc).problems.join(' '), /labels limit: 2/);
+  assert.match(checkMutated(' limit: 2', '').problems.join(' '), /labels limit: 2/);
 });
 
 test('the feed: the real wire/cves.xml passes; an unescaped output, a PoC word, a lost cve.now qualifier or a wrong source fails', function () {
@@ -1227,9 +1265,9 @@ test('the feed: the real wire/cves.xml passes; an unescaped output, a PoC word, 
    anchor asserted present first), plus the number-forcing pins. ---- */
 
 test('one escaping mutation per newly escaped nKEV value fails the page gate (control: the real page passes)', function () {
-  var page = readReal('wire/index.md');
+  var page = wireText();
   var inc = realIncludes();
-  assert.equal(CW.checkPage(page, inc).status, 'PASS');
+  assert.equal(checkRealPages().status, 'PASS');
   var mutants = [
     ['id="cve-{{ r.cve | downcase | escape }}"', 'id="cve-{{ r.cve | downcase }}"'],
     ['data-title="{{ r.cve | downcase | escape }} {{ r.vendor', 'data-title="{{ r.cve | downcase }} {{ r.vendor'],
@@ -1245,8 +1283,7 @@ test('one escaping mutation per newly escaped nKEV value fails the page gate (co
     ['data-prio="{{ r.prio | escape }}"', 'data-prio="{{ r.prio }}"']
   ];
   mutants.forEach(function (m, i) {
-    assert.ok(page.indexOf(m[0]) > -1, 'escape mutation ' + i + ' anchor missing: ' + m[0]);
-    var r = CW.checkPage(page.replace(m[0], m[1]), inc);
+    var r = checkIn('_includes/wire-sec-nkevs.html', m[0], m[1]);
     assert.equal(r.status, 'FAIL', 'escape mutation ' + i + ': ' + m[0]);
     assert.match(r.problems.join(' | '), /nKEV row template prints .* without escape/, 'mutation ' + i);
   });
@@ -1254,7 +1291,7 @@ test('one escaping mutation per newly escaped nKEV value fails the page gate (co
   // the value prints bare and must stay, in the assign, forced to a number.
   var force = '{%- assign n_more = r.reports_more | default: 0 | plus: 0 -%}';
   assert.ok(page.indexOf(force) > -1, 'the n_more forcing assign is missing');
-  var unforced = CW.checkPage(page.replace(force, '{%- assign n_more = r.reports_more | default: 0 -%}'), inc);
+  var unforced = checkIn('_includes/wire-sec-nkevs.html', force, '{%- assign n_more = r.reports_more | default: 0 -%}');
   assert.equal(unforced.status, 'FAIL');
   assert.match(unforced.problems.join(' | '), /does not force n_more/);
 });
@@ -1285,7 +1322,7 @@ test('one xml-escape mutation per newly escaped vulns.xml value fails the nKEV f
 });
 
 test('an include named only by another include is followed too (the real page and includes)', function () {
-  var page = readReal('wire/index.md');
+  var page = wirePageFiles();
   var inc = realIncludes();
   var chained = Object.assign({}, inc, {
     'wire-vuln-new.html': inc['wire-vuln-new.html'] + '\n{% include wire-vuln-extra.html %}',
@@ -1303,15 +1340,12 @@ test('an include named only by another include is followed too (the real page an
 /* T-0603 C25: the day layout is the only layout. Losing its marker fails, and the credit, licence and
    "I do not curate" pins fail on the REAL page (the old synthetic page only reached the removed checks). */
 test('the day layout marker is required, and the credit, licence and no-curation pins each fail on the real page', function () {
-  var page = readReal('wire/index.md');
-  var inc = realIncludes();
-  assert.equal(CW.checkPage(page, inc).status, 'PASS');
-  var gone = CW.checkPage(page.replace('data-wire-layout="days"', 'data-wire-layout="x"'), inc);
+  assert.equal(checkRealPages().status, 'PASS');
+  var gone = checkMutated('data-wire-layout="days"', 'data-wire-layout="x"');
   assert.equal(gone.status, 'FAIL');
   assert.match(gone.problems.join(' '), /lost data-wire-layout="days"/);
   ['I do not curate', 'Empirical Security', 'CC BY 4.0', 'CC0', 'A.R.P. Syndicate'].forEach(function (pin) {
-    assert.ok(page.indexOf(pin) > -1, 'the real page carries ' + pin);
-    var r = CW.checkPage(page.split(pin).join('XX'), inc);
+    var r = checkMutatedAll(pin, 'XX');
     assert.equal(r.status, 'FAIL', pin);
     assert.match(r.problems.join(' | '), /lost/, pin);
   });
@@ -1321,15 +1355,14 @@ test('the day layout marker is required, and the credit, licence and no-curation
 /* T-0605 L57: the page-side copy of the guard wire/cves.xml has. The real page passes (control); a sentence
    saying cve.now carries Metasploit or Exploit-DB data fails, and one that only names them after a full stop does not. */
 test('the page may not say cve.now carries Metasploit or Exploit-DB data (control: the real page passes)', function () {
-  var page = readReal('wire/index.md');
-  var inc = realIncludes();
-  assert.equal(CW.checkPage(page, inc).status, 'PASS');
+  var page = wireText();
+  assert.equal(checkRealPages().status, 'PASS');
   var anchor = 'cve.now carries them (CISA Vulnrichment)';
   assert.ok(page.indexOf(anchor) > -1, 'the real page carries the anchor sentence');
-  var bad = CW.checkPage(page.replace(anchor, 'cve.now carries Metasploit modules and Exploit-DB entries (CISA Vulnrichment)'), inc);
+  var bad = checkMutated(anchor, 'cve.now carries Metasploit modules and Exploit-DB entries (CISA Vulnrichment)');
   assert.equal(bad.status, 'FAIL');
   assert.match(bad.problems.join(' | '), /the page says cve\.now carries Metasploit or Exploit-DB data/);
-  var ok = CW.checkPage(page.replace(anchor, 'cve.now carries them (CISA Vulnrichment). Metasploit and Exploit-DB come from their own indexes'), inc);
+  var ok = checkMutated(anchor, 'cve.now carries them (CISA Vulnrichment). Metasploit and Exploit-DB come from their own indexes');
   assert.doesNotMatch(ok.problems.join(' | '), /cve\.now carries Metasploit/);
 });
 
@@ -1375,8 +1408,7 @@ test('the paired signal needs EPSS, maturity and CVSS, and its count agrees', fu
 });
 
 test('VEDAS legend claims and source hrefs are pinned separately in each tab', function () {
-  var page = readReal('wire/index.md'), inc = realIncludes();
-  assert.equal(CW.checkPage(page, inc).status, 'PASS');
+  assert.equal(checkRealPages().status, 'PASS');
   var pins = ['VEDAS (exploit maturity)', 'Estimation of Vulnerability Prevalence &amp; Exploit Maturity',
     '150+ identifiers', 'every 6 to 8 hours', 'The source publishes no formula.',
     'On the CVEs tab, I pair EPSS at least 1% with VEDAS at least 80% and CVSS at least 7.0 for the EPSS + VEDAS reason.',
@@ -1384,21 +1416,24 @@ test('VEDAS legend claims and source hrefs are pinned separately in each tab', f
     'exploitation is what the nKEVs tab and CISA KEV are for', 'An unscored CVE shows no VEDAS chip.',
     'href="https://www.exploit.observer/"', 'href="https://github.com/ARPSyndicate/cve-scores"'];
   pins.forEach(function (pin) {
-    var at = -1, count = 0;
-    while ((at = page.indexOf(pin, at + 1)) !== -1) {
-      var mutant = page.slice(0, at) + 'XX' + page.slice(at + pin.length);
-      assert.equal(CW.checkPage(mutant, inc).status, 'FAIL', pin + ' occurrence ' + count);
-      count++;
-    }
-    assert.ok(count >= 2, 'both tabs must carry ' + pin);
+    /* T-1160: the two legends are the nKEVs and CVEs section includes; every copy of a pin
+       is load-bearing, so removing them all from every source must fail the gate. */
+    var carriers = 0;
+    Object.keys(realIncludes()).forEach(function (n) {
+      if (realIncludes()[n].indexOf(pin) > -1) {
+        carriers++;
+        assert.equal(checkIn(n, pin, 'XX').status, 'FAIL', pin + ' in ' + n);
+      }
+    });
+    assert.ok(carriers >= 2, 'both tabs must carry ' + pin);
   });
 });
 
 test('nKEV grouping copy stays pinned on the real template',function(){
- var page=readReal('wire/index.md'), inc=realIncludes();
+ assert.equal(checkRealPages().status,'PASS');
  ['newest day first','at least 5 entries','Every VulnCheck KEV entry stays visible.','Filters open matching batches and counts show matching rows.'].forEach(function(pin){
    // T-0667: the panel keeps a text for data from before the event day and one for data with it, so a pin can appear twice; drop every copy.
-   assert.equal(CW.checkPage(page.split(pin).join('removed'),inc).status,'FAIL',pin);
+   assert.equal(checkMutatedAll(pin,'removed').status,'FAIL',pin);
  });
 });
 
@@ -1533,21 +1568,16 @@ test('T-0628 the cap of 250 counts the rows below the picks, not the picks', fun
 });
 
 test('T-0628 the page template: the picks group, filter chip and pick strip are pinned, and losing one fails the page check', function () {
-  var page = fsPicks.readFileSync(pathPicks.join(__dirname, '..', '..', '..', 'wire', 'index.md'), 'utf8');
-  var includes = {};
-  fsPicks.readdirSync(pathPicks.join(__dirname, '..', '..', '..', '_includes')).filter(function (n) { return /^wire-/.test(n); })
-    .forEach(function (n) { includes[n] = fsPicks.readFileSync(pathPicks.join(__dirname, '..', '..', '..', '_includes', n), 'utf8'); });
-  assert.equal(CW.checkPage(page, includes).status, 'PASS');
-  ['class="hl-pstrip hl-pstrip--cves" id="cves-priority-picks"', 'data-sig="pick">Priority picks', 'class="hl-vuln__pick"', 'A pick is a priority, not evidence of exploitation',
+  assert.equal(checkRealPages().status, 'PASS');
+  ['id="{{ include.id | default: \'cves-priority-picks\' | escape }}"', 'data-sig="pick">Priority picks', 'class="hl-vuln__pick"', 'A pick is a priority, not evidence of exploitation',
     'was not blind', '10.3%', 'outside that cap', 'data-pstrip-chip="pick"', 'class="hl-pstrip__new">new today</span>', 'The strip at the top of this tab links to my latest daily picks',
     'every pick stays in the day its CVE was published'].forEach(function (pin) {
-    assert.ok(page.includes(pin), pin);
-    assert.equal(CW.checkPage(page.replace(pin, 'removed'), includes).status, 'FAIL', pin);
+    assert.equal(checkMutatedAll(pin, 'removed').status, 'FAIL', pin);
   });
   // an unescaped pick value is caught by the existing escaping check
-  assert.equal(CW.checkPage(page.replace('{{ r.pick_class | escape }}', '{{ r.pick_class }}'), includes).status, 'FAIL');
+  assert.equal(checkIn('_includes/wire-sec-cves.html', '{{ r.pick_class | escape }}', '{{ r.pick_class }}').status, 'FAIL');
   // the panel copy stays free of dashes
-  assert.equal(CW.checkPage(page.replace('are my daily shortlist', 'are my daily shortlist — yes'), includes).status, 'FAIL');
+  assert.equal(checkMutatedAll('are my daily shortlist', 'are my daily shortlist — yes').status, 'FAIL');
 });
 
 /* T-0665: the "Just published" rows (contract: tasks/runs/T-0665/contract.md). test/fixtures/fresh-wire.yml is
@@ -1711,34 +1741,28 @@ test('T-0665 the cap of 250 counts the rows below the picks and the Just publish
 });
 
 test('T-0665 a retired reason or a separate Priority group is still rejected beside fresh rows', function () {
-  var page = fsPicks.readFileSync(pathPicks.join(__dirname, '..', '..', '..', 'wire', 'index.md'), 'utf8');
-  var includes = {};
-  fsPicks.readdirSync(pathPicks.join(__dirname, '..', '..', '..', '_includes')).filter(function (n) { return /^wire-/.test(n); })
-    .forEach(function (n) { includes[n] = fsPicks.readFileSync(pathPicks.join(__dirname, '..', '..', '..', '_includes', n), 'utf8'); });
-  assert.equal(CW.checkPage(page, includes).status, 'PASS');
-  assert.equal(CW.checkPage(page + '\n<div class="hl-wire__day hl-wire__day--picks">', includes).status, 'FAIL');
+  var pages = wirePageFiles(), includes = realIncludes();
+  assert.equal(CW.checkPage(pages, includes).status, 'PASS');
+  var withGroup = pages.slice(); withGroup[0] += '\n<div class="hl-wire__day hl-wire__day--picks">';
+  assert.equal(CW.checkPage(withGroup, includes).status, 'FAIL');
 });
 
 test('T-0665 the page template: the Just published chip, marker, key and the not-evidence wording are pinned, and losing one fails the page check', function () {
-  var page = fsPicks.readFileSync(pathPicks.join(__dirname, '..', '..', '..', 'wire', 'index.md'), 'utf8');
-  var includes = {};
-  fsPicks.readdirSync(pathPicks.join(__dirname, '..', '..', '..', '_includes')).filter(function (n) { return /^wire-/.test(n); })
-    .forEach(function (n) { includes[n] = fsPicks.readFileSync(pathPicks.join(__dirname, '..', '..', '..', '_includes', n), 'utf8'); });
-  assert.equal(CW.checkPage(page, includes).status, 'PASS');
+  var pages = wirePageFiles(), includes = realIncludes();
+  assert.equal(CW.checkPage(pages, includes).status, 'PASS');
   ['data-sig="fresh">Just published', 'assign c_fresh = c_fresh | plus: 1', 'class="hl-vuln__pick hl-vuln__fresh"', 'hl-pick__score hl-pick__score--fresh" title="Just published.',
     'hl-pick__score--fresh">Just published</span></dt><dd>', 'These rows are new and unproven', 'there is no evidence of exploitation for them yet',
     'not a sign that anyone is attacking it', 'The rows sit outside the cap of 250',
     'each of the last seven published days shows its three highest ranked CVEs as Just published rows'].forEach(function (pin) {
-    assert.ok(page.includes(pin), pin);
-    assert.equal(CW.checkPage(page.replace(pin, 'removed'), includes).status, 'FAIL', pin);
+    assert.equal(checkMutatedAll(pin, 'removed').status, 'FAIL', pin);
   });
   // the fold policy must keep skipping a fresh row
   var inc2 = Object.assign({}, includes, { 'wire-fold-keys.html': includes['wire-fold-keys.html'].replace('fold_row.fresh == true', 'fold_row.nope == true') });
-  assert.equal(CW.checkPage(page, inc2).status, 'FAIL');
+  assert.equal(CW.checkPage(pages, inc2).status, 'FAIL');
   // an unescaped fresh value is caught by the existing escaping check
-  assert.equal(CW.checkPage(page.replace('{{ r.fresh_class | escape }}', '{{ r.fresh_class }}'), includes).status, 'FAIL');
+  assert.equal(checkIn('_includes/wire-sec-cves.html', '{{ r.fresh_class | escape }}', '{{ r.fresh_class }}').status, 'FAIL');
   // the panel copy stays free of dashes
-  assert.equal(CW.checkPage(page.replace('These rows are new and unproven', 'These rows are new and unproven — yes'), includes).status, 'FAIL');
+  assert.equal(checkMutatedAll('These rows are new and unproven', 'These rows are new and unproven — yes').status, 'FAIL');
 });
 
 test('T-0665 the fresh fixture is what the template draws: every fresh key a row carries is one the gate knows', function () {
@@ -1897,21 +1921,16 @@ test('T-0638 np_top caps the group: over the cap warns, a full group may leave l
 });
 
 test('T-0638 the page template: the Priority group, its chip, strip and panel text are pinned, and losing one fails the page check', function () {
-  var page = fsPicks.readFileSync(pathPicks.join(__dirname, '..', '..', '..', 'wire', 'index.md'), 'utf8');
-  var includes = {};
-  fsPicks.readdirSync(pathPicks.join(__dirname, '..', '..', '..', '_includes')).filter(function (n) { return /^wire-/.test(n); })
-    .forEach(function (n) { includes[n] = fsPicks.readFileSync(pathPicks.join(__dirname, '..', '..', '..', '_includes', n), 'utf8'); });
-  assert.equal(CW.checkPage(page, includes).status, 'PASS');
-  ['class="hl-pstrip" id="vulns-priority"', 'data-sig="np">Priority group', 'sort: "np_rank"', 'hl-vuln__np', 'class="hl-pstrip__new">new</span>', 'The Priority strip at the top of this tab', 'the row stays in its own day with its Priority badge', 'my patch-first order',
+  assert.equal(checkRealPages().status, 'PASS');
+  ['id="{{ include.id | default: \'vulns-priority\' | escape }}"', 'data-sig="np">Priority group', 'sort: "np_rank"', 'hl-vuln__np', 'class="hl-pstrip__new">new</span>', 'The Priority strip at the top of this tab', 'the row stays in its own day with its Priority badge', 'my patch-first order',
     'needs 5 points', 'The strip holds the highest-scoring rows', 'The strip holds every row that scores 5 or more points', 'product classes are my judgment', 'I have not measured it'].forEach(function (pin) {
-    assert.ok(page.includes(pin), pin);
-    assert.equal(CW.checkPage(page.replace(pin, 'removed'), includes).status, 'FAIL', pin);
+    assert.equal(checkMutatedAll(pin, 'removed').status, 'FAIL', pin);
   });
   // T-0641: a Priority group put back in the day loop fails the page check; priority rows live in their days
-  assert.equal(CW.checkPage(page.replace('<h2 class="hl-wire__day" id="vulns-{{ day_group.name', '<h2 class="hl-wire__day hl-wire__day--np" id="vulns-{{ day_group.name'), includes).status, 'FAIL');
+  assert.equal(checkIn('_includes/wire-sec-nkevs.html', '<h2 class="hl-wire__day" id="vulns-{{ day_group.name', '<h2 class="hl-wire__day hl-wire__day--np" id="vulns-{{ day_group.name').status, 'FAIL');
   // an unescaped np_class is caught by the existing escaping check
-  assert.equal(CW.checkPage(page.replace('{{ r.np_class | escape }}', '{{ r.np_class }}'), includes).status, 'FAIL');
-  assert.equal(CW.checkPage(page.replace('so I have not measured it', 'so I have not measured it — yet'), includes).status, 'FAIL');
+  assert.equal(checkIn('_includes/wire-sec-nkevs.html', '{{ r.np_class | escape }}', '{{ r.np_class }}').status, 'FAIL');
+  assert.equal(checkMutatedAll('so I have not measured it', 'so I have not measured it — yet').status, 'FAIL');
 });
 
 /* T-0667: the nKEVs event day (R1), the Priority group without a cap and one row per product (R2), the WordPress fold at
@@ -2172,12 +2191,8 @@ test('T-0667 a WordPress batch is keyed by the event day and holds five rows or 
 });
 
 test('T-0667 the page: the new template pins fail the page check when lost; the fold keys carry the event day', function () {
-  var root = pathPicks.join(__dirname, '..', '..', '..');
-  var page = fsPicks.readFileSync(pathPicks.join(root, 'wire', 'index.md'), 'utf8');
-  var includes = {};
-  fsPicks.readdirSync(pathPicks.join(root, '_includes')).filter(function (n) { return /^wire-/.test(n); })
-    .forEach(function (n) { includes[n] = fsPicks.readFileSync(pathPicks.join(root, '_includes', n), 'utf8'); });
-  assert.equal(CW.checkPage(page, includes).status, 'PASS');
+  var pages = wirePageFiles(), includes = realIncludes();
+  assert.equal(CW.checkPage(pages, includes).status, 'PASS');
   ['group_by_exp: "gr", "gr.event | default: gr.added"', 'assign vday = r.event | default: r.added', 'hl-vuln__ev hl-vuln__dates',
     'CISA KEV {{ dt_ev | escape }} &middot; VulnCheck {{ dt_vc | escape }}', 'First seen here {{ dt_ev | escape }} &middot; VulnCheck dated {{ dt_vc | escape }}',
     'hl-vuln__b hl-vuln__b--canary', 'hl-vuln__b hl-vuln__b--ransom', 'data-sig="canary">VulnCheck canary', 'data-sig="ransomware">Ransomware',
@@ -2185,15 +2200,14 @@ test('T-0667 the page: the new template pins fail the page check when lost; the 
     'assign wp_batch_group_min = 5', 'at least 5 entries', 'A row in the Priority strip is never folded.', 'I group rows by the day of the latest exploitation event I know of for the CVE',
     'I group rows by the day VulnCheck added them', 'The strip holds every row that scores 5 or more points, with no cap, and lists one row per product',
     'canary network recorded exploitation of the CVE', 'Neither adds Priority points.', 'not in VulnCheck KEV'].forEach(function (pin) {
-    assert.ok(page.includes(pin), 'the template carries: ' + pin);
-    assert.equal(CW.checkPage(page.split(pin).join('removed'), includes).status, 'FAIL', pin);
+    assert.equal(checkMutatedAll(pin, 'removed').status, 'FAIL', pin);
   });
   var keys = includes['wire-fold-keys.html'];
   assert.ok(keys.includes('fold_row.event | default: fold_row.added'));
   var lost = Object.assign({}, includes, { 'wire-fold-keys.html': keys.split('fold_row.event | default: fold_row.added').join('fold_row.added') });
-  assert.equal(CW.checkPage(page, lost).status, 'FAIL');
+  assert.equal(CW.checkPage(pages, lost).status, 'FAIL');
   // an unescaped date in the new chips is caught by the existing escaping check
-  assert.equal(CW.checkPage(page.replace('{{ dt_ev | escape }} &middot; VulnCheck {{ dt_vc | escape }}', '{{ dt_ev }} &middot; VulnCheck {{ dt_vc | escape }}'), includes).status, 'FAIL');
+  assert.equal(checkIn('_includes/wire-sec-nkevs.html', '{{ dt_ev | escape }} &middot; VulnCheck {{ dt_vc | escape }}', '{{ dt_ev }} &middot; VulnCheck {{ dt_vc | escape }}').status, 'FAIL');
 });
 
 /* T-0667: the built fixture page. Skipped unless HL_EVENT_SITE names a Jekyll build of the event fixture (wire.yml = event-wire.yml
@@ -2289,7 +2303,7 @@ test('F2 D mutation control: the old joined-string key merges the two products, 
 var CO_TEMPLATES = ['wire/vulns.xml', '_includes/wire-agent-brief.html', '_includes/wire-agent-row.html', '_includes/wire-agent-detail.html'];
 test('F3: each template that says VulnCheck for a kev row reads the exporter\'s cisa_only key, not a derivation from other fields', function () {
   var root = pathPicks.join(__dirname, '..', '..', '..');
-  CO_TEMPLATES.concat(['wire/index.md', '_includes/wire-details-row.html']).forEach(function (f) {
+  CO_TEMPLATES.concat(['_includes/wire-sec-nkevs.html', '_includes/wire-details-row.html']).forEach(function (f) {
     var t = fsPicks.readFileSync(pathPicks.join(root, f), 'utf8');
     assert.match(t, /cisa_only/, f);
     if (f !== '_includes/wire-details-row.html') assert.match(t, /cisa_only == true/, f);
@@ -2302,7 +2316,7 @@ test('F3: each template that says VulnCheck for a kev row reads the exporter\'s 
   var brief = fsPicks.readFileSync(pathPicks.join(root, '_includes/wire-agent-brief.html'), 'utf8');
   assert.match(brief, /if b_co -%\}\{%- assign b_vc = false/);
   assert.match(t0, /unless cisa_only %\}\s*<category term="vulncheck-kev"/);
-  var idx = fsPicks.readFileSync(pathPicks.join(root, 'wire/index.md'), 'utf8');
+  var idx = fsPicks.readFileSync(pathPicks.join(root, '_includes', 'wire-sec-nkevs.html'), 'utf8');
   assert.match(idx, /First seen here \{\{ dt_ev \| escape \}\} &middot; CISA KEV \{\{ dt_ca \| escape \}\} &middot; not in VulnCheck KEV/);
 });
 
@@ -2384,27 +2398,30 @@ test('F3 gate mutation control: a gate that ignores cisa_only dates the CISA-onl
    (class anywhere in the tag vs class first) and checkDayLayout took the panels by
    file order. Both now share one finder, scoped to each tab's own section. */
 test('R8-06: an attribute reorder on the explanation panels does not flood checkDayLayout with "lost" pins', function () {
-  var page = readReal('wire/index.md');
+  var pages = wirePageFiles();
   var inc = realIncludes();
-  assert.equal(CW.checkPage(page, inc).status, 'PASS', 'control: the real page passes');
-  var reordered = page.replace(/<details class="hl-wire-explanation"( id="[^"]*")/g, '<details$1 class="hl-wire-explanation"');
-  assert.notEqual(reordered, page, 'the mutation changed the page');
-  var r = CW.checkPage(reordered, inc);
+  assert.equal(CW.checkPage(pages, inc).status, 'PASS', 'control: the real page passes');
+  var changed = false;
+  ['wire-sec-nkevs.html', 'wire-sec-cves.html'].forEach(function (n) {
+    var reordered = inc[n].replace(/<details class="hl-wire-explanation"( id="[^"]*")/g, '<details$1 class="hl-wire-explanation"');
+    if (reordered !== inc[n]) { inc[n] = reordered; changed = true; }
+  });
+  assert.ok(changed, 'the mutation changed a panel');
+  var r = CW.checkPage(pages, inc);
   assert.equal(r.problems.filter(function (p) { return /explanation lost|Both panels must explain|lost WordPress fold/.test(p); }).length, 0,
     'no copy pin reports a lost panel when only the attribute order changed: ' + r.problems.slice(0, 3).join(' | '));
   assert.equal(r.status, 'PASS');
 });
 
 test('R8-06: each tab\'s panel is found in its own section, not by file order', function () {
-  var page = readReal('wire/index.md');
+  var pages = wirePageFiles();
   var inc = realIncludes();
-  var sec = page.match(/<section id="vulns"[^>]*>[\s\S]*?<\/section>/);
-  assert.ok(sec, 'control: the page has a vulns section');
+  var sec = inc['wire-sec-nkevs.html'].match(/<section id="vulns"[^>]*>[\s\S]*?<\/section>/);
+  assert.ok(sec, 'control: the nKEVs section is in its include');
   var panel = sec[0].match(/<details\b[^>]*class="hl-wire-explanation"[^>]*>[\s\S]*?<\/details>/);
   assert.ok(panel, 'control: the vulns section has its panel');
-  var gone = page.replace(panel[0], '');
-  assert.notEqual(gone, page);
-  var text = CW.checkPage(gone, inc).problems.join(' | ');
+  inc['wire-sec-nkevs.html'] = inc['wire-sec-nkevs.html'].replace(panel[0], '');
+  var text = CW.checkPage(pages, inc).problems.join(' | ');
   // By file order the CVEs panel would have been read as the nKEVs one and the loss hidden.
   assert.match(text, /Both panels must explain product folds/);
 });

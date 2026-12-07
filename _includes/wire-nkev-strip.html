@@ -2,12 +2,12 @@
 {%- if n_np > 0 -%}
 {%- assign np_ordered = np_rows | sort: "np_rank" -%}
 {%- assign gen_day = wire.vulns_generated_at | default: wire.generated_at | date: "%Y-%m-%d" -%}
-<nav class="hl-pstrip" id="{{ include.id | default: 'vulns-priority' }}" aria-label="Priority rows on the nKEVs {% if include.base %}page{% else %}tab{% endif %}" data-pagefind-ignore>
+<nav class="hl-pstrip" id="{{ include.id | default: 'vulns-priority' | escape }}" aria-label="Priority rows on the nKEVs {% if include.base %}page{% else %}tab{% endif %}" data-pagefind-ignore>
 <span class="hl-pstrip__label">{% unless pp_new %}Top {% endunless %}<span class="hl-pstrip__n">{{ np_ordered.size | escape }}</span> by priority</span>
 <ul class="hl-pstrip__list">
 {%- for r in np_ordered -%}{%- if include.collapse and forloop.index > include.collapse -%}{%- break -%}{%- endif -%}
 {%- assign np_name_v = r.vendor | append: "" | strip | downcase -%}{%- assign np_name_p = r.product | append: "" | strip -%}{%- assign np_name_n = np_name_v | size -%}{%- assign np_name_h = np_name_p | slice: 0, np_name_n | downcase -%}{%- if np_name_n > 0 and np_name_h == np_name_v -%}{%- assign np_name = np_name_p -%}{%- else -%}{%- assign np_name = r.vendor | append: " " | append: np_name_p | normalize_whitespace | strip -%}{%- endif -%}{%- if np_name == "" -%}{%- assign np_name = r.cve -%}{%- endif -%}
-<li><a class="hl-pstrip__a" href="{{ include.base }}#cve-{{ r.cve | downcase | escape }}" title="{{ r.cve | escape }} {{ np_name | escape }}: Priority {{ r.np_score | plus: 0 }}"><span class="hl-pstrip__name">{{ np_name | truncate: 90 | escape }}</span><span class="hl-pstrip__s">{{ r.np_score | plus: 0 }}</span>{%- assign np_evd = r.event | default: r.added -%}{%- if np_evd == gen_day -%}<span class="hl-pstrip__new">new</span>{%- endif -%}</a></li>
+<li><a class="hl-pstrip__a" href="{{ include.base | escape }}#cve-{{ r.cve | downcase | escape }}" title="{{ r.cve | escape }} {{ np_name | escape }}: Priority {{ r.np_score | plus: 0 }}"><span class="hl-pstrip__name">{{ np_name | truncate: 90 | escape }}</span><span class="hl-pstrip__s">{{ r.np_score | plus: 0 }}</span>{%- assign np_evd = r.event | default: r.added -%}{%- if np_evd == gen_day -%}<span class="hl-pstrip__new">new</span>{%- endif -%}</a></li>
 {%- endfor -%}
 {%- if include.collapse and np_ordered.size > include.collapse -%}<li><button type="button" class="hl-pstrip__a hl-pstrip__all" data-pstrip-chip="np" hidden title="Show only the Priority group, the same as the Priority group chip">All {{ np_ordered.size | escape }} priority</button></li>{%- endif -%}
 </ul>

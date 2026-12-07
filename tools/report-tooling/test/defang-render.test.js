@@ -41,7 +41,9 @@ test('_data/defang_allow.yml loads under the gate: every raw name and mailbox ha
 test('the layouts call the shared include: page.html for every non-report page (the Wire keeps its links), post.html for detection pages only', () => {
   const page = read('_layouts/page.html');
   assert.match(page, /include defang-html\.html html=content unlink=false/);
-  assert.match(page, /if page\.url == '\/wire\/'/);
+  /* T-1160: /wire/ is the hub and the three pages under it are Wire pages too (hl_idx: wire),
+     so every one keeps its links rather than being defanged. */
+  assert.match(page, /if page\.url == '\/wire\/' or page\.hl_idx == 'wire'/);
   assert.match(page, /\{% elsif page\.url contains '\/changelog\/' %\}\{\{ content \}\}\{% else %\}\{% include defang-html\.html html=content %\}\{% endif %\}/, 'the working docs keep their text (decision 7)');
   const post = read('_layouts/post.html');
   assert.match(post, /\{% if page\.path contains 'hunting-detections' %\}\{% include defang-html\.html html=content %\}\{% else %\}\{\{ _body \}\}\{% endif %\}/, 'a report body is never run through the defang include; _body is content with an anchor id added to its ATT&CK heading (T-0603 A2)');

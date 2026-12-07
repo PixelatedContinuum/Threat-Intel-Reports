@@ -507,8 +507,12 @@ test('D2: a fixed row names the version once and the CISA due date once, both un
 
 /* --- D3: the words and points are the chips' own ---------------------------------------- */
 function chipTable(blockStartMarker) {
-  // wire/index.md: the {% for t in r.<x>_reasons %} ... {% endfor %} block of each tab's chips.
-  var md = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'wire', 'index.md'), 'utf8');
+  // T-1160: the {% for t in r.<x>_reasons %} ... {% endfor %} blocks are in the nKEVs and CVEs
+  // section includes; read the corpus the gate checks.
+  var md = ['wire/index.md', 'wire/headlines.md', 'wire/nkevs.md', 'wire/cves.md']
+    .map(function (f) { return fs.readFileSync(path.join(__dirname, '..', '..', '..', f), 'utf8'); }).join('\n') + '\n' +
+    fs.readdirSync(path.join(__dirname, '..', '..', '..', '_includes')).filter(function (n) { return /^wire-.*\.html$/.test(n); })
+      .map(function (n) { return fs.readFileSync(path.join(__dirname, '..', '..', '..', '_includes', n), 'utf8'); }).join('\n');
   var at = md.indexOf(blockStartMarker);
   assert.ok(at > -1, 'chip block not found: ' + blockStartMarker);
   var end = md.indexOf('{% endfor %}', at);

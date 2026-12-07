@@ -2,13 +2,15 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const yaml=require('js-yaml'),{JSDOM}=require('jsdom'),CW=require('../lib/check-wire');
 const root=path.resolve(__dirname,'../../..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
-const page=read('wire/index.md'),includes=Object.fromEntries(fs.readdirSync(path.join(root,'_includes')).filter(n=>/^wire-/.test(n)).map(n=>[n,read('_includes/'+n)]));
+/* T-1160: the four page files, plus every wire-* include; a pin is mutated wherever it lives. */
+const pages=['wire/index.md','wire/headlines.md','wire/nkevs.md','wire/cves.md'].map(f=>read(f)),includes=Object.fromEntries(fs.readdirSync(path.join(root,'_includes')).filter(n=>/^wire-/.test(n)).map(n=>[n,read('_includes/'+n)]));
+function mutated(from,to){const inc={...includes};let hit=false;const pg=pages.map(p=>{if(p.includes(from)){hit=true;return p.split(from).join(to);}return p;});for(const n of Object.keys(inc))if(inc[n].includes(from)){inc[n]=inc[n].split(from).join(to);hit=true;}assert.ok(hit,'mutation target: '+from);return CW.checkPage(pg,inc);}
 test('fold policy, reusable renderer and both explanation panels are gate-pinned',()=>{
- assert.equal(CW.checkPage(page,includes).status,'PASS');
- for(const pin of ['assign wp_unauth_group_min = 2','assign product_group_min = 5','id="cves-{{ gname | escape }}" data-day-target="{{ gname | escape }}"','include wire-fold-keys.html rows=group_rows mode="nkev"','include wire-fold-keys.html rows=g.items mode="cves"','include wire-fold.html rows=rendered_rows keys=fold_keys labels=fold_labels thresholds=fold_thresholds','I fold two or more WordPress plugin CVEs admitted only by the no login rule','fold five or more same-day CVEs for the same product into one line'])assert.equal(CW.checkPage(page.replaceAll(pin,'removed'),includes).status,'FAIL',pin);
+ assert.equal(CW.checkPage(pages,includes).status,'PASS');
+ for(const pin of ['assign wp_unauth_group_min = 2','assign product_group_min = 5','id="cves-{{ gname | escape }}" data-day-target="{{ gname | escape }}"','include wire-fold-keys.html rows=group_rows mode="nkev"','include wire-fold-keys.html rows=g.items mode="cves"','include wire-fold.html rows=rendered_rows keys=fold_keys labels=fold_labels thresholds=fold_thresholds','I fold two or more WordPress plugin CVEs admitted only by the no login rule','fold five or more same-day CVEs for the same product into one line'] )assert.equal(mutated(pin,'removed').status,'FAIL',pin);
  // The only bare renderer outputs are HTML captured from rows audited above.
  const bad={...includes,'wire-fold.html':includes['wire-fold.html']+'{{ fold_row.vendor }}'};
- assert.equal(CW.checkPage(page,bad).status,'FAIL');
+ assert.equal(CW.checkPage(pages,bad).status,'FAIL');
  assert.doesNotMatch(includes['wire-fold.html'],/wp_unauth|WordPress|cisa|vendor|product/);
  assert.equal((includes['wire-fold-keys.html'].match(/\| url_encode/g)||[]).length,2,'key components must encode delimiters as well as whitespace');
  assert.doesNotMatch(includes['wire-fold-keys.html'],/\| uri_escape/,'URI escaping preserves colons and can collide');

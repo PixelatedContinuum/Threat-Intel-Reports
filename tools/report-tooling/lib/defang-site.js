@@ -76,7 +76,10 @@ function pageType(rel) {
   var table = [[/^\/reports\/[^\/]+\/(?:.+\/)?$/, 'report'], [/^\/reports\/$/, 'reports-index'], [/^\/hunting-detections\/[^\/]+\/$/, 'detection'], [/^\/hunting-detections\/$/, 'detections-index'],
     [/^\/ioc-feeds\/[^\/]+\/$/, 'ioc-feed'], [/^\/ioc-feeds\/$/, 'ioc-feeds-index'], [/^\/actors\/[^\/]+\/$/, 'actor'], [/^\/actors\/$/, 'actors-index'],
     [/^\/techniques\/[^\/]+\/$/, 'technique'], [/^\/techniques\/$/, 'techniques-index'], [/^\/families\/[^\/]+\/$/, 'family'], [/^\/families\/$/, 'families-index'],
-    [/^\/behind-the-reports\/[^\/]+\/$/, 'behind-step'], [/^\/$/, 'home'], [/^\/wire\/(?:agent\/(?:[^\/]+\/)*)?$/, 'wire']];
+    [/^\/behind-the-reports\/[^\/]+\/$/, 'behind-step'], [/^\/$/, 'home'],
+    /* T-1160: the Wire is the hub and its three row pages (plus the agent feed's pages); all of
+       them keep their links, so all of them are the 'wire' type the LINK-UNLISTED exemption keys on. */
+    [/^\/wire\/(?:(?:headlines|nkevs|cves)\/|(?:agent\/(?:[^\/]+\/)*)?)$/, 'wire']];
   for (var i = 0; i < table.length; i++) if (table[i][0].test(r)) return table[i][1];
   return 'single:' + r.replace(/^\/|\/$/g, '');
 }
@@ -464,8 +467,12 @@ function selfTest() {
   if (hg.f.length) why.push('head defanged twin flagged: ' + hg.f.map(function (x) { return x.kind + ' ' + D.defangForPrint(x.token); }).join(', '));
   var hj = run('<html><head><script type="application/ld+json">{"headline": </script></head><body><main><p>x</p></main></body></html>', 'actors/UTA-2026-001/index.html');
   if (!hj.f.some(function (x) { return x.kind === 'HEAD-JSONLD-INVALID'; })) why.push('a broken JSON-LD block must be a finding');
-  var wire = run('<html><body><main><a href="https://vendor.example.net/post">v</a></main></body></html>', 'wire/index.html');
-  if (wire.f.length) why.push('the Wire is exempt from LINK-UNLISTED but was flagged');
+  ['wire/index.html', 'wire/headlines/index.html', 'wire/nkevs/index.html', 'wire/cves/index.html'].forEach(function (f) {
+    var wire = run('<html><body><main><a href="https://vendor.example.net/post">v</a></main></body></html>', f);
+    if (wire.f.length) why.push('the Wire page ' + f + ' is exempt from LINK-UNLISTED but was flagged');
+  });
+  var notWire = run('<html><body><main><a href="https://vendor.example.net/post">v</a></main></body></html>', 'impact/index.html');
+  if (!notWire.f.some(function (x) { return x.kind === 'LINK-UNLISTED'; })) why.push('a non-Wire page still gets LINK-UNLISTED (the Wire exemption is scoped)');
   var lab = run('<html><body><main><a href="https://patchstack.com/db/x">patchstack.com</a></main></body></html>', 'actors/index.html');
   if (!lab.f.some(function (x) { return x.kind === 'LINK-UNLISTED'; })) why.push('an unlisted reference link must still be flagged');
   return why;

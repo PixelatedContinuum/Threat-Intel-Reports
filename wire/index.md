@@ -36,13 +36,13 @@ position: 2.5
 {%- for i in hub_pool limit: 10 -%}{%- assign hub_top = hub_top | push: i -%}{%- endfor -%}
 
 <h2 class="hl-section-header" id="hub-headlines" style="--sec:#58a6ff;"><span class="hl-section-header__bar" style="background:#58a6ff"></span>Today's headlines</h2>
-<p class="hl-wire__freshness">The newest {{ hub_top.size }} from the last 24 hours, research first &middot; updated {{ wire.generated_at | date: "%-d %B %Y, %H:%M" }} UTC &middot; <a href="{{ '/wire/feed.xml' | relative_url }}">Atom feed</a></p>
+<p class="hl-wire__freshness">The newest {{ hub_top.size }} from the last 24 hours, research first &middot; updated {{ wire.generated_at | date: "%-d %B %Y, %H:%M" | escape }} UTC &middot; <a href="{{ '/wire/feed.xml' | relative_url }}">Atom feed</a></p>
 <div class="hl-wire" data-pagefind-ignore>
 {%- assign hub_kinds = "research,news" | split: "," -%}
 {%- for hk in hub_kinds -%}
 {%- assign hk_n = 0 -%}{%- for i in hub_top -%}{%- if i.kind == hk -%}{%- assign hk_n = hk_n | plus: 1 -%}{%- endif -%}{%- endfor -%}
 {%- if hk_n > 0 -%}
-<div class="hl-wire__day">{{ hk | capitalize }} &middot; {{ hk_n }}</div>
+<div class="hl-wire__day">{{ hk | capitalize | escape }} &middot; {{ hk_n | plus: 0 }}</div>
 {%- for i in hub_top -%}{%- if i.kind == hk -%}{%- assign day = i.date | date: "%Y-%m-%d" -%}{%- include wire-headline-row.html no_id=true -%}{%- endif -%}{%- endfor -%}
 {%- endif -%}
 {%- endfor -%}

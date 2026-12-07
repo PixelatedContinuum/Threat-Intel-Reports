@@ -24,7 +24,11 @@ var cp = require('node:child_process');
 var ROOT = path.join(__dirname, '..', '..');
 var WIRE = path.join(ROOT, '_data', 'wire.yml');
 var SOURCES = path.join(ROOT, '_data', 'wire-sources.yml');
-var PAGE = path.join(ROOT, 'wire', 'index.md');
+/* T-1160: /wire/ is the hub; the rows, filters and explanations live on the three pages
+   under it. The page gate reads all four, and the template corpus it checks is the four
+   plus every wire-* include they name (lib/check-wire.js wireCorpus). */
+var PAGES = ['wire/index.md', 'wire/headlines.md', 'wire/nkevs.md', 'wire/cves.md']
+  .map(function (f) { return { name: f, path: path.join(ROOT, f) }; });
 var INCLUDES = path.join(ROOT, '_includes');
 var SCSS = path.join(ROOT, 'assets', 'css', 'custom.scss');
 var FEED = path.join(ROOT, 'wire', 'cves.xml');
@@ -171,8 +175,10 @@ if (r.status === 'NOT CHECKED') {
 
 /* The data is only half of it. The page decides how each row's day is derived,
    and the day filter is only correct while that derivation happens once. */
-var pageSrc = null;
-try { pageSrc = fs.readFileSync(PAGE, 'utf8'); } catch (e) { pageSrc = null; }
+var pageSources = PAGES.map(function (pg) {
+  return { name: pg.name, src: readOr(pg.path) };
+});
+var missingPages = pageSources.filter(function (pg) { return pg.src === null; });
 var includes = {};
 // Every wire-* include on disk: the page gate follows the chain the page actually names, and a
 // name it needs that is not here is NOT CHECKED there (review F4).
@@ -197,8 +203,14 @@ try {
 } catch (e) {
   agentPages.push({ name: 'wire/agent/detail/', src: null }); // unreadable: NOT CHECKED row, never a pass
 }
-var p = CW.checkPage(pageSrc, includes, agentPages);
-console.log(p.status + '  ' + PAGE + (p.status === 'PASS' ? '  (day derived once, cache-bust present)' : ''));
+var p = missingPages.length
+  ? { status: 'NOT CHECKED', reason: missingPages.map(function (pg) { return pg.name; }).join(', ') +
+      ' cannot be read, so the Wire page surface was not verified (one of its page files is missing).',
+      problems: [] }
+  : CW.checkPage(pageSources.map(function (pg) { return pg.src; }), includes, agentPages);
+var pageCorpus = missingPages.length ? null : CW.wireCorpus(pageSources.map(function (pg) { return pg.src; }).join('\n'), includes);
+console.log(p.status + '  ' + PAGES.map(function (pg) { return pg.name; }).join(', ') +
+  (p.status === 'PASS' ? '  (day derived once, cache-bust present, the split-out templates checked)' : ''));
 if (p.reason) console.log('   ' + p.reason);
 p.problems.forEach(function (x) { console.log('   FAIL  ' + x); });
 
@@ -230,7 +242,7 @@ var detailsChecks = [
   ['wire/details-cves.json', CW.checkDetailsJsonPage(readOr(DETAILS_CVES)), '(every value emitted through jsonify)'],
   ['_includes/wire-details-row.html', CW.checkDetailsJsonPage(readOr(DETAILS_ROW_INCLUDE)), '(every value emitted through jsonify)'],
   ['assets/js/wire-details.js', CW.checkDetailsScript(readOr(DETAILS_JS)), '(text nodes and validated hrefs only)'],
-  ['page: Details structure', CW.checkDetailsPage(pageSrc), '(nKEV and CVEs toggles first in the row, none on headlines, the wrapper filter item, versioned data-details)']
+  ['page: Details structure', CW.checkDetailsPage(pageCorpus), '(nKEV and CVEs toggles first in the row, none on headlines, the wrapper filter item, versioned data-details)']
 ].concat(agentJson === null ? [['wire/agent/ (the directory)', { status: 'NOT CHECKED',
       reason: 'wire/agent/ is absent or unreadable, so no agent JSON page was verified.', problems: [] }]] : [])
   .concat(AGENT_FILES.map(function (a) { return [a[0], CW.checkDetailsJsonPage(readOr(a[1])), '(every value emitted through jsonify)']; }));

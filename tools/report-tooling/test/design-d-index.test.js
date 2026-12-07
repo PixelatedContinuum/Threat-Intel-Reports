@@ -105,9 +105,12 @@ test('the Wire skin keeps the live colour variables: publisher and topic hues, t
   assert.match(b2, /\.hl-idx--wire \.hl-vuln__popbody \{[^}]*max-width: min\(26em, calc\(100% - 24px\)\)/, 'a popover is never wider than its row');
   assert.match(b2, /@media \(max-width: 780px\) \{\s*\.hl-idx--wire \.hl-vuln__popbody \{ left: 12px; right: auto; \}/);
   assert.match(b2, /\.hl-idx--wire aside\.hl-legend \{ display: none !important; \}/);
-  const wire = read('wire/index.md');
-  for (const k of ['href="#headlines"', 'href="#vulns"', 'href="#cves"', 'data-filter-state="query"', 'hl-wire__row', 'data-filter-grid']) assert.ok(wire.includes(k), k);
-  assert.equal((wire.match(/include d-icon\.html/g) || []).length, 3, 'one icon per tab');
+  /* T-1160: /wire/ is the hub; the three page links and the row grid live on the child pages
+     and the shared includes, so the skin assertions read the same four-page corpus. */
+  const wire = ['wire/index.md', 'wire/headlines.md', 'wire/nkevs.md', 'wire/cves.md'].map(read).join('\n') + '\n' +
+    fs.readdirSync(path.join(root, '_includes')).filter((n) => /^wire-.*\.html$/.test(n)).map((n) => read('_includes/' + n)).join('\n');
+  for (const k of ["'/wire/headlines/'", "'/wire/nkevs/'", "'/wire/cves/'", 'data-filter-state="query"', 'hl-wire__row', 'data-filter-grid']) assert.ok(wire.includes(k), k);
+  assert.equal((read('_includes/wire-nav.html').match(/include d-icon\.html/g) || []).length, 3, 'one icon per tab');
 });
 
 test('the icon include prints a decorative svg only: aria-hidden, no title, no text, nothing for an unknown name', () => {

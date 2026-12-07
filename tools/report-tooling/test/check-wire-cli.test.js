@@ -32,7 +32,7 @@ function copy(from, to) {
 function run(mutate, wireYml, originYml) {
   var root = fs.mkdtempSync(path.join(os.tmpdir(), 'hl-wirecli-'));
   try {
-    ['wire/index.md', 'wire/cves.xml', 'wire/vulns.xml', 'wire/details-nkev.json', 'wire/details-cves.json',
+    ['wire/index.md', 'wire/headlines.md', 'wire/nkevs.md', 'wire/cves.md', 'wire/cves.xml', 'wire/vulns.xml', 'wire/details-nkev.json', 'wire/details-cves.json',
       'wire/agent/index.json', 'wire/agent/summary.json', 'wire/agent/kevs.json', 'wire/agent/cves.json',
       'wire/agent/news.json', 'wire/agent/all.json',
       'assets/css/custom.scss', 'assets/js/wire-details.js', '_data/wire-sources.yml'
@@ -117,8 +117,9 @@ test('a wire/vulns.xml FAIL exits 1 and is a page fault, never a data fault', fu
   assert.match(r.out, /FAIL {2}.*wire\/vulns\.xml/);
 });
 
-test('a broken wire/index.md exits 1 and is a page fault', function () {
-  var r = run(edit('wire/index.md', '{%- assign day = i.date', '{%- assign dayx = i.date'));
+test('a broken day derivation in the headlines page include exits 1 and is a page fault', function () {
+  /* T-1160: the day derivation moved to _includes/wire-sec-headlines.html with the rows. */
+  var r = run(edit('_includes/wire-sec-headlines.html', '{%- assign day = i.date', '{%- assign dayx = i.date'));
   assert.equal(r.code, 1, r.out);
   assert.equal(r.last, 'WIRE-VERDICT page=FAIL data=PASS stale=PASS');
 });

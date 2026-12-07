@@ -36,7 +36,9 @@ test('T-0565 rendered groups, batches, filters, priorities, chips and both ancho
 });
 
 test('T-0565.1 per-day fold minimum is five (T-0667; twenty before)',()=>{
- const template=fs.readFileSync(path.join(root,'wire/index.md'),'utf8');
+ // T-1160: the threshold moved to the shared prelude include; still one definition in the corpus.
+ const template=['wire/index.md','wire/headlines.md','wire/nkevs.md','wire/cves.md'].map(f=>fs.readFileSync(path.join(root,f),'utf8')).join('\n')+'\n'+
+  fs.readdirSync(path.join(root,'_includes')).filter(n=>/^wire-.*\.html$/.test(n)).map(n=>fs.readFileSync(path.join(root,'_includes',n),'utf8')).join('\n');
  assert.match(template,/assign wp_batch_group_min = 5/);
  assert.equal((template.match(/assign wp_batch_group_min =/g)||[]).length,1);
  const rows=fixture.vulns.filter(r=>r.added==='2026-10-11');

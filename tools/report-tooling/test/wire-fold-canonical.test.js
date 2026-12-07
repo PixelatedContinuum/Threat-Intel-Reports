@@ -111,7 +111,10 @@ test('control: five canonical nKEV rows of one batch still fold, and the batch c
 // The fold key now carries its own copy of the page's canonical test, so a change to one
 // without the other must fail here rather than silently re-open the gap.
 test('the fold key applies the same canonical test as the page guards', () => {
-  const page = read('wire/index.md'), keys = read('_includes/wire-fold-keys.html');
+  // T-1160: the guards moved into the nKEVs and CVEs section includes; read the corpus the gate checks.
+  const page = ['wire/index.md', 'wire/headlines.md', 'wire/nkevs.md', 'wire/cves.md'].map((f) => read(f)).join('\n') +
+    fs.readdirSync(path.join(root, '_includes')).filter((n) => /^wire-.*\.html$/.test(n)).map((n) => read('_includes/' + n)).join('\n');
+  const keys = read('_includes/wire-fold-keys.html');
   assert.match(page, /assign cve_head = r\.cve \| slice: 0, 4/, 'page nKEV/CVEs guard reads the CVE id head');
   assert.match(page, /if cve_head == "CVE-" and added_len == 10/, 'page nKEV guard requires a ten-character added day');
   assert.match(keys, /assign fold_head = fold_row\.cve \| slice: 0, 4/, 'fold key reads the CVE id head');
