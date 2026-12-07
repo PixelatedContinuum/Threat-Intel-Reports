@@ -226,6 +226,8 @@
     ],
     "canary_indicators": [
       {
+        "type": "canary_check",
+        "pattern": "DNS lookup of a security-vendor domain, an anti-sandbox check inside the beacon; hunt only, never block (the domain itself sits in hunt_only_never_block)",
         "confidence": "CANARY (NOT MALICIOUS)",
         "description": "Sandbox detection canary domain, used to detect analysis environment",
         "context": "DNS query to intezer.com is built into Sliver beacon configuration as an anti-sandbox measure. If the beacon resolves intezer.com successfully, it infers it is NOT running in an isolated sandbox and proceeds with C2 operations. Query to this domain is NOT a sign of malicious infrastructure; it is a defensive TTI (Tactics, Techniques, Indicators) evasion check.",
@@ -307,6 +309,8 @@
     ],
     "certificates": [
       {
+        "type": "certificate",
+        "name": "Fraudulent VMware, Inc. Code Signing certificate (self-signed), serial 659EEB5AA4A489FB238993AF259D23F057F6D6D6",
         "certificate_serial": "659EEB5AA4A489FB238993AF259D23F057F6D6D6",
         "confidence": "DEFINITE",
         "description": "Fraudulent VMware code-signing certificate used to sign all campaign binaries",
@@ -348,6 +352,8 @@
     "memory_indicators": [
       {
         "indicator_type": "anonymous_virtual_memory",
+        "pattern": "Anonymous private region 18-19 MB, PAGE_EXECUTE_READWRITE, Donut shellcode staging (memory-forensics pattern, not a blockable value)",
+        "type": "memory_pattern",
         "confidence": "DEFINITE",
         "description": "18.4 MB anonymous private memory region with PAGE_EXECUTE_READWRITE protection",
         "context": "Donut shellcode staging region allocated in beacon process memory. Contains NOP sled (0x90 bytes) followed by Donut entry point (0x9A CALLF instruction at base+0x59). Size (18.4 MB) and protection flags (PAGE_EXECUTE_READWRITE) are distinctive for Donut-wrapped payloads. Memory region is mapped but not backed by any file on disk (anonymous = VadS tag in memory forensics).",
@@ -373,6 +379,8 @@
       },
       {
         "indicator_type": "aes_decryption_key",
+        "value": "19721FE6E3B0CF0C320B93E0C2BE911A",
+        "type": "aes_decryption_key",
         "confidence": "DEFINITE",
         "description": "AES-128 key from Donut instance; enables offline decryption of Donut module",
         "context": "Donut-wrapped shellcode is encrypted with AES-128-CTR mode. Key and nonce recovered from live process memory analysis. Key persists at fixed offset from Donut instance base (+0x00). Use this key + nonce for offline decryption of Donut module (hidden Sliver beacon configuration and command modules).",
@@ -569,6 +577,7 @@
   "behavioral_indicators": [
     {
       "name": "PowerShell stager chain with HTTP download",
+      "type": "behavioral_pattern",
       "description": "PowerShell → outbound TCP:8000 → file creation → execution",
       "pattern": "powershell.exe → DownloadFile(http://45.94.31.220:8000/OneDriveSync.exe) → file write to %TEMP%\\update.exe → process execution",
       "confidence": "HIGH",
@@ -603,6 +612,7 @@
     },
     {
       "name": "PPID spoofing and process hollowing",
+      "type": "behavioral_pattern",
       "description": "Process spawned with incorrect parent process (parent PID mismatch) + injected code execution",
       "pattern": "Process X spawned from Image Y but parent is Z (where Z != calling process); sihost.exe with network connections not from its image",
       "confidence": "HIGH",
@@ -638,6 +648,7 @@
     },
     {
       "name": "Large anonymous memory region with execute permissions",
+      "type": "behavioral_pattern",
       "description": "Anonymous private memory allocation 18-19 MB with PAGE_EXECUTE_READWRITE",
       "pattern": "VadS (anonymous VAD) region, size 18-19 MB, Protect = PAGE_EXECUTE_READWRITE, backed by no file on disk",
       "confidence": "HIGH",
@@ -664,6 +675,7 @@
     },
     {
       "name": "Fraudulent code-signing certificate detection",
+      "type": "behavioral_pattern",
       "description": "Binary signed with self-signed cert impersonating 'VMware, Inc.' with CA:TRUE flag",
       "pattern": "Certificate where: issuer == subject AND subject_cn == 'VMware, Inc. Code Signing' AND ca_flag == true AND serial == 659EEB5AA4A489FB238993AF259D23F057F6D6D6",
       "confidence": "DEFINITE",
@@ -691,6 +703,7 @@
     },
     {
       "name": "Process Ghosting sequence detection",
+      "type": "behavioral_pattern",
       "description": "Temp file with DELETE_ON_CLOSE → NtCreateSection(SEC_IMAGE) → NtCreateProcessEx → process invisible to enumeration",
       "pattern": "CreateFile(%TEMP%\\*.tmp, FILE_FLAG_DELETE_ON_CLOSE) → SetFileInformationByHandle(FileDispositionInfo) → NtCreateSection(SEC_IMAGE, hFile) → NtCreateProcessEx(hSection) → result: process with no image file on disk",
       "confidence": "HIGH",
@@ -733,6 +746,7 @@
     },
     {
       "name": "AMSI bypass via reflection",
+      "type": "behavioral_pattern",
       "description": "PowerShell reflection used to set amsiInitFailed = true, disabling AMSI for session",
       "pattern": "PowerShell script using reflection to access AMSI internals and modify initialization flag; appears in Script Block Logging as 'amsiInitFailed'",
       "confidence": "HIGH",
@@ -759,6 +773,7 @@
     },
     {
       "name": "Defender real-time monitoring disable",
+      "type": "behavioral_pattern",
       "description": "Windows Defender real-time monitoring disabled via Set-MpPreference cmdlet",
       "pattern": "PowerShell execution: Set-MpPreference -DisableRealtimeMonitoring $true (requires admin privileges)",
       "confidence": "HIGH",
@@ -794,6 +809,7 @@
     },
     {
       "name": "Go compiler metadata in binary",
+      "type": "behavioral_pattern",
       "description": "PE binary contains Go build string with compiler version and flags",
       "pattern": "PE .comment section or metadata contains: 'go1.24.2 -buildmode=exe -compiler=gc -trimpath=true'",
       "confidence": "MODERATE",
