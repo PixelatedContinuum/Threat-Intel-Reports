@@ -204,3 +204,65 @@ test('the DOM path applies the accepted-exceptions file too, keyed from a URL la
     assert.strictEqual(CT.checkDom(d).advisories.length, 1, 'no label: every advisory stays open');
   } finally { fs.readFileSync = orig; }
 });
+
+/* T-1070: exceptions are pinned to the tier sequence, not to a section's text. One entry
+   of 32 went stale within six weeks of the T-0213 review because a defang pass changed
+   its section text (T-0842 R3-01). The advisory is a statement about the shape, so the
+   shape is the key; a heading rename or a defang keeps matching and a changed shape does not. */
+function withExceptions(obj, fn) {
+  var fs = require('node:fs');
+  var orig = fs.readFileSync;
+  fs.readFileSync = function (p) {
+    if (String(p).indexOf('tier-advisory-exceptions.json') !== -1) return JSON.stringify(obj);
+    return orig.apply(this, arguments);
+  };
+  try { return fn(); } finally { fs.readFileSync = orig; }
+}
+
+test('T-1070: an exception keyed on the tier sequence survives a defang or heading rename', function () {
+  var entry = { 'demo-report': { section: 'Analysis of 1.2.3.4', sequence: '132', reason: 'intentional for the test' } };
+  withExceptions(entry, function () {
+    var defanged = CT.applyExceptions([{ tier: '1', text: 'BLUF' }, { tier: '3', text: 'Analysis of 1[.]2[.]3[.]4' },
+      { tier: '2', text: 'Reference' }], 'reports/demo-report/index.md');
+    assert.deepStrictEqual(defanged.advisories, [], 'a defang of the section text does not reopen the advisory');
+    assert.strictEqual(defanged.accepted.length, 1);
+    var renamed = CT.applyExceptions([{ tier: '1', text: 'Summary' }, { tier: '3', text: '4. Teardown' },
+      { tier: '2', text: 'Appendix' }], 'reports/demo-report/index.md');
+    assert.deepStrictEqual(renamed.advisories, [], 'renaming headings does not reopen the advisory');
+    assert.strictEqual(renamed.accepted.length, 1);
+    assert.strictEqual(renamed.accepted[0].reason, 'intentional for the test');
+  });
+});
+
+test('T-1070 control: a keyed exception does not match a report whose tier sequence changed', function () {
+  var entry = { 'demo-report': { section: 'Teardown', sequence: '132', reason: 'intentional for the test' } };
+  withExceptions(entry, function () {
+    // Same section text as recorded, but a Tier 2 section was added ahead of it: shape 1232 raises
+    // no first-Tier-3-before-Tier-2 advisory, so the entry is stale and says so.
+    var moved = CT.applyExceptions([{ tier: '1', text: 'BLUF' }, { tier: '2', text: 'Scope' },
+      { tier: '3', text: 'Teardown' }, { tier: '2', text: 'Reference' }], 'reports/demo-report/index.md');
+    assert.strictEqual(moved.accepted.length, 0);
+    assert.match(moved.advisories.join(' '), /no longer matches/);
+    assert.match(moved.advisories.join(' '), /tier sequence is no longer 132/);
+    // A different shape that still raises an advisory (a second Tier 3 first): not accepted either.
+    var other = CT.applyExceptions([{ tier: '1', text: 'BLUF' }, { tier: '3', text: 'Teardown' },
+      { tier: '3', text: 'More' }, { tier: '2', text: 'Reference' }], 'reports/demo-report/index.md');
+    assert.strictEqual(other.accepted.length, 0);
+    assert.strictEqual(other.advisories.length, 2, 'the advisory and the stale-entry note both print');
+  });
+});
+
+test('T-1070: every recorded exception carries a sequence and the live report still has it', function () {
+  var fs = require('node:fs');
+  var path = require('node:path');
+  var ex = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'tier-advisory-exceptions.json'), 'utf8'));
+  var keys = Object.keys(ex);
+  assert.ok(keys.length > 0, 'denominator: the exceptions file is not empty');
+  keys.forEach(function (slug) {
+    assert.match(String(ex[slug].sequence), /^[0-9]+$/, slug + ' has a tier-sequence key');
+    var f = path.join(__dirname, '..', '..', '..', 'reports', slug, 'index.md');
+    var r = CT.checkMarkdown(fs.readFileSync(f, 'utf8'), 'reports/' + slug + '/index.md');
+    assert.strictEqual(CT.sequenceKey(r.sequence), ex[slug].sequence, slug + ': the report still has the recorded shape');
+    assert.strictEqual(r.accepted.length, 1, slug + ': the exception applies on the live report');
+  });
+});

@@ -101,8 +101,12 @@ function shapeAdvisoryList(sequence) {
 
 /* Accepted advisories. An advisory is either applied to the report or recorded here as
    intentional, so the printed list is empty or every line in it is explained. The entry is
-   keyed by the report's folder name and pinned to the section the advisory names, so a
-   renamed or reordered teardown section stops matching and its advisory prints again. */
+   keyed by the report's folder name and pinned to the report's tier sequence (T-1070): the
+   advisory is a statement about the shape, so a heading rename or a defang pass that only
+   changes a section's text keeps matching, while a reordered, added or removed section
+   changes the shape and its advisory prints again with the stale-entry note. `section` is
+   a label for the reader. An entry with no `sequence` (the pre-T-1070 form) still matches
+   on the advisory's section text, byte for byte. */
 var EXCEPTIONS_FILE = path.join(__dirname, '..', 'data', 'tier-advisory-exceptions.json');
 
 function loadExceptions() {
@@ -122,13 +126,20 @@ function reportKey(label) {
 
 /* Splits the advisories for one report into the unexplained ones (kept in `advisories`, the
    field every caller already prints) and the accepted ones, each with its recorded reason. */
+function sequenceKey(sequence) {
+  return sequence.map(function (s) { return s.tier; }).join('');
+}
+
 function applyExceptions(sequence, label) {
   var key = reportKey(label);
   var ex = key ? (loadExceptions()[key] || null) : null;
   var open = [];
   var accepted = [];
+  var shape = sequenceKey(sequence);
   shapeAdvisoryList(sequence).forEach(function (a) {
-    if (ex && ex.section === a.section && ex.reason) {
+    var matches = ex && ex.reason &&
+      (ex.sequence ? ex.sequence === shape : ex.section === a.section);
+    if (matches) {
       accepted.push({ advisory: a.message, reason: ex.reason });
     } else {
       open.push(a.message);
@@ -136,7 +147,8 @@ function applyExceptions(sequence, label) {
   });
   if (ex && !accepted.length) {
     open.push('The recorded exception for "' + ex.section + '" in data/tier-advisory-exceptions.json ' +
-      'no longer matches an advisory (the section was renamed, moved or no longer raises one). ' +
+      'no longer matches an advisory (' + (ex.sequence ? 'the tier sequence is no longer ' + ex.sequence +
+        ', so a section was moved, added or removed' : 'the section was renamed, moved or no longer raises one') + '). ' +
       'Remove or update the entry.');
   }
   return { advisories: open, accepted: accepted };
@@ -299,6 +311,7 @@ module.exports = {
   shapeAdvisories: shapeAdvisories,
   shapeAdvisoryList: shapeAdvisoryList,
   applyExceptions: applyExceptions,
+  sequenceKey: sequenceKey,
   checkMarkdown: checkMarkdown,
   checkDom: checkDom,
   TIER_RE: TIER_RE
