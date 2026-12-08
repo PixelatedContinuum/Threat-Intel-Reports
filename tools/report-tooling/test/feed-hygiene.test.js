@@ -336,7 +336,7 @@ test('action: BLOCK stops the loose tier firing, even with a never-block phrase 
     // "notify victim before blocking" (sequencing, not a prohibition) about the
     // underlying VPS owner, not the malicious value itself.
     var f = feed({ network_indicators: { ips: [
-      { value: '165.227.175.161', port: 23, protocol: 'TCP',
+      { value: '87.106.143.220', port: 23, protocol: 'TCP',
         context: 'Naku.arm CNC, parasitic listener on a compromised tourism VPS',
         confidence: 'DEFINITE', action: 'BLOCK',
         false_positive_risk: 'Underlying VPS host belongs to a legitimate tourism '
@@ -346,7 +346,7 @@ test('action: BLOCK stops the loose tier firing, even with a never-block phrase 
     var r = H.migrate(f);
     assert.equal(r.moved.length, 0);
     assert.equal(r.removed.length, 0);
-    assert.deepEqual(r.feed.network_indicators.ips[0].value, '165.227.175.161',
+    assert.deepEqual(r.feed.network_indicators.ips[0].value, '87.106.143.220',
       'the value must stay exactly where it was, with every field intact');
     assert.equal(r.feed.network_indicators.ips[0].port, 23, 'port must survive');
   });

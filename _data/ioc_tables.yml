@@ -526,12 +526,12 @@
   feed_url: "/ioc-feeds/ai-agent-frameworks-2026-05-23-iocs.json"
   report_url: "/reports/ai-agent-frameworks-2026-05-23/"
   detection_url: "/hunting-detections/ai-agent-frameworks-2026-05-23-detections"
-  total: 112
-  untyped: 202
+  total: 109
+  untyped: 200
   counts:
     domain: 20
     filename: 19
-    ipv4: 28
+    ipv4: 25
     md5: 1
     path: 16
     sha256: 20
@@ -545,24 +545,6 @@
       context: "Weevely + Claude AI compromised DigitalOcean VPS"
       confidence: "HIGH"
       action: "BLOCK"
-      fp_risk: null
-    - type: "ipv4"
-      value: "165.227.175.161"
-      context: "Underlying VPS host belongs to GetYourGroup GmbH legitimate tourism platform - notify victim before blocking"
-      confidence: "DEFINITE"
-      action: "BLOCK"
-      fp_risk: "Underlying VPS host belongs to GetYourGroup GmbH legitimate tourism platform - notify victim before blocking"
-    - type: "ipv4"
-      value: "165.227.175.161:23"
-      context: "Underlying VPS host belongs to GetYourGroup GmbH legitimate tourism platform - notify victim before blocking"
-      confidence: "DEFINITE"
-      action: "BLOCK"
-      fp_risk: "Underlying VPS host belongs to GetYourGroup GmbH legitimate tourism platform - notify victim before blocking"
-    - type: "ipv4"
-      value: "188.166.194.243"
-      context: null
-      confidence: "HIGH"
-      action: "MONITOR"
       fp_risk: null
     - type: "ipv4"
       value: "209.38.205.158"

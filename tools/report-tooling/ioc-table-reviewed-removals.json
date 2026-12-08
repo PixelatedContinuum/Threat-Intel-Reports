@@ -6,5 +6,13 @@
     "to": 4,
     "task": "T-1059",
     "reason": "blocklist-safety class 3: two victim-side addresses (a compromised organisation's hosts) removed from the published feed; never re-listed"
+  },
+  {
+    "feed": "ai-agent-frameworks-2026-05-23",
+    "type": "ipv4",
+    "from": 29,
+    "to": 26,
+    "task": "T-1188",
+    "reason": "blocklist-safety class 3: two victim-side addresses (a compromised organisation's hosts; three table rows: two addresses and one host:port row) removed from the published feed; never re-listed"
   }
 ]

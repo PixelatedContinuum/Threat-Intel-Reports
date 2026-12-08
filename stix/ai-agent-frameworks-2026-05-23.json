@@ -55,66 +55,6 @@
         {
             "type": "ipv4-addr",
             "spec_version": "2.1",
-            "id": "ipv4-addr--2b4c9db3-4296-5b9c-9bdb-6d0a701a2e47",
-            "value": "165.227.175.161"
-        },
-        {
-            "type": "indicator",
-            "spec_version": "2.1",
-            "id": "indicator--cdf8c0d6-6aa3-532e-8abf-bb23054c5f1d",
-            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
-            "created": "2026-12-01T18:22:21.423422Z",
-            "modified": "2026-12-01T18:22:21.423422Z",
-            "name": "ipv4: 165.227.175.161",
-            "description": "Naku.arm CNC - parasitic listener on compromised GetYourGroup tourism VPS (DigitalOcean); port 23 disguises CNC as innocuous Telnet traffic | Underlying VPS host belongs to GetYourGroup GmbH legitimate tourism platform - notify victim before blocking",
-            "indicator_types": [
-                "malicious-activity"
-            ],
-            "pattern": "[ipv4-addr:value = '165.227.175.161']",
-            "pattern_type": "stix",
-            "pattern_version": "2.1",
-            "valid_from": "2026-06-04T00:00:00Z",
-            "confidence": 95,
-            "object_marking_refs": [
-                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
-            ],
-            "x_opencti_detection": true,
-            "x_opencti_main_observable_type": "IPv4-Addr",
-            "x_opencti_score": 95
-        },
-        {
-            "type": "ipv4-addr",
-            "spec_version": "2.1",
-            "id": "ipv4-addr--318196f3-8d54-54ad-b32f-bd9e9588bc55",
-            "value": "188.166.194.243"
-        },
-        {
-            "type": "indicator",
-            "spec_version": "2.1",
-            "id": "indicator--5722181f-9fb4-51ae-8ba4-a415b9f0e834",
-            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
-            "created": "2026-12-01T18:22:21.424025Z",
-            "modified": "2026-12-01T18:22:21.424025Z",
-            "name": "ipv4: 188.166.194.243",
-            "description": "Sibling of GetYourGroup CNC (28 GetYourGroup tourism domains hosted); RunCloud SaaS snapshot-deploy artifact",
-            "indicator_types": [
-                "benign"
-            ],
-            "pattern": "[ipv4-addr:value = '188.166.194.243']",
-            "pattern_type": "stix",
-            "pattern_version": "2.1",
-            "valid_from": "2026-06-04T00:00:00Z",
-            "confidence": 80,
-            "object_marking_refs": [
-                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
-            ],
-            "x_opencti_detection": false,
-            "x_opencti_main_observable_type": "IPv4-Addr",
-            "x_opencti_score": 80
-        },
-        {
-            "type": "ipv4-addr",
-            "spec_version": "2.1",
             "id": "ipv4-addr--c505ddbf-5235-58df-82ff-18e7dc7fa329",
             "value": "209.38.205.158"
         },
@@ -4452,34 +4392,6 @@
             "modified": "2026-12-01T18:22:21.484297Z",
             "relationship_type": "indicates",
             "source_ref": "indicator--a71685c2-ac13-5854-8cba-5304e9560926",
-            "target_ref": "malware--fa09bf02-7c87-50ba-9716-ff0954d1561f",
-            "object_marking_refs": [
-                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
-            ]
-        },
-        {
-            "type": "relationship",
-            "spec_version": "2.1",
-            "id": "relationship--e777fb43-6c04-5a72-9be0-148262041d44",
-            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
-            "created": "2026-12-01T18:22:21.484397Z",
-            "modified": "2026-12-01T18:22:21.484397Z",
-            "relationship_type": "indicates",
-            "source_ref": "indicator--cdf8c0d6-6aa3-532e-8abf-bb23054c5f1d",
-            "target_ref": "malware--fa09bf02-7c87-50ba-9716-ff0954d1561f",
-            "object_marking_refs": [
-                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
-            ]
-        },
-        {
-            "type": "relationship",
-            "spec_version": "2.1",
-            "id": "relationship--8b810587-8038-5e66-8056-45e1c4f07d96",
-            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
-            "created": "2026-12-01T18:22:21.484482Z",
-            "modified": "2026-12-01T18:22:21.484482Z",
-            "relationship_type": "indicates",
-            "source_ref": "indicator--5722181f-9fb4-51ae-8ba4-a415b9f0e834",
             "target_ref": "malware--fa09bf02-7c87-50ba-9716-ff0954d1561f",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -31185,10 +31097,6 @@
             "object_refs": [
                 "ipv4-addr--c6d349da-9cb1-55f9-ad15-3523d711ed46",
                 "indicator--a71685c2-ac13-5854-8cba-5304e9560926",
-                "ipv4-addr--2b4c9db3-4296-5b9c-9bdb-6d0a701a2e47",
-                "indicator--cdf8c0d6-6aa3-532e-8abf-bb23054c5f1d",
-                "ipv4-addr--318196f3-8d54-54ad-b32f-bd9e9588bc55",
-                "indicator--5722181f-9fb4-51ae-8ba4-a415b9f0e834",
                 "ipv4-addr--c505ddbf-5235-58df-82ff-18e7dc7fa329",
                 "indicator--b2ab1ebe-0d71-599c-bd69-654e47b8bb43",
                 "ipv4-addr--b72c0c39-1287-57f6-bc96-028de8da3df0",
@@ -31449,8 +31357,6 @@
                 "attack-pattern--8e773df3-b3cc-54bd-83db-4028fe946d79",
                 "infrastructure--de9028e7-a70f-5c64-b3a5-0f7e459efb4d",
                 "relationship--758f5e7a-bb91-5981-8ff9-d2e5c8eb0d0b",
-                "relationship--e777fb43-6c04-5a72-9be0-148262041d44",
-                "relationship--8b810587-8038-5e66-8056-45e1c4f07d96",
                 "relationship--30037156-5e4b-5b0b-9933-5a62e6a25fe1",
                 "relationship--91bfc430-e4a6-5987-8726-499fbf0677db",
                 "relationship--88230cf8-40d7-54d7-94b9-a461c92cc49a",

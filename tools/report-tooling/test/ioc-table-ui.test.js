@@ -338,7 +338,7 @@ test('COPY AFTER CLEARING TAKES EVERYTHING, not the filter that was just dropped
 
 var NB_ROWS = [
   { type: 'domain', value: 'api.telegram.org', context: 'Shared platform, do not block' },
-  { type: 'ipv4', value: '165.227.175.161', context: 'Naku.arm CNC, notify victim before blocking' }
+  { type: 'ipv4', value: '192.0.2.10', context: 'Naku.arm CNC, notify victim before blocking' }
 ];
 
 test('the never-block section renders, but contributes zero rows to the exportable table', function () {

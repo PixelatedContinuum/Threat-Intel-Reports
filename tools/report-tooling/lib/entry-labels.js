@@ -47,7 +47,7 @@ function roleKeys(opts) { return opts && opts.withType ? ROLE_KEYS.concat('type'
    first but action-gated still let a routine "low" rating overwrite a genuinely useful
    existing `context` on 10 rows (the shadowing above). Appending them as a low-priority
    fallback, gated on `action: BLOCK`, fixes both: the two worked examples for this task
-   (165.227.175.161's `context` is 139 chars, over the ordinary cap, so it still falls
+   (the original example listener's `context` is 139 chars, over the ordinary cap, so it still falls
    through to `false_positive_risk`; mail.hcjs2.jlengineering.se has none of the first
    four fields at all, so it falls through to `notes`) keep working, and an existing
    short, useful label is never displaced by a routine rating. */

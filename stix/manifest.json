@@ -243,10 +243,10 @@
       "report_url": "https://the-hunters-ledger.com/reports/ai-agent-frameworks-2026-05-23/",
       "bundle_id": "bundle--9f23d6ee-f9f8-40f6-b79a-f48453cb737d",
       "report_id": "report--b0d9cd2f-d73f-5e19-a193-66cc1aa0e090",
-      "sha256": "69dcb018357ebdb288399e742327fd6b23a8e67dc022caa35ed5aa1769d2c6de",
-      "bytes": 1673054,
-      "objects": 2177,
-      "indicators": 88,
+      "sha256": "135e34ee65063f1d1d46496516addad4bb0d7733c03e32b18169ef94362ac4df",
+      "bytes": 1668577,
+      "objects": 2171,
+      "indicators": 86,
       "modified": "2026-12-04T05:04:40.569258Z"
     },
     {

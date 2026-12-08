@@ -275,23 +275,6 @@
         "action": "BLOCK"
       },
       {
-        "value": "165.227.175.161",
-        "case": "3",
-        "port": 23,
-        "protocol": "TCP",
-        "context": "Naku.arm CNC - parasitic listener on compromised GetYourGroup tourism VPS (DigitalOcean); port 23 disguises CNC as innocuous Telnet traffic",
-        "confidence": "DEFINITE",
-        "action": "BLOCK",
-        "false_positive_risk": "Underlying VPS host belongs to GetYourGroup GmbH legitimate tourism platform - notify victim before blocking"
-      },
-      {
-        "value": "188.166.194.243",
-        "case": "3",
-        "context": "Sibling of GetYourGroup CNC (28 GetYourGroup tourism domains hosted); RunCloud SaaS snapshot-deploy artifact",
-        "confidence": "HIGH",
-        "action": "MONITOR"
-      },
-      {
         "value": "80.211.94.16",
         "case": "3",
         "port": 80,

@@ -345,8 +345,8 @@ function authorMarkedHuntOnly(obj, exemptions, path) {
      phrase test fired anyway because it cannot tell a prohibition from a sequencing
      instruction.
 
-       165.227.175.161: `false_positive_risk: "Underlying VPS host belongs to
-       GetYourGroup GmbH legitimate tourism platform - notify victim before
+       an example CNC listener: `false_positive_risk: "Underlying VPS host belongs to
+       <the hosting organisation> legitimate tourism platform - notify victim before
        blocking"`, on a CNC listener the author separately marked `action: BLOCK`.
        "Notify victim before blocking" is sequencing (notify, THEN block), not a
        prohibition, and the widened phrase list's `\bnotify victim before
@@ -791,7 +791,7 @@ function migrate(feed) {
 
              `full: node` carries the ENTIRE original object, not a {value, category,
              context} projection. All eight of the 2026-09-13 relocations dropped
-             every other field: 165.227.175.161 lost `port: 23` and `protocol: "TCP"`,
+             every other field: one relocated CNC listener lost `port: 23` and `protocol: "TCP"`,
              its whole value as a control, and 23.106.161.1 landed in
              hunt_only_never_block with no context at all. A value that survives
              without its port is not intelligence that survived. `node` here is

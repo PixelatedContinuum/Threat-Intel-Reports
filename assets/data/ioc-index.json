@@ -1,7 +1,7 @@
 {
- "generated_at": "2026-12-08T02:07:47Z",
+ "generated_at": "2026-12-08T02:18:45Z",
  "counts": {
-  "indicators": 2240,
+  "indicators": 2238,
   "reports": 64,
   "multi_report": 146,
   "suppressed_benign": 113,
@@ -1193,17 +1193,6 @@
    {
     "report": "rovodev-mirai-matrix-c2-87.106.143.220",
     "role": "ipv4"
-   }
-  ],
-  "ipv4:165.227.175.161": [
-   {
-    "report": "ai-agent-frameworks-2026-05-23",
-    "role": "Underlying VPS host belongs to GetYourGroup GmbH legitimate tourism platform - notify victim before blocking"
-   }
-  ],
-  "ipv4:188.166.194.243": [
-   {
-    "report": "ai-agent-frameworks-2026-05-23"
    }
   ],
   "ipv4:80.211.94.16": [
