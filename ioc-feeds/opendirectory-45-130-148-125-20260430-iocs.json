@@ -6,7 +6,7 @@
     "report_date": "2026-04-30",
     "analyst": "The Hunters Ledger",
     "confidence_note": "Confidence levels: HIGH (strong evidence, observed in samples or recovered config); MODERATE (preliminary findings requiring confirmation); LOW (weak/circumstantial). DEFINITE attribution to AdaptixC2 framework based on three independent vendor labels.",
-    "tlp": "WHITE",
+    "tlp": "CLEAR",
     "infrastructure": {
       "source_ip": "45.130.148.125",
       "asn": "AS35682 BEST INTERNET SOLUTION XK",

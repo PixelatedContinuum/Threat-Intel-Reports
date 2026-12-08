@@ -5,7 +5,7 @@
     "report_date": "2026-02-08",
     "analyst": "The Hunters Ledger",
     "confidence": "HIGH",
-    "tlp": "WHITE",
+    "tlp": "CLEAR",
     "campaign_id": "WebServer-Compromise-Kit-91.236.230.250"
   },
   "file_hashes": {
