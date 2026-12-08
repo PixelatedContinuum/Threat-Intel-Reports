@@ -5,8 +5,8 @@
   "zip": {
     "file": "hunters-ledger-stix-bundles.zip",
     "url": "https://the-hunters-ledger.com/stix/hunters-ledger-stix-bundles.zip",
-    "sha256": "d8b0b77c9163a29a46f63cae9197c07a0139cc89c66a4e535bfefa8e770bb2b7",
-    "bytes": 2110958
+    "sha256": "75c2f5c97ad29bd4c369c1c3bb7d7721ded778226587cbab9d045b37d5819098",
+    "bytes": 2110265
   },
   "bundles": [
     {
