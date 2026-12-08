@@ -503,9 +503,19 @@ function typeRank(t) {
    The 120-char rule above is deliberately unchanged: it counts any slash value,
    and widening THAT is the measured inflation. */
 var BAND_START_RX = /^(?:[A-Za-z]:[\\/]|[\\/~]|%[A-Za-z_]+%|HK[A-Z_]+\\|[A-Za-z][A-Za-z0-9+.\-]*:\/\/|(?:Mozilla|curl|python-requests|Go-http-client|Wget)\/|[A-Za-z0-9_.\-]+\.(?:exe|dll|ps1|bat|cmd|vbs|js)\s|(?:GET|POST|PUT|DELETE|HEAD|OPTIONS|PATCH)\s+\/)/;
+/* T-1190 (T-1071 final review r2, finding 3): a script line that opens on a bracketed
+   .NET type accessor (`[Net.ServicePointManager]::`, `[System.Net.WebClient]::`) AND
+   carries a download call or URL (`http(s)://`, `-Uri`, `DownloadString/File/Data`,
+   `iex`/`Invoke-Expression`/`Invoke-RestMethod/WebRequest`) is a PowerShell cradle, the
+   one shape the first five starts missed. Both halves are required: the accessor is
+   anchored to the start (a sentence that mentions [System.Net] mid-text does not begin
+   with it), and the call or URL keeps a bare `[Type]::Member = value` setting line out.
+   The plain-word-fraction test below still applies. */
+var NET_ACCESSOR_START_RX = /^\[[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*\]::/;
+var NET_CALL_RX = /https?:\/\/|\s-Uri\b|DownloadString|DownloadFile|DownloadData|\biex\b|Invoke-(?:Expression|RestMethod|WebRequest)/i;
 function bandShaped(s) {
   if (s.indexOf(' ') === -1) return true;
-  if (!BAND_START_RX.test(s)) return false;
+  if (!BAND_START_RX.test(s) && !(NET_ACCESSOR_START_RX.test(s) && NET_CALL_RX.test(s))) return false;
   var words = s.replace(/^(?:GET|POST|PUT|DELETE|HEAD|OPTIONS|PATCH)\s+(?=\/)/, '').split(/\s+/).filter(Boolean);   // the verb is not a prose word
   var plain = words.filter(function (w) { return /^[A-Za-z]+[,.;:]?$/.test(w); }).length;
   return plain * 2 < words.length;

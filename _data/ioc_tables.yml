@@ -17121,7 +17121,7 @@
   report_url: "/reports/russian-gemini-credential-mill-213.165.51.115/"
   detection_url: "/hunting-detections/russian-gemini-credential-mill-213.165.51.115-detections"
   total: 31
-  untyped: 43
+  untyped: 44
   counts:
     domain: 7
     email: 1
