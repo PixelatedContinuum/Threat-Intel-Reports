@@ -434,3 +434,132 @@ test('T-0851 r2: a withdrawal is bound to its transition; from the corrected bas
   r = compare(corrected, later, feeds);
   assert.equal(r.unexplained, 1);
 });
+
+/* T-1189: a blocklist-safety removal (a victim-side value that must not stay in a
+   feed, nor be re-listed in an exclusion) is explained by a reviewed-removal entry
+   that never names the value. Fixtures use documentation addresses only. */
+var V1 = '192.0.2.41';
+var V2 = '192.0.2.42';
+
+function removalFixture() {
+  var before = {};
+  before[FEED] = { rows: [['ipv4', V1], ['ipv4', V2], ['ipv4', '198.51.100.7'],
+                          ['domain', 'c2.example.test']] };
+  var after = {};
+  after[FEED] = { rows: [['ipv4', '198.51.100.7'], ['domain', 'c2.example.test']] };
+  return { before: before, after: after };
+}
+
+function entry(over) {
+  var e = { feed: FEED, type: 'ipv4', from: 3, to: 1, task: 'T-9001',
+            reason: 'victim-side addresses withdrawn under blocklist safety' };
+  Object.keys(over || {}).forEach(function (k) { e[k] = over[k]; });
+  return e;
+}
+
+function compareReviewed(before, after, list) {
+  return NL.compare(table(before), table(after), {
+    readFeed: function () { return null; },
+    reviewedRemovals: list
+  });
+}
+
+test('T-1189: a matching reviewed-removal entry explains the removed rows and withholds the values', function () {
+  var f = removalFixture();
+  var r = compareReviewed(f.before, f.after, [entry()]);
+  assert.equal(r.unexplained, 0, JSON.stringify(r.removed));
+  assert.equal(r.counts['reviewed-removal'], 2);
+  var text = JSON.stringify(r) + r.removed.map(function (x) {
+    return [x.feed, x.type, x.value, x.reason, x.detail].join(' ');
+  }).join('\n');
+  assert.ok(text.indexOf(V1) === -1 && text.indexOf(V2) === -1,
+    'a removed value leaked into the comparison result');
+  assert.match(r.removed[0].value, /^<withheld: reviewed removal T-9001>$/);
+  assert.equal(r.reviewed_unmatched.length, 0);
+});
+
+test('T-1189 CONTROL: a stale entry (from no longer matches) explains nothing; the removal stays UNEXPLAINED', function () {
+  var f = removalFixture();
+  // the committed state: the previous table now holds `to` rows of the pair
+  var committedBefore = f.after;
+  var later = {};
+  later[FEED] = { rows: [['domain', 'c2.example.test']] };
+  var r = compareReviewed(committedBefore, later, [entry()]);
+  assert.equal(r.unexplained, 1, JSON.stringify(r.removed));
+  assert.equal(r.counts['reviewed-removal'], undefined);
+  assert.equal(r.removed[0].reason, 'unexplained');
+  assert.equal(r.reviewed_unmatched.length, 1);
+});
+
+test('T-1189: a count mismatch (removed 1 where from - to is 2) stays UNEXPLAINED', function () {
+  var f = removalFixture();
+  var after = {};
+  after[FEED] = { rows: [['ipv4', V2], ['ipv4', '198.51.100.7'], ['domain', 'c2.example.test']] };
+  var r = compareReviewed(f.before, after, [entry()]);
+  assert.equal(r.unexplained, 1, JSON.stringify(r.removed));
+  assert.equal(r.counts['reviewed-removal'], undefined);
+  // an entry for another type or feed does not excuse the pair either
+  r = compareReviewed(f.before, f.after, [entry({ type: 'domain' }), entry({ feed: 'other.json' })]);
+  assert.equal(r.unexplained, 2);
+  assert.equal(r.reviewed_unmatched.length, 2);
+});
+
+test('T-1189: a malformed reviewed-removals list is rejected, never a pass', function () {
+  var f = removalFixture();
+  [ { not: 'an array' },
+    [entry({ from: '3' })],
+    [entry({ to: 3 })],
+    [entry({ to: -1 })],
+    [entry({ task: 'later' })],
+    [entry({ reason: ' ' })],
+    [entry({ feed: '' })],
+    [entry({ extra: 1 })],
+    [entry(), entry()],
+    ['x']
+  ].forEach(function (bad) {
+    assert.throws(function () { compareReviewed(f.before, f.after, bad); },
+      /reviewed-removals/, JSON.stringify(bad));
+  });
+});
+
+test('T-1189 (end to end): the CLI withholds the value, FAILs on a stale entry, and exits 2 on a malformed file', function () {
+  var dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ioc-reviewed-'));
+  var f = removalFixture();
+  var beforeP = path.join(dir, 'before.yml');
+  var afterP = path.join(dir, 'after.yml');
+  var entriesP = path.join(dir, 'entries.json');
+  fs.writeFileSync(beforeP, table(f.before), 'utf8');
+  fs.writeFileSync(afterP, table(f.after), 'utf8');
+
+  function run(list, raw) {
+    fs.writeFileSync(entriesP, raw !== undefined ? raw : JSON.stringify(list), 'utf8');
+    return cp.spawnSync(process.execPath, [CHECKER, '--against', beforeP, '--after', afterP,
+      '--reviewed-removals', entriesP], { cwd: ROOT, encoding: 'utf8', timeout: 120000 });
+  }
+
+  // the fixture table is not the real feed table, so only the no-loss half can speak:
+  // the real run's staleness half is independent of --after, hence the explicit stale
+  // and malformed controls below rather than a bare exit-0 claim.
+  var none = run([]);
+  assert.match(none.stdout, /UNEXPLAINED/, none.stdout);
+  assert.ok(none.stdout.indexOf(V1) !== -1, 'control: without an entry the value is printed');
+
+  var ok = run([entry()]);
+  assert.ok(ok.stdout.indexOf(V1) === -1 && ok.stdout.indexOf(V2) === -1,
+    'the CLI printed a withheld value:\n' + ok.stdout);
+  assert.match(ok.stdout, /<withheld: reviewed removal T-9001>/);
+  assert.match(ok.stdout, /reviewed removal \(ioc-table-reviewed-removals\.json\), value withheld 2/);
+  assert.doesNotMatch(ok.stdout, /UNEXPLAINED/);
+  assert.equal(ok.status, 0, ok.stdout);
+
+  var stale = run([entry({ from: 9, to: 7 })]);
+  assert.match(stale.stdout, /UNEXPLAINED/);
+  assert.equal(stale.status, 1);
+  assert.match(stale.stdout, /ioc-table-reviewed-removals\.json/);
+
+  var bad = run(null, '{ not json');
+  assert.equal(bad.status, 2, bad.stdout + bad.stderr);
+  assert.match(bad.stdout, /^NOT CHECKED/m);
+
+  fs.rmSync(dir, { recursive: true, force: true });
+});

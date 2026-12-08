@@ -38,6 +38,19 @@
                             table (the first commit that adds one) is a stated skip,
                             and a git failure is NOT CHECKED, never a pass.
 
+   Reviewed removals (T-1189). A removal that must not be re-listed anywhere, not
+   even in an exclusion list (a victim-side value pulled from a feed for blocklist
+   safety), is declared WITHOUT its value in tools/report-tooling/
+   ioc-table-reviewed-removals.json: [{feed, type, from, to, task, reason}]. An
+   entry explains the removed rows of that (feed, type) only when the previous
+   table has exactly `from` rows of the pair, the new table exactly `to`, and the
+   rows with no other reason number from - to. Once the removal is committed the
+   previous table holds `to`, so the entry matches nothing: it self-expires and
+   cannot excuse a later removal. Rows it explains print as `<withheld: reviewed
+   removal T-NNNN>` and are counted as their own class. An entry that matches
+   nothing is a printed note, not a failure; a malformed file is NOT CHECKED.
+   --reviewed-removals <path> reads another file (tests).
+
    --after <path> exists for reproducing a comparison and for the control that must
    fail: it replaces the new side only. The staleness half still reads the real
    working file, so an --after copy can never make a stale table look current.
@@ -71,6 +84,26 @@ function arg(name) {
     if (a[i].indexOf(name + '=') === 0) return a[i].slice(name.length + 1);
   }
   return null;
+}
+
+/* T-1189: the reviewed-removal side file. A missing file means no entries; a file
+   that is present but unreadable or malformed is NOT CHECKED, because a half-read
+   exemption list must never read as an empty one (and never as a pass). */
+var REVIEWED_FILE = path.join(__dirname, 'ioc-table-reviewed-removals.json');
+function reviewedRemovals() {
+  var p = arg('--reviewed-removals');
+  if (p === '') throw new Error('--reviewed-removals needs a file path');
+  var file = p === null ? REVIEWED_FILE : p;
+  var text;
+  try { text = fs.readFileSync(file, 'utf8'); }
+  catch (e) {
+    if (p === null && e.code === 'ENOENT') return [];
+    throw new Error('could not read ' + file + ': ' + e.message);
+  }
+  var list;
+  try { list = JSON.parse(text); }
+  catch (e) { throw new Error(file + ' is not valid JSON: ' + e.message); }
+  return NL.validateReviewedRemovals(list);
 }
 
 function gitShow(rev) {
@@ -185,6 +218,7 @@ function noLoss(freshText) {
   var cmp;
   try {
     cmp = NL.compare(prev.text, afterText, {
+      reviewedRemovals: reviewedRemovals(),
       readFeed: function (file) {
         return JSON.parse(fs.readFileSync(path.join(FEED_DIR, file), 'utf8'));
       },
@@ -208,6 +242,12 @@ function noLoss(freshText) {
 
   (cmp.fatal || []).forEach(function (f) { out.problems.push(f); });
 
+  (cmp.reviewed_unmatched || []).forEach(function (u) {
+    out.lines.push('   no-loss  note: reviewed-removal entry ' + u.task + ' (' + u.feed +
+      ', ' + u.type + ', ' + u.from + ' -> ' + u.to + ') matches no removal in this ' +
+      'comparison and explains nothing');
+  });
+
   if (!cmp.removed.length) {
     out.lines.push('   no-loss  removed 0 rows of ' + cmp.before_rows + ' compared');
     return out;
@@ -230,7 +270,10 @@ function noLoss(freshText) {
       ' previously published, with no reason the feed gives (listed above). ' +
       'Design v4 check 5: IOC tables lose nothing. Restore the rows, or have the ' +
       'feed list the values in non_indicators / explicitly_excluded / ' +
-      'metadata.reference, or pass a reviewed --against.');
+      'metadata.reference, or (for a value that must not be re-listed anywhere, ' +
+      'a blocklist-safety removal) add an entry to ' +
+      'tools/report-tooling/ioc-table-reviewed-removals.json, or pass a reviewed ' +
+      '--against.');
   }
   return out;
 }

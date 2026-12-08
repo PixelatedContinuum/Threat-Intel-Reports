@@ -19,6 +19,14 @@
      the feed itself says not an indicator   non_indicators, explicitly_excluded,
                                      or metadata.reference (the site's own
                                      report URL)
+     a reviewed removal              a blocklist-safety removal of a value that must
+                                     not be re-listed anywhere (T-1189): the side
+                                     file ioc-table-reviewed-removals.json declares
+                                     {feed, type, from, to, task, reason} with no
+                                     value; it applies only while the previous table
+                                     holds `from` rows of the (feed, type) and the
+                                     new one `to`, so it expires once committed. Its
+                                     rows print with the value withheld.
 
    Each excuse is bounded, because each one is a way a real loss can hide (round-2
    review, 2026-10-29; the lead's decisions D2-D6):
@@ -197,10 +205,45 @@ var REASONS = {
   'explicitly-excluded': 'the feed lists it in explicitly_excluded',
   'metadata-reference': 'the feed records it under metadata.reference',
   'withdrawn-by-decision': 'the feed records a decided withdrawal (metadata.withdrawn_rows)',
+  'reviewed-removal': 'reviewed removal (ioc-table-reviewed-removals.json), value withheld',
   'feed-withdrawn': 'the feed is no longer published',
   'feed-dropped-while-published': 'the feed was dropped while still published',
   'unexplained': 'UNEXPLAINED'
 };
+
+/* The side file's entries: [{feed, type, from, to, task, reason}], no value in any
+   field. Anything off the shape throws, because a half-read exemption list must
+   never read as an empty one. A duplicate (feed, type, from, to) is rejected: two
+   entries for one transition would double the budget. */
+var ENTRY_KEYS = ['feed', 'type', 'from', 'to', 'task', 'reason'];
+
+function validateReviewedRemovals(list) {
+  if (!Array.isArray(list)) {
+    throw new Error('reviewed-removals: expected an array of entries');
+  }
+  var seenKeys = {};
+  list.forEach(function (e, i) {
+    var at = 'reviewed-removals entry ' + i + ': ';
+    if (!e || typeof e !== 'object' || Array.isArray(e)) throw new Error(at + 'not an object');
+    Object.keys(e).forEach(function (k) {
+      if (ENTRY_KEYS.indexOf(k) < 0) throw new Error(at + 'unknown field "' + k + '"');
+    });
+    ['feed', 'type', 'task', 'reason'].forEach(function (k) {
+      if (typeof e[k] !== 'string' || !e[k].trim()) throw new Error(at + k + ' must be a non-empty string');
+    });
+    if (!/^T-\d+$/.test(e.task)) throw new Error(at + 'task must look like T-1234');
+    ['from', 'to'].forEach(function (k) {
+      if (typeof e[k] !== 'number' || Math.floor(e[k]) !== e[k] || e[k] < 0) {
+        throw new Error(at + k + ' must be a non-negative integer');
+      }
+    });
+    if (!(e.to < e.from)) throw new Error(at + 'to must be less than from');
+    var id = [e.feed, e.type, e.from, e.to].join('\u0000');
+    if (seenKeys[id]) throw new Error(at + 'duplicate of an earlier entry');
+    seenKeys[id] = true;
+  });
+  return list;
+}
 
 function compare(beforeText, afterText, opts) {
   opts = opts || {};
@@ -208,6 +251,12 @@ function compare(beforeText, afterText, opts) {
   var before = parse(beforeText);
   var after = parse(afterText);
   var budgets = {};                     // withdrawal(): per feed, per declaration
+  /* T-1189: validated up front, so a malformed list throws (NOT CHECKED), never
+     reads as "no entries". Copies, so `matched` never leaks into the caller's list. */
+  var reviewed = validateReviewedRemovals(opts.reviewedRemovals || []).map(function (e) {
+    return { feed: e.feed, type: e.type, from: e.from, to: e.to, task: e.task,
+             reason: e.reason, matched: false };
+  });
 
   var result = {
     before_feeds: Object.keys(before).length,
@@ -309,6 +358,7 @@ function compare(beforeText, afterText, opts) {
       return;
     }
 
+    var pending = [];                    // rows with no reason yet (T-1189)
     var seen = {};                       // after rows already matched, per feed
     var afterIndex = {};
     var afterRows = [];
@@ -399,13 +449,59 @@ function compare(beforeText, afterText, opts) {
           if (w) return record(key, row, 'withdrawn-by-decision', w);
         }
 
-        record(key, row, 'unexplained', feed
+        /* Held back, not yet unexplained: a reviewed removal (T-1189) is decided
+           per (feed, type) once every row of the feed has been classified. */
+        pending.push({ key: key, row: row, detail: feed
           ? 'the feed does not list it as excluded, and no row carries the value'
           : 'no readable feed file (' + (b.feed_file || 'none') +
-            '), so its exemptions could not be checked');
+            '), so its exemptions could not be checked' });
       });
     });
+
+    /* T-1189: reviewed removals. An entry explains the rows of one (feed, type)
+       only when the previous table holds exactly `from` rows of that pair, the new
+       table exactly `to`, and the rows left without any other reason number
+       from - to. It never names a value, and it stops matching the moment the
+       removal is the published baseline (the previous table then holds `to`). */
+    var countOf = function (feedRows, type) {
+      var n = 0;
+      SECTIONS.forEach(function (sec) {
+        (feedRows[sec] || []).forEach(function (r) { if (r.type === type) n++; });
+      });
+      return n;
+    };
+    var byType = {};
+    pending.forEach(function (p) {
+      (byType[p.row.type] = byType[p.row.type] || []).push(p);
+    });
+    var explained = {};
+    reviewed.forEach(function (e) {
+      if (e.feed !== key) return;
+      var mine = byType[e.type] || [];
+      if (countOf(b, e.type) === e.from && countOf(a, e.type) === e.to &&
+          mine.length === e.from - e.to && !explained[e.type]) {
+        explained[e.type] = true;
+        e.matched = true;
+        mine.forEach(function (p) {
+          result.removed.push({ feed: key, type: p.row.type,
+            value: '<withheld: reviewed removal ' + e.task + '>',
+            reason: 'reviewed-removal',
+            detail: e.task + ': ' + e.reason, rows: 1 });
+          result.counts['reviewed-removal'] =
+            (result.counts['reviewed-removal'] || 0) + 1;
+        });
+        byType[e.type] = [];
+      }
+    });
+    Object.keys(byType).forEach(function (t) {
+      byType[t].forEach(function (p) { record(p.key, p.row, 'unexplained', p.detail); });
+    });
   });
+
+  result.reviewed_unmatched = reviewed.filter(function (e) { return !e.matched; })
+    .map(function (e) {
+      return { feed: e.feed, type: e.type, from: e.from, to: e.to, task: e.task };
+    });
 
   /* A decided withdrawal of values that must not be republished anywhere, not even in
      an exclusion list (T-0851: a bystander's email address and four private
@@ -459,6 +555,7 @@ function compare(beforeText, afterText, opts) {
   return result;
 }
 
-module.exports = { parse: parse, compare: compare, feedFileOf: feedFileOf,
+module.exports = { parse: parse, compare: compare,
+                   validateReviewedRemovals: validateReviewedRemovals, feedFileOf: feedFileOf,
                    REASONS: REASONS, SECTIONS: SECTIONS,
                    CASE_FOLDED_TYPES: CASE_FOLDED_TYPES };
