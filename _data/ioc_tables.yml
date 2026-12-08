@@ -3120,7 +3120,7 @@
   report_url: "/reports/dual-rat-analysis/"
   detection_url: "/hunting-detections/dual-rat-analysis-detections"
   total: 16
-  untyped: 19
+  untyped: 20
   counts:
     filename: 2
     ipv4: 2
@@ -14977,7 +14977,7 @@
   report_url: "/reports/zerotrace-74-0-42-25-20260316/"
   detection_url: "/hunting-detections/opendirectory-74-0-42-25-20260316-detections"
   total: 164
-  untyped: 36
+  untyped: 37
   counts:
     domain: 5
     filename: 34
@@ -16634,7 +16634,7 @@
   report_url: "/reports/remcos-opendirectory/"
   detection_url: "/hunting-detections/remcos-opendirectory-detections"
   total: 25
-  untyped: 72
+  untyped: 73
   counts:
     filename: 4
     ipv4: 1
@@ -18306,7 +18306,7 @@
   report_url: "/reports/sliver-c2-windows-postex-staging-193-233-202-17/"
   detection_url: "/hunting-detections/sliver-c2-windows-postex-staging-193-233-202-17-detections"
   total: 388
-  untyped: 57
+  untyped: 58
   counts:
     domain: 7
     filename: 83
