@@ -6,7 +6,7 @@
     "malware_family": "Sliver C2 + ScareCrow EDR Evasion Kit",
     "analysis_source": "Exposed open directory at 45.94.31.220, attacker build workspace forensics",
     "analyst": "The Hunters Ledger",
-    "tlp": "WHITE",
+    "tlp": "CLEAR",
     "victim_names": [],
     "confidence_overview": "HIGH, Direct analysis of recovered attacker build artifacts, source code, compiled binaries, and operational logs",
     "confidence_note": "DEFINITE indicators are from hardcoded values, recovered source code, or binary analysis; HIGH indicators are inferred from code logic with strong supporting evidence; MODERATE indicators involve assumptions not directly confirmed in execution; canary indicators are explicitly noted as non-malicious",
@@ -403,7 +403,7 @@
           145,
           26
         ],
-        "aes_nonce_hex": "EA2A1C5A8DE1337BDA31476540510D089",
+        "aes_nonce_hex": "EA2A1C5A8DE1337BDA3147654051D089",
         "aes_nonce_bytes": [
           234,
           42,
@@ -442,6 +442,7 @@
   "string_indicators": [
     {
       "string": "MicrosoftEdgeUpdate.exe --update-check --silent",
+      "type": "behavioral_pattern",
       "confidence": "HIGH",
       "description": "PEB CommandLine spoofing string; declared parent process command line",
       "context": "Hardcoded in arg_spoof.C module; overwrites PEB->ProcessParameters->CommandLine to hide true command line. When process explorer queries parent process details, reports this benign-looking Edge update command instead of beacon execution parameters. Presence of this exact string in process memory or captured command line is strong indicator of arg_spoof.C usage.",
@@ -458,6 +459,7 @@
     },
     {
       "string": "amsiInitFailed",
+      "type": "behavioral_pattern",
       "confidence": "HIGH",
       "description": "AMSI bypass reflection variable; PowerShell Script Block Logging indicator",
       "context": "stager.ps1 uses reflection to bypass AMSI by setting amsiInitFailed = true via $PSClass.fields. When AMSI checks if initialization failed, it returns true, causing AMSI to disable itself for that PowerShell session. String 'amsiInitFailed' will appear in PowerShell Script Block Logging (Event ID 4104) if captured.",
@@ -474,6 +476,7 @@
     },
     {
       "string": "Set-MpPreference -DisableRealtimeMonitoring $true",
+      "type": "behavioral_pattern",
       "confidence": "HIGH",
       "description": "Windows Defender real-time monitoring disable command; present in stager.ps1",
       "context": "stager.ps1 executes this PowerShell cmdlet to disable Defender real-time protection if running with admin privileges. Command is plaintext in stager script. If execution succeeds, generates Windows Defender Operational Event ID 5001 (real-time protection disabled).",
@@ -490,6 +493,7 @@
     },
     {
       "string": "buildmode=exe -compiler=gc -trimpath=true",
+      "type": "behavioral_pattern",
       "confidence": "HIGH",
       "description": "Go compiler build flags; indicates Go-compiled beacon (Sliver)",
       "context": "Go 1.24.2 compilation flags hardcoded in OneDriveSync.exe PE metadata. Presence of these flags indicates binary was compiled with Go toolchain. Combined with other indicators (Donut, SysWhispers3), confirms Sliver C2 integration.",
@@ -506,6 +510,7 @@
     },
     {
       "string": "0x9DEA8D94 (SysWhispers3 hash seed)",
+      "type": "behavioral_pattern",
       "confidence": "HIGH",
       "description": "SysWhispers3 syscall hash seed; identifies SysWhispers3 usage",
       "context": "SysWhispers3 generates syscall function hashes using hardcoded seed 0x9DEA8D94. This seed value (and its little-endian representation \\x94\\x8D\\xEA\\x9D) is compiled into the binary and can be detected via binary analysis or memory scanning.",
@@ -524,6 +529,7 @@
     },
     {
       "string": "SW3_MAX_ENTRIES = 600",
+      "type": "behavioral_pattern",
       "confidence": "MODERATE",
       "description": "SysWhispers3 syscall table limit; compiled constant",
       "context": "SysWhispers3 source code defines SW3_MAX_ENTRIES = 600 as the maximum syscall hash table size. This value is compiled into OneDriveSync.exe. Presence of this specific value helps identify which version/configuration of SysWhispers3 was used.",
@@ -540,6 +546,7 @@
     },
     {
       "string": "XZ magic bytes: \\xfd7zXZ\\x00 with check byte 0x04",
+      "type": "behavioral_pattern",
       "confidence": "MODERATE",
       "description": "ScareCrow XZ compression loader header with process hollowing mode indicator",
       "context": "ScareCrow uses XZ compression for the Sliver shellcode payload. XZ file format starts with magic bytes \\xfd7zXZ\\x00. The check byte (position 6 in XZ header) is set to 0x04 to indicate process hollowing mode (mode byte switches to different injection techniques). Presence of XZ header with check 0x04 indicates ScareCrow-wrapped payload using process hollowing.",
@@ -559,6 +566,7 @@
     },
     {
       "string": "OneDriveSync",
+      "type": "behavioral_pattern",
       "confidence": "HIGH",
       "description": "Beacon name string; embedded in Sliver configuration",
       "context": "Beacon identifier name 'OneDriveSync' is embedded in Sliver C2 configuration. This string is encrypted inside the AES-encrypted Donut module and cannot be directly read from the binary without decryption. However, command-and-control communications will reference this beacon name when operator issues commands via Sliver client.",
@@ -837,6 +845,7 @@
   "hunt_only_never_block": [
     {
       "value": "intezer.com",
+      "type": "canary_check",
       "category": "security vendor",
       "context": "Sandbox detection canary domain, used to detect analysis environment"
     }

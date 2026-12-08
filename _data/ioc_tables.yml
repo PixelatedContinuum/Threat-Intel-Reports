@@ -20718,13 +20718,13 @@
   feed_url: "/ioc-feeds/sliver-open-directory-iocs.json"
   report_url: "/reports/sliver-open-directory/"
   detection_url: "/hunting-detections/sliver-open-directory-detections"
-  total: 26
-  untyped: 161
+  total: 27
+  untyped: 160
   counts:
     domain: 2
     filename: 2
     ipv4: 1
-    md5: 3
+    md5: 4
     path: 3
     pattern: 9
     sha1: 2
@@ -20800,6 +20800,12 @@
       confidence: null
       action: null
       fp_risk: null
+    - type: "md5"
+      value: "ea2a1c5a8de1337bda3147654051d089"
+      context: "AES-128 key from Donut instance; enables offline decryption of Donut module"
+      confidence: "DEFINITE"
+      action: null
+      fp_risk: "NONE (forensic indicator; not a network/file detection)"
     - type: "md5"
       value: "f587753c0a46688af2ffea00573192e2"
       context: "compressed.exe"

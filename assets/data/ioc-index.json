@@ -1,7 +1,7 @@
 {
- "generated_at": "2026-12-05T05:26:43Z",
+ "generated_at": "2026-12-08T01:47:06Z",
  "counts": {
-  "indicators": 2239,
+  "indicators": 2240,
   "reports": 64,
   "multi_report": 148,
   "suppressed_benign": 113,
@@ -13546,6 +13546,12 @@
    }
   ],
   "md5:19721fe6e3b0cf0c320b93e0c2be911a": [
+   {
+    "report": "sliver-open-directory",
+    "role": "AES-128 key from Donut instance; enables offline decryption of Donut module"
+   }
+  ],
+  "md5:ea2a1c5a8de1337bda3147654051d089": [
    {
     "report": "sliver-open-directory",
     "role": "AES-128 key from Donut instance; enables offline decryption of Donut module"
