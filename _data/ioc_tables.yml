@@ -4852,8 +4852,9 @@
     domain: 6
     filename: 44
     ipv4: 2
-    md5: 33
+    md5: 32
     path: 8
+    pattern: 1
     registry: 1
     sha1: 32
     sha256: 42
@@ -5529,12 +5530,6 @@
       action: null
       fp_risk: null
     - type: "md5"
-      value: "b435f2336553ea069d3848ac2c4574aa"
-      context: null
-      confidence: "DEFINITE"
-      action: null
-      fp_risk: null
-    - type: "md5"
       value: "c0ca7eabc61dd30126245ab6be81694a"
       context: "append_part.py"
       confidence: null
@@ -5922,6 +5917,12 @@
       value: "zero_day_extras.py"
       context: "OmniHunter rce_log4shell/rce_spring4shell source"
       confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "pattern"
+      value: "b435f2336553ea069d3848ac2c4574aa"
+      context: "fofa_api_key"
+      confidence: "DEFINITE"
       action: null
       fp_risk: null
   never_block_total: 0
@@ -9383,9 +9384,9 @@
     domain: 7
     filename: 40
     ipv4: 1
-    md5: 5
+    md5: 3
     path: 10
-    pattern: 12
+    pattern: 14
     registry: 7
     sha1: 1
     sha256: 34
@@ -9665,21 +9666,9 @@
       action: null
       fp_risk: null
     - type: "md5"
-      value: "a0414bc80a594d0796188160ce0db8d8"
-      context: null
-      confidence: "DEFINITE"
-      action: null
-      fp_risk: null
-    - type: "md5"
       value: "b12f3970cc224d0eb98b4030f9c2e753"
       context: "Orcus RAT v7 Wardow crack mutex, single-instance guard for myfile.exe"
       confidence: "HIGH"
-      action: null
-      fp_risk: null
-    - type: "md5"
-      value: "c933e2c2722049c6a8047ceaae1f547f"
-      context: null
-      confidence: "DEFINITE"
       action: null
       fp_risk: null
     - type: "md5"
@@ -10073,9 +10062,21 @@
       action: null
       fp_risk: null
     - type: "pattern"
+      value: "a0414bc80a594d0796188160ce0db8d8"
+      context: "plugin webcam led guid"
+      confidence: "DEFINITE"
+      action: null
+      fp_risk: null
+    - type: "pattern"
       value: "admin"
       context: null
       confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "pattern"
+      value: "c933e2c2722049c6a8047ceaae1f547f"
+      context: "plugin bsod guid"
+      confidence: "DEFINITE"
       action: null
       fp_risk: null
     - type: "pattern"
@@ -12132,8 +12133,7 @@
     domain: 30
     filename: 43
     ipv4: 12
-    md5: 1
-    pattern: 5
+    pattern: 6
     sha256: 43
     url: 6
   has_confidence: true
@@ -12686,12 +12686,6 @@
       confidence: "HIGH"
       action: "HUNT"
       fp_risk: null
-    - type: "md5"
-      value: "6e3644a97f844763a34565b865d35310"
-      context: null
-      confidence: "HIGH"
-      action: null
-      fp_risk: null
     - type: "filename"
       value: "BL  INV#VNSCM394790049.xls"
       context: null
@@ -12965,6 +12959,12 @@
     - type: "pattern"
       value: "/f/<12-hex>"
       context: null
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "pattern"
+      value: "6e3644a97f844763a34565b865d35310"
+      context: "Linux /etc/machine-id"
       confidence: "HIGH"
       action: null
       fp_risk: null
@@ -13296,9 +13296,9 @@
   counts:
     filename: 30
     ipv4: 3
-    md5: 4
+    md5: 3
     path: 2
-    pattern: 9
+    pattern: 10
     sha1: 2
     sha256: 30
     url: 4
@@ -13553,12 +13553,6 @@
       action: null
       fp_risk: null
     - type: "md5"
-      value: "f443b9ce7e0658900f6a7ff0991cdee6"
-      context: null
-      confidence: "HIGH"
-      action: null
-      fp_risk: null
-    - type: "md5"
       value: "f67fc0b1a6e0c3b07adb524e2db8774f"
       context: null
       confidence: "HIGH"
@@ -13801,6 +13795,12 @@
     - type: "pattern"
       value: "explorer.exe receives cross-process WriteProcessMemory + CreateRemoteThread from powershell.exe at the moment of beacon injection"
       context: "Classic .NET CRT injection signature"
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "pattern"
+      value: "f443b9ce7e0658900f6a7ff0991cdee6"
+      context: "key hex"
       confidence: "HIGH"
       action: null
       fp_risk: null
@@ -15982,8 +15982,9 @@
     domain: 16
     filename: 16
     ipv4: 14
-    md5: 4
+    md5: 3
     path: 3
+    pattern: 1
     registry: 1
     sha1: 1
     sha256: 21
@@ -16376,12 +16377,6 @@
       confidence: "DEFINITE"
       action: null
       fp_risk: null
-    - type: "md5"
-      value: "f6358d79df69c577d9dce6bb77fa4fa7"
-      context: null
-      confidence: "HIGH"
-      action: null
-      fp_risk: null
     - type: "path"
       value: "%APPDATA%\\4k2pchh9ur.exe"
       context: null
@@ -16501,6 +16496,12 @@
       context: null
       confidence: "DEFINITE"
       action: "BLOCK"
+      fp_risk: null
+    - type: "pattern"
+      value: "f6358d79df69c577d9dce6bb77fa4fa7"
+      context: "16-byte CBC-XOR IV"
+      confidence: "HIGH"
+      action: null
       fp_risk: null
   never_block_total: 1
   never_block_rows:
@@ -20694,9 +20695,9 @@
     domain: 2
     filename: 2
     ipv4: 1
-    md5: 4
+    md5: 2
     path: 3
-    pattern: 9
+    pattern: 11
     sha1: 2
     sha256: 2
     url: 2
@@ -20759,23 +20760,11 @@
       action: null
       fp_risk: null
     - type: "md5"
-      value: "19721fe6e3b0cf0c320b93e0c2be911a"
-      context: "AES-128 key from Donut instance; enables offline decryption of Donut module"
-      confidence: "DEFINITE"
-      action: null
-      fp_risk: "NONE (forensic indicator; not a network/file detection)"
-    - type: "md5"
       value: "9559366a6f6874ad914e308a34903c77"
       context: "OneDriveSync.exe"
       confidence: null
       action: null
       fp_risk: null
-    - type: "md5"
-      value: "ea2a1c5a8de1337bda3147654051d089"
-      context: "AES-128 key from Donut instance; enables offline decryption of Donut module"
-      confidence: "DEFINITE"
-      action: null
-      fp_risk: "NONE (forensic indicator; not a network/file detection)"
     - type: "md5"
       value: "f587753c0a46688af2ffea00573192e2"
       context: "compressed.exe"
@@ -20812,6 +20801,12 @@
       confidence: "DEFINITE"
       action: null
       fp_risk: "none"
+    - type: "pattern"
+      value: "19721fe6e3b0cf0c320b93e0c2be911a"
+      context: "aes_decryption_key | AES-128 key from Donut instance; enables offline decryption of Donut module"
+      confidence: "DEFINITE"
+      action: null
+      fp_risk: "NONE (forensic indicator; not a network/file detection)"
     - type: "pattern"
       value: "659EEB5AA4A489FB238993AF259D23F057F6D6D6"
       context: "certificate serial | Fraudulent VMware code-signing certificate used to sign all campaign binaries"
@@ -20860,6 +20855,12 @@
       confidence: "HIGH"
       action: null
       fp_risk: "LOW (large executable anonymous regions are rare in benign software)"
+    - type: "pattern"
+      value: "ea2a1c5a8de1337bda3147654051d089"
+      context: "aes nonce hex | AES-128 key from Donut instance; enables offline decryption of Donut module"
+      confidence: "DEFINITE"
+      action: null
+      fp_risk: "NONE (forensic indicator; not a network/file detection)"
     - type: "pattern"
       value: "powershell.exe → DownloadFile(http://45.94.31.220:8000/OneDriveSync.exe) → file write to %TEMP%\\update.exe → process execution"
       context: "PowerShell → outbound TCP:8000 → file creation → execution"

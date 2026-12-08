@@ -272,6 +272,7 @@ function portOf(node) {
    choice (pickLabels) live in lib/entry-labels.js, shared with generate-ioc-index.js (T-0899 R4-07); their
    reasoning and corpus measurements moved there with them. This walk uses the base ROLE_KEYS (no `type`). */
 var EL = require('./entry-labels.js');
+var NF = require('./non-file-hash.js');
 var ROLE_KEYS = EL.ROLE_KEYS;
 
 /* The never-block bucket is read a second time, separately, with its own role
@@ -536,7 +537,7 @@ function runWalk(root, roleKeys, roleMaxLen, exempt, suppressBenign) {
   /* Walk order, kept for the row assembly below. */
   var seq = 0;
 
-  function take(raw, role, roleIsCaveat, meta, ctx, port, label) {
+  function take(raw, role, roleIsCaveat, meta, ctx, port, label, holder) {
     seq++;
     if (typeof raw !== 'string') return;
     var s = raw.trim();
@@ -608,6 +609,17 @@ function runWalk(root, roleKeys, roleMaxLen, exempt, suppressBenign) {
     }
 
     var atomic = C.classify(s);
+    /* T-1192: a 32-hex value the feed itself labels as a nonce, key, IV or GUID-like
+       id (by its field name or its declared `type`) is not a file hash. It keeps a
+       row, as a `pattern` carrying the feed's own label, rather than an md5 row a
+       defender can paste into a blocklist (lib/non-file-hash.js). */
+    if (atomic && atomic.type === 'md5') {
+      var nfh = NF.declaredNotFileHash(ctx.length ? ctx[ctx.length - 1] : null, holder);
+      if (nfh) {
+        return push('pattern', atomic.value,
+                    role ? (nfh + ' | ' + role) : nfh, roleIsCaveat, meta);
+      }
+    }
     if (atomic) {
       if (suppressBenign && B.isBenign(atomic.type, atomic.value)) {
         /* T-0842 R4-04: counted, not silently returned. The index side prints
@@ -674,16 +686,16 @@ function runWalk(root, roleKeys, roleMaxLen, exempt, suppressBenign) {
     }
   }
 
-  function walk(node, key, role, roleIsCaveat, meta, ctx, port, label) {
+  function walk(node, key, role, roleIsCaveat, meta, ctx, port, label, holder) {
     if (node == null) return;
     if (typeof node === 'string') {
       /* A declared kind outranks PROSE_KEYS: `pattern` is both a prose key and
          the identifying field of a network signature or a behavioural entry. */
       if (PROSE_KEYS[key] && !(enhanced && declaredKind(ctx))) return;
-      return take(node, role, roleIsCaveat, meta, ctx, port, label);
+      return take(node, role, roleIsCaveat, meta, ctx, port, label, holder);
     }
     if (Array.isArray(node)) {
-      node.forEach(function (x) { walk(x, key, role, roleIsCaveat, meta, ctx, port, label); });
+      node.forEach(function (x) { walk(x, key, role, roleIsCaveat, meta, ctx, port, label, holder); });
       return;
     }
     if (typeof node !== 'object') return;
@@ -764,7 +776,7 @@ function runWalk(root, roleKeys, roleMaxLen, exempt, suppressBenign) {
         return;
       }
       walk(node[k], k, myRole, myRoleIsCaveat, myMeta,
-           ctx.concat([k]), myPort, myLabel);
+           ctx.concat([k]), myPort, myLabel, node);
     });
   }
 

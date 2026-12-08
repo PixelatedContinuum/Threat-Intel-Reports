@@ -18,6 +18,7 @@
 var fs = require('node:fs');
 var path = require('node:path');
 var C = require('../../assets/js/ioc-classify.js');
+var NF = require('./lib/non-file-hash.js');
 var CS = require('./lib/catalog-status.js');
 var B = require('./lib/benign.js');
 var H = require('./lib/feed-hygiene.js');
@@ -68,10 +69,17 @@ function keep(r, suppressBenign) {
    leaves alone (a filename under a loose bucket, the whole subtree of an `action: BLOCK` entry)
    is ordinary and is still indexed. The predicate is shared with the gate, so the index cannot
    disagree with it about what a bucket is or what it covers. */
-function collect(node, out, role, roleIsCaveat, exempt, suppressBenign, tier) {
+function collect(node, out, role, roleIsCaveat, exempt, suppressBenign, tier, key, holder) {
   if (node == null) return;
   if (typeof node === 'string') {
     var r = C.classify(node);
+    /* T-1192: a 32-hex value the feed labels as a nonce, key, IV or GUID-like id (by
+       field name or declared `type`) is not a file hash and must not become an
+       `md5:` key (lib/non-file-hash.js, shared with the viewer tables). */
+    if (r && r.type === 'md5' && NF.declaredNotFileHash(key, holder)) {
+      out.notFileHash = (out.notFileHash || 0) + 1;
+      return;
+    }
     if (r && H.bucketActsOn(tier, r.type)) return;
     if (keep(r, suppressBenign)) {
       out.push({ key: r.type + ':' + r.value, role: role || null, isCaveat: !!roleIsCaveat });
@@ -79,7 +87,7 @@ function collect(node, out, role, roleIsCaveat, exempt, suppressBenign, tier) {
     return;
   }
   if (Array.isArray(node)) {
-    for (var i = 0; i < node.length; i++) collect(node[i], out, role, roleIsCaveat, exempt, suppressBenign, tier);
+    for (var i = 0; i < node.length; i++) collect(node[i], out, role, roleIsCaveat, exempt, suppressBenign, tier, key, holder);
     return;
   }
   if (typeof node !== 'object') return;
@@ -121,6 +129,11 @@ function collect(node, out, role, roleIsCaveat, exempt, suppressBenign, tier) {
     var val = node[VALUE_KEYS[v]];
     if (typeof val === 'string') {
       var res = C.classify(val);
+      if (res && res.type === 'md5' && NF.declaredNotFileHash(VALUE_KEYS[v], node)) {
+        out.notFileHash = (out.notFileHash || 0) + 1;
+        tookValue = true;
+        continue;
+      }
       /* A value the gate would act on inside the bucket it sits in is not an ordinary
          indicator: held out exactly as the value-level and bare-string cases are. */
       if (res && H.bucketActsOn(tier, res.type)) { tookValue = true; continue; }
@@ -142,7 +155,7 @@ function collect(node, out, role, roleIsCaveat, exempt, suppressBenign, tier) {
        about what a bucket is or what it covers; the marking is inherited down the subtree, and
        only the values the gate would act on inside it are held out. */
     var childTier = H.stricter(tier, H.bucketMarking(key, node[key]));
-    collect(node[key], out, myRole, myRoleIsCaveat, exempt, suppressBenign, childTier);
+    collect(node[key], out, myRole, myRoleIsCaveat, exempt, suppressBenign, childTier, key, node);
   });
 }
 

@@ -1,7 +1,7 @@
 {
- "generated_at": "2026-12-08T02:18:45Z",
+ "generated_at": "2026-12-08T02:31:33Z",
  "counts": {
-  "indicators": 2238,
+  "indicators": 2230,
   "reports": 64,
   "multi_report": 146,
   "suppressed_benign": 113,
@@ -4276,12 +4276,6 @@
     "report": "gocloud-multiservice-cryptojacking-149-28-112-221"
    }
   ],
-  "md5:b435f2336553ea069d3848ac2c4574aa": [
-   {
-    "report": "gocloud-multiservice-cryptojacking-149-28-112-221",
-    "role": "fofa_api_key"
-   }
-  ],
   "url:https://the-hunters-ledger.com/reports/gotenberg-rce-cryptomining-107-175-69-137/": [
    {
     "report": "gotenberg-rce-cryptomining-107-175-69-137"
@@ -6865,16 +6859,6 @@
     "report": "open-directory-94-103-1-13-20260423"
    }
   ],
-  "md5:c933e2c2722049c6a8047ceaae1f547f": [
-   {
-    "report": "open-directory-94-103-1-13-20260423"
-   }
-  ],
-  "md5:a0414bc80a594d0796188160ce0db8d8": [
-   {
-    "report": "open-directory-94-103-1-13-20260423"
-   }
-  ],
   "sha256:953b668e95e033b34de0373af354cfd1d5557edf8cdfa49887cabf2b44d67b65": [
    {
     "report": "opendirectory-13-140-145-210-weblogic-deserialization-telecom-harvester-20260817",
@@ -8696,12 +8680,6 @@
     "report": "opendirectory-216-126-227-49-cve-2026-41940-cpanel-harvester-20260517"
    }
   ],
-  "md5:6e3644a97f844763a34565b865d35310": [
-   {
-    "report": "opendirectory-216-126-227-49-cve-2026-41940-cpanel-harvester-20260517",
-    "role": "Linux /etc/machine-id"
-   }
-  ],
   "sha256:986f697d2ef67a38e25c6a17cdecd7bb50148f2c2993864c748e3504d3d747f0": [
    {
     "report": "opendirectory-38-180-16-98-brazil-public-sector-toolkit-20261015",
@@ -9109,11 +9087,6 @@
    }
   ],
   "url:http://45.130.148.125:80/jquery-3.3.1.min.js": [
-   {
-    "report": "opendirectory-45-130-148-125-20260430"
-   }
-  ],
-  "md5:f443b9ce7e0658900f6a7ff0991cdee6": [
    {
     "report": "opendirectory-45-130-148-125-20260430"
    }
@@ -10716,12 +10689,6 @@
    {
     "report": "opendirectory-79-137-192-3-20260515",
     "role": "Cert SHA-256"
-   }
-  ],
-  "md5:f6358d79df69c577d9dce6bb77fa4fa7": [
-   {
-    "report": "opendirectory-79-137-192-3-20260515",
-    "role": "16-byte CBC-XOR IV"
    }
   ],
   "sha256:1a05bd169881128f86bbb27730c1b0c2077b08f6a6883332517fa5824c5572cf": [
@@ -13524,18 +13491,6 @@
    {
     "report": "sliver-open-directory",
     "role": "Fraudulent VMware code-signing certificate used to sign all campaign binaries"
-   }
-  ],
-  "md5:19721fe6e3b0cf0c320b93e0c2be911a": [
-   {
-    "report": "sliver-open-directory",
-    "role": "AES-128 key from Donut instance; enables offline decryption of Donut module"
-   }
-  ],
-  "md5:ea2a1c5a8de1337bda3147654051d089": [
-   {
-    "report": "sliver-open-directory",
-    "role": "AES-128 key from Donut instance; enables offline decryption of Donut module"
    }
   ],
   "sha256:ee5428e9b47fd102d27d3dcc804b10512100acd21399969efe39e201e61cbf79": [
