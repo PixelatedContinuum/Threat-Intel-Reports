@@ -382,13 +382,16 @@ test('T-1069: a vulnerability research report records 1i-victim-naming and 5-vic
     const log = fs.readFileSync(path.join(h.out, 'steps.log'), 'utf8');
     VICTIM_STEPS.forEach((id) => assert.match(log, new RegExp('NOT APPLICABLE\\s+exit=0\\s+' + id + '\\s+.*names no victim'), id));
     VICTIM_STEPS.forEach((id) => assert.match(fs.readFileSync(path.join(h.out, 'steps', id + '.txt'), 'utf8'),
-      /^NOT APPLICABLE: [^\n]*\n[^\n]*\d+ artifact\(s\) scanned[^\n]*\d+ candidate\(s\)/, id + ': the step file carries the gate\'s decision and its count line'));
+      /^NOT APPLICABLE: [^\n]*\n[^\n]*\d+ artifact\(s\) scanned[^\n]*\d+ candidate\(s\)[^\n]*\n\s*CANDIDATE  site:reports\/demo\/index\.md:12 /, id + ': the step file carries the gate\'s decision, its count line and every CANDIDATE row'));
     const rc = h.receipt();
     VICTIM_STEPS.forEach((id) => assert.strictEqual(rc.steps.find((x) => x.id === id).verdict, 'NOT APPLICABLE', id));
     assert.deepStrictEqual(rc.accepted_not_checked, []);
-    assert.deepStrictEqual(rc.denominator, { steps_run: 21, pass: 21, fail: 0, not_checked: 0, not_applicable: 5 });
+    // every step that ran passed; the count itself is the driver's step list, pinned by the order test, not here
+    const d = rc.denominator;
+    assert.deepStrictEqual({ fail: d.fail, not_checked: d.not_checked, not_applicable: d.not_applicable, all_pass: d.steps_run > 0 && d.pass === d.steps_run },
+      { fail: 0, not_checked: 0, not_applicable: 5, all_pass: true });
     assert.strictEqual(rc.overall_exit, 0);
-    assert.match(lastLine(r.stdout), /PASS  \(21 steps run: 21 PASS, 0 FAIL, 0 NOT CHECKED, 5 NOT APPLICABLE/);
+    assert.match(lastLine(r.stdout), new RegExp('PASS  \\(' + d.steps_run + ' steps run: ' + d.steps_run + ' PASS, 0 FAIL, 0 NOT CHECKED, 5 NOT APPLICABLE'));
   } finally { h.cleanup(); }
 });
 

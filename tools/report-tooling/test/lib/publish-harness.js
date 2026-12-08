@@ -60,7 +60,8 @@ if '--applicability' in sys.argv:
         f.write(name + ' ' + ' '.join(sys.argv[1:]) + '\\n')
     if int(os.environ.get('STUB_RC_' + name, '1')) == 0:
         print('NOT APPLICABLE: stub reason, a vulnerability research report names no victim')
-        print('  1 artifact(s) scanned for organisation-shaped text (stub); 0 candidate(s).')
+        print('  1 artifact(s) scanned for organisation-shaped text (stub); 1 candidate(s).')
+        print("  CANDIDATE  site:reports/demo/index.md:12  IPv4 address '203.0.113.9'")
         sys.exit(0)
     print('APPLICABLE: stub')
     sys.exit(0)
