@@ -577,3 +577,36 @@ test('T-1071: the band stays capped at 300 and the 120 rule is unchanged', funct
   assert.equal(untypedOf('a'.repeat(120)), 1);
   assert.equal(untypedOf('Monitor for this /x thing in the logs'), 1);   // <=120 slash rule, unchanged
 });
+
+/* T-1071 review r1 (F1): three indicator shapes that begin with neither a path root nor a scheme. */
+test('T-1071 r1: a user-agent string in the 121-300 band counts as not typed', function () {
+  var ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 Edg/120.0.0.0 OPR/105.0.0.0';
+  assert.ok(ua.length > 120 && ua.length <= 300);
+  assert.equal(untypedOf(ua), 1);
+  var curl = 'curl/8.4.0 (x86_64-pc-linux-gnu) libcurl/8.4.0 OpenSSL/3.0.11 zlib/1.2.13 brotli/1.0.9 zstd/1.5.5 libidn2/2.3.4 libpsl/0.21.2 nghttp2/1.57.0';
+  assert.ok(curl.length > 120);
+  assert.equal(untypedOf(curl), 1);
+});
+
+test('T-1071 r1: an executable-led command line in the 121-300 band counts as not typed', function () {
+  var cmd = 'cmd.exe /k %windir%\\System32\\reg.exe ADD HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run /v Updater /t REG_SZ /d C:\\Users\\Public\\u.exe /f';
+  assert.ok(cmd.length > 120 && cmd.length <= 300);
+  assert.equal(untypedOf(cmd), 1);
+});
+
+test('T-1071 r1: an HTTP-verb-led URI pattern in the 121-300 band counts as not typed', function () {
+  var uri = 'POST /{script|scripts|bundles|javascripts}(/[a-z0-9_-]+)*/[a-zA-Z0-9]{6,12}\\.(js|woff|php)\\?(id|sid|token)=[A-Za-z0-9+/=]{20,64}&t=[0-9]{10,13}';
+  assert.ok(uri.length > 120 && uri.length <= 300);
+  assert.equal(untypedOf(uri), 1);
+});
+
+test('T-1071 r1 control: prose that merely contains "POST /" or ".exe " mid-sentence still counts 0', function () {
+  var a = 'Alert when a client sends POST /upload with a body larger than the baseline for this service and the source address has no earlier history in the logs.';
+  var b = 'Hunt for the dropper by looking for setup.exe followed by a child process that was not seen in the baseline for this host class over the previous thirty days.';
+  [a, b].forEach(function (s) {
+    assert.ok(s.length > 120 && s.length <= 300);
+    assert.equal(untypedOf(s), 0);
+  });
+  assert.equal(X.bandShaped(a), false);
+  assert.equal(X.bandShaped(b), false);
+});

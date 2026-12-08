@@ -493,16 +493,19 @@ function typeRank(t) {
    like a sentence:
      - no space at all (an encoded key, a long hash-like token, a long path); or
      - it BEGINS with a path root (`C:\`, `/`, `~`, `%VAR%`, `HKLM\`) or a URL
-       scheme, and fewer than half its words are plain alphabetic words (a URL
+       scheme, a user-agent product start (`Mozilla/`, `curl/`, `python-requests/`,
+       `Go-http-client/`, `Wget/`), an executable-led command line (`x.exe `,
+       `.dll .ps1 .bat .cmd .vbs .js`) or an HTTP verb then `/` (a URI pattern),
+       and fewer than half its words are plain alphabetic words (a URL
        list, a path with spaces in a directory name). A sentence that merely
        mentions a path begins with a word, or is mostly words, and stays out.
    The 120-char rule above is deliberately unchanged: it counts any slash value,
    and widening THAT is the measured inflation. */
-var BAND_START_RX = /^(?:[A-Za-z]:[\\/]|[\\/~]|%[A-Za-z_]+%|HK[A-Z_]+\\|[A-Za-z][A-Za-z0-9+.\-]*:\/\/)/;
+var BAND_START_RX = /^(?:[A-Za-z]:[\\/]|[\\/~]|%[A-Za-z_]+%|HK[A-Z_]+\\|[A-Za-z][A-Za-z0-9+.\-]*:\/\/|(?:Mozilla|curl|python-requests|Go-http-client|Wget)\/|[A-Za-z0-9_.\-]+\.(?:exe|dll|ps1|bat|cmd|vbs|js)\s|(?:GET|POST|PUT|DELETE|HEAD|OPTIONS|PATCH)\s+\/)/;
 function bandShaped(s) {
   if (s.indexOf(' ') === -1) return true;
   if (!BAND_START_RX.test(s)) return false;
-  var words = s.split(/\s+/).filter(Boolean);
+  var words = s.replace(/^(?:GET|POST|PUT|DELETE|HEAD|OPTIONS|PATCH)\s+(?=\/)/, '').split(/\s+/).filter(Boolean);   // the verb is not a prose word
   var plain = words.filter(function (w) { return /^[A-Za-z]+[,.;:]?$/.test(w); }).length;
   return plain * 2 < words.length;
 }
