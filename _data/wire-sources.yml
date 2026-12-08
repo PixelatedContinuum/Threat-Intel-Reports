@@ -289,6 +289,44 @@ tag_rules:
     - exploitation campaign*
     - zero-day exploitation
     - 0-day exploitation
+  # Industrial control and operational technology (T-1182, 2026-12-07). Named
+  # "ics/ot" to match the upstream chip of that name. Precision checked before
+  # shipping on 668 current, 686 earlier and 1,033 older held-out titles: 26 items
+  # tagged, 25 ICS/OT stories and one news roundup naming a PLC flaw;
+  # tasks/runs/T-1182/precision.md in the workflows repo. Known collision risk,
+  # unmeasured: "power plant*" on an operator's IT breach, "cold chain" on
+  # logistics IT, "cooling systems" on a data-centre outage, bare "ot"/"ics".
+  # Refrigeration, cold chain and fridge attack* track one 2026 campaign.
+  # Not "critical infrastructure" or "water utilit*": both fired on sector-victim
+  # IT breaches with no OT angle. Not bare vendor names (danfoss, copeland,
+  # siemens): they fire on KEV digests and IT products.
+  ics/ot:
+    - ics
+    - ot
+    - ics/ot
+    - ot/ics
+    - scada
+    - plc*
+    - hmi
+    - modbus
+    - dnp3
+    - iec 61850
+    - iec 104
+    - siemens s7
+    - triconex
+    - operational technology
+    - industrial control*
+    - rockwell automation
+    - schneider electric
+    - wastewater
+    - water system*
+    - power grid
+    - electric grid
+    - power plant*
+    - refrigeration
+    - cooling systems
+    - cold chain
+    - fridge attack*
   ransomware:
     # Not bare "ransom*" (T-0353, rubric v2 item 4, Joseph 2026-10-22): a ransom
     # or extortion demand with no encryption or gang named is not ransomware.
