@@ -25,66 +25,6 @@
         {
             "type": "ipv4-addr",
             "spec_version": "2.1",
-            "id": "ipv4-addr--2b4c9db3-4296-5b9c-9bdb-6d0a701a2e47",
-            "value": "165.227.175.161"
-        },
-        {
-            "type": "indicator",
-            "spec_version": "2.1",
-            "id": "indicator--cdf8c0d6-6aa3-532e-8abf-bb23054c5f1d",
-            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
-            "created": "2026-09-19T20:28:01.409832Z",
-            "modified": "2026-10-17T16:27:52.207423Z",
-            "name": "ipv4: 165.227.175.161",
-            "description": "Parasitic Naku CNC on COMPROMISED GetYourGroup tourism VPS (DigitalOcean US allocation 165.227.0.0/16). TCP/23 daemon planted on legitimate Ubuntu 18.04 + OpenSSH 7.6p1 + MariaDB 10.2.44 + RunCloud-managed production VPS hosting auvergne-rhone-alpes-for-groups.com tourism domain. CNC IP hardcoded inline in Naku.arm main() as 0xa1afe3a5. False_positive_risk: HIGH (legitimate tourism VPS, coordinate with GetYourGroup BEFORE any takedown).",
-            "indicator_types": [
-                "malicious-activity"
-            ],
-            "pattern": "[ipv4-addr:value = '165.227.175.161']",
-            "pattern_type": "stix",
-            "pattern_version": "2.1",
-            "valid_from": "2026-05-26T00:00:00Z",
-            "confidence": 95,
-            "object_marking_refs": [
-                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
-            ],
-            "x_opencti_detection": false,
-            "x_opencti_main_observable_type": "IPv4-Addr",
-            "x_opencti_score": 95
-        },
-        {
-            "type": "ipv4-addr",
-            "spec_version": "2.1",
-            "id": "ipv4-addr--318196f3-8d54-54ad-b32f-bd9e9588bc55",
-            "value": "188.166.194.243"
-        },
-        {
-            "type": "indicator",
-            "spec_version": "2.1",
-            "id": "indicator--5722181f-9fb4-51ae-8ba4-a415b9f0e834",
-            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
-            "created": "2026-09-19T20:28:01.410659Z",
-            "modified": "2026-10-17T16:27:52.207942Z",
-            "name": "ipv4: 188.166.194.243",
-            "description": "DEFENDER CONTEXT, NOT operator-controlled. Shares all 3 SSH host keys with 165.227.175.161 due to RunCloud snapshot-deploy pattern. Hosts 28 GetYourGroup tourism domains including getyourgroup.de, france-for-groups.com, occitanie-for-groups.com, paris-region-for-groups.com. NO port 23 listener. Include as defender-context to prevent false-positive blocking of clean GetYourGroup sibling VPS. false_positive_risk: DEFINITE.",
-            "indicator_types": [
-                "benign"
-            ],
-            "pattern": "[ipv4-addr:value = '188.166.194.243']",
-            "pattern_type": "stix",
-            "pattern_version": "2.1",
-            "valid_from": "2026-05-26T00:00:00Z",
-            "confidence": 60,
-            "object_marking_refs": [
-                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
-            ],
-            "x_opencti_detection": false,
-            "x_opencti_main_observable_type": "IPv4-Addr",
-            "x_opencti_score": 60
-        },
-        {
-            "type": "ipv4-addr",
-            "spec_version": "2.1",
             "id": "ipv4-addr--f4e4db95-eb2c-5575-9345-096289d08e45",
             "value": "80.211.111.10"
         },
@@ -3175,34 +3115,6 @@
                     "external_id": "CVE-2017-6077"
                 }
             ],
-            "object_marking_refs": [
-                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
-            ]
-        },
-        {
-            "type": "relationship",
-            "spec_version": "2.1",
-            "id": "relationship--87582db6-703b-5a27-af08-ab0f29ca42eb",
-            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
-            "created": "2026-09-19T20:28:01.455266Z",
-            "modified": "2026-09-19T20:28:01.455266Z",
-            "relationship_type": "indicates",
-            "source_ref": "indicator--cdf8c0d6-6aa3-532e-8abf-bb23054c5f1d",
-            "target_ref": "malware--e1ff3c5a-931c-52e6-af27-abf72a92bc1f",
-            "object_marking_refs": [
-                "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
-            ]
-        },
-        {
-            "type": "relationship",
-            "spec_version": "2.1",
-            "id": "relationship--11b3113a-6085-561d-8552-d26804726066",
-            "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
-            "created": "2026-09-19T20:28:01.455387Z",
-            "modified": "2026-09-19T20:28:01.455387Z",
-            "relationship_type": "indicates",
-            "source_ref": "indicator--5722181f-9fb4-51ae-8ba4-a415b9f0e834",
-            "target_ref": "malware--e1ff3c5a-931c-52e6-af27-abf72a92bc1f",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
             ]
@@ -22176,10 +22088,6 @@
             ],
             "published": "2026-05-26T00:00:00Z",
             "object_refs": [
-                "ipv4-addr--2b4c9db3-4296-5b9c-9bdb-6d0a701a2e47",
-                "indicator--cdf8c0d6-6aa3-532e-8abf-bb23054c5f1d",
-                "ipv4-addr--318196f3-8d54-54ad-b32f-bd9e9588bc55",
-                "indicator--5722181f-9fb4-51ae-8ba4-a415b9f0e834",
                 "ipv4-addr--f4e4db95-eb2c-5575-9345-096289d08e45",
                 "indicator--8737e33a-5b28-547f-baaf-be90b91aa2f8",
                 "ipv4-addr--47ce2a5d-55b8-5c44-8768-76f91fa3d98d",
@@ -22364,8 +22272,6 @@
                 "vulnerability--33d26914-f594-5da5-a6e5-24b04ab9a05c",
                 "vulnerability--a6691a02-8776-5d2e-b9b0-50d95ffd1dce",
                 "vulnerability--4d56e7a3-38a5-5c89-a858-26018e1d0119",
-                "relationship--87582db6-703b-5a27-af08-ab0f29ca42eb",
-                "relationship--11b3113a-6085-561d-8552-d26804726066",
                 "relationship--c2414542-927b-5d58-ab78-f15654c3a54e",
                 "relationship--4cda2d02-f236-59d4-b835-dc2d1160a480",
                 "relationship--030cc254-c62a-5d56-a24a-6e823360f00d",

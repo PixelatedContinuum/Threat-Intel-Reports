@@ -16809,10 +16809,10 @@
   feed_url: "/ioc-feeds/rovodev-mirai-matrix-c2-87.106.143.220-iocs.json"
   report_url: "/reports/rovodev-mirai-matrix-c2-87.106.143.220/"
   detection_url: "/hunting-detections/rovodev-mirai-matrix-c2-87.106.143.220-detections"
-  total: 53
-  untyped: 15
+  total: 51
+  untyped: 13
   counts:
-    ipv4: 6
+    ipv4: 4
     path: 10
     sha256: 35
     url: 2
@@ -16820,18 +16820,6 @@
   has_action: false
   has_fp_risk: false
   rows:
-    - type: "ipv4"
-      value: "165.227.175.161"
-      context: null
-      confidence: "DEFINITE"
-      action: null
-      fp_risk: null
-    - type: "ipv4"
-      value: "188.166.194.243"
-      context: null
-      confidence: "MODERATE"
-      action: null
-      fp_risk: null
     - type: "ipv4"
       value: "80.211.111.10"
       context: null

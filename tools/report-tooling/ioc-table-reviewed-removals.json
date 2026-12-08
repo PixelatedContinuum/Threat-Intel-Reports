@@ -1,1 +1,10 @@
-[]
+[
+  {
+    "feed": "rovodev-mirai-matrix-c2-87.106.143.220",
+    "type": "ipv4",
+    "from": 6,
+    "to": 4,
+    "task": "T-1059",
+    "reason": "blocklist-safety class 3: two victim-side addresses (a compromised organisation's hosts) removed from the published feed; never re-listed"
+  }
+]

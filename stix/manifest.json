@@ -288,10 +288,10 @@
       "report_url": "https://the-hunters-ledger.com/reports/rovodev-mirai-matrix-c2-87.106.143.220/",
       "bundle_id": "bundle--48184f1e-79bc-45e5-9875-23474c24a2ac",
       "report_id": "report--d6a3df6a-be77-50bd-8c19-3b3a9455ec93",
-      "sha256": "792bc8d51c81446c10de65cbfbd1be63bd877690bc4a61b33b6f951725dadb8a",
-      "bytes": 1211590,
-      "objects": 1547,
-      "indicators": 60,
+      "sha256": "d3970a6466c71231fbf1abf7f2cfa1fb2e403b17740eae29c89829b6449801fe",
+      "bytes": 1206606,
+      "objects": 1541,
+      "indicators": 58,
       "modified": "2026-11-19T20:32:53.629005Z"
     },
     {

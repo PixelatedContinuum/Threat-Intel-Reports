@@ -204,12 +204,6 @@
       "context": "Operator-OWNED backup IONOS DE VPS (same /16 as primary). Referenced in IMPLEMENTATION_PLAN.txt Phase 2 for dual scanning + 1000+/day infection rate target."
     },
     {
-      "value": "165.227.175.161",
-      "type": "ipv4",
-      "confidence": "DEFINITE",
-      "context": "Parasitic Naku CNC on COMPROMISED GetYourGroup tourism VPS (DigitalOcean US allocation 165.227.0.0/16). TCP/23 daemon planted on legitimate Ubuntu 18.04 + OpenSSH 7.6p1 + MariaDB 10.2.44 + RunCloud-managed production VPS hosting auvergne-rhone-alpes-for-groups.com tourism domain. CNC IP hardcoded inline in Naku.arm main() as 0xa1afe3a5. False_positive_risk: HIGH (legitimate tourism VPS, coordinate with GetYourGroup BEFORE any takedown)."
-    },
-    {
       "value": "80.211.94.16",
       "type": "ipv4",
       "confidence": "DEFINITE",
@@ -220,12 +214,6 @@
       "type": "ipv4",
       "confidence": "HIGH",
       "context": "Aruba S.p.A. Italy sibling distribution server (ASN AS31034). Embedded in all 11 Naku binaries alongside .94.16. VT 0/55 (clean reputation = burning-fuse). Currently DARK on all 40 ports tested as of 2026-05-24."
-    },
-    {
-      "value": "188.166.194.243",
-      "type": "ipv4",
-      "confidence": "MODERATE",
-      "context": "DEFENDER CONTEXT, NOT operator-controlled. Shares all 3 SSH host keys with 165.227.175.161 due to RunCloud snapshot-deploy pattern. Hosts 28 GetYourGroup tourism domains including getyourgroup.de, france-for-groups.com, occitanie-for-groups.com, paris-region-for-groups.com. NO port 23 listener. Include as defender-context to prevent false-positive blocking of clean GetYourGroup sibling VPS. false_positive_risk: DEFINITE."
     },
     {
       "value": "http://87.106.143.220/bot.sh",
@@ -360,14 +348,6 @@
       "type": "filename_pattern",
       "confidence": "HIGH",
       "context": "Operator-bespoke per-architecture botnet instance naming convention. Pattern observed in operator's IMPLEMENTATION_PLAN.txt + persistent_bot.sh deployment workflow."
-    },
-    {
-      "name": "GetYourGroup",
-      "value": "GetYourGroup",
-      "type": "victim_organization",
-      "confidence": "DEFINITE",
-      "context": "Compromised third party, NOT operator infrastructure. A German tourism business whose RunCloud-managed production VPS at 165.227.175.161 was planted with the parasitic Naku CNC daemon on TCP/23. Its sibling 188.166.194.243 serves the company's real websites and carries no CNC listener. Coordinate with the owner before any takedown, and do not blanket-block either address.",
-      "publication_note": "Name retained deliberately, and the retention is the point. This feed's operational value for these two addresses is that a defender must NOT blind-block them: 165.227.175.161 is a live tourism business's production server carrying a planted daemon, and 188.166.194.243 serves 28 of that company's customer-facing domains and carries no CNC at all. Stripping the name would leave two addresses sitting in a threat feed with nothing to say they belong to a victim, which inverts the outcome the no-victim-naming rule exists to produce. The campaign's finding that this operator parasitises legitimate business infrastructure cannot be stated without it either, and the infrastructure status log has classified both hosts as victim infrastructure since 2026-08-21."
     }
   ],
   "behavioral_indicators": [
@@ -390,7 +370,7 @@
       "context": "Naku bot launches 4 parallel scanner threads from main(). Double-Huawei modification (huawei_scanner.c + huawei1_scanner.c source filenames + corresponding function-symbol sets in arm7 debug build) distinguishes from stock Mirai-Pandora forks."
     },
     {
-      "value": "Dual-channel C2 architecture (Matrix C2 on operator-OWNED IONOS 87.106.143.220:1337 + Naku CNC on COMPROMISED GetYourGroup VPS 165.227.175.161:23)",
+      "value": "Dual-channel C2 architecture (Matrix C2 on operator-OWNED IONOS 87.106.143.220:1337 + Naku CNC on a COMPROMISED third-party VPS, TCP/23)",
       "type": "infrastructure_pattern",
       "confidence": "DEFINITE",
       "context": "Operator deliberately separates customer-facing infrastructure (Matrix on owned VPS) from worm/botnet propagation infrastructure (Naku on compromised VPS). Sophisticated split-channel deployment thinking."
@@ -423,7 +403,7 @@
       "value": "Mirai-canonical CNC command wire format with operator-modified string-key options (variable-length per command, bounded at 1024 bytes)",
       "type": "wire_protocol",
       "confidence": "DEFINITE",
-      "context": "Naku CNC command structure on 165.227.175.161:23: 4-byte duration BE + 1-byte attack_method + 1-byte target_count + 5*N target table + 1-byte option_count + per-option (1-byte key_length + variable key STRING + 1-byte value). Operator-bespoke string-key option modification."
+      "context": "Naku CNC command structure on a compromised third-party VPS (TCP/23): 4-byte duration BE + 1-byte attack_method + 1-byte target_count + 5*N target table + 1-byte option_count + per-option (1-byte key_length + variable key STRING + 1-byte value). Operator-bespoke string-key option modification."
     },
     {
       "value": "5-vector Linux persistence (cron + rc.local + init.d + systemd + .bashrc/.profile)",
