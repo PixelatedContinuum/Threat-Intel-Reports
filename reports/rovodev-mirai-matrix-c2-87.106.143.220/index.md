@@ -26,7 +26,6 @@ detection_sections:
     anchor: "#suricata-signatures"
 ioc_highlights:
   - "87[.]106[.]143[.]220"
-  - "165[.]227[.]175[.]161"
   - "80[.]211[.]94[.]16"
   - "64afc3b3a02706ffcf4255bda4519f8c1c66daaaf937a2641fd14a551a34e383"
   - "e9e0eafc89e4a9db796c63bb4fdc5c0fd1106f8b9c234fb57e51a7934f2b8d8e"
@@ -590,8 +589,8 @@ The four-tier infrastructure architecture:
 </figure>
 
 <figure style="text-align: center; margin: 2em 0;">
-  <img src="{{ "/assets/images/rovodev-mirai-matrix-c2-87.106.143.220/sibling-188-166-194-243-tourism-28domains-redacted.png" | relative_url }}" alt="Hunt.io domain enumeration for sibling host 188[.]166[.]194[.]243 showing 28 domains of the same tourism business (domain names redacted to protect the victim), establishing that one legitimate business owns both 165[.]227[.]175[.]161 and 188[.]166[.]194[.]243.">
-  <figcaption><em>Figure 7: Hunt.io domain enumeration for the sibling host <code>188[.]166[.]194[.]243</code> (surfaced via the matching SSH host keys in Figure 5) revealing 28 domains of the same tourism business (domain names redacted to protect the victim). This establishes one German group-travel business as the legitimate owner of both hosts, the operator's parasitic CNC on <code>165[.]227[.]175[.]161</code> sits on the tourism platform's production infrastructure. The sibling identification was the ruling evidence for the early-investigation retraction from "operator cloned infrastructure" to "operator compromised legitimate tourism VPS."</em></figcaption>
+  <img src="{{ "/assets/images/rovodev-mirai-matrix-c2-87.106.143.220/sibling-188-166-194-243-tourism-28domains-redacted.png" | relative_url }}" alt="Hunt.io domain enumeration for sibling host 188[.]166[.]194[.]243 listing 28 domains of the same tourism business (the enumeration is redacted in full to protect the victim; only the count is reported), establishing that one legitimate business owns both 165[.]227[.]175[.]161 and 188[.]166[.]194[.]243.">
+  <figcaption><em>Figure 7: Hunt.io domain enumeration for the sibling host <code>188[.]166[.]194[.]243</code> (surfaced via the matching SSH host keys in Figure 5) which listed 28 domains of the same tourism business (the enumeration is redacted in full in the image to protect the victim; only the count is reported). This establishes one German group-travel business as the legitimate owner of both hosts, the operator's parasitic CNC on <code>165[.]227[.]175[.]161</code> sits on the tourism platform's production infrastructure. The sibling identification was the ruling evidence for the early-investigation retraction from "operator cloned infrastructure" to "operator compromised legitimate tourism VPS."</em></figcaption>
 </figure>
 
 ### 4.8 Naku.arm Static Reverse Engineering Findings
