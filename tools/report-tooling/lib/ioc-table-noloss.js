@@ -86,7 +86,8 @@
 
    NOT CHECKED is a real outcome: a before-table with no rows, or a feed file that
    cannot be read for a feed whose rows went missing, means the exemptions could not
-   be evaluated, and the caller must not treat that as a pass. */
+   be evaluated, and the caller must not treat that as a pass. A reviewed removal
+   (T-1189) does not excuse rows of an unreadable feed either. */
 
 var yaml = require('js-yaml');
 
@@ -451,7 +452,7 @@ function compare(beforeText, afterText, opts) {
 
         /* Held back, not yet unexplained: a reviewed removal (T-1189) is decided
            per (feed, type) once every row of the feed has been classified. */
-        pending.push({ key: key, row: row, detail: feed
+        pending.push({ key: key, row: row, feedRead: !!feed, detail: feed
           ? 'the feed does not list it as excluded, and no row carries the value'
           : 'no readable feed file (' + (b.feed_file || 'none') +
             '), so its exemptions could not be checked' });
@@ -478,7 +479,17 @@ function compare(beforeText, afterText, opts) {
     reviewed.forEach(function (e) {
       if (e.feed !== key) return;
       var mine = byType[e.type] || [];
-      if (countOf(b, e.type) === e.from && countOf(a, e.type) === e.to &&
+      /* Review r1 (T-1189): an entry never excuses rows whose feed could not be
+         read (their exemptions were never evaluated: NOT CHECKED, not a pass),
+         and an entry whose reason text carries a removed value is refused, since
+         the side file and the gate output are public and the point is to never
+         name the value. Both leave the rows unexplained. */
+      var reasonLc = String(e.reason).toLowerCase();
+      var safe = mine.every(function (p) {
+        return p.feedRead &&
+          reasonLc.indexOf(String(p.row.value).toLowerCase()) === -1;
+      });
+      if (safe && countOf(b, e.type) === e.from && countOf(a, e.type) === e.to &&
           mine.length === e.from - e.to && !explained[e.type]) {
         explained[e.type] = true;
         e.matched = true;

@@ -457,12 +457,29 @@ function entry(over) {
   return e;
 }
 
-function compareReviewed(before, after, list) {
+function compareReviewed(before, after, list, unreadable) {
   return NL.compare(table(before), table(after), {
-    readFeed: function () { return null; },
+    // a readable feed with no exemptions, unless the test needs an unreadable one
+    readFeed: function () { return unreadable ? null : {}; },
     reviewedRemovals: list
   });
 }
+
+test('T-1189 review r1: an entry does not excuse rows of a feed that cannot be read', function () {
+  var f = removalFixture();
+  var r = compareReviewed(f.before, f.after, [entry()], true);
+  assert.equal(r.unexplained, 2, JSON.stringify(r.removed));
+  assert.equal(r.counts['reviewed-removal'], undefined);
+  assert.match(r.removed[0].detail, /no readable feed file/);
+});
+
+test('T-1189 review r1: an entry whose reason text names a removed value is refused', function () {
+  var f = removalFixture();
+  var r = compareReviewed(f.before, f.after, [entry({ reason: 'victim VPS ' + V1 + ' withdrawn' })]);
+  assert.equal(r.unexplained, 2, JSON.stringify(r.removed));
+  assert.equal(r.counts['reviewed-removal'], undefined);
+  assert.equal(r.reviewed_unmatched.length, 1);
+});
 
 test('T-1189: a matching reviewed-removal entry explains the removed rows and withholds the values', function () {
   var f = removalFixture();
@@ -525,6 +542,12 @@ test('T-1189: a malformed reviewed-removals list is rejected, never a pass', fun
 test('T-1189 (end to end): the CLI withholds the value, FAILs on a stale entry, and exits 2 on a malformed file', function () {
   var dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ioc-reviewed-'));
   var f = removalFixture();
+  // a reviewed removal never excuses rows of an unreadable feed (review r1), so the
+  // fixture rows point at a real, readable feed file; it lists no 192.0.2.x value
+  var REAL = 'sliver-open-directory-iocs.json';
+  assert.ok(fs.existsSync(path.join(ROOT, 'ioc-feeds', REAL)), 'fixture feed ' + REAL + ' missing');
+  f.before[FEED].file = REAL;
+  f.after[FEED].file = REAL;
   var beforeP = path.join(dir, 'before.yml');
   var afterP = path.join(dir, 'after.yml');
   var entriesP = path.join(dir, 'entries.json');
