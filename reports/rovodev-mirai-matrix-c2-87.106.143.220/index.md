@@ -1,10 +1,14 @@
 ---
 title: "Rovodev AI Co-Authored Mirai Variant + Matrix C2 Framework — UTA-2026-014 (Pandora 11-Arch IoT Botnet + DDoS-as-a-Service)"
 date: '2026-05-26'
-last_updated: '2026-12-02'
+last_updated: '2026-12-08'
 revisions:
   - date: '2026-12-02'
     note: "Corrected two attribution comparisons: the non-linkage of the three operators no longer cites differing hosting, and the Turkish comparison case is restated as Turkish-language evidence plus LOW-confidence location."
+  - date: '2026-12-07'
+    note: "Removed the name of the compromised third-party business whose server hosted the parasitic Naku CNC, redacted Figures 6 and 7, and withdrew that business's addresses from the IOC feed; findings unchanged."
+  - date: '2026-12-08'
+    note: "Section 8 and the detections page now say which addresses the IOC feed leaves out and why."
 layout: post
 permalink: /reports/rovodev-mirai-matrix-c2-87.106.143.220/
 thumbnail: /assets/images/cards/rovodev-mirai-matrix-c2-87.106.143.220.png
@@ -956,9 +960,9 @@ The full ATT&CK technique mapping for this case is maintained alongside the dete
 {: .hl-tier-2}
 {: .hl-tab-indicators}
 
-> **Analyst note:** The complete IOC set for this case is published as a machine-readable JSON feed for direct SIEM/EDR ingestion. It is not duplicated inline here. The highest-priority indicators are also surfaced in the IOC panel (fingerprint icon) on this page.
+> **Analyst note:** The IOC set for this case is published as a machine-readable JSON feed for direct SIEM/EDR ingestion. It is not duplicated inline here. The highest-priority indicators are also surfaced in the IOC panel (fingerprint icon) on this page.
 
-The full IOC feed is at [`/ioc-feeds/rovodev-mirai-matrix-c2-87[.]106[.]143[.]220-iocs.json`](https://the-hunters-ledger.com/ioc-feeds/rovodev-mirai-matrix-c2-87.106.143.220-iocs.json), carrying every indicator for this case with type, confidence and recommended action.
+The full IOC feed is at [`/ioc-feeds/rovodev-mirai-matrix-c2-87[.]106[.]143[.]220-iocs.json`](https://the-hunters-ledger.com/ioc-feeds/rovodev-mirai-matrix-c2-87.106.143.220-iocs.json), carrying the indicators for this case with type, confidence and context. I have left out the addresses that belong to the compromised third-party business whose server hosted the parasitic Naku CNC: that business is a victim of this operator, and a blocklist entry would cut it off.
 
 ---
 
