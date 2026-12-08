@@ -28,7 +28,7 @@
    (`..._md5`, `..._sha256`, `..._hash`, `fingerprint`) is never matched, so
    `jar_authkey_pub_md5` and `hmac_key_hash` keep their shape's verdict. `imphash`
    and `ja3` fields are not matched either: they are hunting hashes of a kind, a
-   separate decision (see the T-1192 report). */
+   separate decision, left open by task T-1192. */
 
 var NON_HASH_KEY_RX =
   /(?:^|_)(?:nonce|iv|guid|uuid|salt|key|keys)(?:_hex|_b64|_bytes)?$/i;

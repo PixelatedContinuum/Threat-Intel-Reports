@@ -541,7 +541,9 @@ function bandShaped(s) {
 function runWalk(root, roleKeys, roleMaxLen, exempt, suppressBenign) {
   /* The ordinary walk is the enhanced one; the never-block walk (roleMaxLen ===
      Infinity) is the original code path, untouched by the declared-kind, port or
-     label rules, so its behaviour is provably unchanged. */
+     label rules. One exception (T-1192): the not-a-file-hash check in take()
+     runs in both walks, so a 32-hex value the feed labels as a nonce, key, IV or
+     GUID-like id shows as a `pattern` row here too, never an md5 row. */
   var enhanced = roleMaxLen !== Infinity;
   var byKey = {}, order = [], untyped = 0, suppressed = 0;
   /* Walk order, kept for the row assembly below. */

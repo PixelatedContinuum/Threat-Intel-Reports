@@ -165,6 +165,7 @@ function build(feeds, catalogText, unlistedBySlug) {
   var cat = CS.resolve(catalogText, unlistedBySlug || {});
   var indicators = {}, neverBlock = {}, reports = {};
   var suppressed = 0;
+  var notFileHash = 0;   // T-1192: labelled nonce/key/IV/GUID 32-hex values kept out of md5 keys
   var coverage = { indexed: [], embargoed: [], unknown: [], empty: [] };
 
   Object.keys(feeds).sort().forEach(function (file) {
@@ -180,10 +181,12 @@ function build(feeds, catalogText, unlistedBySlug) {
     var found = [];
     collect(feed, found, null, false, EXEMPT_TOP, true);
     if (found.suppressed) suppressed += found.suppressed;
+    if (found.notFileHash) notFileHash += found.notFileHash;
 
     var nbRoot = (feed && typeof feed === 'object') ? feed.hunt_only_never_block : null;
     var foundNB = [];
     if (nbRoot != null) collect(nbRoot, foundNB, null, false, null, false);
+    if (foundNB.notFileHash) notFileHash += foundNB.notFileHash;
 
     if (!found.length && !foundNB.length) { coverage.empty.push(file); return; }
 
@@ -236,7 +239,7 @@ function build(feeds, catalogText, unlistedBySlug) {
     return indicators[k].length > 1;
   }).length;
 
-  return {
+  var result = {
     counts: {
       indicators: Object.keys(indicators).length,
       reports: Object.keys(reports).length,
@@ -250,6 +253,10 @@ function build(feeds, catalogText, unlistedBySlug) {
     indicators: indicators,
     never_block: neverBlock
   };
+  /* Not enumerable, so render() leaves ioc-index.json unchanged; the CLI prints
+     it, so the values kept out of md5 keys are counted, not silently dropped. */
+  Object.defineProperty(result, 'notFileHash', { value: notFileHash, enumerable: false });
+  return result;
 }
 
 function readFeeds(dir) {
@@ -313,6 +320,10 @@ if (require.main === module) {
   if (idx.counts.suppressed_benign) {
     console.log('  ' + idx.counts.suppressed_benign + ' benign value(s) suppressed ' +
       '(public resolvers, RFC1918, major platforms) so the page does not cry wolf');
+  }
+  if (idx.notFileHash) {
+    console.log('  ' + idx.notFileHash + ' labelled nonce/key/IV/GUID value(s) kept out of ' +
+      'md5 keys (lib/non-file-hash.js)');
   }
   if (idx.counts.never_block) {
     console.log('  ' + idx.counts.never_block + ' never-block value(s) held out of the ' +
