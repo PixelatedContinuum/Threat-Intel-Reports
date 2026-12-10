@@ -2,6 +2,11 @@
  * Context stays in the DOM and in the search index while collapsed. */
 (function () {
   'use strict';
+  // Read document.fonts.ready once, not once per row (T-1255). The read flushes
+  // pending style and layout, and each row dirties the DOM, so inside the row
+  // loop it laid the whole page out again per row: 2.5 s on the 497-row nKEVs
+  // page. The promise is shared; each row keeps its own in-view re-fit on it.
+  var fontsReady = document.fonts && document.fonts.ready;
   var seq = 0;
   document.querySelectorAll('.hl-vuln').forEach(function (row) {
     var box = row.querySelector('.hl-vuln__badges');
@@ -133,8 +138,8 @@
         if (inView) fit(true);
       }, { rootMargin: '200px' }).observe(row);
     }
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(function () { if (inView) fit(true); });
+    if (fontsReady) {
+      fontsReady.then(function () { if (inView) fit(true); });
     }
   });
   // T-0641: the Priority strip's "All N picks" button does what the Priority picks chip does: it clicks
