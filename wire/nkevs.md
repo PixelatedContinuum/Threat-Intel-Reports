@@ -13,6 +13,7 @@ permalink: /wire/nkevs/
 
 {% include wire-kpis.html cur="v" %}
 
+<script>document.documentElement.classList.add('hl-wire-js');</script>
 <div class="hl-wtabs hl-wtabs--pages">
 
 {% include wire-sec-nkevs.html %}
