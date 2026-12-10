@@ -9342,10 +9342,16 @@ a.hl-kc:hover { border-color: var(--kc); color: #ffffff; }
       width while the button is still hidden.
    2. The title and the chips sit on the row's centre line, level with the CVE id and the chevron, also
       when the title or the chips wrap (Joseph, 2026-11-06 and 2026-12-10: rows read misaligned).
-   3. Until wire-chips.js has fitted a row's chips (it gives the box an id), the chips stay on one line
-      and are clipped, so the row has its final height from the first paint. Only when the scripts will
-      run: the class comes from an inline script in the page, so a reader without scripts keeps every
-      chip, wrapped. */
+   3. The chips box is one line in every state: before the scripts run, while wire-chips.js has not
+      fitted the row (it keeps up to four priority chips offscreen without reading layout), and after
+      it has. Its height is fixed at the tallest one-line chip (measured 29.6 px at 1920), so the row
+      height does not depend on which chips happen to be showing. The box scrolls sideways with the
+      scrollbar hidden rather than clipping chips no control can reach: if wire-chips.js fails to load
+      (a stale ?v=, a blocker) or throws partway through the rows, every chip is still reachable by
+      scrolling or by tabbing through it, and the +N button is pinned to the box's right edge so an
+      unmeasured row still shows it. An expanded row (+N) wraps and may grow. Only when the scripts
+      will run: the class comes from an inline script in the page, so a reader without scripts keeps
+      every chip, wrapped. */
 @media (min-width: 781px) {
   .hl-idx--wire .hl-vuln,
   .hl-idx--wire .hl-vuln--cve { grid-template-columns: minmax(1.1em, auto) 9.5em minmax(0, 3fr) minmax(0, 2fr); }
@@ -9353,7 +9359,17 @@ a.hl-kc:hover { border-color: var(--kc); color: #ffffff; }
   .hl-idx--wire .hl-vuln > .hl-vuln__cve { grid-column: 2; grid-row: 1; align-self: center; }
   .hl-idx--wire .hl-vuln > .hl-vuln__vp { grid-column: 3; grid-row: 1; align-self: center; }
   .hl-idx--wire .hl-vuln > .hl-vuln__badges { grid-column: 4; grid-row: 1; align-self: center; }
-  .hl-wire-js .hl-idx--wire .hl-vuln__badges:not([id]) { flex-wrap: nowrap; overflow: hidden; justify-content: safe flex-end; }
+  .hl-wire-js .hl-idx--wire .hl-vuln__badges {
+    flex-wrap: nowrap; height: 1.7em; align-items: center; justify-content: safe flex-end;
+    overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+  }
+  .hl-wire-js .hl-idx--wire .hl-vuln__badges::-webkit-scrollbar { display: none; }
+  /* The +N button is pinned to the box's right edge, so a row whose chips overflow
+     before it is fitted (the unmeasured fallback) still shows the control. */
+  .hl-wire-js .hl-idx--wire .hl-vuln__badges .hl-vuln__more { position: sticky; right: 0; flex: 0 0 auto; }
+  .hl-wire-js .hl-idx--wire .hl-vuln__badges.is-expanded {
+    height: auto; flex-wrap: wrap; align-items: baseline; overflow: visible;
+  }
 }
 /* 4. On a phone the two long date notes ("First seen here ... · VulnCheck dated ..." and a pick's "new, ranked on product
    and severity, ...") wrap inside the row instead of running past the screen edge (the Wire browser gate measured 16 nKEV
