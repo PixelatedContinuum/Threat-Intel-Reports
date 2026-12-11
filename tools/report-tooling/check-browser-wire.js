@@ -408,6 +408,15 @@ async function runLive() {
 var LEDGER = require('./lib/gate-ledger.js').makeLedger(function (l) { console.log(l); });   // chk / skipped / verdict: see lib/gate-ledger.js (a zero denominator is NOT CHECKED, not FAIL)
 var checks = LEDGER.checks, chk = LEDGER.chk;
 
+/* A control inside a CLOSED fold is not a target a reader can press. A closed <details> (the batch folds, _includes/wire-fold.html) still
+   reports a box for its contents, at the position they would have if it were open, but paints none of it: the click point then holds
+   whatever row really sits there ("would land on DIV.hl-vuln", the target "covered"), or nothing at all when the phantom box is below the
+   fold of the viewport and scrollIntoView does not move (T-1171; T-1169 and T-1108 logs). Which control the gate meets first depends on the
+   data (a day whose first rows are one source's batch), so the row passed on one day's data and failed on the next. REACHABLE_JS is the page-side
+   predicate "this element is not in the content of a closed <details>" (a <summary> is the closed details' own face, so it is reachable);
+   a control that is REAL but covered by something else is deliberately NOT skipped: that is the defect the click's landing check exists to find. */
+var REACHABLE_JS = 'function(e){for(var a=e.parentElement;a;a=a.parentElement){if(a.tagName==="DETAILS"&&!a.open){var f=a.querySelector(":scope>summary");if(!(f&&f.contains(e)))return false}}return true}';
+
 /* A step that threw (an element the page was meant to have is not there) is a FAIL of that step,
    not the end of the run: the gate keeps going and says what it could not do. A browser that died
    (e.notChecked) is not the page's fault and still ends the run as NOT CHECKED. */
@@ -1181,7 +1190,7 @@ async function runBuilt() {
       var togg = await ev('document.querySelectorAll("#' + dsec + ' .hl-dt:not([hidden])").length');
       chk('every ' + labels[dsec] + ' row has a visible Details toggle once the script runs',
         togg === S[dsec].rows.length, S[dsec].rows.length, 'rows', togg + ' visible toggles');
-      var opened = await ev('(function(){var b=document.querySelector("#' + dsec + ' .hl-dt:not([hidden])");if(!b)return false;b.setAttribute("data-hlgate","1");return true})()');
+      var opened = await ev('(function(){var ok=' + REACHABLE_JS + ',l=document.querySelectorAll("#' + dsec + ' .hl-dt:not([hidden])");for(var i=0;i<l.length;i++){if(ok(l[i])){l[i].setAttribute("data-hlgate","1");return true}}return false})()');
       if (!opened) { chk('a Details toggle opens its panel on a real click', false, 0, 'toggles', 'no toggle to click'); continue; }
       await page.click('[data-hlgate="1"]');
       var ok = await until('(function(){var p=document.querySelector("#' + dsec + ' .hl-dt__panel");return !!p&&!/^Loading details/.test(p.textContent)&&p.textContent.length>20})()', 5000);
@@ -1205,6 +1214,17 @@ async function runBuilt() {
       'var wasOpen=d.open;d.open=true;var q=b.getBoundingClientRect();d.open=wasOpen;if(q.width<=0)return;n++;' +
       'if(q.right>iw+0.5){over++;worst=Math.max(worst,q.right-iw)}if(q.left<-0.5){left++;worst=Math.max(worst,-q.left)}});' +
       'return {iw:iw,n:n,over:over,left:left,worst:Math.round(worst)}})()';
+    /* control (T-1171): the click-target filter itself, on a fold the page does not have to supply. A button in a CLOSED details reports a box
+       (so the box test alone would take it), is NOT reachable, and a summary, a button in an OPEN details and a bare button ARE. If the closed
+       one counted as reachable, or never had a box, this reads nothing. */
+    await visit('vulns');
+    var rc = await page.json('(function(){var ok=' + REACHABLE_JS + ',h=document.createElement("div");' +
+      'h.innerHTML="<details id=hlc-closed><summary>f</summary><button id=hlc-in-closed>x</button></details><details id=hlc-open open><summary>f</summary><button id=hlc-in-open>x</button></details><button id=hlc-bare>x</button>";' +
+      'document.body.appendChild(h);var g=function(i){return document.getElementById(i)},box=function(e){var q=e.getBoundingClientRect();return q.width>0&&q.height>0};' +
+      'var r={closedBox:box(g("hlc-in-closed")),closedOk:ok(g("hlc-in-closed")),summaryOk:ok(g("hlc-closed").firstChild),openOk:ok(g("hlc-in-open")),bareOk:ok(g("hlc-bare"))};h.remove();return r})()');
+    var rcOk = rc.closedBox === true && rc.closedOk === false && rc.summaryOk === true && rc.openOk === true && rc.bareOk === true;
+    chk('control: a button inside a closed fold has a box but is not a click target; a summary, an open fold\'s button and a bare button are', rcOk, 4, 'fixture buttons',
+      rcOk ? 'failed as designed for the closed one: ' + JSON.stringify(rc) : 'the control did NOT behave: this check reads nothing: ' + JSON.stringify(rc));
     for (var wi = 0; wi < widths.length; wi++) {
       await setViewport(widths[wi], widths[wi] === 390 ? 844 : 900);
       await visit('vulns');
@@ -1215,7 +1235,7 @@ async function runBuilt() {
       /* A page opened with no hash has not yet scrolled any row into view, and the chip fitting runs when a row arrives (wire-chips.js): a chip that
          rendered at load can be collapsed into "+N more" once its row is scrolled to. So scroll to the first rendered summary, let the fit settle,
          and pick again among the summaries painted inside the viewport. */
-      var pickJs = function (inView) { return '(function(){var l=document.querySelectorAll("#vulns details.hl-vuln__pop > summary"),s=null;for(var i=0;i<l.length;i++){var q=l[i].getBoundingClientRect();if(q.width>0&&q.height>0' + (inView ? '&&q.top>=0&&q.bottom<=innerHeight' : '') + '){s=l[i];break}}if(!s)return false;' + (inView ? 's.setAttribute("data-hlgate","1");' : 's.scrollIntoView({block:"center",behavior:"instant"});') + 'return true})()'; };
+      var pickJs = function (inView) { return '(function(){var ok=' + REACHABLE_JS + ',l=document.querySelectorAll("#vulns details.hl-vuln__pop > summary"),s=null;for(var i=0;i<l.length;i++){var q=l[i].getBoundingClientRect();if(q.width>0&&q.height>0&&ok(l[i])' + (inView ? '&&q.top>=0&&q.bottom<=innerHeight' : '') + '){s=l[i];break}}if(!s)return false;' + (inView ? 's.setAttribute("data-hlgate","1");' : 's.scrollIntoView({block:"center",behavior:"instant"});') + 'return true})()'; };
       var clicked = false;
       for (var tries = 0; tries < 8 && !clicked; tries++) {
         if (!(await ev(pickJs(false)))) break;
