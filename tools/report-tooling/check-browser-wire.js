@@ -1273,7 +1273,7 @@ async function runBuilt() {
      Nothing about the site was read, so the verdict is NOT CHECKED (exit 2), never FAIL (exit 1):
      FAIL says the site is broken, and it would be saying that about the instrument. Every other
      error is this gate crashing, and stays FAIL, so a run is never NOT CHECKED for everything. */
-  if (e && e.notChecked) notChecked('the browser check could not run: ' + e.message);
-  console.log('FAIL  gate crashed: ' + (e && e.stack || e));
-  process.exit(1);
+  var r = require('./lib/gate-ledger.js').uncaught('the wire gate', e, LEDGER.verdict().fails);   // T-1073: the one shared mapping
+  console.log(r.line);
+  process.exit(r.code);
 });

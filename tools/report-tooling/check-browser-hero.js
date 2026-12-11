@@ -94,6 +94,7 @@ var POINT_FN = 'function(bid){var b=document.getElementById(bid),r=b.getBounding
 
 function notChecked(reason) { console.log('NOT CHECKED  ' + reason); process.exit(2); }
 
+var GATE_LEDGER = null;   // set once main() has built the ledger, so the outer catch can count recorded FAILs for uncaught()
 async function main() {
   var opt = parseArgs(process.argv.slice(2), process.env);
   if (opt.bad) { console.log('usage: HL_SITE_DIR=<built _site> node check-browser-hero.js [--only <regexp>] [--limit N] [--widths 375,1280]'); notChecked(opt.bad); }
@@ -102,6 +103,7 @@ async function main() {
   try {
     CDP = require('./lib/cdp.js'); SERVER = require('./lib/page-server.js');
     LEDGER = require('./lib/gate-ledger.js').makeLedger(function (l) { console.log(l); });
+    GATE_LEDGER = LEDGER;
   } catch (e) { notChecked(e.message + '. Run `npm ci` in tools/report-tooling, then re-run.'); }
   var pages = listPages(opt.site, opt.only);
   if (opt.limit > 0) pages = pages.slice(0, opt.limit);
@@ -209,4 +211,8 @@ async function main() {
 }
 
 module.exports = { parseArgs: parseArgs, panelVerdict: panelVerdict, listPages: listPages, PAIRS: PAIRS };
-if (require.main === module) main().catch(function (e) { notChecked('the hero gate errored before finishing: ' + e.message); });
+if (require.main === module) main().catch(function (e) {
+  /* T-1073: one rule for every browser gate (lib/gate-ledger.js uncaught, T-0678): an untagged error is the gate crashing, FAIL; a tagged outage is NOT CHECKED. */
+  var r = require('./lib/gate-ledger.js').uncaught('the hero gate', e, GATE_LEDGER ? GATE_LEDGER.verdict().fails : 0);
+  console.log(r.line); process.exit(r.code);
+});

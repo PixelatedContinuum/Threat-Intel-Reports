@@ -6365,22 +6365,17 @@ if (require.main === module) {
     var recordedFailures = results.filter(function (r) {
       return !r.pass && !/^NOT CHECKED/.test(r.name);
     });
+    /* T-0678, T-1073: the two causes are told apart by the one shared mapping, lib/gate-ledger.js uncaught(). An error lib/cdp.js
+       or lib/page-server.js marked notChecked is the instrument failing: NOT CHECKED (exit 2), unless checks had already failed,
+       when that finding outranks it (FAIL, exit 1). Any other error is this gate crashing: FAIL (exit 1). */
     if (recordedFailures.length) {
       console.log('\nFAIL  the run aborted early: ' + recordedFailures.length +
-        ' check(s) had already failed before the crash below.');
+        ' check(s) had already failed before the error below.');
       recordedFailures.forEach(function (r) { console.log('   FAIL  ' + r.name); });
-      console.log('\ncrash: ' + e.message);
-      process.exit(1);
     }
-    /* T-0678: with nothing failed yet, the two causes are still told apart. An error lib/cdp.js or
-       lib/page-server.js marked notChecked is this gate's instrument failing (a dropped debugging
-       connection, a command timed out, a listener that could not start): no page was read, so the
-       verdict is NOT CHECKED (exit 2), never FAIL (exit 1), which would say the site is broken when
-       the instrument is. Any other error is this gate crashing, and stays FAIL, so a run is never
-       NOT CHECKED for everything. */
-    if (e && e.notChecked) notChecked('the browser check could not run: ' + e.message);
-    console.log('FAIL  gate crashed: ' + (e && e.stack || e));
-    process.exit(1);
+    var r = require('./lib/gate-ledger.js').uncaught('the report gate', e, recordedFailures.length);
+    console.log(r.line);
+    process.exit(r.code);
   });
 } else {
   module.exports = {

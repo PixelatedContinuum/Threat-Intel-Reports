@@ -5,8 +5,8 @@
    The fault: check-browser-hero.js's per-page catch (around line 166) discarded cdp's notChecked tag and pushed
    the outage into tally.errors, which the first row's pass condition includes — so a browser that died after at
    least one successful opening made every later page an error and the run read FAIL (exit 1): the site's panels
-   reported broken by the gate's own outage. The sibling gates (home line 183, sweep line 246) map an uncaught
-   error to NOT CHECKED; hero's per-page catch must rethrow tagged errors to the same place.
+   reported broken by the gate's own outage. Since T-1073 every gate routes an uncaught
+   error through lib/gate-ledger.js uncaught(); hero's per-page catch must rethrow tagged errors to the same place.
 
    cdp-fixtures/hero-outage-stub.js is loaded with `node --require`: the gate source runs unchanged with a CDP
    connection and a local server that are the only false things in the run. The first page opens three sound

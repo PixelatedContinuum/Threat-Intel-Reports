@@ -218,7 +218,11 @@ async function main() {
   process.exit(V.code);
 }
 
-if (require.main === module) main().catch(function (e) { notChecked('the home gate errored before finishing: ' + e.message); });
+if (require.main === module) main().catch(function (e) {
+  /* T-1073: one rule for every browser gate (lib/gate-ledger.js uncaught, T-0678): an untagged error is the gate crashing, FAIL; a tagged outage is NOT CHECKED. */
+  var r = require('./lib/gate-ledger.js').uncaught('the home gate', e, LEDGER ? LEDGER.verdict().fails : 0);
+  console.log(r.line); process.exit(r.code);
+});
 /* requireable for the control-set tests (test/check-browser-home.test.js), the shape check-browser-hero.js already has;
    requiring the module runs nothing: main() only runs when this file is the script. */
 module.exports = { judge: judge, controlRow: controlRow, ordinaryRow: ordinaryRow, CONTROLS: CONTROLS, KINDS: KINDS, NAMES: NAMES };

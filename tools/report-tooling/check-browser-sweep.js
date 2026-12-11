@@ -251,5 +251,9 @@ async function main() {
   process.exit(V.code);
 }
 
-if (require.main === module) main().catch(function (e) { notChecked('the sweep errored before finishing: ' + e.message + '\n' + e.stack); });
+if (require.main === module) main().catch(function (e) {
+  /* T-1073: one rule for every browser gate (lib/gate-ledger.js uncaught, T-0678): an untagged error is the gate crashing, FAIL (with its stack); a tagged outage is NOT CHECKED. */
+  var r = require('./lib/gate-ledger.js').uncaught('the sweep gate', e, LEDGER ? LEDGER.verdict().fails : 0);
+  console.log(r.line); process.exit(r.code);
+});
 module.exports = { pickDenseReport: pickDenseReport, isDense: isDense };

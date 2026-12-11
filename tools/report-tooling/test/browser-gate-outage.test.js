@@ -102,14 +102,10 @@ test('T-0678 wire control: an error with no notChecked mark at the same point is
   assertFail(runGate(WIRE, Object.assign({}, WIRE_ENV, { HL_STUB_CDP_HARD: '1' })), 'wire control');
 });
 
-/* ---- check-browser-sweep.js and check-browser-home.js (T-0900 C3, T-0842 R9-06). Both open the
-   browser and issue Emulation.setDeviceMetricsOverride first (setViewport). Neither gate has a
-   separate FAIL path for a browser error: each maps ANY error that escapes main() to NOT CHECKED
-   (sweep's `main().catch(... notChecked('the sweep errored ...'))`, home's `... the home gate
-   errored ...`). So the notChecked-tagged outage reads NOT CHECKED (exit 2), as the other gates
-   do, and the HL_STUB_CDP_HARD control, an untagged crash at the same point, ALSO reads NOT CHECKED
-   (exit 2) here, where downloads, report and wire read FAIL. That is the gates' current rule,
-   pinned as it is and not changed here; whether an untagged crash should be a FAIL is T-1073's. ---- */
+/* ---- check-browser-sweep.js and check-browser-home.js (T-0900 C3, T-0842 R9-06; moved to T-0678's rule by T-1073). Both open
+   the browser and issue Emulation.setDeviceMetricsOverride first (setViewport). Their outer catch goes through
+   lib/gate-ledger.js uncaught() like the other gates: the notChecked-tagged outage reads NOT CHECKED (exit 2), and the
+   HL_STUB_CDP_HARD control, an untagged crash at the same point, reads FAIL (exit 1), as downloads, report and wire do. ---- */
 function emptySite() {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'hl-sweep-outage-'));
   fs.writeFileSync(path.join(d, 'index.html'), PAGE);
@@ -118,8 +114,8 @@ function emptySite() {
 const emptyBuilt = emptySite();
 const VIEWPORT = 'Emulation.setDeviceMetricsOverride';
 
-[['check-browser-sweep.js', /the sweep errored before finishing/],
- ['check-browser-home.js', /the home gate errored before finishing/]].forEach((g) => {
+[['check-browser-sweep.js', /the sweep gate stopped before finishing/, /^FAIL  the sweep gate crashed: /m],
+ ['check-browser-home.js', /the home gate stopped before finishing/, /^FAIL  the home gate crashed: /m]].forEach((g) => {
   const env = { HL_SITE_DIR: emptyBuilt, HL_STUB_CDP_FAIL_ON: VIEWPORT };
 
   test('T-0900 ' + g[0] + ': the debugging connection lost at the first browser command is NOT CHECKED (exit 2), never FAIL', () => {
@@ -128,10 +124,10 @@ const VIEWPORT = 'Emulation.setDeviceMetricsOverride';
     assert.match(r.stdout, g[1]);
   });
 
-  test('T-0900 ' + g[0] + ' control: an untagged error at the same point reads NOT CHECKED (exit 2) under the gate\'s current rule', () => {
+  test('T-0900 ' + g[0] + ' control: an untagged error at the same point reads FAIL (exit 1), T-0678\'s rule (T-1073)', () => {
     const r = runGate(g[0], Object.assign({}, env, { HL_STUB_CDP_HARD: '1' }));
-    assert.strictEqual(r.status, 2, 'current rule pinned (T-1073 owns changing it): ' + r.stdout + r.stderr);
-    assert.match(r.stdout, g[1]);
-    assert.doesNotMatch(r.stdout, /^FAIL/m);
+    assert.strictEqual(r.status, 1, r.stdout + r.stderr);
+    assert.match(r.stdout, g[2]);
+    assert.doesNotMatch(r.stdout, /^NOT CHECKED/m);
   });
 });
