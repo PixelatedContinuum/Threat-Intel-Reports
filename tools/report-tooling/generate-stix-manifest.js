@@ -10,9 +10,10 @@
    catalog lists the bundle; a bundle on disk the catalog does not list is not
    in the manifest (the embargo gate owns that case).
 
-   A real run (not --dry-run) first rebuilds stix/hunters-ledger-stix-bundles.zip from stix/*.json when any
-   member differs from its bundle or the member set differs (T-1197), then hashes the zip, so every path that ends
-   in this generator leaves zip and manifest agreeing with the bundles. A zip that already matches is not rewritten.
+   A real run (not --dry-run) plans a rebuild of stix/hunters-ledger-stix-bundles.zip from stix/*.json when any
+   member differs from its bundle or the member set differs (T-1197), hashes the zip it would write, validates, and
+   only on a PASS writes the zip and the manifest together; a FAIL or NOT CHECKED leaves both untouched. So every path
+   that ends in this generator leaves zip and manifest agreeing with the bundles. A zip that already matches is not rewritten.
 
    Exit codes: 0 PASS, 1 FAIL, 2 NOT CHECKED. */
 
@@ -33,7 +34,8 @@ var SITE = 'https://the-hunters-ledger.com';
 function sha256(buf) { return crypto.createHash('sha256').update(buf).digest('hex'); }
 function dateStr(v) { return v instanceof Date ? v.toISOString().slice(0, 10) : String(v || ''); }
 
-function build() {
+/* zipBuf: the zip as it WILL be written (a pending rebuild), hashed in place of the file on disk; null reads the file. */
+function build(zipBuf) {
   var catText = fs.readFileSync(A.CATALOG_FILE, 'utf8');
   var entries = (yaml.load(catText) || {}).entries || [];
   var bundles = [], problems = [];
@@ -67,7 +69,7 @@ function build() {
   bundles.sort(function (a, b) { return a.date === b.date ? (a.slug < b.slug ? -1 : 1) : (a.date < b.date ? 1 : -1); });
   var zip = null;
   try {
-    var zbuf = fs.readFileSync(path.join(STIX_DIR, ZIP));
+    var zbuf = zipBuf || fs.readFileSync(path.join(STIX_DIR, ZIP));
     zip = { file: ZIP, url: SITE + '/stix/' + ZIP, sha256: sha256(zbuf), bytes: zbuf.length };
   } catch (e) { problems.push('the all-bundles zip stix/' + ZIP + ' is missing'); }
   var text = JSON.stringify({
@@ -82,13 +84,17 @@ function build() {
 
 function run(opts) {
   opts = opts || {};
-  var b, rebuilt = null;
-  try { if (!opts.dryRun) rebuilt = Z.rebuildIfStale(STIX_DIR, ZIP); } catch (e) { return { status: 'NOT CHECKED', reason: 'cannot rebuild the zip: ' + e.message, problems: [], text: null, count: 0 }; }
-  try { b = build(); } catch (e) { return { status: 'NOT CHECKED', reason: e.message, problems: [], text: null, count: 0 }; }
+  var b, plan = { needed: false, buf: null };
+  try { if (!opts.dryRun) plan = Z.planRebuild(STIX_DIR, ZIP); } catch (e) { return { status: 'NOT CHECKED', reason: 'cannot plan the zip rebuild: ' + e.message, problems: [], text: null, count: 0 }; }
+  try { b = build(plan.needed ? plan.buf : null); } catch (e) { return { status: 'NOT CHECKED', reason: e.message, problems: [], text: null, count: 0 }; }
   if (b.problems.length) return { status: 'FAIL', reason: null, problems: b.problems, text: null, count: b.bundles.length };
   if (!b.bundles.length) return { status: 'NOT CHECKED', reason: 'the catalog lists no STIX bundle', problems: [], text: null, count: 0 };
-  if (!opts.dryRun) fs.writeFileSync(MANIFEST, b.text, 'utf8');
-  return { status: 'PASS', reason: null, problems: [], text: b.text, count: b.bundles.length, zipRebuilt: !!(rebuilt && rebuilt.rebuilt) };
+  /* validated: only now do the zip and the manifest change, together (a FAIL or NOT CHECKED above wrote nothing) */
+  if (!opts.dryRun) {
+    if (plan.needed) fs.writeFileSync(path.join(STIX_DIR, ZIP), plan.buf);
+    fs.writeFileSync(MANIFEST, b.text, 'utf8');
+  }
+  return { status: 'PASS', reason: null, problems: [], text: b.text, count: b.bundles.length, zipRebuilt: !!plan.needed };
 }
 
 module.exports = { run: run, MANIFEST: MANIFEST };

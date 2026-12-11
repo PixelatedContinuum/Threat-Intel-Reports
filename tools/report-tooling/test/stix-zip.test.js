@@ -179,3 +179,32 @@ test('end to end: an unreadable zip is NOT CHECKED (exit 2) from check-stix-mani
   fs.writeFileSync(G.MANIFEST, G.run({ dryRun: true }).text);   // manifest agrees with the corrupt zip's hash: only the zip gate is left to speak
   const c = e.run('check-stix-manifest.js'); assert.strictEqual(c.status, 2); assert.match(c.stdout, /NOT CHECKED/);
 });
+
+/* round 1 review fixes (T-1197 P1b) */
+test('A1-2: when build() FAILs (catalog lists a bundle that is not on disk), generate leaves the stale zip and the manifest untouched', () => {
+  const e = e2eRoot();
+  fs.writeFileSync(path.join(e.root, 'stix', 'beta.json'), bundle('beta', 5));           // zip is now stale
+  fs.appendFileSync(path.join(e.root, '_data', 'catalog.yml'), '  - title: gamma\n    date: 2026-01-01\n    report_url: /reports/gamma/\n    stix_url: /stix/gamma.json\n');   // gamma.json is not on disk: build() FAILs
+  const zp = path.join(e.root, 'stix', Z.ZIP_NAME), before = fs.readFileSync(zp);
+  const g = e.run('generate-stix-manifest.js');
+  assert.strictEqual(g.status, 1, g.stdout); assert.match(g.stdout, /gamma\.json/);
+  assert.ok(fs.readFileSync(zp).equals(before), 'the zip was rewritten although the run FAILed');
+  assert.ok(!fs.existsSync(path.join(e.root, 'stix', 'manifest.json')), 'a manifest was written although the run FAILed');
+});
+
+test('A1-3: an empty bundle set (0 stix/*.json) is NOT CHECKED (exit 2), never PASS', () => {
+  const d = fixture([]);
+  const r = Z.compare(d);
+  assert.strictEqual(r.status, 'NOT CHECKED'); assert.match(r.reason, /no stix\/\*\.json/);
+  const c = cli(d); assert.strictEqual(c.status, 2, c.stdout); assert.match(c.stdout, /NOT CHECKED/);
+  assert.doesNotMatch(c.stdout, /PASS/);
+});
+
+test('A1-4: a zip carrying the same member name twice (the second differing) FAILs with the "more than once" message', () => {
+  const entries = [{ name: 'a.json', data: bundle('a') }, { name: 'a.json', data: bundle('a', 7) }, { name: 'b.json', data: bundle('b') }];
+  const d = fixture(['a', 'b'], { zip: Z.buildZip(entries) });
+  const r = Z.compare(d);
+  assert.strictEqual(r.status, 'FAIL');
+  assert.ok(r.problems.some((p) => /a\.json more than once/.test(p)), r.problems.join('|'));
+  const c = cli(d); assert.strictEqual(c.status, 1); assert.match(c.stdout, /more than once/);
+});

@@ -109,6 +109,7 @@ function compare(stixDir, zipName) {
   try { bundles = readBundles(stixDir); } catch (e) { return { status: 'NOT CHECKED', reason: 'cannot read ' + stixDir + ': ' + e.message, problems: [], stale: [], missing: [], extra: [], members: 0, bundles: 0 }; }
   try { zbuf = fs.readFileSync(zipPath); } catch (e) { return { status: 'NOT CHECKED', reason: 'cannot read ' + zipPath + ': ' + e.message, problems: [], stale: [], missing: [], extra: [], members: 0, bundles: Object.keys(bundles).length }; }
   try { z = readZip(zbuf); } catch (e) { return { status: 'NOT CHECKED', reason: zipPath + ' is unreadable: ' + e.message, problems: [], stale: [], missing: [], extra: [], members: 0, bundles: Object.keys(bundles).length }; }
+  if (!Object.keys(bundles).length) return { status: 'NOT CHECKED', reason: 'no stix/*.json bundle in ' + stixDir + ' (manifest.json excluded): nothing to compare the zip against', problems: [], stale: [], missing: [], extra: [], members: z.names.length, bundles: 0 };
   var stale = [], missing = [], extra = [], problems = [];
   Object.keys(bundles).forEach(function (n) {
     if (!Object.prototype.hasOwnProperty.call(z.members, n)) missing.push(n);
@@ -123,14 +124,20 @@ function compare(stixDir, zipName) {
     members: z.names.length, bundles: Object.keys(bundles).length };
 }
 
-/* Rebuild the zip from the bundle set, only when compare() does not PASS (an unchanged zip is left alone). Returns
-   { rebuilt: bool, count }. A zip that is unreadable is rebuilt too: the bundles are the source of truth. */
-function rebuildIfStale(stixDir, zipName) {
+/* The rebuild, planned and not written: { needed: bool, buf: Buffer|null, count }. needed is true only when compare() does not
+   PASS and there is at least one bundle. A zip that is unreadable is planned for rebuild too: the bundles are the source of truth. */
+function planRebuild(stixDir, zipName) {
   var r = compare(stixDir, zipName);
   var bundles = readBundles(stixDir), names = Object.keys(bundles);
-  if (r.status === 'PASS' || !names.length) return { rebuilt: false, count: names.length };
-  fs.writeFileSync(path.join(stixDir, zipName || ZIP_NAME), buildZip(names.map(function (n) { return { name: n, data: bundles[n] }; })));
-  return { rebuilt: true, count: names.length };
+  if (r.status === 'PASS' || !names.length) return { needed: false, buf: null, count: names.length };
+  return { needed: true, buf: buildZip(names.map(function (n) { return { name: n, data: bundles[n] }; })), count: names.length };
 }
 
-module.exports = { ZIP_NAME: ZIP_NAME, readZip: readZip, buildZip: buildZip, readBundles: readBundles, compare: compare, rebuildIfStale: rebuildIfStale, crc32: crc32 };
+/* Write the planned zip, only when compare() does not PASS (an unchanged zip is left alone). Returns { rebuilt: bool, count }. */
+function rebuildIfStale(stixDir, zipName) {
+  var plan = planRebuild(stixDir, zipName);
+  if (plan.needed) fs.writeFileSync(path.join(stixDir, zipName || ZIP_NAME), plan.buf);
+  return { rebuilt: plan.needed, count: plan.count };
+}
+
+module.exports = { ZIP_NAME: ZIP_NAME, readZip: readZip, buildZip: buildZip, readBundles: readBundles, compare: compare, planRebuild: planRebuild, rebuildIfStale: rebuildIfStale, crc32: crc32 };
