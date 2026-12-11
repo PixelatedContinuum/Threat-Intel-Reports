@@ -40,6 +40,7 @@ function tempTree() {
   fs.copyFileSync(path.join(SITE, 'assets', 'js', 'attack-coverage.js'),
     path.join(root, 'assets', 'js', 'attack-coverage.js'));
   fs.mkdirSync(path.join(root, '_data'), { recursive: true });
+  fs.copyFileSync(path.join(SITE, '_data', 'attack_shapes.json'), path.join(root, '_data', 'attack_shapes.json'));
   return { root, tooling };
 }
 

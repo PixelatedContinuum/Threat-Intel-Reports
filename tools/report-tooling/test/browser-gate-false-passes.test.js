@@ -12,6 +12,7 @@ const ASSETS = path.join(__dirname, '../../../assets/js');
 const tabsScript = fs.readFileSync(path.join(ASSETS, 'hl-report-tabs.js'), 'utf8');
 const attackScript = fs.readFileSync(path.join(ASSETS, 'attack-coverage.js'), 'utf8');
 const AC = require(path.join(ASSETS, 'attack-coverage.js'));
+const SHARED_SHAPES = JSON.parse(fs.readFileSync(path.join(ASSETS, '../../_data/attack_shapes.json'), 'utf8'));
 const G = require('../check-browser-report.js');
 
 const table = (headers, rows) => '<table><thead><tr>' + headers.map(c => '<th>' + c + '</th>').join('') + '</tr></thead><tbody>' +
@@ -26,7 +27,7 @@ function page(sections, opts) {
     { url: 'https://example.test/report/', runScripts: 'outside-only' });
   const w = dom.window; w.matchMedia = () => ({ matches: false, addEventListener() {} }); w.ResizeObserver = class { observe() {} };
   w.HTMLElement.prototype.scrollIntoView = function () {};
-  if (opts.attack) w.eval(attackScript);
+  if (opts.attack) { w.HL_ATTACK_SHAPES = SHARED_SHAPES; w.eval(attackScript); }
   w.eval(opts.script || tabsScript);
   assert.ok(w.document.documentElement.classList.contains('hl-rv-ready'), 'the layout built the page');
   return { w, d: w.document, close() { w.close(); } };
@@ -156,7 +157,7 @@ test('F2: a shape with no source expectation is NOT CHECKED, never a comparison 
 const detect = (f) => f.w.eval('(' + G.attackTablesInPage.toString() + ')(' + JSON.stringify(G.ATTACK_TACTICS) + ')');
 test('F3: the gate\'s tactic list is attack-coverage.js\'s own list plus its three aliases', () => {
   assert.deepEqual(G.ATTACK_TACTICS.slice(0, 15), AC.TACTIC_ORDER);
-  assert.deepEqual(G.ATTACK_TACTICS.slice(15), ['Priv. Escalation', 'C&C', 'Defense Evasion']);
+  assert.deepEqual(G.ATTACK_TACTICS.slice(15), ['priv. escalation', 'c&c', 'defense evasion']);
 });
 test('F3: mapping tables are found by rule in the report\'s own sections: the generated copy of the procedure table is not a third table, and a table with IDs but no tactic gets no strip', () => {
   const noTactic = table(['Tactic', 'Technique'], [['Misc', 'T1059'], ['Other', 'T1082']]);
@@ -182,7 +183,7 @@ test('F3: with the second strip gone the discovery pairs one strip with one tabl
   const build = (src) => { const dom = new JSDOM('<div class="hl-report-page"><div class="hl-post-content"><p>Campaign Identifier: X</p><h2 class="hl-tab-overview" id="o">o</h2><p>x</p><h2 class="hl-tab-chain" id="c">c</h2>' +
     table(ATTACK, [['Execution / T1059.001', 'PS', 'OBSERVED', 'HIGH', 'a']]) + table(ATTACK, [['Persistence / T1547', 'y', 'OBSERVED', 'HIGH', 'c']]) + '</div></div>', { url: 'https://example.test/r/', runScripts: 'outside-only' });
     const w = dom.window; w.matchMedia = () => ({ matches: false, addEventListener() {} }); w.ResizeObserver = class { observe() {} }; w.HTMLElement.prototype.scrollIntoView = function () {};
-    w.eval(src); w.eval(tabsScript); return { w, d: w.document, close() { w.close(); } }; };
+    w.HL_ATTACK_SHAPES = SHARED_SHAPES; w.eval(src); w.eval(tabsScript); return { w, d: w.document, close() { w.close(); } }; };
   const real = build(attackScript), part = build(lost);
   try {
     assert.equal(real.d.querySelectorAll('.hl-attack').length, 2); assert.equal(part.d.querySelectorAll('.hl-attack').length, 1);

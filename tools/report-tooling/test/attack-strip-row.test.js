@@ -92,7 +92,7 @@ test('the control page drops the attack-coverage.js tag and nothing else; no tag
   assert.equal(out, '<html><body><p>a</p><script src="/assets/js/glossary.js" defer></script></body></html>');
   assert.equal(G.attackStripControlHtml('<html></html>'), null);
   // and the layout really emits the tag for a tabbed page (the premise of the control)
-  assert.match(layout, /\{% endunless %\}<script src="\{\{ '\/assets\/js\/attack-coverage\.js' \| relative_url \}\}\?v=2" defer><\/script>/);
+  assert.match(layout, /\{% endunless %\}<script>window\.HL_ATTACK_SHAPES = \{\{ site\.data\.attack_shapes \| jsonify \}\};<\/script>\n<script src="\{\{ '\/assets\/js\/attack-coverage\.js' \| relative_url \}\}\?v=3" defer><\/script>/);
 });
 
 test('the in-page expression compiles', function () {
@@ -102,7 +102,7 @@ test('the in-page expression compiles', function () {
 
 test('the layout loads attack-coverage.js on tabbed pages and keeps hl-attack-table untabbed only and loads hl-facts on both layouts', function () {
   var layout = fs.readFileSync(path.join(__dirname, '..', '..', '..', '_layouts', 'post.html'), 'utf8');
-  var ac = layout.indexOf("attack-coverage.js' | relative_url }}?v=2");
+  var ac = layout.indexOf("attack-coverage.js' | relative_url }}?v=3");
   var openUnless = layout.indexOf('{% unless hl_tabbed %}', ac);
   var table = layout.indexOf("hl-attack-table.js' | relative_url", ac);
   var facts = layout.indexOf("hl-facts.js' | relative_url", ac);

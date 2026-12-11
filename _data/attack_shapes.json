@@ -1,0 +1,73 @@
+{
+  "_comment": "T-1082: the one definition of the ATT&CK mapping-table shapes and tactics. Read by _includes/compact-attack-chart.html (Liquid, site.data.attack_shapes), by assets/js/attack-coverage.js (node: require; browser: window.HL_ATTACK_SHAPES, which _layouts/post.html prints from this file) and by tools/report-tooling/check-report.js. The prose list is tools/report-tooling/SHAPES.md; test/attack-shapes.test.js fails if the two disagree. Tactic order is the strip's bar order and must match TACTIC_DISPLAY in generate-attack-catalog.py (check-detection-attack.js asserts it).",
+  "attack_version": "19",
+  "tactics": [
+    "Reconnaissance",
+    "Resource Development",
+    "Initial Access",
+    "Execution",
+    "Persistence",
+    "Privilege Escalation",
+    "Stealth",
+    "Defense Impairment",
+    "Credential Access",
+    "Discovery",
+    "Lateral Movement",
+    "Collection",
+    "Command and Control",
+    "Exfiltration",
+    "Impact"
+  ],
+  "aliases": {
+    "priv. escalation": "Privilege Escalation",
+    "c&c": "Command and Control",
+    "defense evasion": "Stealth"
+  },
+  "tactic_header": {
+    "pattern": "^\\s*tactic",
+    "flags": "i"
+  },
+  "preview_row_separator": " / T",
+  "shapes": [
+    {
+      "id": 1,
+      "header": "Tactic / Technique | Name | Evidence",
+      "first_seen": "current house format, 14 tables"
+    },
+    {
+      "id": 2,
+      "header": "Tactic / Technique | Name | Conf. | Evidence",
+      "first_seen": "current house format, 4-col variant"
+    },
+    {
+      "id": 3,
+      "header": "Tactic | Technique | Evidence",
+      "first_seen": "legacy, ID and name share a cell"
+    },
+    {
+      "id": 4,
+      "header": "Tactic | Technique ID | Technique Name | Evidence",
+      "first_seen": "legacy"
+    },
+    {
+      "id": 5,
+      "header": "Tactic | Technique ID | Technique Name | Evidence Observed",
+      "first_seen": "legacy"
+    },
+    {
+      "id": 6,
+      "header": "Tactic | Technique ID | Technique Name | Confidence | Key Evidence",
+      "first_seen": "legacy"
+    },
+    {
+      "id": 7,
+      "header": "Tactic | Technique ID | Technique Name | Component | Confidence",
+      "first_seen": "zerotrace-74-0-42-25-20260316"
+    },
+    {
+      "id": 8,
+      "header": "any shape using `rowspan` on the Tactic column",
+      "first_seen": "PULSAR-RAT"
+    }
+  ]
+}

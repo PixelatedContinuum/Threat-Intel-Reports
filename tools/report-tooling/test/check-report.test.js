@@ -324,6 +324,8 @@ function buildTempGate() {
     path.join(SITE, 'assets', 'js', 'attack-coverage.js'),
     path.join(root, 'assets', 'js', 'attack-coverage.js')
   );
+  fs.mkdirSync(path.join(root, '_data'), { recursive: true });
+  fs.copyFileSync(path.join(SITE, '_data', 'attack_shapes.json'), path.join(root, '_data', 'attack_shapes.json'));
   const report = path.join(root, 'report.md');
   fs.writeFileSync(report, GOOD + '\n', 'utf8');
   return { root, gate: path.join(tooling, 'check-report.js'), report };

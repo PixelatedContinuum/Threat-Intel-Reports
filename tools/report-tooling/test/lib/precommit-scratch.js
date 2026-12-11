@@ -38,6 +38,9 @@ function copyTools(root) {
   // Read-only site inputs the checkers require from the repo root (assets/js/ioc-classify.js,
   // assets/js/attack-coverage.js): symlinked, not copied, so the scratch tree stays small.
   fs.symlinkSync(path.join(TOOLS, '..', '..', 'assets'), path.join(root, 'assets'));
+  // T-1082: the ATT&CK shapes and tactics are one shared file that check-report.js, check-browser-report.js and attack-coverage.js read.
+  fs.mkdirSync(path.join(root, '_data'), { recursive: true });
+  fs.copyFileSync(path.join(TOOLS, '..', '..', '_data', 'attack_shapes.json'), path.join(root, '_data', 'attack_shapes.json'));
   return path.join(tools, 'report-tooling');
 }
 

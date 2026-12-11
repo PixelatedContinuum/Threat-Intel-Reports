@@ -30,6 +30,7 @@ var fs = require('node:fs');
    throwing. */
 var JSDOM = null;
 var AC = null;
+var SHARED = null;
 var extractTables = null;
 var DEPS_REASON = null;
 
@@ -49,6 +50,9 @@ try {
   JSDOM = require('jsdom').JSDOM;
   AC = require(path.join(__dirname, '..', '..', 'assets', 'js', 'attack-coverage.js'));
   extractTables = require('./lib/extract-tables.js').extractTables;
+  /* T-1082: the shapes and tactics are defined once, in _data/attack_shapes.json. The header rule below
+     is read from it here; the tactic list and aliases reach this gate through attack-coverage.js. */
+  SHARED = require(path.join(__dirname, '..', '..', '_data', 'attack_shapes.json'));
 } catch (e) {
   DEPS_REASON = dependencyReason(e);
 }
@@ -63,6 +67,8 @@ if (!DEPS_REASON) {
   var unusable =
     typeof JSDOM !== 'function' ? 'jsdom did not export JSDOM'
     : typeof extractTables !== 'function' ? 'lib/extract-tables.js did not export extractTables'
+    : !SHARED || !SHARED.tactic_header || typeof SHARED.tactic_header.pattern !== 'string'
+      ? '_data/attack_shapes.json has no tactic_header rule'
     : !AC || !Array.isArray(AC.TACTIC_ORDER) || typeof AC.tacticSlug !== 'function'
       ? 'attack-coverage.js did not export TACTIC_ORDER and tacticSlug'
     : null;
@@ -180,7 +186,7 @@ var TECH_ONE = /\bT\d{4}(?:\.\d{3})?\b/;
 // stop. Past that check AC is known usable, so this is safe.
 var TACTIC_SLUGS = DEPS_REASON ? null : new Set(AC.TACTIC_ORDER.map(AC.tacticSlug));
 var BARE_CONF = /^(HIGH|MODERATE|LOW|DEFINITE|INSUFFICIENT)\.?$/i;
-var TACTIC_HEADER = /^\s*tactic/i;
+var TACTIC_HEADER = DEPS_REASON ? null : new RegExp(SHARED.tactic_header.pattern, SHARED.tactic_header.flags || '');
 
 // Row and cell scoping matches the parser's, so a nested table is not read as
 // data here either.
@@ -493,7 +499,7 @@ async function checkUrl(url) {
   return r;
 }
 
-module.exports = { checkMarkdown: checkMarkdown, checkFile: checkFile, checkUrl: checkUrl };
+module.exports = { checkMarkdown: checkMarkdown, checkFile: checkFile, checkUrl: checkUrl, TACTIC_HEADER: TACTIC_HEADER };
 
 if (require.main === module) {
   (async function () {

@@ -35,8 +35,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "data", "attack-techniques.tsv")
 
 # ATT&CK tactic slug -> the display name the site renders, in kill-chain order.
-# The order here IS the strip's bar order, so it must match TACTIC_ORDER in
-# assets/js/attack-coverage.js. check-detection-attack.js asserts that.
+# The order here IS the strip's bar order, so it must match tactics in _data/attack_shapes.json (read by
+# assets/js/attack-coverage.js); check-detection-attack.js asserts that.
 TACTIC_DISPLAY = [
     ("reconnaissance", "Reconnaissance"),
     ("resource-development", "Resource Development"),
@@ -90,7 +90,7 @@ if unknown_tactics:
     # techniques that live there, which would understate coverage silently.
     print("FAIL  ATT&CK %s introduced tactic(s) this catalog cannot place: %s"
           % (version, ", ".join(unknown_tactics)))
-    print("      Add them to TACTIC_DISPLAY here AND to TACTIC_ORDER in")
+    print("      Add them to TACTIC_DISPLAY here AND to tactics in _data/attack_shapes.json, read by")
     print("      assets/js/attack-coverage.js, then re-run.")
     sys.exit(1)
 

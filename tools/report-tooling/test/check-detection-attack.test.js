@@ -50,6 +50,7 @@ function makeSite(dir, coverage) {
   fs.writeFileSync(path.join(dir, 'hunting-detections', 'fixture-detections.md'),
     detFile(coverage));
   fs.mkdirSync(path.join(dir, '_data'), { recursive: true });
+  fs.cpSync(path.join(ASSETS, '..', '..', '_data', 'attack_shapes.json'), path.join(dir, '_data', 'attack_shapes.json'));
 
   function node(script) {
     return cp.spawnSync(process.execPath,

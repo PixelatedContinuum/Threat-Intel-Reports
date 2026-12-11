@@ -3,35 +3,32 @@
    distinct mapping-table shapes and the full set is not statically enumerable. */
 (function (root, factory) {
   'use strict';
-  var api = factory();
+  /* The tactic list, aliases and mapping-table shapes live once, in _data/attack_shapes.json (T-1082).
+     Node reads the file. A page reads window.HL_ATTACK_SHAPES, which _layouts/post.html prints from that
+     same file before this script loads. No private copy is kept as a fallback: a page that lost the data
+     must fail loudly, not run on a list that has drifted. */
+  var shared = (typeof module === 'object' && module.exports)
+    ? require('../../_data/attack_shapes.json')
+    : root.HL_ATTACK_SHAPES;
+  if (!shared || !Array.isArray(shared.tactics) || !shared.aliases) {
+    throw new Error('attack-coverage.js: HL_ATTACK_SHAPES (_data/attack_shapes.json) is missing or malformed');
+  }
+  var api = factory(shared);
   if (typeof module === 'object' && module.exports) { module.exports = api; }
   else {
     root.HLAttackCoverage = api;
     if (typeof api.init === 'function') { api.init(); }
   }
-})(typeof self !== 'undefined' ? self : this, function () {
+})(typeof self !== 'undefined' ? self : this, function (shared) {
   'use strict';
 
-  /* ATT&CK v19 tactic set, in kill-chain order. Two changes from the v18 list
-     this file shipped with, both forced by ATT&CK itself:
-
-       TA0005 "Defense Evasion" was RENAMED to "Stealth".
-       TA0112 "Defense Impairment" is NEW, and owns T1685 (the technique that
-       revoked the whole T1562 Impair Defenses tree) plus T1112 Modify Registry.
-
-     The published corpus already carries v19 techniques, so a v18 tactic list
-     had no bar to put them in. Reports written before the rename still say
-     "Defense Evasion" in column 1 and must keep parsing, which is what the
-     alias below is for.
+  /* The ATT&CK tactic set, in kill-chain order, is shared.tactics (v19: TA0005 "Defense Evasion" was
+     RENAMED to "Stealth", and TA0112 "Defense Impairment" is NEW). Reports written before the rename
+     still say "Defense Evasion" in column 1 and must keep parsing, which is what shared.aliases is for.
 
      This order must match TACTIC_DISPLAY in generate-attack-catalog.py.
      check-detection-attack.js asserts the two agree. */
-  var TACTIC_ORDER = [
-    'Reconnaissance', 'Resource Development', 'Initial Access', 'Execution',
-    'Persistence', 'Privilege Escalation', 'Stealth', 'Defense Impairment',
-    'Credential Access', 'Discovery', 'Lateral Movement', 'Collection',
-    'Command and Control', 'Exfiltration', 'Impact'
-  ];
+  var TACTIC_ORDER = shared.tactics.slice();
 
   var TECH_RE = /\bT\d{4}(?:\.\d{3})?\b/;
   var CONF_HEADER_RE = /^conf(idence|\.)?$/i;
@@ -51,19 +48,10 @@
     return /[A-Za-z0-9]/.test(s);
   }
 
-  // Abbreviations that actually occur in the published corpus, keyed lowercase.
-  // Both were found by running the parser over the live pages, not guessed: an
-  // invented alias would assign a tactic no report ever claimed.
-  var TACTIC_ALIASES = {
-    'priv. escalation': 'Privilege Escalation',
-    'c&c': 'Command and Control',
-    /* ATT&CK renamed TA0005 Defense Evasion to Stealth in v19. Every report
-       published before that says "Defense Evasion", and rewriting 29 published
-       mapping tables to chase a vendor rename would be churn against the
-       archive. The alias resolves the old name to the current tactic, so the
-       old tables and the generated detection tables land in the same bar. */
-    'defense evasion': 'Stealth'
-  };
+  // Abbreviations that actually occur in the published corpus (and the pre-v19 "Defense Evasion"
+  // resolving to Stealth), keyed lowercase, are shared.aliases. Each was found by running the parser
+  // over the live pages, not guessed: an invented alias would assign a tactic no report ever claimed.
+  var TACTIC_ALIASES = shared.aliases;
 
   // hasOwnProperty, because a cell reading "constructor" or "toString" would
   // otherwise resolve to an inherited Object member instead of null.
@@ -322,7 +310,7 @@
       domain: 'enterprise-attack',
       description: 'ATT&CK coverage exported from ' + title +
         '. Unmapped techniques, if any, are omitted because their tactic could not be resolved.',
-      versions: { attack: '19', navigator: '4.9.0', layer: '4.5' },
+      versions: { attack: shared.attack_version || '19', navigator: '4.9.0', layer: '4.5' },
       techniques: parsed.techniques.map(function (t) {
         return {
           techniqueID: t.id,

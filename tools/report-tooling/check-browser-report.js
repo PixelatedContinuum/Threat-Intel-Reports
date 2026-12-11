@@ -2795,9 +2795,11 @@ async function mispRows(page, url) {
    many techniques as the strip counts. A report with no mapping table is NOT CHECKED, never a pass.
    Two controls serve the page with attack-coverage.js changed and require this row to FAIL: the script removed, and the strip of the LAST
    mapping table not drawn (a partial loss when the report has two or more tables). */
-var ATTACK_TACTICS = ['Reconnaissance', 'Resource Development', 'Initial Access', 'Execution', 'Persistence', 'Privilege Escalation', 'Stealth',
-  'Defense Impairment', 'Credential Access', 'Discovery', 'Lateral Movement', 'Collection', 'Command and Control', 'Exfiltration', 'Impact',
-  'Priv. Escalation', 'C&C', 'Defense Evasion'];
+/* T-1082: the tactic names and aliases come from _data/attack_shapes.json, the same file the strip and the publish gate read. The page
+   measurement stays independent of the strip's own parser (it takes the names, not the parser). Matching is lower-case, so an alias is
+   listed by its key. */
+var ATTACK_SHAPES = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '_data', 'attack_shapes.json'), 'utf8'));
+var ATTACK_TACTICS = ATTACK_SHAPES.tactics.concat(Object.keys(ATTACK_SHAPES.aliases));
 function attackTablesInPage(TACTICS) {
   function txt(n) { return (n.textContent || '').replace(/\s+/g, ' ').trim(); }
   function vis(e) { var r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; }

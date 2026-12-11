@@ -82,7 +82,7 @@ function page(flag, report, curation, hash, opts) {
   const articleTables = w.document.querySelectorAll('.hl-post-content table').length;
   const articleText = w.document.querySelector('.hl-post-content').textContent.replace(/\s+/g, '');
   // T-0637 (p7): opts.strip runs attack-coverage.js first, as the page does (it is deferred ahead of this script), and records what its Navigator layer button downloads
-  if (opts && opts.strip) { w.eval(stripScript); w.URL.createObjectURL = (b) => { w.__blob = b; return 'blob:x'; }; w.URL.revokeObjectURL = () => {}; w.Blob = class { constructor(parts) { this.text = parts.join(''); } }; w.HTMLAnchorElement.prototype.click = function () { w.__dl = this.download; }; }
+  if (opts && opts.strip) { w.HL_ATTACK_SHAPES = JSON.parse(read('_data/attack_shapes.json')); w.eval(stripScript); w.URL.createObjectURL = (b) => { w.__blob = b; return 'blob:x'; }; w.URL.revokeObjectURL = () => {}; w.Blob = class { constructor(parts) { this.text = parts.join(''); } }; w.HTMLAnchorElement.prototype.click = function () { w.__dl = this.download; }; }
   w.eval(script);
   assert.ok(w.document.documentElement.classList.contains('hl-rv-ready'), 'the script built the page');
   return { dom, w, d: w.document, articleTables, articleText };

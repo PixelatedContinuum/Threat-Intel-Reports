@@ -94,7 +94,7 @@ function main() {
   if (orphanTactics.length) {
     problems.push('the catalog uses tactic(s) the strip has no bar for: ' +
       orphanTactics.join(', ') +
-      '. Add them to TACTIC_ORDER in assets/js/attack-coverage.js and to ' +
+      '. Add them to tactics in _data/attack_shapes.json and to ' +
       'TACTIC_DISPLAY in generate-attack-catalog.py.');
   }
 

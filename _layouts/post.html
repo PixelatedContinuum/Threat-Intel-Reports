@@ -1001,7 +1001,8 @@ the coverage above is narrower than the rule set.</em></p>
   window.addEventListener('load', function () { if (location.hash) setTimeout(handleHash, 60); });
 })();
 </script>
-{% endunless %}<script src="{{ '/assets/js/attack-coverage.js' | relative_url }}?v=2" defer></script>
+{% endunless %}<script>window.HL_ATTACK_SHAPES = {{ site.data.attack_shapes | jsonify }};</script>
+<script src="{{ '/assets/js/attack-coverage.js' | relative_url }}?v=3" defer></script>
 {%- comment -%}
   The ATT&CK coverage strip and the Navigator layer download load on BOTH layouts
   (T-0500.1.9, Joseph 2026-10-30: they come back on tabbed pages). On a tabbed page this

@@ -1,5 +1,7 @@
 # ATT&CK mapping-table shapes the parser recognises
 
+The shapes below, the tactic list and its aliases, the "candidate table" header rule and the preview-row marker are defined once, in `_data/attack_shapes.json` (T-1082). `assets/js/attack-coverage.js` (node: `require`; a page: `window.HL_ATTACK_SHAPES`, printed from that file by `_layouts/post.html`), `check-report.js` (header rule) and `_includes/compact-attack-chart.html` (Liquid, `site.data.attack_shapes`) read it, and `test/attack-shapes.test.js` fails if this table and the file disagree.
+
 `assets/js/attack-coverage.js` parses the rendered DOM, not markdown, because this list is
 not statically enumerable. It began at seven. Two more were found during implementation, and
 the `rowspan` one would have published a report claiming 11 techniques where it documents 47.
@@ -83,7 +85,7 @@ always parsed correctly and only the markdown path lost the table. Cell-level in
 
 1. `node check-report.js <path> --verbose` prints the raw cell text that failed to resolve.
 2. Add a fixture reproducing it to `test/fixtures/tables.js`.
-3. Extend `assets/js/attack-coverage.js` until it passes, all existing tests still green.
+3. Extend `assets/js/attack-coverage.js` (and `_data/attack_shapes.json` for a new tactic, alias or shape row) until it passes, all existing tests still green.
 4. Re-run the corpus sweep and diff **per technique, not by totals**. The invariant is
    additions only, never removals. A totals-only comparison cannot tell a gain from a swap.
-5. Add the shape to the table above.
+5. Add the shape to the table above and to `shapes` in `_data/attack_shapes.json` (the test compares the two).
