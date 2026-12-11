@@ -559,7 +559,7 @@ BellaMain/
 
 The 12-character random admin directory name `V5VgjLU0jsDe` is a deliberate non-guessable path. Common admin-directory wordlist attacks (`admin`, `manager`, `panel`, `control`, `dashboard`) will not surface it, only operator-shared knowledge or directory-listing exposure (as on this server) reveals it.
 
-**Seven kit RAR archives** sit alongside the panel ZIP on the open directory, each between 1.3 MB and 4.9 MB. Full SHA256 hashes, sizes, and VT detection counts for all seven kits are in the [machine-readable IOC feed](/ioc-feeds/bellamain-turkish-phaas-79-137-192-3-20260516-iocs.json).
+**Seven kit RAR archives** sit alongside the panel ZIP on the open directory, each between 1.3 MB and 4.9 MB. Full SHA256 hashes and VT detection counts for all seven kits are in the [machine-readable IOC feed](/ioc-feeds/bellamain-turkish-phaas-79-137-192-3-20260516-iocs.json).
 
 All seven kits share the same first-VT-seen date (2024-04-18), consistent with a single batch submission, likely by a Turkish security researcher whose submission directory on `Dolap.rar` was named `topluphis/` (Turkish for "bulk phishing"). The panel ZIP `BellaMain.zip` was **never** submitted to VirusTotal before this investigation, operators distributed the kits publicly enough to be sampled but kept the admin backend off public infrastructure.
 
@@ -899,7 +899,7 @@ I publish the complete, un-defanged indicator inventory as a separate JSON feed,
 | Code-level identity artifacts (pseudonym, cookie, admin path, MySQL triple) | 5 |
 | File-path indicators | 6+ |
 
-The IOC feed at [`/ioc-feeds/bellamain-turkish-phaas-79-137-192-3-20260516-iocs.json`](/ioc-feeds/bellamain-turkish-phaas-79-137-192-3-20260516-iocs.json) is the authoritative source, see that file for complete entries with `purpose`, `first_seen`, `last_seen`, `confidence`, and `action` (`BLOCK` / `MONITOR` / `HUNT`) per IOC.
+The IOC feed at [`/ioc-feeds/bellamain-turkish-phaas-79-137-192-3-20260516-iocs.json`](/ioc-feeds/bellamain-turkish-phaas-79-137-192-3-20260516-iocs.json) is the authoritative source, see that file for complete entries, each with a `confidence` and, on most, a `purpose` and an `action` (`BLOCK` / `MONITOR` / `HUNT`).
 
 ### 10.3 IOCs with Known False-Positive Context
 

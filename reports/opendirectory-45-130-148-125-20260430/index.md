@@ -588,7 +588,7 @@ The kit's commodity component is hash-confirmed against public releases and trig
 - `download_exec.ps1` (fd9e3ad7..., 203 B): uncustomized template containing literal placeholder URL `hxxp://IP/tool.exe` (operator never customized this; bundled as a future re-use template)
 - `amsi_bypass.ps1` (144247b2..., 177 B): small AMSI bypass
 
-The full IOC list with hashes, sizes, contexts, and confidence levels is documented in the [linked IOC feed](/ioc-feeds/opendirectory-45-130-148-125-20260430-iocs.json).
+The full IOC list with hashes, contexts and confidence levels is documented in the [linked IOC feed](/ioc-feeds/opendirectory-45-130-148-125-20260430-iocs.json).
 
 </details>
 
@@ -1068,7 +1068,7 @@ The five operator-specific indicators below are the highest-fidelity for cross-c
 - **`0xbe4c0149` / `0xcb4e6379`**: per-listener `agent_type` and `listener_type` IDs from the RC4-decrypted configuration. Operator-specific values that persist across the dev/prod build pair; would change on a fresh listener generation.
 - **`[SI]::Inject(`**: operator's PowerShell-to-.NET injector invocation pattern. Ties any future `beacon.ps1`-style loader carrying this string to the matched `injector.dll` at HIGH confidence; the `SI` class name exists nowhere else in the public AdaptixC2 framework.
 
-For the full list (72 indicators with file sizes, hashes, false-positive flags, and machine-readable context), see the linked IOC feed.
+For the full list (72 indicators with hashes, false-positive flags, and machine-readable context), see the linked IOC feed.
 
 ### 11.3 Public IOCs from prior AdaptixC2 reporting (do NOT confuse with this report's IOCs)
 

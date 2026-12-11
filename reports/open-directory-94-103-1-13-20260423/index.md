@@ -219,7 +219,7 @@ The analytical takeaway is that this is not coincidence. Blocking the domains do
 
 The parallel pre-production campaign staged on 94[.]103[.]1[.]13 contains exploit scripts targeting six IP addresses. **These are victim / target IPs, not operator C2.** Do not block them as malicious infrastructure, hunt them for signs of compromise.
 
-The target IPs, ports, and what each one is, are in [open-directory-94-103-1-13-20260423-iocs.json](/ioc-feeds/open-directory-94-103-1-13-20260423-iocs.json), each one marked `victim_infrastructure_do_not_block` with the same hunt-not-block guidance.
+The target IPs, ports, and what each one is, are in [open-directory-94-103-1-13-20260423-iocs.json](/ioc-feeds/open-directory-94-103-1-13-20260423-iocs.json), each one listed under `hunt_only_never_block` with the same hunt-not-block guidance.
 
 Three of six target IPs are on Ukrainian ASNs, consistent with opportunistic targeting rather than nation-state geographic focus. The operator's targeting is financially motivated (SIP fraud, asset-inventory pivoting, mining-rig hijacking, OTP/authentication bypass) rather than sector- or region-specific APT activity.
 

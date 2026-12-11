@@ -666,7 +666,7 @@ I do not assign a tracking designation of my own. My threshold for one is three 
 {: .hl-tier-2}
 {: .hl-tab-indicators}
 
-The machine-readable indicator set is published separately as a [JSON IOC feed](/ioc-feeds/opendirectory-38-180-16-98-brazil-public-sector-toolkit-20261015/), undefanged and ready for ingestion. It carries 41 operator-side indicator entries: 2 full SHA-256 file hashes, 9 address and port entries over the three operator servers, 4 URLs, 12 file paths, 1 mutex, 1 TLS certificate, 3 service fingerprints, 6 relay network signatures, 2 behavioural patterns and 1 operator host-name fingerprint. Every entry carries its own confidence and action, and those govern over the feed-level label. The feed's validator parsed 30 entries in 4 of its 10 containers; the other containers were not machine-checked.
+The machine-readable indicator set is published separately as a [JSON IOC feed](/ioc-feeds/opendirectory-38-180-16-98-brazil-public-sector-toolkit-20261015/), undefanged and ready for ingestion. It carries 41 operator-side indicator entries: 2 full SHA-256 file hashes, 9 address and port entries over the three operator servers, 4 URLs, 12 file paths, 1 mutex, 1 TLS certificate, 3 service fingerprints, 6 relay network signatures, 2 behavioural patterns and 1 operator host-name fingerprint. Every entry carries its own confidence, and all but two carry an action; those govern over the feed-level label. The feed's validator parsed 30 entries in 4 of its 10 containers; the other containers were not machine-checked.
 
 | Indicator | What it is | Confidence | Action |
 |---|---|---|---|

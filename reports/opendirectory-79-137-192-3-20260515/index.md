@@ -820,7 +820,7 @@ Structured IOCs are published in machine-readable format in the separate IOC fee
 
 The IOC feed is at [`/ioc-feeds/opendirectory-79-137-192-3-20260515-iocs.json`](/ioc-feeds/opendirectory-79-137-192-3-20260515-iocs.json)
 
-The feed contains validated, deduplicated, formatted indicators across all three clusters, with confidence levels and contextual metadata per the site's IOC formatting standards. The summary below provides category counts and the highest-priority indicators only, defenders should ingest the JSON feed for the complete inventory.
+The feed contains validated, deduplicated, formatted indicators across all three clusters, with a confidence level on every entry and, on many, context, per the site's IOC formatting standards. The summary below provides category counts and the highest-priority indicators only, defenders should ingest the JSON feed for the complete inventory.
 
 ### 8.1 IOC category summary
 
@@ -884,7 +884,7 @@ The feed contains validated, deduplicated, formatted indicators across all three
 - Custom HTTP header: `X-Admin-Token` (on `api[.]inkconnect[.]ru`)
 - ~~Decommission tombstone: HTTP `Server: kittenx`, content-length 148~~ **Withdrawn 2026-08-21.** VKontakte's default server banner, not an operator-controlled artifact. See Section 9.2.
 
-For the complete validated indicator set with confidence levels and contextual metadata, ingest the JSON feed.
+For the complete validated indicator set with a confidence level on every entry and, on many, context, ingest the JSON feed.
 
 ---
 
