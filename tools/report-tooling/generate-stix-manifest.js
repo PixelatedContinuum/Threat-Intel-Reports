@@ -10,11 +10,16 @@
    catalog lists the bundle; a bundle on disk the catalog does not list is not
    in the manifest (the embargo gate owns that case).
 
+   A real run (not --dry-run) first rebuilds stix/hunters-ledger-stix-bundles.zip from stix/*.json when any
+   member differs from its bundle or the member set differs (T-1197), then hashes the zip, so every path that ends
+   in this generator leaves zip and manifest agreeing with the bundles. A zip that already matches is not rewritten.
+
    Exit codes: 0 PASS, 1 FAIL, 2 NOT CHECKED. */
 
 var fs = require('node:fs');
 var path = require('node:path');
 var crypto = require('node:crypto');
+var Z = require('./lib/stix-zip.js');
 
 var A, yaml;
 try { A = require('./lib/actors.js'); yaml = require('js-yaml'); }
@@ -77,12 +82,13 @@ function build() {
 
 function run(opts) {
   opts = opts || {};
-  var b;
+  var b, rebuilt = null;
+  try { if (!opts.dryRun) rebuilt = Z.rebuildIfStale(STIX_DIR, ZIP); } catch (e) { return { status: 'NOT CHECKED', reason: 'cannot rebuild the zip: ' + e.message, problems: [], text: null, count: 0 }; }
   try { b = build(); } catch (e) { return { status: 'NOT CHECKED', reason: e.message, problems: [], text: null, count: 0 }; }
   if (b.problems.length) return { status: 'FAIL', reason: null, problems: b.problems, text: null, count: b.bundles.length };
   if (!b.bundles.length) return { status: 'NOT CHECKED', reason: 'the catalog lists no STIX bundle', problems: [], text: null, count: 0 };
   if (!opts.dryRun) fs.writeFileSync(MANIFEST, b.text, 'utf8');
-  return { status: 'PASS', reason: null, problems: [], text: b.text, count: b.bundles.length };
+  return { status: 'PASS', reason: null, problems: [], text: b.text, count: b.bundles.length, zipRebuilt: !!(rebuilt && rebuilt.rebuilt) };
 }
 
 module.exports = { run: run, MANIFEST: MANIFEST };
@@ -91,7 +97,7 @@ if (require.main === module) {
   var dry = process.argv.indexOf('--dry-run') !== -1;
   var r = run({ dryRun: dry });
   if (r.status === 'NOT CHECKED') { console.log('NOT CHECKED  ' + r.reason); process.exit(2); }
-  console.log(r.status + '   ' + r.count + ' bundles in stix/manifest.json' + (dry ? '   (dry run, nothing written)' : ''));
+  console.log(r.status + '   ' + r.count + ' bundles in stix/manifest.json' + (dry ? '   (dry run, nothing written)' : '') + (r.zipRebuilt ? '   (zip rebuilt from stix/*.json)' : ''));
   r.problems.forEach(function (p) { console.log('   FAIL  ' + p); });
   process.exit(r.status === 'PASS' ? 0 : 1);
 }
