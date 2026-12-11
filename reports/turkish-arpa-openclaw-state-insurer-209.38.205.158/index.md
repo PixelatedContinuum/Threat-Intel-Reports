@@ -756,7 +756,7 @@ The full ATT&CK technique mapping for this case is maintained alongside the dete
 
 > **Analyst note:** The complete IOC set for this case is published as a machine-readable JSON feed for direct SIEM/EDR ingestion. It is not duplicated inline here. The highest-priority indicators are also surfaced in the IOC panel (fingerprint icon) on this page.
 
-The full IOC feed is at [`/ioc-feeds/turkish-arpa-openclaw-state-insurer-209[.]38[.]205[.]158-iocs.json`](https://the-hunters-ledger.com/ioc-feeds/turkish-arpa-openclaw-state-insurer-209.38.205.158-iocs.json), carrying every indicator for this case with type, confidence and context, and on some entries an `action` field.
+The full IOC feed is at [`/ioc-feeds/turkish-arpa-openclaw-state-insurer-209[.]38[.]205[.]158-iocs.json`](https://the-hunters-ledger.com/ioc-feeds/turkish-arpa-openclaw-state-insurer-209.38.205.158-iocs.json), carrying every indicator for this case, with a type, confidence and context where the feed sets them, and on some entries an `action` field.
 
 ---
 

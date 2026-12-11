@@ -539,7 +539,7 @@ The campaign's heaviest tactic representation is **Resource Development** (opera
 
 > **Analyst note:** The complete IOC set for all cases is published as a machine-readable JSON feed for direct SIEM/EDR ingestion. It is not duplicated inline here. The highest-priority indicators are also surfaced in the IOC panel (fingerprint icon) on this page.
 
-The full IOC feed is at [`/ioc-feeds/ai-agent-frameworks-2026-05-23-iocs.json`](https://the-hunters-ledger.com/ioc-feeds/ai-agent-frameworks-2026-05-23-iocs.json), carrying every indicator, per case, with type, confidence and context, and on some entries an `action` field. Per-case IOC feeds are linked from each sub-report (Section 14.2).
+The full IOC feed is at [`/ioc-feeds/ai-agent-frameworks-2026-05-23-iocs.json`](https://the-hunters-ledger.com/ioc-feeds/ai-agent-frameworks-2026-05-23-iocs.json), carrying every indicator, per case, with a type, confidence and context where the feed sets them, and on some entries an `action` field. Per-case IOC feeds are linked from each sub-report (Section 14.2).
 
 ---
 
