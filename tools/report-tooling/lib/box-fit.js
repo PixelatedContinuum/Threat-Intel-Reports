@@ -52,6 +52,9 @@
 /* In the page. Returns one measurement object per call. Kept in ES5 because the other in-page expressions are. */
 function boxFit(opt) {
   var useMark = !(opt && opt.centredMark === false);
+  /* T-1106: the per-element node cap of the two walks below. 1500 by default (the home gate, and every unit test); the report gate passes a larger one, because a report tab holds
+     several thousand nodes and an element that is a few pixels short of its content (every tab panel) was judged on a walk that stopped at 1500: that is counted, and the row was NOT CHECKED. */
+  var walkCap = (opt && opt.walkCap > 0) ? opt.walkCap : 1500;
   var leadEm = (opt && opt.leadingEm) || 0, srOnly = !!(opt && opt.srOnly); /* T-0556 w6, home page: a heading set at line-height 1.12 has a font box taller than its line; overhang up to leadingEm of the font size is leading, not a hang. Off for the report page. */
   var rootSel = (opt && opt.root) || '.hl-report-page'; /* T-0556 w6: the home page gate measures .c3-home with the same rows */
   var root = document.querySelector(rootSel);
@@ -122,7 +125,7 @@ function boxFit(opt) {
     function walk(el, top) {
       var ecs = getComputedStyle(el);
       if (/auto|scroll|hidden|clip/.test(ecs.overflowX + ' ' + ecs.overflowY)) { var br = el.getBoundingClientRect(); if (br.width || br.height) out.push(br); return; }
-      for (var c = el.firstChild; c && count < 1500; c = c.nextSibling) {
+      for (var c = el.firstChild; c && count < walkCap; c = c.nextSibling) {
         count++;
         if (c.nodeType === 3) {
           if (!/\S/.test(c.nodeValue)) continue;
@@ -141,7 +144,7 @@ function boxFit(opt) {
       if (c) truncated = true;
     }
     walk(e, true);
-    if (truncated) ex('walk truncated at 1500 nodes');
+    if (truncated) ex('walk truncated at ' + walkCap + ' nodes');
     return out;
   }
   var all = root.querySelectorAll('*');
@@ -250,7 +253,7 @@ function boxFit(opt) {
       var from = vertical ? r.top : r.left, to = vertical ? r.bottom : r.right, lo = Infinity, hi = -Infinity, n = 0;
       var tw = document.createTreeWalker(e, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, null), nd, guard = 0, cut = false;
       while ((nd = tw.nextNode())) {
-        if (guard++ >= 1500) { cut = true; break; }   /* T-0842 R7-11: a truncated walk judges nothing: lo/hi from partial content can only under-report faults */
+        if (guard++ >= walkCap) { cut = true; break; }   /* T-0842 R7-11: a truncated walk judges nothing: lo/hi from partial content can only under-report faults */
         var rs;
         if (nd.nodeType === 3) {
           if (!/\S/.test(nd.nodeValue)) continue;
@@ -268,7 +271,7 @@ function boxFit(opt) {
         }
       }
       if (!n) { ex('accent edge on an element with no content'); return; }
-      if (cut) { ex('accent edge walk truncated at 1500 nodes'); return; }   /* T-0842 R7-11: not measured, never judged on partial content */
+      if (cut) { ex('accent edge walk truncated at ' + walkCap + ' nodes'); return; }   /* T-0842 R7-11: not measured, never judged on partial content */
       barsMeasured++;
       var before = from - lo, after = hi - to; // positive: content lies past the edge's own length
       if (before > 1 || after > 1) {
@@ -327,18 +330,20 @@ function verdict(states, which) {
      a zero denominator as a clean result, and the exclusion reached the output only through the hang row's detail. The verdict
      now consumes the truncation: named in the bar detail here, and NOT CHECKED below when nothing failed but not every edge
      was measured. Observed failures still FAIL. */
-  var trunc = good.reduce(function (a, s) { return a + ((s.excluded || {})['accent edge walk truncated at 1500 nodes'] || 0); }, 0);
+  var truncSum = function (re) { return good.reduce(function (a, s) { return a + Object.keys(s.excluded || {}).reduce(function (b, k) { return b + (re.test(k) ? s.excluded[k] : 0); }, 0); }, 0); };   /* T-1106: the cap is an option, so the key carries its number */
+  var capOf = function (re) { for (var i = 0; i < good.length; i++) { var ks = Object.keys(good[i].excluded || {}); for (var j = 0; j < ks.length; j++) { var m = re.exec(ks[j]); if (m) return m[1]; } } return '1500'; };
+  var trunc = truncSum(/^accent edge walk truncated at \d+ nodes$/);
   /* T-0842 RV-S3: paintRects' own 1500-node cap (R7-11) has the shape RV-S2 fixed for the bar row — the truncation reached the
      output only through the hang row's 'excluded:' list while the row still said ok over the painted boxes it never walked,
      and a partial painted-content walk can only under-report hangs (an unpainted overhang is decided on the rects the walk did
      see). The hang verdict consumes the truncation too: named as NOT MEASURED here, and NOT CHECKED below when nothing hung
      but not every painted box was walked. Observed hangs still FAIL. */
-  var ptrunc = good.reduce(function (a, s) { return a + ((s.excluded || {})['walk truncated at 1500 nodes'] || 0); }, 0);
+  var ptrunc = truncSum(/^walk truncated at \d+ nodes$/);
   if (which === 'bar') {
     var edges = good.reduce(function (a, s) { return a + (s.barsMeasured || 0); }, 0), strips = good.reduce(function (a, s) { return a + (s.stripsMeasured || 0); }, 0);
     detail = edges + ' accent edges and ' + strips + ' pseudo-element strips checked against their blocks (' + unit + ')';
-    if (trunc) detail += '; NOT MEASURED: ' + trunc + ' accent edge walk(s) truncated at the 1500-node cap';
-  } else { detail = unit + '; excluded: ' + (sumExcluded(good) || 'none'); if (ptrunc) detail += '; NOT MEASURED: ' + ptrunc + ' painted-content walk(s) truncated at the 1500-node cap'; }
+    if (trunc) detail += '; NOT MEASURED: ' + trunc + ' accent edge walk(s) truncated at the ' + capOf(/^accent edge walk truncated at (\d+) nodes$/) + '-node cap';
+  } else { detail = unit + '; excluded: ' + (sumExcluded(good) || 'none'); if (ptrunc) detail += '; NOT MEASURED: ' + ptrunc + ' painted-content walk(s) truncated at the ' + capOf(/^walk truncated at (\d+) nodes$/) + '-node cap'; }
   if (bad.length) detail += '; NOT MEASURED: ' + bad.length + ' state(s)';
   if (findings.length) {
     var seen = {}, uniq = [];

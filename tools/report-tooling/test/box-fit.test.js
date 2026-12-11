@@ -33,7 +33,7 @@ function layout(html) {
     o.overflowX = o.overflowX || 'visible'; o.overflowY = o.overflowY || 'visible';
     return Object.assign(o, JSON.parse(el.getAttribute('data-cs') || '{}'));
   };
-  return { w, run: () => JSON.parse(JSON.stringify(w.eval(B.EXPR))), close: () => w.close() };
+  return { w, run: (opt) => JSON.parse(JSON.stringify(w.eval(opt ? B.exprFor('.hl-report-page', opt) : B.EXPR))), close: () => w.close() };
 }
 const kinds = (m, key) => m[key].map(f => f.kind + ':' + f.sig);
 
@@ -385,4 +385,28 @@ test('T-0842 RV-S3: a truncated painted-content walk beside a real hang still FA
   assert.equal(v.notChecked, undefined, 'observed hangs still FAIL, never softened into NOT CHECKED');
   assert.match(v.detail, /1 fault\(s\) in 1 place\(s\)/);
   assert.match(v.detail, /NOT MEASURED: 2 painted-content walk\(s\) truncated at the 1500-node cap/);
+});
+
+/* T-1106: the node cap is an option. The report gate passes a larger one because a report tab holds more than 1500 nodes and its panel is a pixel short of its content; the default (and the home gate) stays 1500. */
+test('T-1106: walkCap raises the paint-rects cap: 1600 nodes truncate at the default and measure in full with a larger cap, with the key naming the cap in force', () => {
+  const wide = (n) => layout('<div class="card" data-box="0,0,100,50" data-sw="250">' + '<span data-box="0,0,40,10">x</span>'.repeat(n) + '</div>');
+  const t = wide(1600);
+  try {
+    assert.ok(t.run().excluded['walk truncated at 1500 nodes'] >= 1, 'the default cap still truncates');
+    const m = t.run({ walkCap: 5000 });
+    assert.equal(m.excluded['walk truncated at 1500 nodes'], undefined);
+    assert.equal(m.excluded['walk truncated at 5000 nodes'], undefined, 'a walk that finished records no truncation');
+    const small = t.run({ walkCap: 1000 });
+    assert.ok(small.excluded['walk truncated at 1000 nodes'] >= 1, 'a smaller cap truncates and the key carries its number: ' + JSON.stringify(small.excluded));
+  } finally { t.close(); }
+});
+test('T-1106: a truncation at a custom cap is still NOT CHECKED by the verdict, and its detail names that cap, not 1500', () => {
+  const st = { label: '1280x900 chain', measured: 5, excluded: { 'walk truncated at 5000 nodes': 2 }, hang: [], bars: [], barsMeasured: 0, stripsMeasured: 0 };
+  const v = B.verdict([st], 'hang');
+  assert.equal(v.notChecked, true);
+  assert.match(v.detail, /truncated at the 5000-node cap/);
+  const st2 = { label: '1280x900 chain', measured: 5, excluded: { 'accent edge walk truncated at 5000 nodes': 1 }, hang: [], bars: [], barsMeasured: 1, stripsMeasured: 0 };
+  const vb = B.verdict([st2], 'bar');
+  assert.equal(vb.notChecked, true);
+  assert.match(vb.detail, /truncated at the 5000-node cap/);
 });

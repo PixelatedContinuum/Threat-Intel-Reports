@@ -291,3 +291,30 @@ test('T-0500.1.7.6 finding 6: a denied loopback listen rejects (marked notChecke
   assert.equal(dirOutcome.notChecked, true, 'marked notChecked, so a gate reports NOT CHECKED (exit 2)');
   assert.match(startOutcome.rejected || '', /could not listen on 127\.0\.0\.1: .*EPERM/, 'start: ' + JSON.stringify(startOutcome));
 });
+
+/* T-1106: a local build on 127.0.0.1 can be the base. */
+test('T-1106 baseProblem: https and loopback http are usable; other http and other schemes name their reason', function () {
+  assert.strictEqual(PS.baseProblem('https://the-hunters-ledger.com'), null);
+  assert.strictEqual(PS.baseProblem('http://127.0.0.1:8731'), null);
+  assert.strictEqual(PS.baseProblem('http://localhost:4000'), null);
+  assert.strictEqual(PS.baseProblem('http://127.0.0.1'), null);
+  assert.match(PS.baseProblem('http://example.com'), /plain http on a host that is not this machine/);
+  assert.match(PS.baseProblem('http://127.0.0.1.evil.example'), /not this machine/);
+  assert.match(PS.baseProblem('ftp://127.0.0.1'), /neither https/);
+  assert.match(PS.baseProblem(''), /neither https/);
+});
+
+test('T-1106 a miss is proxied over http to a loopback http base', async function () {
+  var http2 = require('node:http');
+  var up = http2.createServer(function (req, res) { res.writeHead(200, { 'content-type': 'text/css' }); res.end('/* built */'); });
+  await new Promise(function (r) { up.listen(0, '127.0.0.1', r); });
+  var base = 'http://127.0.0.1:' + up.address().port;
+  var root = tmpRoot();
+  var srv = await PS.start({ '/p/': 'x' }, { root: root, base: base });
+  try {
+    var r = await get(srv.origin, '/assets/css/main.css');
+    assert.equal(r.status, 200);
+    assert.equal(r.body, '/* built */');
+    assert.deepEqual(srv.misses, []);
+  } finally { srv.close(); up.close(); }
+});

@@ -32,6 +32,21 @@ var TYPES = {
   '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml'
 };
 
+/* T-1106: the base a miss is proxied to is https (the live site) or http on this machine (a local build served on 127.0.0.1, so a gate can judge markup that is not pushed).
+   http is accepted for a loopback host only: a cleartext base on another host is refused by httpBaseOk(), never silently fetched. */
+function isLoopbackHttp(base) {
+  var m = /^http:\/\/([^/:]+|\[[^\]]+\])(?::\d+)?(?:\/|$)/i.exec(String(base || ''));
+  return !!m && /^(127\.\d+\.\d+\.\d+|localhost|\[::1\])$/i.test(m[1]);
+}
+/* null when the base is usable, else the reason (a sentence the gate prints as its NOT CHECKED) */
+function baseProblem(base) {
+  var b = String(base || '');
+  if (/^https:\/\//i.test(b)) return null;
+  if (/^http:\/\//i.test(b)) return isLoopbackHttp(b) ? null : 'HL_SITE_BASE ' + b + ' is plain http on a host that is not this machine; only https, or http on 127.0.0.1 / localhost, is read';
+  return 'HL_SITE_BASE ' + b + ' is neither https:// nor http://127.0.0.1';
+}
+function transportFor(base) { return /^http:/i.test(String(base || '')) ? http : https; }
+
 function contentType(file) {
   return TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream';
 }
@@ -87,7 +102,7 @@ function start(pages, opts) {
       // A live connection that accepts and never answers must not hold the gate open with no
       // verdict: cdp.js's getJSON added this bound for the same defect (T-0842 R7-08).
       var proxyTimeoutMs = opts.proxyTimeoutMs || 5000;
-      var preq = https.get(base + url, function (up) {
+      var preq = transportFor(base).get(base + url, function (up) {
         if (up.statusCode !== 200) {
           up.resume();
           misses.push(url + ' (live ' + up.statusCode + ')');
@@ -181,4 +196,4 @@ function startDir(dir) {
   });
 }
 
-module.exports = { start: start, startDir: startDir, contentType: contentType, TYPES: TYPES };
+module.exports = { baseProblem: baseProblem, transportFor: transportFor, isLoopbackHttp: isLoopbackHttp, start: start, startDir: startDir, contentType: contentType, TYPES: TYPES };

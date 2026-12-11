@@ -92,6 +92,9 @@ function listenRefused() {
 }
 
 var server = {
+  /* T-1106: check-browser-report reads its base through these two (an http://127.0.0.1 base is allowed); the stub's base is always usable and its transport is the (faked) https module */
+  baseProblem: function () { return null; },
+  transportFor: function () { return require('node:https'); },
   startDir: function () {
     if (process.env.HL_STUB_SERVER_ERROR) return Promise.reject(listenRefused());
     return Promise.resolve({ origin: 'http://127.0.0.1:9', misses: [], close: function () {} });

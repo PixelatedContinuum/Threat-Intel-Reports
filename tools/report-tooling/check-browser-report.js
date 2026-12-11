@@ -57,7 +57,7 @@ function notChecked(reason) {
   process.exit(2);
 }
 
-var CDP, SERVER, TRIAGE, yaml, KS, CTABS, BOXFIT, GLOSS;
+var CDP, SERVER, TRIAGE, yaml, KS, CTABS, BOXFIT, GLOSS, CHRONO_FIXTURE;
 try {
   CDP = require('./lib/cdp.js');
   SERVER = require('./lib/page-server.js');
@@ -67,6 +67,7 @@ try {
   CTABS = require('./check-tabs.js');
   BOXFIT = require('./lib/box-fit.js');
   GLOSS = require('./lib/gloss-target.js');
+  CHRONO_FIXTURE = require('./lib/chronology-fixture.js');
 } catch (e) {
   notChecked(e.message + '. Run `npm ci` in tools/report-tooling, then re-run.');
 }
@@ -85,9 +86,12 @@ try {
   notChecked('_data/attack_shapes.json could not be read (' + String((e && e.message) || e).split('\n')[0] + '), so the ATT&CK tactic names the strip row measures against are unknown; nothing was measured.');
 }
 
+/* T-1106: https for the live site; http only for 127.0.0.1 / localhost, so a local build of unpushed markup can be judged (any other http base is refused with its reason). */
 function fetchText(url) {
   return new Promise(function (resolve, reject) {
-    https.get(url, { headers: { 'user-agent': 'hl-browser-check' } }, function (res) {
+    var problem = SERVER.baseProblem(BASE);
+    if (problem) return reject(new Error(problem));
+    SERVER.transportFor(BASE).get(url, { headers: { 'user-agent': 'hl-browser-check' } }, function (res) {
       if (res.statusCode !== 200) {
         res.resume();
         return reject(new Error(url + ' returned HTTP ' + res.statusCode));
@@ -3627,7 +3631,11 @@ async function inlineTimelineStripRows(page, url, html, w, h, withControls) {
   ];
   for (var i = 0; i < faults.length; i++) {
     /* T-0637 (p4): the equal-pitch fault is told from the right spacing only by a pair of gaps whose times are a factor of ten apart (a shorter time drawn wider needs a strictly shorter time); a report whose few events hold no such pair cannot show the widening, so this control is NOT CHECKED there */
-    if (i === 0 && !(v.grew > 0)) { check('NOT CHECKED: control: ' + faults[0][0], false, 'this report has ' + v.gapsN + ' gap(s) between its events and none pair is a factor of ten apart in time, so an equal pitch cannot be told from the right spacing here; the control needs such a pair'); continue; }
+    if (i === 0 && !(v.grew > 0)) {
+      /* T-1106: the report's own chronology holds no such pair, so the control runs on a copy of the page whose chronology dates the gate rewrites to ones that do (lib/chronology-fixture.js); the page's own script draws the strip from them. Before: NOT CHECKED on every such report. */
+      await equalPitchOnFixture(page, url, html, faults[0], v, ctl, w, h);
+      continue;
+    }
     await gotoAndWait(page, url);
     await page.evaluate('location.hash=' + JSON.stringify('#tab-timeline')); await CDP.sleep(350);   /* only reached when the report has a timeline tab: timelineRows returns before this for a page without one */
     await page.evaluate(faults[i][1]); await CDP.sleep(150);
@@ -3647,6 +3655,26 @@ async function inlineTimelineStripRows(page, url, html, w, h, withControls) {
     } finally { tsrv.close(); }
   }
   await setViewport(page, w, h);
+}
+
+/* T-1106: the equal-pitch control on a chronology the gate injects. Two rows, so the control is a control of the control: the fixture strip must PASS the strip verdict with at least one pair of gaps compared for growth (else the fixture proves nothing), and the same strip with its markers set at an equal pitch must FAIL it. */
+async function equalPitchOnFixture(page, url, html, fault, v, ctl, w, h) {
+  var name = 'control: ' + fault[0];
+  var fx = html ? CHRONO_FIXTURE.rewrite(html) : null;
+  if (!fx) { check('NOT CHECKED: ' + name, false, 'this report has ' + v.gapsN + ' gap(s) between its events and none pair is a factor of ten apart in time, and its page has no chronology table of three rows or more to put dates that do pair into, so an equal pitch cannot be told from the right spacing here'); return; }
+  var fpath = new URL(url).pathname + '__equal-pitch/';
+  var fsrv = await SERVER.start({ [fpath]: fx.html }, { root: ROOT, base: BASE });
+  try {
+    await setViewport(page, 1280, 900);
+    if (!(await gotoAndWait(page, fsrv.origin + fpath + '#tab-timeline'))) { check('NOT CHECKED: ' + name, false, 'the tab controller never built on the copy with the injected chronology'); return; }
+    await page.evaluate('location.hash=' + JSON.stringify('#tab-timeline')); await CDP.sleep(450);
+    var fv = inlineTimelineVerdict(await page.json(INLINE_TIMELINE_EXPR));
+    if (fv.notChecked || !(fv.grew > 0)) { check('NOT CHECKED: ' + name, false, 'the copy with the injected chronology (' + fx.rows + ' rows) did not give a strip with a pair of gaps to compare: ' + (fv.detail || 'no pair compared')); return; }
+    if (!fv.ok) { check('NOT CHECKED: ' + name, false, 'the strip drawn from the injected chronology fails its own row before any fault is put in (' + (fv.why || []).slice(0, 2).join('; ') + '), so the control has no clean strip to start from'); return; }
+    await page.evaluate(fault[1]); await CDP.sleep(150);
+    var fm = inlineTimelineVerdict(await page.json(INLINE_TIMELINE_EXPR));
+    check(name, fm.ok === false && !fm.notChecked, fm.ok === false ? 'FAILS as designed, on a chronology the gate injects (' + fx.rows + ' rows, ' + fv.grew + ' pair(s) of gaps compared; the unmutated strip PASSES): ' + (fm.why || [fm.detail]).slice(0, 2).join('; ') : 'the control did NOT fire: ' + fm.detail);
+  } finally { fsrv.close(); await setViewport(page, w, h); }
 }
 
 /* Row A, at the two sizes 4a names for the bar. */
@@ -3778,6 +3806,10 @@ async function tabTargetRows(page, url) {
      shipped   the defect itself, restored: at 390px a card in the column list takes flex 1 1 0 and is held at 44px by the control
                floor: BOTH rows must FAIL
    A control whose selector is not on the page, or whose mutation moved nothing, is NOT CHECKED, never a pass. */
+/* T-1106: a report tab holds more than the default 1500 nodes, and the panel itself is a pixel short of its content, so its painted-content walk stopped at the cap and the hang row (and every control copy measured with it) read NOT CHECKED on the Brazil report. The walk cap is raised here; a walk that still stops at it is still a counted exclusion and NOT CHECKED. */
+var BOX_WALK_CAP = 40000;
+var BOX_EXPR = BOXFIT.exprFor('.hl-report-page', { walkCap: BOX_WALK_CAP });
+var BOX_EXPR_NO_MARK = BOXFIT.exprFor('.hl-report-page', { walkCap: BOX_WALK_CAP, centredMark: false });
 var BOX_CSS_PATH = '/assets/css/hl-report-tabs.css';
 var BOX_CONTROLS = [
   { key: 'wide', vp: [1280, 900, 'desktop'], hang: false, bar: true,
@@ -3851,7 +3883,7 @@ async function boxFitState(page, label, hash) {
   await page.evaluate('(function(){document.querySelectorAll("details").forEach(function(d){d.open=true;});' +
     'document.querySelectorAll("button[aria-expanded=false][id^=hl-rv-toggle-]").forEach(function(b){b.click();});})()');
   await CDP.sleep(120);
-  var m = await page.json(BOXFIT.EXPR);
+  var m = await page.json(BOX_EXPR);
   m.label = label;
   if (m.notChecked) return { label: label, notChecked: m.notChecked };
   return m;
@@ -3967,7 +3999,7 @@ async function boxFitRows(page, url, html) {
   else {
     await page.evaluate('location.hash=' + JSON.stringify('#tab-' + tab));
     await CDP.sleep(90);
-    var mkNew = await page.json(BOXFIT.EXPR), mkOld = await page.json(BOXFIT.EXPR_NO_MARK);
+    var mkNew = await page.json(BOX_EXPR), mkOld = await page.json(BOX_EXPR_NO_MARK);
     if (mkNew.notChecked || !mkNew.measured) check('NOT CHECKED: ' + mkName, false, 'the control page measured no elements');
     else {
       var onTrack = function (m, cls) { return (m.hang || []).filter(function (f) { return f.path.indexOf(cls) >= 0; }); };
