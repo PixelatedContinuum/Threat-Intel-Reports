@@ -112,8 +112,10 @@ function fetchText(url) {
    a browser (test/browser-gate-wire-live.test.js). */
 var WIRE_LIVE = require('./lib/wire-live.js');
 
+var LIVE_LEDGER = null;   // runLive's ledger, kept at module scope so the outer catch counts the FAILs of the ledger the run really used (T-1073 r1 A1)
 async function runLive() {
   var L = require('./lib/gate-ledger.js').makeLedger(function (l) { console.log(l); });
+  LIVE_LEDGER = L;
   var liveChk = L.chk, livePlain = L.plain;
   var liveHtml, themeCss, liveHtmls = {};
   var livePages = HARNESS.PAGE_PATHS;
@@ -1273,7 +1275,7 @@ async function runBuilt() {
      Nothing about the site was read, so the verdict is NOT CHECKED (exit 2), never FAIL (exit 1):
      FAIL says the site is broken, and it would be saying that about the instrument. Every other
      error is this gate crashing, and stays FAIL, so a run is never NOT CHECKED for everything. */
-  var r = require('./lib/gate-ledger.js').uncaught('the wire gate', e, LEDGER.verdict().fails);   // T-1073: the one shared mapping
+  var r = require('./lib/gate-ledger.js').uncaught('the wire gate', e, (BUILT_MODE ? LEDGER : LIVE_LEDGER || LEDGER).verdict().fails);   // T-1073: the one shared mapping; the ledger of the mode that ran
   console.log(r.line);
   process.exit(r.code);
 });

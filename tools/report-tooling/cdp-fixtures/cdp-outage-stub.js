@@ -33,6 +33,8 @@
 var Module = require('node:module');
 var realLoad = Module._load;
 var failOn = process.env.HL_STUB_CDP_FAIL_ON || '';
+var failAfter = Number(process.env.HL_STUB_CDP_FAIL_AFTER || 0);   // T-1073: let this many matching commands succeed (returning {}), then fail: a gate that has already recorded results when the outage lands
+var matched = 0;
 
 function lost(method) {
   var e = new Error('stub: the browser debugging connection was lost before ' + method);
@@ -43,7 +45,7 @@ function lost(method) {
 var page = {
   label: 'stub browser (cdp-outage-stub.js)',
   send: function (method) {
-    if (!failOn || String(method).indexOf(failOn) > -1) return Promise.reject(lost(method));
+    if (!failOn || (String(method).indexOf(failOn) > -1 && ++matched > failAfter)) return Promise.reject(lost(method));
     return Promise.resolve({});
   },
   evaluate: function () {
@@ -67,6 +69,12 @@ var page = {
         canceled: function () { return []; }
       };
     });
+  },
+  // T-1073: the wire gate's live mode reads page.consoleErrors() after its checks (a synchronous read of what lib/cdp.js collected); here it counts as one more
+  // Runtime.evaluate-class command, so HL_STUB_CDP_FAIL_AFTER can land the outage after the gate has recorded results.
+  consoleErrors: function () {
+    if (failOn && 'Runtime.evaluate'.indexOf(failOn) > -1 && ++matched > failAfter) throw lost('Runtime.evaluate');
+    return [];
   },
   close: function () {},
   networkFailures: function () { return []; }

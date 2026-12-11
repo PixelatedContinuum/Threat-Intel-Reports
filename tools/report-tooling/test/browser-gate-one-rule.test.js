@@ -67,3 +67,27 @@ GATES.forEach((g) => {
     assert.doesNotMatch(r.stdout, /^FAIL/m, r.stdout);
   });
 });
+
+/* T-1073 round 1 (A1): the count of already-recorded FAILs that uncaught() receives must come from the ledger the run actually used.
+   check-browser-wire.js LIVE mode (no HL_SITE_DIR, the default) records into runLive's own ledger, not the BUILT-mode one. A first
+   browser command that succeeds and returns nothing makes "every row on the live page loaded" FAIL (a recorded finding); the next
+   one is a tagged outage (HL_STUB_CDP_FAIL_AFTER=1): the run is FAIL (exit 1), because a real finding outranks the outage. */
+const LIVE_PAGE = '<html><head><link rel="stylesheet" href="/assets/css/main.css"><script src="/assets/js/main.min.js"></script></head><body>' +
+  '<div class="hl-filter" data-listing-filter><input class="hl-filter__search"><div class="hl-filter__chips"><button class="hl-chip-btn" data-tag="">All</button></div>' +
+  '<div class="hl-filter__count" data-filter-count></div><div class="hl-filter__empty" data-filter-empty hidden><button data-filter-reset>Clear</button></div></div>' +
+  '<div class="hl-d-kpis"><a class="hl-d-kpi" href="/wire/headlines/"><span class="hl-d-kpi__n">1</span></a></div><a class="hl-wire__more" href="/wire/headlines/">See all 1</a>' +
+  '<div class="hl-wire" data-filter-grid data-filter-item=".hl-wire__item"><div class="hl-wire__day" data-filter-group>Tuesday 18 August 2026</div>' +
+  '<div class="hl-wire__row" data-kind="research"><a class="hl-wire__item" data-title="one" href="/x"></a></div></div></body></html>';
+
+test('T-1073 wire LIVE mode: a tagged outage after a recorded FAIL is FAIL (exit 1), counted from the live ledger', () => {
+  const r = runGate('check-browser-wire.js', { HL_STUB_FETCH_HTML: LIVE_PAGE, HL_STUB_CDP_FAIL_ON: 'Runtime.evaluate', HL_STUB_CDP_FAIL_AFTER: '1' });
+  assert.match(r.stdout, /FAIL  every row on the live page loaded/, 'a FAIL was recorded first (the seam works)\n' + r.stdout + r.stderr);
+  assert.strictEqual(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /^FAIL  \d+ check\(s\) FAILed before the wire gate stopped on an instrument failure/m, r.stdout);
+});
+
+test('T-1073 wire LIVE mode control: with nothing recorded, the same tagged outage is NOT CHECKED (exit 2)', () => {
+  const r = runGate('check-browser-wire.js', { HL_STUB_FETCH_HTML: LIVE_PAGE, HL_STUB_CDP_FAIL_ON: 'Runtime.evaluate' });
+  assert.strictEqual(r.status, 2, r.stdout + r.stderr);
+  assert.match(r.stdout, /^NOT CHECKED  the wire gate stopped before finishing/m, r.stdout);
+});
