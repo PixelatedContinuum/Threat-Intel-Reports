@@ -318,3 +318,20 @@ test('T-1106 a miss is proxied over http to a loopback http base', async functio
     assert.deepEqual(srv.misses, []);
   } finally { srv.close(); up.close(); }
 });
+
+/* T-1106 review r1 finding 3: start() itself refuses a base that baseProblem() rejects, so no gate can proxy plain http to a host that is not this machine. */
+test('T-1106 start() refuses a plain-http base on a non-loopback host, marked notChecked with the reason', async function () {
+  var root = tmpRoot();
+  var err = null;
+  try { await PS.start({ '/p/': 'x' }, { root: root, base: 'http://example.invalid' }); } catch (e) { err = e; }
+  assert.ok(err, 'start() rejected');
+  assert.strictEqual(err.notChecked, true, 'marked notChecked so the gates read exit 2');
+  assert.match(err.message, /plain http on a host that is not this machine/);
+});
+test('T-1106 start() still accepts an https base, a loopback http base and no base', async function () {
+  var root = tmpRoot();
+  for (var b of ['https://example.invalid', 'http://127.0.0.1:9', '']) {
+    var srv = await PS.start({ '/p/': 'x' }, { root: root, base: b });
+    srv.close();
+  }
+});

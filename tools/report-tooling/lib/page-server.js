@@ -33,7 +33,7 @@ var TYPES = {
 };
 
 /* T-1106: the base a miss is proxied to is https (the live site) or http on this machine (a local build served on 127.0.0.1, so a gate can judge markup that is not pushed).
-   http is accepted for a loopback host only: a cleartext base on another host is refused by httpBaseOk(), never silently fetched. */
+   http is accepted for a loopback host only: a cleartext base on another host is refused by start() (through baseProblem()), never silently fetched. */
 function isLoopbackHttp(base) {
   var m = /^http:\/\/([^/:]+|\[[^\]]+\])(?::\d+)?(?:\/|$)/i.exec(String(base || ''));
   return !!m && /^(127\.\d+\.\d+\.\d+|localhost|\[::1\])$/i.test(m[1]);
@@ -67,6 +67,9 @@ function start(pages, opts) {
   var misses = [];
 
   return new Promise(function (resolve, reject) {
+    /* T-1106 r1: a base the gate may not read is refused before anything listens. Marked notChecked like a listen the machine refuses, so every caller reads it as NOT CHECKED (exit 2) with the reason. */
+    var problem = base ? baseProblem(base) : null;
+    if (problem) { var perr = new Error(problem); perr.notChecked = true; return reject(perr); }
     var srv = http.createServer(function (req, res) {
       var url = req.url.split('?')[0];
 

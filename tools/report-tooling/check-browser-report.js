@@ -6053,6 +6053,7 @@ async function main() {
      here, and it is invisible unless the harness says so out loud. */
   console.log('browser: ' + page.label);
   console.log('report:  ' + s);
+  console.log('site:    ' + BASE + '  (' + (/^http:/i.test(BASE) ? 'a local build' : 'the live site') + ')');
 
   try {
     /* Everything below is built at runtime, so first prove the INPUTS exist.
@@ -6374,7 +6375,7 @@ async function main() {
   }
 
   var end = summarise(results);
-  console.log('\n' + end.label + '  /reports/' + s + '/ in a real browser  (' + end.pass + '/' + end.total + ' checks' +
+  console.log('\n' + end.label + '  /reports/' + s + '/ in a real browser at ' + BASE + '  (' + end.pass + '/' + end.total + ' checks' +
     (end.fail ? '; ' + end.fail + ' failed' : '') + (end.notChecked ? '; ' + end.notChecked + ' not checked' : '') + ')');
   process.exit(end.exit);
 }
