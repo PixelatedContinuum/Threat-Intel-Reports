@@ -63,6 +63,34 @@ test('the browser branch of the module reads window.HL_ATTACK_SHAPES, and refuse
   assert.throws(() => vm.runInContext(src, sb2), /HL_ATTACK_SHAPES/);
 });
 
+/* T-1082 r1 F5: the module's start guard held presence only. An empty tactic list, or an alias that points at a tactic not in the list, would
+   start and then drop techniques from the bars while the count still includes them. It now refuses to start. */
+function startsWith(sharedObj) {
+  const src = read('assets/js/attack-coverage.js');
+  const dom = new JSDOM('<body></body>');
+  const sb = { self: dom.window, document: dom.window.document, console };
+  sb.self.HL_ATTACK_SHAPES = sharedObj;
+  vm.createContext(sb);
+  vm.runInContext(src, sb);
+  return dom.window.HLAttackCoverage;
+}
+test('F5: the module refuses an empty tactic list and an alias whose target is not a tactic; the shipped file starts', () => {
+  const ok = shared();
+  assert.ok(startsWith(ok), 'control: the shipped file starts');
+  const empty = shared(); empty.tactics = [];
+  assert.throws(() => startsWith(empty), /HL_ATTACK_SHAPES/, 'empty tactics');
+  const orphan = shared(); orphan.aliases['made up'] = 'Not A Tactic';
+  assert.throws(() => startsWith(orphan), /HL_ATTACK_SHAPES/, 'alias target not in tactics');
+  const nonString = shared(); nonString.aliases.x = 5;
+  assert.throws(() => startsWith(nonString), /HL_ATTACK_SHAPES/, 'alias target not a string');
+});
+
+test('F5: the preview include emits a visible note, not a silent zero, when preview_row_separator is blank', () => {
+  const chart = read('_includes/compact-attack-chart.html');
+  assert.match(chart, /cc_sep == blank/);
+  assert.match(chart, /<!-- compact-attack-chart: preview_row_separator is blank/);
+});
+
 test('check-report.js reads the header rule from the shared file', () => {
   const CR = require('../check-report.js');
   const s = shared();
@@ -71,17 +99,79 @@ test('check-report.js reads the header rule from the shared file', () => {
   assert.equal(CR.TACTIC_HEADER.flags, s.tactic_header.flags);
 });
 
-test('C1: no reader keeps a private copy of the tactic list, the aliases, the header rule or the row marker', () => {
-  const ac = read('assets/js/attack-coverage.js');
-  const cr = read('tools/report-tooling/check-report.js');
-  const chart = read('_includes/compact-attack-chart.html');
-  const bb = read('tools/report-tooling/check-browser-report.js');
-  assert.equal(/Resource Development/.test(ac), false, 'attack-coverage.js lists no tactic');
-  assert.equal(/priv\. escalation/i.test(ac), false, 'attack-coverage.js lists no alias');
-  assert.equal(/\^\\s\*tactic/.test(cr), false, 'check-report.js holds no header regex of its own');
-  assert.equal(/' \/ T'/.test(chart), false, 'the chart include holds no row marker of its own');
-  assert.match(chart, /site\.data\.attack_shapes/);
-  assert.equal(/Resource Development/.test(bb), false, 'check-browser-report.js lists no tactic');
+/* T-1082 r1 (A2-2): a sweep, not a list of four files. It walks every source file (.js .html .py .rb .sh) under assets/js, _layouts,
+   _includes and tools/report-tooling, except tests, fixtures, node_modules, cdp-fixtures and data tables, and flags a file that carries
+   a private copy: 4 or more of the shared tactic names as quoted strings, an alias key as a quoted string, the header rule's pattern,
+   or the preview-row separator as a quoted literal. The two copies the task knowingly left are asserted BY NAME, so a third one fails
+   and a removed one makes the exception list stale. Unit: source files swept. */
+const KNOWN_COPIES = ['assets/js/hl-report-tabs.js', 'tools/report-tooling/generate-attack-catalog.py'];
+const SWEEP_ROOTS = ['assets/js', '_layouts', '_includes', 'tools/report-tooling'];
+const SKIP_DIRS = new Set(['node_modules', 'test', 'fixtures', 'cdp-fixtures', 'data']);
+const SWEEP_EXT = /\.(js|html|py|rb|sh)$/;
+
+function sweepFiles(base, roots) {
+  const out = [];
+  (function walk(dir) {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, e.name);
+      if (e.isDirectory()) { if (!SKIP_DIRS.has(e.name)) walk(full); }
+      else if (SWEEP_EXT.test(e.name)) out.push(full);
+    }
+  })(base);
+  return out;
+}
+function stripComments(t) {
+  return t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/\{%-?\s*comment\s*-?%\}[\s\S]*?\{%-?\s*endcomment\s*-?%\}/g, '')
+    .replace(/(^|[^:'"])\/\/.*$/gm, '$1').replace(/^\s*#.*$/gm, '');
+}
+function privateCopy(rawText, s) {
+  const text = stripComments(rawText); // a name quoted in a comment is prose, not a copy
+  const q = (w) => new RegExp('[\'"`]' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[\'"`]', 'i');
+  const tacticHits = s.tactics.filter((t) => q(t).test(text)).length;
+  const aliasHit = Object.keys(s.aliases).some((a) => q(a).test(text));
+  const headerHit = text.includes(s.tactic_header.pattern) || text.includes(s.tactic_header.pattern.replace(/\\/g, '\\\\'));
+  const sepHit = q(s.preview_row_separator).test(text);
+  return tacticHits >= 4 || aliasHit || headerHit || sepHit;
+}
+function sweepHits(roots) {
+  const s = shared();
+  let n = 0; const hits = [];
+  for (const r of roots) {
+    for (const f of sweepFiles(path.join(SITE, r))) {
+      n++;
+      if (privateCopy(fs.readFileSync(f, 'utf8'), s)) hits.push(path.relative(SITE, f).split(path.sep).join('/'));
+    }
+  }
+  return { n, hits: hits.sort() };
+}
+
+test('C1 (sweep): no source file under assets/js, _layouts, _includes or tools/report-tooling keeps a private copy, except the two known ones', () => {
+  const { n, hits } = sweepHits(SWEEP_ROOTS);
+  console.log('# sweep: ' + n + ' source files swept, hits: ' + JSON.stringify(hits));
+  assert.ok(n > 40, 'a sweep of ' + n + ' files is too narrow to mean anything');
+  assert.deepEqual(hits, KNOWN_COPIES.slice().sort(), 'a new private copy, or a known one that is gone (update KNOWN_COPIES)');
+  // the readers themselves are in the swept set and clean
+  for (const f of ['assets/js/attack-coverage.js', 'tools/report-tooling/check-report.js', 'tools/report-tooling/check-browser-report.js', '_includes/compact-attack-chart.html']) {
+    assert.equal(hits.includes(f), false, f + ' keeps no private copy');
+  }
+  assert.match(read('_includes/compact-attack-chart.html'), /site\.data\.attack_shapes/);
+});
+
+test('C1 control: the sweep sees a planted private copy (each kind), so its empty result means something', () => {
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'hl-sweep-'));
+  try {
+    const s = shared();
+    const plants = {
+      tactics: 'var T = [' + s.tactics.slice(0, 5).map((t) => JSON.stringify(t)).join(',') + '];',
+      alias: "var a = {'c&c': 'x'};",
+      header: 'var re = /' + s.tactic_header.pattern + '/i;',
+      sep: "var sep = ' / T';"
+    };
+    for (const [k, v] of Object.entries(plants)) fs.writeFileSync(path.join(dir, k + '.js'), v);
+    fs.writeFileSync(path.join(dir, 'clean.js'), 'var x = 1; // mentions Resource Development only in a comment');
+    const found = sweepFiles(dir).filter((f) => privateCopy(fs.readFileSync(f, 'utf8'), s)).map((f) => path.basename(f, '.js')).sort();
+    assert.deepEqual(found, ['alias', 'header', 'sep', 'tactics']);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('the layout hands the shared data to the browser module before it loads', () => {

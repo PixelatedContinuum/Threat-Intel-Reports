@@ -10,7 +10,12 @@
   var shared = (typeof module === 'object' && module.exports)
     ? require('../../_data/attack_shapes.json')
     : root.HL_ATTACK_SHAPES;
-  if (!shared || !Array.isArray(shared.tactics) || !shared.aliases) {
+  /* Presence is not enough (T-1082 r1 F5): an empty tactic list, or an alias pointing at a name that is not in it, would start and then
+     drop techniques from the bars while the count still includes them. */
+  var sharedOk = !!shared && Array.isArray(shared.tactics) && shared.tactics.length > 0 &&
+    !!shared.aliases && typeof shared.aliases === 'object' &&
+    Object.keys(shared.aliases).every(function (k) { return shared.tactics.indexOf(shared.aliases[k]) !== -1; });
+  if (!sharedOk) {
     throw new Error('attack-coverage.js: HL_ATTACK_SHAPES (_data/attack_shapes.json) is missing or malformed');
   }
   var api = factory(shared);
@@ -26,8 +31,8 @@
      RENAMED to "Stealth", and TA0112 "Defense Impairment" is NEW). Reports written before the rename
      still say "Defense Evasion" in column 1 and must keep parsing, which is what shared.aliases is for.
 
-     This order must match TACTIC_DISPLAY in generate-attack-catalog.py.
-     check-detection-attack.js asserts the two agree. */
+     This order should match TACTIC_DISPLAY in generate-attack-catalog.py. check-detection-attack.js asserts only that the
+     catalog's tactics are members of this list (tacticsNotIn), not that the order is the same. */
   var TACTIC_ORDER = shared.tactics.slice();
 
   var TECH_RE = /\bT\d{4}(?:\.\d{3})?\b/;
