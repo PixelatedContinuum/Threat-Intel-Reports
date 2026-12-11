@@ -71,6 +71,20 @@ try {
   notChecked(e.message + '. Run `npm ci` in tools/report-tooling, then re-run.');
 }
 
+/* T-1082 r1 F4: the tactic names come from _data/attack_shapes.json. A missing or invalid file is NOT CHECKED (exit 2), as the header
+   promises for every gate input, never an uncaught exit 1 at load. */
+var ATTACK_SHAPES, ATTACK_TACTICS;
+try {
+  ATTACK_SHAPES = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '_data', 'attack_shapes.json'), 'utf8'));
+  if (!ATTACK_SHAPES || !Array.isArray(ATTACK_SHAPES.tactics) || !ATTACK_SHAPES.tactics.length ||
+      !ATTACK_SHAPES.aliases || typeof ATTACK_SHAPES.aliases !== 'object') {
+    throw new Error('it has no tactics list or aliases object');
+  }
+  ATTACK_TACTICS = ATTACK_SHAPES.tactics.concat(Object.keys(ATTACK_SHAPES.aliases));
+} catch (e) {
+  notChecked('_data/attack_shapes.json could not be read (' + String((e && e.message) || e).split('\n')[0] + '), so the ATT&CK tactic names the strip row measures against are unknown; nothing was measured.');
+}
+
 function fetchText(url) {
   return new Promise(function (resolve, reject) {
     https.get(url, { headers: { 'user-agent': 'hl-browser-check' } }, function (res) {
@@ -2798,8 +2812,7 @@ async function mispRows(page, url) {
 /* T-1082: the tactic names and aliases come from _data/attack_shapes.json, the same file the strip and the publish gate read. The page
    measurement stays independent of the strip's own parser (it takes the names, not the parser). Matching is lower-case, so an alias is
    listed by its key. */
-var ATTACK_SHAPES = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '_data', 'attack_shapes.json'), 'utf8'));
-var ATTACK_TACTICS = ATTACK_SHAPES.tactics.concat(Object.keys(ATTACK_SHAPES.aliases));
+/* (read near the top, inside the guarded path: T-1082 r1 F4) */
 function attackTablesInPage(TACTICS) {
   function txt(n) { return (n.textContent || '').replace(/\s+/g, ' ').trim(); }
   function vis(e) { var r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; }
