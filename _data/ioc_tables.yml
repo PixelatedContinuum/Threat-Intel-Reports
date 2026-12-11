@@ -21335,14 +21335,14 @@
   feed_url: "/ioc-feeds/webserver-compromise-kit-91-236-230-250-iocs.json"
   report_url: "/reports/webserver-compromise-kit-91-236-230-250/"
   detection_url: "/hunting-detections/webserver-compromise-kit-91-236-230-250-detections"
-  total: 22
+  total: 29
   untyped: 20
   counts:
     filename: 3
     ipv4: 2
     md5: 2
     path: 6
-    pattern: 3
+    pattern: 10
     sha1: 2
     sha256: 3
     url: 1
@@ -21477,9 +21477,51 @@
       action: null
       fp_risk: null
     - type: "pattern"
+      value: "PrintSpoofer.exe calling CreateProcessAsUserW (API-call pattern for hunting, not a blockable value)"
+      context: null
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "pattern"
+      value: "PrintSpoofer.exe calling ImpersonateNamedPipeClient (API-call pattern for hunting, not a blockable value)"
+      context: null
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "pattern"
+      value: "PrintSpoofer.exe spawning cmd.exe as NT AUTHORITY\\SYSTEM (process-tree pattern for hunting, not a blockable value)"
+      context: null
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "pattern"
       value: "WebSocket upgrade from non-browser process"
       context: null
       confidence: "MEDIUM"
+      action: null
+      fp_risk: null
+    - type: "pattern"
+      value: "rev.exe: Outbound to C2 on various ports (process behaviour for hunting, not a blockable value)"
+      context: null
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "pattern"
+      value: "w3wp.exe calling WSASocket (API-call pattern for hunting, not a blockable value)"
+      context: null
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "pattern"
+      value: "w3wp.exe spawning PrintSpoofer.exe (process-tree pattern for hunting, not a blockable value)"
+      context: null
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "pattern"
+      value: "w3wp.exe spawning cmd.exe (process-tree pattern for hunting, not a blockable value)"
+      context: null
+      confidence: "HIGH"
       action: null
       fp_risk: null
   never_block_total: 0

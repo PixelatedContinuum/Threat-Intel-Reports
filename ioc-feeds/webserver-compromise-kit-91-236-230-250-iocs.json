@@ -114,18 +114,24 @@
   "behavioral_indicators": {
     "processes": [
       {
+        "type": "behavioral_pattern",
+        "pattern": "w3wp.exe spawning cmd.exe (process-tree pattern for hunting, not a blockable value)",
         "parent": "w3wp.exe",
         "child": "cmd.exe",
         "purpose": "Web shell command execution",
         "confidence": "HIGH"
       },
       {
+        "type": "behavioral_pattern",
+        "pattern": "w3wp.exe spawning PrintSpoofer.exe (process-tree pattern for hunting, not a blockable value)",
         "parent": "w3wp.exe",
         "child": "PrintSpoofer.exe",
         "purpose": "Privilege escalation from IIS context",
         "confidence": "HIGH"
       },
       {
+        "type": "behavioral_pattern",
+        "pattern": "PrintSpoofer.exe spawning cmd.exe as NT AUTHORITY\\SYSTEM (process-tree pattern for hunting, not a blockable value)",
         "parent": "PrintSpoofer.exe",
         "child": "cmd.exe",
         "user": "NT AUTHORITY\\SYSTEM",
@@ -133,6 +139,8 @@
         "confidence": "HIGH"
       },
       {
+        "type": "behavioral_pattern",
+        "pattern": "rev.exe: Outbound to C2 on various ports (process behaviour for hunting, not a blockable value)",
         "process": "rev.exe",
         "network": "Outbound to C2 on various ports",
         "purpose": "SOCKS5 proxy establishment",
@@ -141,18 +149,24 @@
     ],
     "api_calls": [
       {
+        "type": "behavioral_pattern",
+        "pattern": "w3wp.exe calling WSASocket (API-call pattern for hunting, not a blockable value)",
         "process": "w3wp.exe",
         "api": "WSASocket",
         "purpose": "Low-level socket creation (web shell evasion)",
         "confidence": "HIGH"
       },
       {
+        "type": "behavioral_pattern",
+        "pattern": "PrintSpoofer.exe calling ImpersonateNamedPipeClient (API-call pattern for hunting, not a blockable value)",
         "process": "PrintSpoofer.exe",
         "api": "ImpersonateNamedPipeClient",
         "purpose": "Token impersonation for privilege escalation",
         "confidence": "HIGH"
       },
       {
+        "type": "behavioral_pattern",
+        "pattern": "PrintSpoofer.exe calling CreateProcessAsUserW (API-call pattern for hunting, not a blockable value)",
         "process": "PrintSpoofer.exe",
         "api": "CreateProcessAsUserW",
         "purpose": "Process creation with stolen SYSTEM token",
