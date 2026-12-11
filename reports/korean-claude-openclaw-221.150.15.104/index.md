@@ -402,7 +402,7 @@ At LOW confidence the evidence supports "weak indicators suggest" and no more. S
 
 > **Analyst note:** The complete IOC set for this case is published as a machine-readable JSON feed for direct SIEM/EDR ingestion. It is not duplicated inline here. The highest-priority indicators are also surfaced in the IOC panel (fingerprint icon) on this page.
 
-The full IOC feed is at [`/ioc-feeds/korean-claude-openclaw-221[.]150[.]15[.]104-iocs.json`](https://the-hunters-ledger.com/ioc-feeds/korean-claude-openclaw-221.150.15.104-iocs.json), carrying every indicator for this case with type, confidence and recommended action.
+The full IOC feed is at [`/ioc-feeds/korean-claude-openclaw-221[.]150[.]15[.]104-iocs.json`](https://the-hunters-ledger.com/ioc-feeds/korean-claude-openclaw-221.150.15.104-iocs.json), carrying every indicator for this case with type, confidence and context, and on some entries an `action` field.
 
 ---
 
