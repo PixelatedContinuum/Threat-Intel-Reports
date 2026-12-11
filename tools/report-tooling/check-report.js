@@ -33,6 +33,7 @@ var AC = null;
 var SHARED = null;
 var extractTables = null;
 var DEPS_REASON = null;
+var TACTIC_HEADER = null; // built inside the dependency guard below (T-1082)
 
 /* Node's thrown output opens with its own stack-frame header, the useless
    "node:internal/modules/cjs/loader:1424" line. An operator needs the Error line
@@ -41,6 +42,10 @@ var DEPS_REASON = null;
 function dependencyReason(e) {
   var msg = String((e && e.message) || e || 'unknown error').split('\n')[0].trim();
   var missing = (e && e.code === 'MODULE_NOT_FOUND') || /cannot find module/i.test(msg);
+  /* T-1082: the shared shapes file is repo data, not an npm package: `npm ci` would not restore it. */
+  if (/attack_shapes\.json/.test(msg)) {
+    return 'gate data file did not load: ' + msg + '. _data/attack_shapes.json is missing or is not valid JSON; restore it from the repository.';
+  }
   return missing
     ? 'gate dependency did not load: ' + msg + '. Run `npm ci` in tools/report-tooling.'
     : 'gate dependency did not load: ' + msg;
@@ -72,6 +77,16 @@ if (!DEPS_REASON) {
     : !AC || !Array.isArray(AC.TACTIC_ORDER) || typeof AC.tacticSlug !== 'function'
       ? 'attack-coverage.js did not export TACTIC_ORDER and tacticSlug'
     : null;
+  /* T-1082 r1 F3: the header rule is a pattern from a data file. One the RegExp constructor refuses (a bad pattern or
+     bad flags) is an unusable dependency, so it is built here, inside the guard: NOT CHECKED exit 2, not a load-time
+     SyntaxError (exit 1, which would accuse the report). */
+  if (!unusable) {
+    try {
+      TACTIC_HEADER = new RegExp(SHARED.tactic_header.pattern, SHARED.tactic_header.flags || '');
+    } catch (e) {
+      unusable = '_data/attack_shapes.json tactic_header is not a valid RegExp (' + String(e && e.message).split('\n')[0] + ')';
+    }
+  }
   if (unusable) DEPS_REASON = 'gate dependency loaded but is unusable: ' + unusable + '.';
 }
 
@@ -186,7 +201,6 @@ var TECH_ONE = /\bT\d{4}(?:\.\d{3})?\b/;
 // stop. Past that check AC is known usable, so this is safe.
 var TACTIC_SLUGS = DEPS_REASON ? null : new Set(AC.TACTIC_ORDER.map(AC.tacticSlug));
 var BARE_CONF = /^(HIGH|MODERATE|LOW|DEFINITE|INSUFFICIENT)\.?$/i;
-var TACTIC_HEADER = DEPS_REASON ? null : new RegExp(SHARED.tactic_header.pattern, SHARED.tactic_header.flags || '');
 
 // Row and cell scoping matches the parser's, so a nested table is not read as
 // data here either.

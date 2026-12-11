@@ -382,6 +382,56 @@ test('a dependency that will not load is NOT CHECKED and exits 2, never a FAIL a
   }
 });
 
+/* T-1082 r1 F3: the header rule is read from _data/attack_shapes.json and built into a RegExp. A pattern or flags the
+   RegExp constructor refuses must be NOT CHECKED (exit 2) like every other unusable dependency, never an uncaught
+   SyntaxError at load (exit 1, which accuses the report). A missing data file names the file, not "npm ci". */
+function shapesWith(t, mutate) {
+  const f = path.join(t.root, '_data', 'attack_shapes.json');
+  const j = JSON.parse(fs.readFileSync(f, 'utf8'));
+  mutate(j);
+  fs.writeFileSync(f, JSON.stringify(j), 'utf8');
+}
+const JSDOM_ENV = { NODE_PATH: path.join(TOOLING, 'node_modules') };
+
+test('F3: a header pattern the RegExp constructor refuses is NOT CHECKED exit 2, never an uncaught exit 1', () => {
+  const t = buildTempGate();
+  try {
+    shapesWith(t, (j) => { j.tactic_header.pattern = '[a-'; });
+    const r = runGate(t.gate, [t.report, '--json'], JSDOM_ENV);
+    assert.strictEqual(r.status, 2, 'exit 2 is NOT CHECKED; stderr: ' + r.stderr.split('\n')[0]);
+    assert.doesNotMatch(r.stderr, /SyntaxError/, 'caught, not thrown at the operator');
+    const parsed = JSON.parse(r.stdout);
+    assert.strictEqual(parsed.status, 'NOT CHECKED');
+    assert.match(parsed.reason, /tactic_header/, 'the reason names the broken rule');
+    // control: the same gate with the shipped file runs and passes
+    shapesWith(t, (j) => { j.tactic_header.pattern = '^\\s*tactic'; });
+    assert.strictEqual(runGate(t.gate, [t.report], JSDOM_ENV).status, 0);
+  } finally { fs.rmSync(t.root, { recursive: true, force: true }); }
+});
+
+test('F3: header flags the RegExp constructor refuses are NOT CHECKED exit 2 too', () => {
+  const t = buildTempGate();
+  try {
+    shapesWith(t, (j) => { j.tactic_header.flags = 'zz'; });
+    const r = runGate(t.gate, [t.report, '--json'], JSDOM_ENV);
+    assert.strictEqual(r.status, 2);
+    assert.strictEqual(JSON.parse(r.stdout).status, 'NOT CHECKED');
+    assert.match(JSON.parse(r.stdout).reason, /tactic_header/);
+  } finally { fs.rmSync(t.root, { recursive: true, force: true }); }
+});
+
+test('F3: a missing shapes file is NOT CHECKED with its own reason, not the "npm ci" remedy', () => {
+  const t = buildTempGate();
+  try {
+    fs.rmSync(path.join(t.root, '_data', 'attack_shapes.json'));
+    const r = runGate(t.gate, [t.report, '--json'], JSDOM_ENV);
+    assert.strictEqual(r.status, 2);
+    const reason = JSON.parse(r.stdout).reason;
+    assert.match(reason, /attack_shapes\.json/, 'names the missing file');
+    assert.doesNotMatch(reason, /npm ci/, 'npm ci would not restore a repo data file');
+  } finally { fs.rmSync(t.root, { recursive: true, force: true }); }
+});
+
 /* The same inversion wearing a different error type. A dependency can resolve
    and still export nothing usable, which throws a TypeError rather than
    MODULE_NOT_FOUND and so exits 1 on its own path back to blaming the report. */
