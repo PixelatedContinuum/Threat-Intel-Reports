@@ -12,8 +12,9 @@
 
    A real run (not --dry-run) plans a rebuild of stix/hunters-ledger-stix-bundles.zip from stix/*.json when any
    member differs from its bundle or the member set differs (T-1197), hashes the zip it would write, validates, and
-   only on a PASS writes the zip and the manifest together; a FAIL or NOT CHECKED leaves both untouched. So every path
-   that ends in this generator leaves zip and manifest agreeing with the bundles. A zip that already matches is not rewritten.
+   only on a PASS writes the zip and the manifest together; a FAIL or NOT CHECKED writes nothing (a stale zip stays
+   stale, and the zip gate refuses it). So every path that ends in a PASS here leaves zip and manifest agreeing with the
+   bundles. A zip that already matches is not rewritten.
 
    Exit codes: 0 PASS, 1 FAIL, 2 NOT CHECKED. */
 
