@@ -39,7 +39,7 @@ Six limits apply to these rules, and each says which.
 - The MFA rule had 3 benign hits in 9. The log carries no session or account identity, so an enrolment by the account holder looks the same as the attack.
 - Upstream coverage is not established. The validation gate's prior-art search compared the rules with 2,926 comparable upstream Sigma rules from SigmaHQ's rules, emerging-threats and threat-hunting folders (commit `8aa36df43`, 2026-09-12). It returned no rule above its similarity threshold for three of the rules and could not run for rule 1, because rule 1 names the product `pgadmin4` and the gate has no log source class for it. It compares only rules of the same log source class and built from the same literal values, so that result does not show that no upstream rule covers these. I read no upstream rule myself. Rule 1 uses a field outside the SigmaHQ webserver taxonomy and a product-qualified log source, so it is a site rule and not an upstream candidate as written.
 
-All four rules passed `sigma check` with no errors and no condition errors, and each converted to Lucene and EQL, 8 of 8 conversions. I ran none of the logging captures on 9.19, although the earlier proof captures show the same behaviour on 9.19.
+All four rules passed `sigma check` with no errors and no condition errors, and each converted to Lucene and EQL, 8 of 8 conversions. I replayed the four rules on the access logs from the 9.19 and 9.20 runs as well as on main, and the hit counts on 9.19 equal those on main.
 
 ---
 
@@ -128,7 +128,7 @@ level: high
 **Confidence:** MODERATE
 **False Positives:** Authorized vulnerability scanning of the pgAdmin 4 host, and a custom client or script that calls these routes with a non-numeric value. pgAdmin's own pages send digits only, and 3 numeric requests to the same routes in my log gave 0 hits.
 **Blind Spots:** Covers 4 of the 10 routes I ran, the ones that take the id in the query string or as the last path segment. It misses the other 6, which take the value in a request body, and the PostgreSQL log is the place that shows them.
-**Validation:** In the replay, 6 of 74 lines hit in the Query Tool log, which are 3 table, 1 foreign table, 1 publication and 1 column request. The 3 numeric requests to the same routes gave 0 hits, and so did the MFA, Kerberos, shared-server and ad hoc copy logs. The rule was written from the Query Tool proof run on main, and I did not run it on 9.19.
+**Validation:** In the replay, 6 of 74 lines hit in the Query Tool log, which are 3 table, 1 foreign table, 1 publication and 1 column request. The 3 numeric requests to the same routes gave 0 hits, and so did the MFA, Kerberos, shared-server and ad hoc copy logs. The rule was written from the Query Tool proof run on main, and the replay on the 9.19 access log gave the same 6 hits.
 **Deployment:** A web server or reverse-proxy access log in front of pgAdmin 4 server mode whose parser gives the path and the query string as separate fields. The default gunicorn log writes one request line, so the parser has to split it.
 **Basis:** My Query Tool proof captures, where the table, foreign table and publication column-list routes read `tid` or `attrelid` from the query string and the column properties route reads the id from the last path segment.
 
@@ -330,7 +330,7 @@ On a Kerberos-only build all five unauthenticated sign-in requests were answered
 - I wrote no volume or sequence rules, such as for login bursts or a `GET /browser/` 302 followed by `POST /mfa/register`. The conversion targets I used do not take Sigma correlations, and my lab ran every client from one address, so I could not test grouping.
 - pgAdmin logs `Internal user <account> logged in.` once per unauthenticated sign-in, with the Kerberos account named. A real Kerberos login logs the same line as far as the code goes, and I had no key distribution center, the server that issues Kerberos tickets, to capture one. Treat the line as evidence that a login happened and not that it was an unauthenticated sign-in.
 - I tested nginx only. Apache deployments, and any deployment where the proxy strips the Authorization header before pgAdmin sees it, are untested, and a stripped header means the no-header 401 case applies.
-- Every capture behind the rules above ran on pgAdmin main at the pinned commit. On the fixed 9.20 build the two request-shape rules still fire on the same attempts and the two status-keyed rules drop, as the report says; I took no other 9.20 captures.
+- The rules were written from captures on pgAdmin main at the pinned commit, and I replayed them on the access logs from the 9.19 and 9.20 runs too, with 9.19 counts equal to main. On the fixed 9.20 build the two request-shape rules still fire on the same attempts and the two status-keyed rules drop, as the report says.
 
 ### What would let me write more
 
