@@ -58,13 +58,15 @@ test('an empty catalog is NOT CHECKED, not a clean run', () => {
   assert.equal(CK.check([{ title: 'no url' }], read).status, 'NOT CHECKED');
 });
 
-test('the real catalog: every report entry whose report file is present is read, none declares a kind yet, and none of the real reports is an Advisory report', () => {
+test('the real catalog: every report entry whose report file is present is read, and exactly one real report (pgAdmin, live 2026-12-12) is a vulnerability research entry', () => {
   const root = path.join(__dirname, '..', '..', '..');
   const doc = yaml.load(fs.readFileSync(path.join(root, '_data', 'catalog.yml'), 'utf8'));
   const r = CK.check(doc.entries, (slug) => { try { return fs.readFileSync(path.join(root, 'reports', slug, 'index.md'), 'utf8'); } catch (e) { return null; } });
   assert.notEqual(r.status, 'FAIL', r.problems.join('; '));
   assert.ok(r.looked > 40, 'looked at ' + r.looked);
-  assert.equal(r.vuln, 0);
+  assert.equal(r.vuln, 1);
+  const vr = doc.entries.filter((e) => e.kind === 'vulnerability-research').map((e) => e.report_url);
+  assert.deepEqual(vr, ['/reports/pgadmin4-four-cves-2026/']);
 });
 
 test('catalog-card.html: a threat entry renders the pre-change meta line, a vulnerability research entry adds the badge after the date', () => {
