@@ -33,6 +33,20 @@
 #     it has no section of its own yet (Joseph, 2026-11-27: revisit at five or six).
 
 entries:
+  # ===== PENDING GO-LIVE: pgAdmin 4 four-CVE vulnerability write-up (uncomment at launch) =====
+  # Withheld on purpose: the report and the detection page are an unlisted PREVIEW (T-0721). No IOC feed, no STIX bundle, no UTA.
+  # Go-live waits on Joseph (announcements scheduled, then his go). Go-live flip: preview-and-go-live.md.
+  # Uncomment, drop the report's preview_cover_label, preview_severity, unlisted and sitemap flags (report and both detection copies),
+  # keep `kind` and `cover_label`, and re-read this block against the report title and its Highest Severity line.
+  #  - title: "Four pgAdmin 4 Vulnerabilities, Found in a Source Audit and Fixed in 9.20"
+  #    date: 2026-12-10
+  #    severity: critical
+  #    kind: vulnerability-research
+  #    tags: [Vuln Research, Exploitation, Python]
+  #    report_url: /reports/pgadmin4-four-cves-2026/
+  #    cover_label: "pgAdmin 4 CVEs"
+  #    detection_url: /hunting-detections/pgadmin4-four-cves-2026-detections
+  # =============================================================================================
   - title: "A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged"
     date: 2026-11-17
     severity: high

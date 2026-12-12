@@ -5418,6 +5418,43 @@ opendirectory-79-137-192-3-20260515-detections:
     robustness: 2
     confidence: "HIGH"
     attack: [T1071.001]
+pgadmin4-four-cves-2026-detections:
+  - name: "pgAdmin 4 Login Request With Non-Negotiate Authorization Scheme"
+    engine: sigma
+    tier: Detection
+    fence: 0
+    hash: "12644166"
+    head: "title: pgAdmin 4 Login Request With Non-Negotiat"
+    robustness: 3
+    confidence: "HIGH"
+    attack: [T1190]
+  - name: "pgAdmin 4 Object Browser OID Parameter With Non-Numeric Value"
+    engine: sigma
+    tier: Detection
+    fence: 1
+    hash: "6d7bd0ec"
+    head: "title: pgAdmin 4 Object Browser OID Parameter Wi"
+    robustness: 3
+    confidence: "MODERATE"
+    attack: [T1190]
+  - name: "pgAdmin 4 MFA Registration Endpoint POST"
+    engine: sigma
+    tier: Hunting
+    fence: 2
+    hash: "f4395d34"
+    head: "title: pgAdmin 4 MFA Registration Endpoint POST "
+    robustness: 2
+    confidence: "MODERATE"
+    attack: [T1556.006]
+  - name: "pgAdmin 4 Login POST With Remote User Recorded In Access Log"
+    engine: sigma
+    tier: Hunting
+    fence: 3
+    hash: "a8b9c9e5"
+    head: "title: pgAdmin 4 Login POST With Remote User Rec"
+    robustness: 1
+    confidence: "MODERATE"
+    attack: [T1190]
 quasar-xworm-powershell-detections:
   - name: "PowerShell Defender Exclusion Script Naming update.png"
     engine: yara

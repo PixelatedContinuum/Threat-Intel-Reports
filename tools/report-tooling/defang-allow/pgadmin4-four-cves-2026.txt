@@ -1,0 +1,10 @@
+# defang allow list for pgadmin4-four-cves-2026: file names and a product name that end in a TLD word. One reason per entry. Proposed by T-0721 P4; the lead copies it to repos/Threat-Intel-Reports/tools/report-tooling/defang-allow/pgadmin4-four-cves-2026.txt.
+kerberos.py  # file name (.py) in the pgAdmin source tree, not a host
+internal.py  # file name (.py) in the pgAdmin source tree, not a host
+views.py  # file name (.py) in the pgAdmin source tree, not a host
+utils.py  # file name (.py) in the pgAdmin source tree, not a host
+Socket.IO  # product name of a websocket library, not a host
+censys.com  # vendor domain linked once in section 3 as the source of the exposure figure, not an indicator (added by P5c)
+www.cve.org  # CVE Program record site linked in the header, section 6 and section 12 as the public source of each CVE, not an indicator (added by P8)
+www.pgadmin.org  # vendor site linked for the 9.20 release notes and the security advisories page, not an indicator (added by P8)
+github.com/pgadmin-org  # public pgAdmin repository, linked for the four fixing commits, not an indicator (added by P8)

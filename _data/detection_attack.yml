@@ -2758,6 +2758,21 @@
       name: "Web Protocols"
       rules: "BellaMain PhaaS Panel HTTP Request Patterns (SIGMA, Detection); Rhadamanthys Customer Panel-ID URL Pattern (SURICATA, Detection)"
       count: 2
+"pgadmin4-four-cves-2026-detections":
+  total: 2
+  tactics: 2
+  unresolved: []
+  rows:
+    - tactic: "Initial Access"
+      id: "T1190"
+      name: "Exploit Public-Facing Application"
+      rules: "pgAdmin 4 Login Request With Non-Negotiate Authorization Scheme (SIGMA, Detection); pgAdmin 4 Object Browser OID Parameter With Non-Numeric Value (SIGMA, Detection); pgAdmin 4 Login POST With Remote User Recorded In Access Log (SIGMA, Hunting)"
+      count: 3
+    - tactic: "Defense Impairment"
+      id: "T1556.006"
+      name: "Multi-Factor Authentication"
+      rules: "pgAdmin 4 MFA Registration Endpoint POST (SIGMA, Hunting)"
+      count: 1
 "quasar-xworm-powershell-detections":
   total: 3
   tactics: 3
