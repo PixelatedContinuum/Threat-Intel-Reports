@@ -584,10 +584,12 @@ level: high
 **ATT&CK Coverage:** T1574.006 (Dynamic Linker Hijacking), T1027 (Obfuscated Files or Information), T1014 (Rootkit)
 **Confidence:** HIGH
 **Rationale:** Legitimate PAM module installation is exclusively done through package managers; direct `.so` file creation in `/lib/security/`-family directories from a shell, curl, or wget is not a legitimate PAM deployment pattern under any normal operational scenario.
-**False Positives:** Legitimate PAM module installation by package manager (filtered by the exclusion above for `dpkg`, `apt`, `apt-get`, `rpm`, `yum`, `dnf`, `ldconfig` by name and `/usr/bin/pacman` by full path; confirm the filter is working in your environment). One pacman upgrade rewrites about 52 PAM modules, so an unfiltered Arch host alerts dozens of times per upgrade; manual PAM plugin deployment by a system administrator (require change-management verification).
+**False Positives:** Legitimate PAM module installation by package manager (filtered by the exclusion above for `dpkg`, `apt`, `apt-get`, `rpm`, `yum`, `dnf`, `ldconfig` by name and `/usr/bin/pacman` by full path; confirm the filter is working in your environment). One pacman upgrade rewrites about 52 PAM modules, so an unfiltered Arch host alerts dozens of times per upgrade; a container runtime unpacking an image layer (podman, dockerd, `apk` in an Alpine build) writes the same modules and is excluded by `filter_container_layer_extraction`; manual PAM plugin deployment by a system administrator (require change-management verification).
 **Blind Spots:** A rootkit dropped by a process image renamed to match an excluded package-manager binary would evade (the `endswith` entries match a copy at any path, for example `/tmp/dpkg`; only `/usr/bin/pacman` is matched by full path); a root user who installs a module by running the real pacman (for example `pacman -U` of a local package) is not alerted, the same residual the dpkg and rpm entries carry; a `.so` dropped under a non-standard PAM directory path outside the four listed prefixes is not covered.
 **Validation:** Trigger the rootkit's install routine — the `.so` creation event under `/lib/security/` must match; a `dpkg`-driven PAM module install must NOT fire, and neither must `pacman -S pam`.
 **Deployment:** auditd + Sysmon for Linux (`file_event` on Linux).
+
+*Fixed 2026-12-11 (T-1250, triage runs 2026-10-16-0210, 2026-10-28-1038 and 2026-12-10-1245; measured with `eql_measure.py` on the rule's own source index pattern (`logs-*` among others), window 2026-11-19T20:00Z to 2026-12-11, size 1000, control `file where true` capped at 10000).* The 2026-11-19 note above left "a second generic carrier" unaddressed: a container runtime unpacking an image layer. It is now the whole remaining volume. Of 462 matching events in the window, 462 were container-layer extraction on one host: 382 by `./usr/bin/podman` and 80 by `/sbin/apk` (an Alpine `apk` run inside a podman build, deleting and recreating the stock `pam_*.so` set). The 12-10 triage run's alert total for the rule, 443 alerts, was matched by an independent alert count over the run window (443 of 443). Every Debian, Ubuntu and Alpine base image ships PAM modules under these paths, so any host that pulls or builds an image alerts, which is the same defect as the pacman case. `filter_container_layer_extraction` excludes `./usr/bin/podman`, `/usr/bin/podman`, `/usr/bin/dockerd` and `/sbin/apk` by full path: 462 events to 0. `/usr/bin/dockerd` rests on the 2026-10-16 run's alert documents (100 alerts, all `/usr/bin/dockerd`), not on a re-measurement, because the telemetry for that run has aged out of the 2026-11-06 retention floor. Coverage cost: a PAM library written by one of those four images is no longer alerted. Can an attacker make the exclusion true? `/usr/bin/podman`, `/usr/bin/dockerd` and `/sbin/apk` are root-writable paths, so only a root user running the real tool qualifies (the same residual as `pacman`, `dpkg` and `rpm`). `./usr/bin/podman` is a relative value: a process started as `./usr/bin/podman` from a working directory the attacker controls would report it, so a prepared attacker could satisfy it; the GHOST kit's shell, curl and wget drop does not, and no stronger anchor exists in file-event telemetry (no signature, no hash, no resolved parent). That gap is recorded here as a decision, not an accident.
 
 *Fixed 2026-11-19 (triage run 2026-11-19-1734, measured on `logs-endpoint.events.file-*`, retained window 2026-10-07 to 2026-11-19, EQL `size` 5000, control `file where true` returned 5000).* The filter omitted pacman, so the rule's own stated benign case fired on Arch: 104 events in the window, all `/usr/bin/pacman`, 52 creations and 52 deletions across 52 PAM modules; the alert history is 202 alerts of which 102 are omarchy pacman (2026-09-09: 2, 2026-10-19: 92, 2026-10-22: 8). `filter_pacman` excludes `Image: '/usr/bin/pacman'` by full path: 104 events to 0. Coverage cost: a root user running the real pacman can install a PAM module without alerting, the same residual as the existing `dpkg` and `rpm` entries; every other writer to the four directories (shell, curl, wget, a dropped binary, a copy of a package manager at another path) still alerts, so the GHOST `libpam_cache.so` drop is unaffected. *Not changed:* tightening the seven existing `endswith` entries to full paths was judged not measurable. Zero events in the window match those entries on the PAM paths (0 of 0), so a tightened form cannot be shown to keep excluding anything; elsewhere in the index the real paths differ by environment (`/usr/bin/dpkg`, `/usr/bin/apt-get`, `/usr/bin/ldconfig`, and `/run/host/usr/bin/ldconfig` from a container), so a blind rewrite risks dropping legitimate exclusions. That stays a proposal pending telemetry on the target distros. A second generic carrier, `/usr/bin/dockerd` extracting container images on a Docker host (100 alerts 2026-09-30), is evidenced only by alert documents and is also not addressed here.
 
@@ -607,6 +609,7 @@ references:
     - https://censys.com/ghost-cryptojacker-targeting-ai
 author: The Hunters Ledger
 date: 2026-05-25
+modified: 2026-12-11
 tags:
     - attack.stealth
     - attack.persistence
@@ -639,12 +642,28 @@ detection:
         # 2026-11-19) - 104 events, all /usr/bin/pacman, 52 PAM modules rewritten by
         # package upgrades. Full path so a copy planted elsewhere does not match.
         Image: '/usr/bin/pacman'
+    filter_container_layer_extraction:
+        # sourced: measured 2026-12-11 (T-1250) on the rule's own source index
+        # (2026-11-19 to 2026-12-11) - 462 of 462 events were a container runtime
+        # unpacking an image layer (382 podman, 80 apk inside an Alpine container).
+        # Full paths. './usr/bin/podman' is the literal value Elastic Endpoint reports
+        # for rootless podman's re-executed image-extraction process.
+        Image:
+            - './usr/bin/podman'
+            - '/usr/bin/podman'
+            - '/usr/bin/dockerd'
+            - '/sbin/apk'
     condition: selection_path and not 1 of filter_*
 falsepositives:
     - >-
       Legitimate PAM module installation by package manager (filtered by
       exclusion above, including /usr/bin/pacman by full path - confirm
       filter is working)
+    - >-
+      A container runtime unpacking an image layer that ships PAM modules
+      (podman, dockerd, or apk inside an Alpine build) is excluded by
+      filter_container_layer_extraction; every Debian, Ubuntu or Alpine image
+      carries them, so any container host produces these.
     - Manual PAM plugin deployment by system administrator (require change
       management verification)
 level: high
@@ -784,6 +803,7 @@ level: high
 **Confidence:** MODERATE
 **Rationale:** `LD_PRELOAD` set to a non-standard path is a broad technique-level indicator — legitimate debugging (`ltrace`, `faketime`), performance tooling, and some container-runtime initialization patterns use exactly this pattern, so this is a scoping lead requiring analyst triage rather than an auto-alert.
 **False Positives:** Debugging or performance-testing tools (`ltrace`, `strace` wrappers, `faketime`) using `LD_PRELOAD` with temporary paths; software build systems that test custom shared libraries from temp directories; some container runtimes that set `LD_PRELOAD` during container initialization.
+**Measured false positive, kept as a scoping lead (2026-12-11, T-1250, triage runs 2026-10-28-1038 and 2026-12-10-1245):** Steam's Linux runtime launches every Proton game through `SteamLinuxRuntime_*/run` and `pressure-vessel-unruntime`, whose command line carries `--env-if-host=LD_PRELOAD=/home/<user>/.local/share/Steam/steamrt64/gameoverlayrenderer.so:...`, so the `LD_PRELOAD=/home/` selector matches. Measured with `eql_measure.py` on the rule's own source index pattern (`logs-*` among others), window 2026-11-19T20:00Z to 2026-12-11, size 1000: 30 events, 30 of 30 `/usr/bin/bash` children of the Steam `reaper`, one host, 8 distinct command lines that differ only in the game launched. The 12-10 triage run's alert total, 30 alerts, matched an independent alert count (30 of 30). Any Linux desktop with Steam produces this. No source exclusion was made, on purpose: the only available anchor is a path under the user's home directory and a `reaper` parent that the same user can place, so an exclusion keyed on either is one a same-account attacker can reproduce, and a rule that then ignores `LD_PRELOAD=/home/<user>/.local/share/Steam/...` hands them a named hiding place. The rule is Hunting tier for servers and shared hosts, and Steam on a gaming workstation is handled as a local exception scoped to the host and the Steam launcher. Cost of this decision: a gaming workstation under this rule alerts per game launch until its local exception is applied.
 **Deployment:** auditd `PROCESS_TITLE` (requires `name_format=hex`) or Sysmon for Linux (`process_creation`).
 
 ```yaml

@@ -5,8 +5,8 @@
   "zip": {
     "file": "hunters-ledger-stix-bundles.zip",
     "url": "https://the-hunters-ledger.com/stix/hunters-ledger-stix-bundles.zip",
-    "sha256": "75c2f5c97ad29bd4c369c1c3bb7d7721ded778226587cbab9d045b37d5819098",
-    "bytes": 2110265
+    "sha256": "8d8c9dbfdcbb4be6ac350abe1f414e22f2a50c81db2874f3add93f4edb952669",
+    "bytes": 1995822
   },
   "bundles": [
     {
@@ -136,13 +136,13 @@
       "file": "opendirectory-13-140-145-210-weblogic-deserialization-telecom-harvester-20260817.json",
       "url": "https://the-hunters-ledger.com/stix/opendirectory-13-140-145-210-weblogic-deserialization-telecom-harvester-20260817.json",
       "report_url": "https://the-hunters-ledger.com/reports/opendirectory-13-140-145-210-weblogic-deserialization-telecom-harvester-20260817/",
-      "bundle_id": "bundle--5346844b-637d-40f9-9375-b7f28bb00ad0",
+      "bundle_id": "bundle--ee015c4b-f014-405b-9675-924a46255b27",
       "report_id": "report--2aa3b7a4-9d57-5059-94af-58ae5009f969",
-      "sha256": "0cfb5cb3bd79226749860f5a47735fea51da377b2fcbbbe0ab8b881ad67a6ce5",
-      "bytes": 3096757,
+      "sha256": "49a31e9a71654590c3c8984441d697726411fb7b2ff00261f84ac1cbd0d62245",
+      "bytes": 3099878,
       "objects": 4085,
       "indicators": 105,
-      "modified": "2026-11-19T20:32:51.336679Z"
+      "modified": "2026-12-12T14:47:40.059582Z"
     },
     {
       "slug": "seasia-gov-exploitation-toolkit-144-172-106-236",
@@ -286,13 +286,13 @@
       "file": "rovodev-mirai-matrix-c2-87.106.143.220.json",
       "url": "https://the-hunters-ledger.com/stix/rovodev-mirai-matrix-c2-87.106.143.220.json",
       "report_url": "https://the-hunters-ledger.com/reports/rovodev-mirai-matrix-c2-87.106.143.220/",
-      "bundle_id": "bundle--48184f1e-79bc-45e5-9875-23474c24a2ac",
+      "bundle_id": "bundle--f330d889-e719-4f42-8656-ea188f4b18b1",
       "report_id": "report--d6a3df6a-be77-50bd-8c19-3b3a9455ec93",
-      "sha256": "d3970a6466c71231fbf1abf7f2cfa1fb2e403b17740eae29c89829b6449801fe",
-      "bytes": 1206606,
+      "sha256": "a65a5ffc8850f8209849d6e3cad0561408a1783f103cc2c87d72b23118d3c732",
+      "bytes": 1207270,
       "objects": 1541,
       "indicators": 58,
-      "modified": "2026-11-19T20:32:53.629005Z"
+      "modified": "2026-12-12T14:47:42.903309Z"
     },
     {
       "slug": "ghost-cryptojacker-vova75rus-77.110.96.200",
@@ -301,13 +301,13 @@
       "file": "ghost-cryptojacker-vova75rus-77.110.96.200.json",
       "url": "https://the-hunters-ledger.com/stix/ghost-cryptojacker-vova75rus-77.110.96.200.json",
       "report_url": "https://the-hunters-ledger.com/reports/ghost-cryptojacker-vova75rus-77.110.96.200/",
-      "bundle_id": "bundle--cb9affab-9d3b-4e28-bcd2-fd7322083230",
+      "bundle_id": "bundle--f4d5e8c6-08ea-401c-ac66-b0b21bcc413b",
       "report_id": "report--9aa555ca-d9d6-51c3-8af0-af351596d438",
-      "sha256": "462b30918e67120d1667ee16810c07265210a3d5abe5d609b0aba0c93a568f2d",
-      "bytes": 611142,
+      "sha256": "0f27798c1440e17f8eea7c429eb2799750c4eeb5b9da7f6fffb4bd26c42659b3",
+      "bytes": 612048,
       "objects": 754,
       "indicators": 56,
-      "modified": "2026-11-19T20:32:50.465041Z"
+      "modified": "2026-12-12T14:47:39.15569Z"
     },
     {
       "slug": "russian-gemini-credential-mill-213.165.51.115",

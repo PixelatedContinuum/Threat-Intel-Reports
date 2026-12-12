@@ -615,7 +615,7 @@ level: high
 **Robustness:** 3
 **ATT&CK Coverage:** T1098 (Account Manipulation), T1222.002 (Linux and Mac File and Directory Permissions Modification)
 **Confidence:** HIGH
-**False Positives:** Legitimate account provisioning against `/etc/passwd` via `systemd-sysusers`, `useradd`, or `chfn` is excluded above (`filter_system_account_tools`); this closed 4 of 4 lifetime alerts, all reproduced legitimate provisioning. A package-manager transaction that replaces `/usr/bin/su` (the owning package is `util-linux` on the Arch host measured; other distros NOT CHECKED) is excluded only when the writer is `/usr/bin/pacman` (`filter_package_manager_su`, full path, `/usr/bin/su` arm only). A `dpkg`- or `rpm`-driven replacement is NOT filtered (reasoned to behave the same, not measured on our telemetry) and should still be correlated and excluded before alerting.
+**False Positives:** Legitimate account provisioning against `/etc/passwd` via `systemd-sysusers`, `useradd`, or `chfn` is excluded above (`filter_system_account_tools`); this closed 4 of 4 lifetime alerts, all reproduced legitimate provisioning. A package-manager transaction that replaces `/usr/bin/su` (the owning package is `util-linux` on the Arch host measured; other distros NOT CHECKED) is excluded only when the writer is `/usr/bin/pacman` or `/usr/bin/dpkg` (`filter_package_manager_su`, full path, `/usr/bin/su` arm only; the dpkg entry is measured, 3 events on a Debian host). An `rpm`-driven replacement is NOT filtered (reasoned to behave the same, not measured on our telemetry) and should still be correlated and excluded before alerting. A container runtime unpacking an image layer writes the image's own `/etc/passwd` and `/usr/bin/su` and is excluded by `filter_container_layer_extraction` (both arms).
 **Blind Spots:** A root user who replaces `/usr/bin/su` by running the real `/usr/bin/pacman` (for example `pacman -U` of an unsigned local package) is not alerted on that arm; that actor already has root and the package manager is the sanctioned writer. Misses privilege escalation that creates a new uid-0 account elsewhere in `/etc/passwd` rather than overwriting line 1, or that patches a different SUID binary instead of `/usr/bin/su`. `filter_system_account_tools` also recognizes the invoking tool by binary path, not whether a package manager actually triggered it: an attacker who runs the genuine `useradd`, `chfn`, or `systemd-sysusers` binary directly against `/etc/passwd`, with no package transaction involved at all, is now silently excluded here too. That gap is exactly what the companion process_creation rule below targets, by watching argument shapes and process ancestry rather than tool identity.
 **Validation:** A `pacman -S util-linux` reinstall must NOT fire on `/usr/bin/su`. Overwrite `/usr/bin/su` directly, or touch `/etc/passwd` from a process whose image path does not end in `/systemd-sysusers`, `/useradd`, or `/chfn`; both must fire. Run `systemd-sysusers`, `useradd`, or `chfn` against `/etc/passwd` (or trigger the pacman `20-systemd-sysusers.hook` or a dpkg `adduser --system` post-install path) and confirm it does NOT fire, while a parallel `/usr/bin/su` overwrite in the same test still fires, confirming the filter is scoped to the `/etc/passwd` arm only.
 **Deployment:** Linux EDR / Sysmon for Linux file events (the measured deployment used Elastic Endpoint file events), all hosts, prioritized on any host exposed to a page-cache-write kernel exploit. Raw auditd is not a source as written: it splits the path (PATH record) from the executable (SYSCALL record), and this rule needs `TargetFilename` and `Image` in one event, which needs a normalisation pipeline the rule does not declare. Deploy alongside the companion process_creation rule below, which restores the direct-invocation coverage this rule's package-tool exclusion gives up.
@@ -623,6 +623,8 @@ level: high
 *Fixed 2026-09-02 (measured on `logs-endpoint.events.file-*` over the full 55-day retained window).* The rule's original title claimed detection "outside a package transaction", which the query never implemented: `selection` matched any write to `/etc/passwd` or `/usr/bin/su` with no correlation to package-manager activity at all, so every legitimate account-provisioning write also alerted. Measured lifetime: 4 of 4 alerts were legitimate provisioning, reproduced independently on two unrelated package ecosystems, pacman's `20-systemd-sysusers.hook` on one host and dpkg's `adduser --system` (invoking `useradd` and `chfn`) on another. A genuine package-transaction correlation is not achievable with this telemetry: Elastic Endpoint file events carry no `process.parent.name` or `process.parent.executable`, only an opaque `process.parent.entity_id`, and the cross-index join needed to resolve the invoking process returns zero hits on one host and only a generic `perl` interpreter on the other, neither of which identifies a package transaction. `filter_system_account_tools` therefore excludes by invoking-tool identity instead, scoped to `/etc/passwd` only so `/usr/bin/su` keeps full, unfiltered coverage. Measured 4 to 0, with a residual check confirming zero other `/etc/passwd` or `/usr/bin/su` events in the 55-day corpus. The coverage this costs, an attacker running the genuine account tools directly with no package transaction involved, is accepted deliberately and mitigated by the companion rule below (`ea34e2ee-aedb-4ead-a572-2fb6531e41a2`).
 
 *Fixed 2026-11-19 (triage run 2026-11-19-1734, measured on `logs-endpoint.events.file-*`, retained window 2026-10-07 to 2026-11-19, EQL `size` 5000, control `file where true` returned 5000 so the cap was reached only by the control).* The `/usr/bin/su` arm had no process condition, so every upgrade of the package that owns `su` alerted: 4 alerts over 4 pacman transactions on one Arch host (2026-08-29, 2026-09-01, 2026-09-09, 2026-10-19), each a deletion and a creation 12 to 16 ms apart. The owning package is `util-linux` on that host, not `coreutils` as this text previously said. `filter_package_manager_su` excludes `Image: '/usr/bin/pacman'` by full path, on the `/usr/bin/su` arm only: 2 events to 0 in the retained window. Full path rather than `endswith` so a copy of pacman at another path does not match; the path is root-writable only. Coverage cost: a root user running the real pacman to replace `su` is not alerted; every other writer still is. The `dpkg` and `rpm` equivalents were deliberately not added (reasoned from mechanism, no telemetry on a dpkg or rpm host). No account tool was added. *Group-18 judged a correct detection, no exclusion made:* on 2026-09-05 at 12:44Z `/usr/sbin/usermod` rewrote `/etc/passwd` on the proxmox host (root password change, parent `pvedaemon worker`, a `root@pam` web-UI session recorded in an earlier run's pveproxy read). A root password change by `usermod` outside a package manager is what this rule exists to surface and would look identical if the web session were stolen, so `usermod` stays unexcluded and the 2026-09-07 refutation above stands; the owner's confirmation of that change was not yet obtained when this was written.
+
+*Fixed 2026-12-11 (T-1250, triage runs 2026-10-16-0210, 2026-10-28-1038 and 2026-12-10-1245; measured with `eql_measure.py` on the rule's own source index pattern, window 2026-11-01T00:00Z to 2026-12-11, size 1000, control `file where true` capped at 10000).* The rule matched 47 events in the window, in four classes: 41 a container runtime unpacking an image layer (39 `./usr/bin/podman` and 2 `/usr/bin/podman`, 32 on `/etc/passwd` and 9 on `/usr/bin/su`, user `jharrison`, host `omarchy`), 3 `/usr/bin/dpkg` renaming `/usr/bin/su` during a routine upgrade on the Debian-based host `proxmox`, 2 `/bin/busybox` renaming `/etc/passwd` in the same container host, and 1 `/usr/bin/perl` renaming `/etc/passwd` on `proxmox`. The 12-10 run's alert total for the rule, 45 alerts over the run window, matched an independent alert count (45 of 45; the 47 is the same corpus 38 hours longer). The container class fires in any environment, since every image ships `/etc/passwd`; the dpkg class is the case this text already documented as expected and not yet measured. `filter_container_layer_extraction` (podman in both path forms and `dockerd`, the 2026-10-16 run's carrier from alert documents only, since its telemetry has aged out) and `/usr/bin/dpkg` on the `/usr/bin/su` arm take the window from 47 events to 3. Not excluded, on purpose: `/bin/busybox` and `/usr/bin/perl`. Both are interpreters or multi-call binaries an attacker can run directly (`busybox adduser`, a perl one-liner against `/etc/passwd`), and the rule's own 2026-09-02 note records that no package-transaction correlation is available, so excluding them would trade the rule's whole `/etc/passwd` purpose for 3 events; the remainder is released to a local exception scoped to host and process. Coverage cost: a container runtime or a root user running the real `dpkg` (and `pacman`) is no longer alerted on these paths. Can an attacker make the exclusion true? `/usr/bin/podman`, `/usr/bin/dockerd` and `/usr/bin/dpkg` are root-writable only. `./usr/bin/podman` is a relative value: a process started as `./usr/bin/podman` from a directory the attacker controls would report it, and that process could then write `/etc/passwd`; the kernel page-cache exploit this rule targets is an in-process write and would have to be named that way deliberately. No stronger anchor exists in file-event telemetry (no signature, no hash, no resolved parent), so the gap is recorded here as a decision.
 
 ```yaml
 title: Content Change to /etc/passwd or /usr/bin/su by a Non-Package Account Tool
@@ -649,6 +651,7 @@ references:
     - https://the-hunters-ledger.com/hunting-detections/opendirectory-13-140-145-210-weblogic-deserialization-telecom-harvester-20260817-detections/
 author: The Hunters Ledger
 date: 2026-08-17
+modified: 2026-12-11
 tags:
     - attack.persistence
     - attack.privilege-escalation
@@ -677,15 +680,34 @@ detection:
         # sourced: measured 2026-11-19 on logs-endpoint.events.file-* (2026-10-07 to
         # 2026-11-19) and 4 alerts 2026-08-29 to 2026-10-19 - /usr/bin/pacman deleting
         # and recreating /usr/bin/su during util-linux upgrades. Full path, not
-        # endswith, so a copy planted elsewhere does not match.
+        # endswith, so a copy planted elsewhere does not match. /usr/bin/dpkg added
+        # 2026-12-11 (T-1250): 3 renames of /usr/bin/su by dpkg on a Debian host
+        # during a routine upgrade, measured 2026-11-01 to 2026-12-11.
         TargetFilename: '/usr/bin/su'
-        Image: '/usr/bin/pacman'
+        Image:
+            - '/usr/bin/pacman'
+            - '/usr/bin/dpkg'
+    filter_container_layer_extraction:
+        # sourced: measured 2026-12-11 (T-1250) - 41 of 47 events in the window were
+        # a container runtime unpacking an image layer (39 './usr/bin/podman' plus
+        # 2 '/usr/bin/podman'; every image ships /etc/passwd). Full paths.
+        # './usr/bin/podman' is the value Elastic Endpoint reports for rootless
+        # podman's re-executed extraction process.
+        Image:
+            - './usr/bin/podman'
+            - '/usr/bin/podman'
+            - '/usr/bin/dockerd'
     condition: selection and not 1 of filter_*
 falsepositives:
     - >-
         A package-manager transaction that replaces /usr/bin/su. Excluded only
-        when the writer is /usr/bin/pacman (full path); a dpkg or rpm replacement
-        is NOT filtered and should still be correlated and excluded before alerting.
+        when the writer is /usr/bin/pacman or /usr/bin/dpkg (full path); an rpm
+        replacement is NOT filtered and should still be correlated and excluded
+        before alerting.
+    - >-
+        A container runtime unpacking an image layer, which writes the image's own
+        /etc/passwd and /usr/bin/su (podman, dockerd), is excluded by
+        filter_container_layer_extraction.
     - >-
         Legitimate account provisioning against /etc/passwd via systemd-sysusers,
         useradd, or chfn is excluded above and should not appear as an alert; if one
@@ -850,10 +872,12 @@ level: medium
 **Robustness:** 1
 **ATT&CK Coverage:** T1014 (Rootkit)
 **Confidence:** MODERATE
-**False Positives:** Routine package-manager updates to `procps`, `psmisc`, `findutils`, or `rpm`; operating-system or distribution upgrades that replace these utilities during a normal maintenance window
-**Blind Spots:** A single hit alone is expected noise, since individual per-file changes are common after routine updates. Sigma cannot express the "multiple hits across this set on the same host in a short window, outside a package transaction" correlation that is the actual high-confidence rootkit-install signature; an analyst must apply that correlation manually. The Detection-tier coverage for this specific artifact lives in the YARA tar-archive rule instead, which anchors on the structural originals-backup pattern rather than individual file events
+**False Positives:** Routine package-manager updates to `procps`, `psmisc`, `findutils`, or `rpm` (a `/usr/bin/dpkg` write is excluded by full path; other package managers are NOT, no telemetry on them); operating-system or distribution upgrades that replace these utilities during a normal maintenance window; a container runtime unpacking an image layer that ships these utilities, excluded by `filter_package_and_container_writers`.
+**Blind Spots:** The `/usr/bin/dpkg` and container-runtime exclusion means a rootkit installed through the real `dpkg` (a trojaned `.deb` installed by root) or written by a container runtime no longer alerts on these thirteen paths; every other writer (a shell, `cp`, `tar`, `curl`, a dropped binary, a copy of `dpkg` at another path) still does. `./usr/bin/podman` is a relative path value, so a process started as `./usr/bin/podman` from an attacker-controlled directory would also be excluded; no stronger anchor exists in file-event telemetry. A single hit alone is expected noise, since individual per-file changes are common after routine updates. Sigma cannot express the "multiple hits across this set on the same host in a short window, outside a package transaction" correlation that is the actual high-confidence rootkit-install signature; an analyst must apply that correlation manually. The Detection-tier coverage for this specific artifact lives in the YARA tar-archive rule instead, which anchors on the structural originals-backup pattern rather than individual file events
 **Validation:** Modify any of the seven listed binaries on a test host; a routine `yum`/`apt` update touching one of these binaries as part of a scheduled patch cycle is the expected single-hit false positive and should not be escalated alone
 **Deployment:** Linux EDR / Sysmon for Linux / FIM tooling, all hosts, especially AAA/RADIUS and other security-relevant infrastructure
+
+*Fixed 2026-12-11 (T-1250, triage runs 2026-10-16-0210 and 2026-12-10-1245; measured with `eql_measure.py` on the rule's own source index pattern, window 2026-11-01T00:00Z to 2026-12-11, size 1000, control `file where true` capped at 10000).* The description promises a signal "outside a package-manager transaction" that the query never implemented, so every package update alerted. The window held 25 events: 15 `./usr/bin/podman` creations unpacking an image layer (host `omarchy`) and 10 `/usr/bin/dpkg` renames of `ps`, `top`, `pstree`, `lsof` and `find` during one upgrade (host `proxmox`, 2 each). The 12-10 run's alert total for the rule, 25 alerts over the run window (15 and 10 in two groups), matched an independent alert count (25 of 25). Both are stock behavior that reproduces in any environment: a container image carries `find`, `ps` and `top`, and every Debian upgrade of `procps`, `findutils` or `lsof` rewrites them. `filter_package_and_container_writers` excludes `./usr/bin/podman`, `/usr/bin/podman`, `/usr/bin/dockerd` (from the 2026-10-16 run's alert documents, 9 alerts, since its telemetry has aged out) and `/usr/bin/dpkg` by full path: 25 events to 0. Coverage cost is recorded under Blind Spots. A hunter should still apply the multi-hit correlation by hand; this fix removes the two measured benign writers, it does not implement the correlation. Excluding on `process.name` or `endswith` was rejected because a renamed binary would satisfy it.
 
 ```yaml
 title: Content Change to a Core Process or Network Inspection Utility
@@ -871,6 +895,7 @@ references:
     - https://the-hunters-ledger.com/hunting-detections/opendirectory-13-140-145-210-weblogic-deserialization-telecom-harvester-20260817-detections/
 author: The Hunters Ledger
 date: 2026-08-17
+modified: 2026-12-11
 tags:
     - attack.stealth
     - attack.t1014
@@ -893,9 +918,22 @@ detection:
             - '/bin/find'
             - '/bin/rpm'
             - '/usr/bin/rpm'
-    condition: selection
+    filter_package_and_container_writers:
+        # sourced: measured 2026-12-11 (T-1250) on the rule's own source index
+        # (2026-11-01 to 2026-12-11) - 25 of 25 events: 15 a container runtime
+        # unpacking an image layer ('./usr/bin/podman', which is the value Elastic
+        # Endpoint reports for rootless podman's re-executed extraction process)
+        # and 10 '/usr/bin/dpkg' renaming the binaries during a routine upgrade.
+        # Full paths, so a copy planted elsewhere does not match.
+        Image:
+            - './usr/bin/podman'
+            - '/usr/bin/podman'
+            - '/usr/bin/dockerd'
+            - '/usr/bin/dpkg'
+    condition: selection and not 1 of filter_*
 falsepositives:
-    - Routine package-manager updates to procps, psmisc, findutils or rpm
+    - Routine package-manager updates to procps, psmisc, findutils or rpm (a `dpkg` write is excluded by full path)
+    - A container runtime unpacking an image layer that ships these utilities (podman, dockerd), excluded by filter_package_and_container_writers
     - Operating-system or distribution upgrades that replace these utilities during a normal maintenance window
 level: medium
 ```
@@ -950,10 +988,12 @@ level: medium
 **ATT&CK Coverage:** T1059.004 (Unix Shell)
 **Confidence:** HIGH
 **Rationale:** The rule tests one shape: a Java process (parent image ending in `/java`) directly starting `bash`, `sh` or `dash` with the text ` -c ` in the command line. That is a common shape of command execution after a JVM compromise, but not an unavoidable one: an exploit that reaches a shell through an intermediate process, or that runs a command without a shell, does not produce it (see Blind Spots), so the durability is that of one process relationship (Robustness 2). The rule tests nothing about the exploitation that came before, and any Java service that shells out with ` -c ` matches; the title previously claimed that the shell followed WebLogic JNDI exploitation. It is Hunting tier at level medium for that reason.
-**False Positives:** Java-based build, backup, or health-check tooling that intentionally shells out to run a maintenance command; application servers configured to invoke OS-level scripts as part of legitimate scheduled jobs
-**Blind Spots:** Misses RCE payloads that reach a shell through an intermediate process rather than `java` spawning the shell directly; misses non-Java application servers entirely
+**False Positives:** A Hadoop or Spark client JVM running its two stock shell probes, `bash -c echo $$` and `bash -c id -gn '<user>'; id -Gn '<user>'`, excluded by `filter_hadoop_pid_probe` and `filter_hadoop_group_lookup`; Java-based build, backup, or health-check tooling that intentionally shells out to run a maintenance command; application servers configured to invoke OS-level scripts as part of legitimate scheduled jobs
+**Blind Spots:** Misses RCE payloads that reach a shell through an intermediate process rather than `java` spawning the shell directly; misses non-Java application servers entirely. An exploit that runs exactly `bash -c echo $$` or exactly `id -gn '<user>'; id -Gn '<user>'` through a Java parent (a trivial execution-or-identity probe, not a payload) is no longer alerted
 **Validation:** Have a test Java process start `/bin/bash -c 'id'` directly: the rule must fire. A Java process starting `/bin/bash script.sh` without ` -c `, one starting a tool such as `/usr/bin/id` directly, and one reaching a shell through an intermediate process, must NOT fire. A Java backup or health-check tool that itself runs `bash -c` WILL fire and is reviewed against the false-positive list.
 **Deployment:** Linux EDR / Sysmon for Linux on WebLogic, GeoServer, or any Java application-server host
+
+*Fixed 2026-12-11 (T-1250, triage run 2026-12-10-1245; measured with `eql_measure.py` on the rule's own source index pattern, window 2026-11-01T00:00Z to 2026-12-11, size 1000, control `process where true` capped at 10000).* The rule matched 22 events in the window, all one host (`omarchy`), all a `java-17-openjdk` JVM (a pyspark session in a container) starting `/usr/bin/bash` with one of exactly two command lines: 11 of `bash -c echo $$` and 11 of `bash -c id -gn 'admin'; id -Gn 'admin'`. The 12-10 run's alert total for the rule, 21 alerts, matched an independent alert count (21 of 21; the 22 events include one newer event). Both are the fixed shell probes a Hadoop client library runs (setsid support, then the current user's group list), so any Spark or Hadoop JVM produces them, in any environment; the mechanism is recalled from the Hadoop client's behavior and was NOT checked against its source here, the evidence being the measured command lines. The two filters exclude only those shapes: the first is a fixed string with no variable part, the second is a full-line pattern (Lucene regex, implicitly anchored in Elasticsearch EQL; the anchored `^...$` form matched 0 of 11 and the plain form 11 of 11) whose user name accepts only letters, digits, `_`, `.`, `@` and `-`, so no payload fits in either. A backend with search semantics for regex must add its own anchors. Measured 22 to 0 on the window (the converted rule, run through the real conversion pipelines). Coverage cost: a Java parent running exactly those two probes does not alert, which is recon with no execution payload; every other `java` to shell `-c` command, including `id` with any extra argument or separator, still does. The rule keeps its WebLogic-exploitation purpose: the reverse-shell and callback shapes in the description are untouched.
 
 ```yaml
 title: Java Process Spawning a Unix Shell With an Inline Command
@@ -972,6 +1012,7 @@ references:
     - https://nvd.nist.gov/vuln/detail/CVE-2024-21182
 author: The Hunters Ledger
 date: 2026-08-17
+modified: 2026-12-11
 tags:
     - attack.execution
     - attack.t1059.004
@@ -989,8 +1030,23 @@ detection:
             - '/bin/dash'
     selection_flag:
         CommandLine|contains: ' -c '
-    condition: all of selection_*
+    filter_hadoop_pid_probe:
+        # sourced: measured 2026-12-11 (T-1250) - 11 of 22 events in the window were
+        # this literal, a Hadoop client JVM probing setsid support. A fixed string
+        # with no variable part, so a payload cannot ride in it.
+        CommandLine: 'bash -c echo $$'
+    filter_hadoop_group_lookup:
+        # sourced: measured 2026-12-11 (T-1250) - the other 11 of 22 events, a Hadoop
+        # client JVM resolving the current user's groups. The user name is limited to
+        # characters that cannot carry a shell metacharacter, a quote or a space.
+        # No ^ or $: Elasticsearch EQL regex is Lucene regex, which is implicitly
+        # anchored and reads ^ and $ as literal characters (measured 2026-12-11: the
+        # anchored form matched 0 of 11, the plain form 11 of 11). A backend with
+        # search semantics should add its own anchors.
+        CommandLine|re: "bash -c id -gn '[A-Za-z0-9_.@\\-]+'; id -Gn '[A-Za-z0-9_.@\\-]+'"
+    condition: all of selection_* and not 1 of filter_*
 falsepositives:
+    - A Hadoop or Spark client JVM running its two stock shell probes (setsid support, group lookup), excluded by filter_hadoop_pid_probe and filter_hadoop_group_lookup
     - Java-based build, backup or health-check tooling that intentionally shells out to run a maintenance command
     - Application servers configured to invoke OS-level scripts as part of legitimate scheduled jobs
 level: medium

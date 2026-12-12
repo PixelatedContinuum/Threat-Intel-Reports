@@ -2168,7 +2168,7 @@ ghost-cryptojacker-vova75rus-77.110.96.200-detections:
     engine: sigma
     tier: Detection
     fence: 11
-    hash: "087c5bf4"
+    hash: "af4a69c4"
     head: "title: Suspicious Shared Library Created in PAM "
     robustness: 3
     confidence: "HIGH"
@@ -4337,7 +4337,7 @@ opendirectory-13-140-145-210-weblogic-deserialization-telecom-harvester-20260817
     engine: sigma
     tier: Detection
     fence: 13
-    hash: "33be42e3"
+    hash: "b6c230aa"
     head: "title: Content Change to /etc/passwd or /usr/bin"
     robustness: 3
     confidence: "HIGH"
@@ -4364,7 +4364,7 @@ opendirectory-13-140-145-210-weblogic-deserialization-telecom-harvester-20260817
     engine: sigma
     tier: Hunting
     fence: 16
-    hash: "05e54352"
+    hash: "ae24cfee"
     head: "title: Content Change to a Core Process or Netwo"
     robustness: 1
     confidence: "MODERATE"
@@ -4382,7 +4382,7 @@ opendirectory-13-140-145-210-weblogic-deserialization-telecom-harvester-20260817
     engine: sigma
     tier: Hunting
     fence: 18
-    hash: "39bd844c"
+    hash: "72c4c3f0"
     head: "title: Java Process Spawning a Unix Shell With a"
     robustness: 2
     confidence: "HIGH"
@@ -5704,7 +5704,7 @@ rovodev-mirai-matrix-c2-87.106.143.220-detections:
     engine: sigma
     tier: Detection
     fence: 10
-    hash: "b9b2c628"
+    hash: "57be039a"
     head: "title: Hidden-Prefix Cron Entry Creation in /etc"
     robustness: 3
     confidence: "HIGH"

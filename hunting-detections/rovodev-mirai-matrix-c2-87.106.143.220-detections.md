@@ -579,9 +579,11 @@ rule MAL_Discord_OperatorID_Snowflake_PandoraNet {
 **Confidence:** HIGH
 **Rationale:** A pure technique-level signal — dot-prefix hidden cron entries in `/etc/cron.d/` — with zero operator-specific literals (no IP, no domain, no bespoke filename). Survives complete infrastructure rotation and full binary/campaign rebrand; only a change in the persistence *technique itself* would evade. Unchanged from the original file.
 **False Positives:** Extremely rare legitimate administration scripts that use dot-prefix cron files — review all instances; configuration management tools (Puppet, Chef, Ansible) deploying hidden cron entries — verify against known CM policy.
-**Blind Spots:** Persistence via a non-hidden cron filename, or via a different mechanism entirely, is not covered by this rule.
-**Validation:** Trigger creation of a dot-prefix file under `/etc/cron.d/` — must match; a legitimate `.placeholder` file (or your environment's known CM hidden-file convention) must NOT fire once filtered.
+**Blind Spots:** Persistence via a non-hidden cron filename, or via a different mechanism entirely, is not covered by this rule. A hidden cron file that a real `dpkg` run unpacks as `/etc/cron.d/.placeholder.dpkg-*` is not alerted; the final rename of any other hidden name still is.
+**Validation:** Trigger creation of a dot-prefix file under `/etc/cron.d/` — must match; a legitimate `.placeholder` file (or your environment's known CM hidden-file convention) must NOT fire once filtered; a `dpkg` upgrade of the `cron` package must NOT fire on `.placeholder.dpkg-new`.
 **Deployment:** EDR/Sysmon-equivalent file-creation telemetry on Linux hosts.
+
+*Fixed 2026-12-11 (T-1250, triage run 2026-12-10-1245; measured with `eql_measure.py` on the rule's own source index pattern, window 2026-11-01T00:00Z to 2026-12-11, size 1000, control `file where true` capped at 10000).* The existing `.placeholder` exclusion covers the final file only. During an upgrade of the Debian `cron` package, `dpkg` first writes `/etc/cron.d/.placeholder.dpkg-new` and then renames it, so every such upgrade of a Debian-family host fires. The window held 6 events, 6 of 6 `/usr/bin/dpkg` on one host (`proxmox`), 3 creations and 3 deletions of that one name; the 12-10 run's alert total for the rule, 5 alerts, matched an independent alert count (5 of 5; the 6 events include one newer event). `filter_dpkg_conffile_staging` excludes a path that starts `/etc/cron.d/.placeholder.dpkg-` only when the writer is `/usr/bin/dpkg` by full path: 6 events to 0. Coverage cost: a file named `.placeholder.dpkg-*` written by the real dpkg no longer alerts. Can an attacker make it true? The path half alone is an attacker-creatable name, so it is never used alone; the image half is a root-writable path, so only a root user running the real `dpkg` qualifies, and that user installing a package that ships a hidden cron entry still alerts on the final rename to the real name. The sibling base rule `87ad8798` (Hidden Dot-Prefix Cron Entry, Base Rule) in the correlation below has the same selector with no filter at all; it is a disabled correlation base rule that cannot alert alone and was left unchanged (PROPOSAL: apply the same filter there).
 
 ```yaml
 title: Hidden-Prefix Cron Entry Creation in /etc/cron.d — Pandora-Mirai Persistence Pattern
@@ -593,6 +595,7 @@ references:
     - https://the-hunters-ledger.com/reports/rovodev-mirai-matrix-c2-87.106.143.220/
 author: The Hunters Ledger
 date: '2026-05-26'
+modified: '2026-12-11'
 tags:
     - attack.persistence
     - attack.execution
@@ -610,9 +613,17 @@ detection:
     filter_known_legit:
         TargetFilename:
             - '/etc/cron.d/.placeholder'
-    condition: selection and not filter_known_legit
+    filter_dpkg_conffile_staging:
+        # sourced: measured 2026-12-11 (T-1250) - 6 of 6 events in the window were
+        # /usr/bin/dpkg creating then deleting /etc/cron.d/.placeholder.dpkg-new while
+        # unpacking the cron package's .placeholder conffile. Both conditions are
+        # required: the path alone is a name an attacker can create.
+        TargetFilename|startswith: '/etc/cron.d/.placeholder.dpkg-'
+        Image: '/usr/bin/dpkg'
+    condition: selection and not 1 of filter_*
 falsepositives:
     - Extremely rare legitimate administration scripts that use dot-prefix cron files — review all instances
+    - The Debian dpkg tool staging the cron package's own .placeholder conffile (.placeholder.dpkg-new and its siblings), excluded by filter_dpkg_conffile_staging when dpkg writes it
     - Configuration management tools (Puppet, Chef, Ansible) deploying hidden cron entries — verify against known CM policy
 level: high
 ```
