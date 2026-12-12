@@ -98,9 +98,12 @@
 
    CONTROLS. `--control` deletes one paragraph from the body of the page under
    test and requires FAIL with exactly that paragraph's word count missing.
-   `--control-teardown` deletes one paragraph INSIDE a CLOSED
+   `--control-teardown` deletes one block INSIDE a CLOSED
    `details.hl-teardown` and requires the same: text inside a closed details is
-   still read by `textContent`, and the control proves the gate sees it. A control
+   still read by `textContent`, and the control proves the gate sees it. The block is the
+   first paragraph of 20 words or more; when no teardown holds one (a teardown of lists, tables
+   and code) it is the first leaf block (li, td, th, dd, dt, p, pre, blockquote) of 8 words or more
+   (TEARDOWN_BLOCK_FLOOR, T-0721 P7b), and the CONTROL line names the block's tag. A control
    whose known positive does not fire is NOT CHECKED, never PASS. If the page has
    no closed teardown, `--control-teardown` is NOT CHECKED with that reason rather
    than silently deleting from an open one.
@@ -224,6 +227,13 @@ var DELETE_PARA_JS = '(function(){' +
   'return JSON.stringify({words:0,text:null,why:"the page has no report paragraph of 20 words or more"});' +
 '})()';
 
+/* The word floor of the teardown control's second pass (T-0721 P7b). The control removes text and requires the ordered word diff to lose
+   exactly that many words, so any size would measure; the floor keeps the removed block a sentence of report text and not a label
+   ("Yes", a CVE id, a version) whose few words could equally be read as chrome. 8 is the floor the widget controls below already use
+   for a sentence (WIDGET_SENTENCE_JS), and the paragraph floor of 20 above is kept first, so a report that has such a paragraph is
+   measured exactly as before. */
+var TEARDOWN_BLOCK_FLOOR = 8;
+
 /* The control for text a reader does not see until a teardown is opened. It must
    delete from a CLOSED details, because a gate that only reads rendered text
    would pass without it; textContent reads closed details, and this proves it on
@@ -234,17 +244,27 @@ var DELETE_TEARDOWN_JS = '(function(){' +
   'var ds=[].slice.call(root.querySelectorAll("details.hl-teardown"));' +
   'ds=ds.filter(function(d){return !d.closest("[data-rv-chrome]");});' +
   'if(!ds.length)return JSON.stringify({words:0,text:null,why:"the page has no details.hl-teardown"});' +
-  'var pick=null,wasOpen=null;' +
-  'for(var i=0;i<ds.length;i++){if(!ds[i].open){pick=ds[i];wasOpen=false;break;}}' +
-  'if(!pick){pick=ds[0];wasOpen=!!pick.open;}' +
-  'var ps=[].slice.call(pick.querySelectorAll("p")).filter(function(p){return !p.closest("[data-rv-chrome]");});' +   /* T-0637: a paragraph the page generated (an "i" note, a toolbar count) is not report text: deleting it proves nothing */
-  'for(var j=0;j<ps.length;j++){' +
-  'var w=(ps[j].textContent||"").replace(/\\s+/g," ").trim();' +
-  'var n=w?w.split(" ").length:0;' +
-  'if(n>=20){ps[j].parentNode.removeChild(ps[j]);' +
-  'return JSON.stringify({words:n,text:w.slice(0,120),wasOpen:wasOpen});}}' +
-  'return JSON.stringify({words:0,text:null,wasOpen:wasOpen,' +
-  'why:"the teardown holds no paragraph of 20 words or more"});' +
+  // closed teardowns first, in document order, then any open one: an open one is only ever used when no closed one has a block (wasOpen says so)
+  'var order=ds.filter(function(d){return !d.open;}).concat(ds.filter(function(d){return d.open;}));' +
+  'function words(e){var w=(e.textContent||"").replace(/\\s+/g," ").trim();return {w:w,n:w?w.split(" ").length:0};}' +
+  // T-0637: a block the page generated (an "i" note, a toolbar count) is not report text: deleting it proves nothing
+  'function usable(e){return !e.closest("[data-rv-chrome]");}' +
+  // pass 1, unchanged: the first paragraph of 20 words or more in the first teardown that has one
+  'for(var i=0;i<order.length;i++){' +
+  'var ps=[].slice.call(order[i].querySelectorAll("p")).filter(usable);' +
+  'for(var j=0;j<ps.length;j++){var x=words(ps[j]);' +
+  'if(x.n>=20){ps[j].parentNode.removeChild(ps[j]);' +
+  'return JSON.stringify({words:x.n,text:x.w.slice(0,120),wasOpen:!!order[i].open,block:"p"});}}}' +
+  // pass 2 (T-0721 P7b): a teardown of lists, tables and code holds no 20-word paragraph, and it is still teardown text. Any LEAF block
+  // (one that holds no other candidate block, so the words lost are exactly its own) of TEARDOWN_BLOCK_FLOOR words or more is removed.
+  'var SEL="p,li,td,th,dd,dt,pre,blockquote";' +
+  'for(var k=0;k<order.length;k++){' +
+  'var bs=[].slice.call(order[k].querySelectorAll(SEL)).filter(usable);' +
+  'for(var m=0;m<bs.length;m++){if(bs[m].querySelector(SEL))continue;var y=words(bs[m]);' +
+  'if(y.n>=' + TEARDOWN_BLOCK_FLOOR + '){var tag=bs[m].tagName.toLowerCase();bs[m].parentNode.removeChild(bs[m]);' +
+  'return JSON.stringify({words:y.n,text:y.w.slice(0,120),wasOpen:!!order[k].open,block:tag});}}}' +
+  'return JSON.stringify({words:0,text:null,wasOpen:!!order[0].open,' +
+  'why:"the page has " + ds.length + " teardown(s) but none holds a block (p, li, td, th, dd, dt, pre, blockquote) of ' + TEARDOWN_BLOCK_FLOOR + ' words or more"});' +
 '})()';
 
 /* The controls for the widget exemption (fix5a). Each varies what the exemption varies: text INSIDE a widget.
@@ -862,8 +882,8 @@ async function main() {
         console.log('  CONTROL   [' + kind + '] ' + (kind === 'hidden'
           ? 'hid a ' + del.words + '-word sentence inside a widget (display:none), ' + (rc.hidden ? rc.hidden.words : 0) + ' hidden words (' + (r.hidden ? r.hidden.words : 0) + ' before)'
           : kind === 'widget' ? 'removed one word inside a widget'
-          : 'deleted a ' + del.words + '-word paragraph ' +
-            (kind === 'teardown' ? 'inside a CLOSED details.hl-teardown' : 'from the body')) +
+          : 'deleted a ' + del.words + '-word ' + (kind === 'teardown' && del.block && del.block !== 'p' ? '<' + del.block + '> block' : 'paragraph') + ' ' +
+            (kind === 'teardown' ? 'inside a ' + (del.wasOpen ? 'OPEN' : 'CLOSED') + ' details.hl-teardown' : 'from the body')) +
           ' ("' + String(del.text).slice(0, 60) + '..."): verdict ' + rc.status + ', ' +
           afterMissing + ' missing (' + beforeMissing + ' before the delete), ' + afterAdded +
           ' added  ->  ' + (fired ? 'FIRED' : 'DID NOT FIRE') +

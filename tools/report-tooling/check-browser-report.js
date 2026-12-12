@@ -470,6 +470,85 @@ function indTab() { return kindTabs().ind; }
 function chronTab() { return kindTabs().chron; }
 /* One NOT APPLICABLE row: the name as the threat row has it, and why this kind has no such row. */
 function notApplicableRow(name, reason) { check('NOT APPLICABLE: ' + name, false, reason); }
+/* T-0721 P7b: three rows measure a feature a report may legitimately not have, and each read NOT CHECKED when the page showed none, so a
+   report that never had the feature could not pass the publish driver. NOT APPLICABLE is decided here from the report's SOURCE (or, for the
+   teardown id, from every teardown on the page), never from the row failing to find its subject on the page being judged:
+
+     figure-nav chips   the source front matter declares no `figure_nav` key (check-figure-nav.js and the layout read the same key; a key
+                        that is present, even empty, is a declaration).
+     glossary marks     a mark is not authored: assets/js/glossary.js creates one at runtime wherever a term of _data/glossary.yml (a term or
+                        one of its aliases, with the term's case rule) occurs in prose. The source therefore carries no mark only when NO
+                        surface of any term occurs anywhere in its body. That scan is wider than the page's own exclusions on purpose (it
+                        counts a surface inside code, a heading or a link), so a source that holds a surface the page excluded stays NOT
+                        CHECKED, never NOT APPLICABLE. It uses the page module's own buildMatchers, so the two cannot drift.
+     id in a teardown   no `details` element of the report (open or closed, source or generated) holds an element with an id, or has one.
+
+   The other side of each is unchanged and tested (test/p7b-not-applicable.test.js): a declared figure_nav with no chip row, a source that
+   holds a term surface with no mark on the page, a teardown that holds an id but could not be exercised, and a source that could not be
+   read, all stay NOT CHECKED with their own reason. */
+function frontMatterOf(md) {
+  var m = String(md).match(/^---\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/);
+  return m ? m[0] : '';
+}
+var GLOSSARY_MODULE = null, GLOSSARY_MODULE_WHY = null;
+try { GLOSSARY_MODULE = require(path.join(ROOT, 'assets', 'js', 'glossary.js')); } catch (e) { GLOSSARY_MODULE_WHY = String((e && e.message) || e).split('\n')[0]; }
+if (GLOSSARY_MODULE && typeof GLOSSARY_MODULE.buildMatchers !== 'function') { GLOSSARY_MODULE = null; GLOSSARY_MODULE_WHY = 'assets/js/glossary.js exports no buildMatchers'; }
+/* What the source declares. `terms` is the parsed _data/glossary.yml (or null when it could not be read: then the glossary answer is
+   unknown and the row stays NOT CHECKED). Returns { figureNav, glossary: { terms, surfaces, hits: [..] } | null, why }. */
+function sourceDeclarations(md, terms, glossaryModule) {
+  var fm = frontMatterOf(md);
+  var out = { figureNav: /^figure_nav:/m.test(fm), glossary: null, why: null };
+  var G = glossaryModule === undefined ? GLOSSARY_MODULE : glossaryModule;
+  if (!G) { out.why = 'the glossary module did not load' + (GLOSSARY_MODULE_WHY ? ': ' + GLOSSARY_MODULE_WHY : ''); return out; }
+  if (!Array.isArray(terms) || !terms.length) { out.why = 'the glossary term file is empty or unreadable'; return out; }
+  var body = String(md).slice(fm.length);
+  var matchers = G.buildMatchers(terms), hits = [];
+  matchers.forEach(function (m) { if (m.re.test(body) && hits.indexOf(m.entry.term) === -1) hits.push(m.entry.term); });
+  out.glossary = { terms: terms.length, surfaces: matchers.length, hits: hits };
+  return out;
+}
+function loadGlossaryTerms() {
+  try { return yaml.load(fs.readFileSync(path.join(ROOT, '_data', 'glossary.yml'), 'utf8')); } catch (e) { return null; }
+}
+/* The markdown the page was built from, resolved the way readAuthored resolves it, or null. */
+function resolveSourceMd(s) {
+  if (mdArg) return fs.existsSync(mdArg) ? mdArg : null;
+  var w = reportPaths(s);
+  if (fs.existsSync(w.vault)) return w.vault;
+  if (fs.existsSync(w.site)) return w.site;
+  return null;
+}
+function readSourceDeclarations(s) {
+  var p = resolveSourceMd(s);
+  if (!p) return { path: null, why: 'no report markdown resolved (--md, the vault copy or reports/' + s + '/index.md)' };
+  var md;
+  try { md = fs.readFileSync(p, 'utf8'); } catch (e) { return { path: p, why: 'the report markdown could not be read: ' + e.message }; }
+  var d = sourceDeclarations(md, loadGlossaryTerms());
+  d.path = p;
+  return d;
+}
+/* Each returns { na: bool, reason }: na true is a NOT APPLICABLE row, false a NOT CHECKED row, both with the reason printed. */
+function figureNavRowVerdict(decl, figures) {
+  if (!decl || typeof decl.figureNav !== 'boolean') return { na: false, reason: figures + ' figures present but no chip row was built, and the report source could not be read to tell whether it declares figure_nav' + (decl && decl.why ? ' (' + decl.why + ')' : '') };
+  if (!decl.figureNav) return { na: true, reason: 'the front matter of ' + decl.path + ' declares no figure_nav, and only a report that declares it gets a chip row (' + figures + ' figures on the page)' };
+  return { na: false, reason: figures + ' figures present but no chip row was built; the source declares figure_nav (' + decl.path + '), so a chip row was expected' };
+}
+function glossaryRowVerdict(decl) {
+  if (!decl || !decl.glossary) return { na: false, reason: 'no .hl-gloss elements were created, so the tooltip could not be exercised; whether the source carries a glossary term could not be read (' + ((decl && decl.why) || 'no source') + ')' };
+  var g = decl.glossary;
+  if (!g.hits.length) return { na: true, reason: 'a mark is created at runtime from _data/glossary.yml, and no term or alias of its ' + g.terms + ' terms (' + g.surfaces + ' surfaces) occurs anywhere in ' + decl.path + ', so there is no mark to create and no tooltip to exercise' };
+  return { na: false, reason: 'no .hl-gloss elements were created, so the tooltip could not be exercised, but the source holds ' + g.hits.length + ' glossary term(s) (' + g.hits.slice(0, 5).join(', ') + (g.hits.length > 5 ? ', ...' : '') + '), so a mark was expected unless the page excluded every one' };
+}
+/* In the page: how many `details` the report has and how many of them hold or are an id. */
+var TEARDOWN_IDS_EXPR = '(function(){var ds=[].slice.call(document.querySelectorAll(".hl-rv-source details,.hl-post-content details")),seen=[],n=0,w=0,c=0;' +
+  'ds.forEach(function(d){if(seen.indexOf(d)>=0)return;seen.push(d);n++;if(d.id||d.querySelector("[id]")){w++;if(!d.open)c++;}});' +
+  'return {details:n,withId:w,closedWithId:c};})()';
+function teardownIdRowVerdict(t) {
+  if (!t || typeof t.details !== 'number') return { na: false, reason: 'the report\'s teardowns could not be counted, so the reveal path was not exercised' };
+  if (t.withId === 0) return { na: true, reason: t.details ? 'none of the report\'s ' + t.details + ' <details> element(s) (its teardowns and any the page generated) holds an element id, so there is no id to link to inside one' : 'the report has no teardown at all' };
+  return { na: false, reason: t.withId + ' of ' + t.details + ' <details> element(s) hold an id (' + t.closedWithId + ' closed), but none could be exercised as a closed teardown with an id, so the reveal path was not exercised' };
+}
+function verdictRow(name, v) { if (v.na) notApplicableRow(name, v.reason); else check('NOT CHECKED: ' + name, false, v.reason); }
 function noThreatTabReason(what) { return 'a vulnerability research report has no ' + what + ' by definition (its tabs are overview, defend, findings, method, disclosure and confidence), so there is nothing for this row to measure'; }
 /* What each dashboard view reads, mirrored from hl-report-tabs.js on purpose and read from the report's own SOURCE tables
    (never from the view), so a page whose view dropped a table it should have read cannot excuse itself. J5 (Joseph, 2026-10-30):
@@ -5989,8 +6068,8 @@ async function tabbedChecks(page, opts) {
     'source:l===0};}}' +
     'return null;})()');
   if (!teardown) {
-    check('NOT CHECKED: an id inside a collapsed teardown', false,
-      'this report has no id inside a closed <details>, so the reveal path was not exercised');
+    /* T-0721 P7b: NOT APPLICABLE only when no teardown of the report holds an id at all; one that does but could not be exercised stays NOT CHECKED. */
+    verdictRow('an id inside a collapsed teardown', teardownIdRowVerdict(await page.json(TEARDOWN_IDS_EXPR)));
   } else {
     await gotoAndWait(page, url + '#' + teardown.id);
     var td = await waitForReveal(page, teardown.id);
@@ -6903,6 +6982,7 @@ async function main() {
     // ---------- figure-nav chips ----------
     /* T-0500.1.9 (dry-run F3): a figure inside a closed teardown carries its chip row inside that teardown, and a click on a chip nobody
        can see cannot land (lib/cdp.js:684 threw and ended the run). A reader opens the teardown first; so does the gate, and says so. */
+    var sourceDecl = readSourceDeclarations(s);
     var chipOpened = tabbed ? await openFirstChipRow(page) : null;
     var chipNote = chipOpened && chipOpened.opened.length
       ? '; the first chip row sat inside a closed teardown (' + chipOpened.opened.map(function (t) { return JSON.stringify(t); }).join(', ') + '), which the gate opened first, as a reader does'
@@ -6914,9 +6994,8 @@ async function main() {
       'colors:chips.slice(0,3).map(function(a){return getComputedStyle(a).color;}),' +
       'targets:chips.map(function(a){return a.getAttribute("href");})};})()');
     if (!fignav) {
-      check('NOT CHECKED: this report declares no figure-nav chips', false,
-        inputs.figures + ' figures present but no chip row was built; only reports ' +
-        'declaring figure_nav get one');
+      /* T-0721 P7b: NOT APPLICABLE only when the source front matter declares no figure_nav; a declared one with no chip row stays NOT CHECKED. */
+      verdictRow('this report declares no figure-nav chips', figureNavRowVerdict(sourceDecl, inputs.figures));
     } else {
       check('the figure-nav chips are built and painted',
         fignav.display !== 'none' && fignav.w > 50 && fignav.chips > 0,
@@ -6969,8 +7048,8 @@ async function main() {
       'title:e.getAttribute("data-hl-gloss")||e.getAttribute("title")||"",' +
       'w:Math.round(r.width),borderBottom:getComputedStyle(e).borderBottomStyle};})()') : { marks: 0 };
     if (!gloss.marks) {
-      check('NOT CHECKED: this report carries no glossary marks', false,
-        'no .hl-gloss elements were created, so the tooltip could not be exercised');
+      /* T-0721 P7b: NOT APPLICABLE only when no glossary term occurs anywhere in the source; a source that holds one stays NOT CHECKED. */
+      verdictRow('this report carries no glossary marks', glossaryRowVerdict(sourceDecl));
     } else {
       check('glossary terms are marked in the rendered page',
         gloss.marks > 0 && gloss.w > 0,
@@ -7105,6 +7184,11 @@ if (require.main === module) {
 } else {
   module.exports = {
     readAuthored: readAuthored,
+    sourceDeclarations: sourceDeclarations,
+    figureNavRowVerdict: figureNavRowVerdict,
+    glossaryRowVerdict: glossaryRowVerdict,
+    teardownIdRowVerdict: teardownIdRowVerdict,
+    TEARDOWN_IDS_EXPR: TEARDOWN_IDS_EXPR,
     reportPaths: reportPaths,
     bodyLines: bodyLines,
     firstBodyDifference: firstBodyDifference,

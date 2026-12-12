@@ -43,7 +43,8 @@
 #                       --defang: only the defang forms of rules 1 and 2 are normalised on both sides, any other difference FAILs,
 #                       and the count of tokens normalised is printed in the evidence file (completeness.txt)
 #   control-body        the same with --control (deletes one body paragraph): must exit 1
-#   control-teardown    the same with --control-teardown: must exit 1
+#   control-teardown    the same with --control-teardown: removes a block of teardown text (a paragraph of 20 words or more, else any leaf li, td, th,
+#                       dd, dt, p, pre or blockquote of 8 words or more; T-0721 P7b) and must exit 1
 #   browser             check-browser-report.js on the tagged render, in a real browser
 #
 # WHAT IT NEEDS, and what it does without it (never a PASS):
@@ -60,7 +61,9 @@
 #                                           completeness, control and browser gates are NOT CHECKED
 #   a Chrome or Chromium (HL_CHROME, or /usr/bin/chromium, /usr/bin/google-chrome, /usr/bin/brave)
 #                                           none found: the gates that drive it are NOT CHECKED
-#   A closed <details> teardown in the report is needed for control-teardown; with none it is NOT CHECKED.
+#   A closed <details> teardown holding a block of 8 words or more is needed for control-teardown; with none it is NOT CHECKED.
+#   The browser gate's rows for a figure-nav chip row, a glossary mark and an id inside a collapsed teardown read NOT APPLICABLE, with their reason, only when the
+#   report's source shows the subject is absent (no figure_nav in the front matter, no glossary term in the body, no id in any <details>); see check-browser-report.js.
 #   Images not yet copied into this checkout's assets/ are fetched from the live site and 404 there.
 #
 # It starts one local server and, in the gates, one headless browser at a time. Both are stopped on exit,
