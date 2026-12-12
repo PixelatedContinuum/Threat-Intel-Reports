@@ -3,11 +3,8 @@ title: "Four pgAdmin 4 Vulnerabilities, Found in a Source Audit and Fixed in 9.2
 date: '2026-12-10'
 layout: post
 permalink: /reports/pgadmin4-four-cves-2026/
+thumbnail: /assets/images/cards/pgadmin4-four-cves-2026.png
 hide: true
-unlisted: true
-sitemap: false
-preview_cover_label: "pgAdmin 4 CVEs"   # preview only: header cover while the catalog entry is parked; drop at go-live
-preview_severity: critical
 category: "Vulnerability Disclosure"
 description: "Four vulnerabilities in pgAdmin 4 server mode, from a Kerberos sign-in bypass to a Query Tool permission gap, found in a scoped source audit, reported to pgAdmin's security team and fixed in 9.20, with the preconditions, tested mitigations and four Sigma rules."
 detection_page: /hunting-detections/pgadmin4-four-cves-2026-detections/

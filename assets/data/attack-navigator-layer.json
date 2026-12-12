@@ -1348,8 +1348,8 @@
     {
       "techniqueID": "T1190",
       "tactic": "initial-access",
-      "score": 68,
-      "comment": "15 report(s), 53 rule(s), actors UTA-2026-005 UTA-2026-011 UTA-2026-014 UTA-2026-018 UTA-2026-019 UTA-2026-020 UTA-2026-023 UTA-2026-025. https://the-hunters-ledger.com/techniques/T1190/",
+      "score": 71,
+      "comment": "15 report(s), 56 rule(s), actors UTA-2026-005 UTA-2026-011 UTA-2026-014 UTA-2026-018 UTA-2026-019 UTA-2026-020 UTA-2026-023 UTA-2026-025. https://the-hunters-ledger.com/techniques/T1190/",
       "enabled": true
     },
     {
@@ -2043,6 +2043,27 @@
       "tactic": "credential-access",
       "score": 2,
       "comment": "1 report(s), 1 rule(s), actors UTA-2026-008 UTA-2026-009 UTA-2026-010 UTA-2026-012. https://the-hunters-ledger.com/techniques/T1555.005/",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1556.006",
+      "tactic": "defense-impairment",
+      "score": 1,
+      "comment": "0 report(s), 1 rule(s). https://the-hunters-ledger.com/techniques/T1556.006/",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1556.006",
+      "tactic": "persistence",
+      "score": 1,
+      "comment": "0 report(s), 1 rule(s). https://the-hunters-ledger.com/techniques/T1556.006/",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1556.006",
+      "tactic": "credential-access",
+      "score": 1,
+      "comment": "0 report(s), 1 rule(s). https://the-hunters-ledger.com/techniques/T1556.006/",
       "enabled": true
     },
     {

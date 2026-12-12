@@ -4,8 +4,6 @@ date: '2026-12-10'
 layout: post
 permalink: /hunting-detections/pgadmin4-four-cves-2026-detections/
 hide: true
-unlisted: true
-sitemap: false
 ---
 
 **Advisory:** Four pgAdmin 4 server-mode vulnerabilities, fixed in 9.20
@@ -328,11 +326,11 @@ On a Kerberos-only build all five unauthenticated sign-in requests were answered
 
 - I found no HTTP-level feature that separates the shared-server finding from normal use. The two reads are the same requests pgAdmin's pages send when a user opens a shared server, and the secrets travel in response bodies that no log I captured records. The configuration-database query above is the tested defender action.
 - I wrote no rule on the pgAdmin application log or the PostgreSQL log for the Query Tool finding. Sigma has no log source taxonomy for either, and the failed-query line also occurs for ordinary SQL errors, whose benign rate I did not capture. The PostgreSQL log with statement logging on does show the rendered SQL, including stacked statements (several SQL statements sent as one query), and its `app=` prefix needs `%a` in `log_line_prefix`. I did not measure the volume cost.
-- I did not build a rule for failed second-factor codes. A separate fix limits failed MFA attempts, as pgAdmin told me, and I did not test it.
+- I did not build a rule for failed second-factor codes. A separate fix limiting failed MFA attempts shipped in 9.20 as CVE-2026-145792, and I tested it in the released-build retest: 50 wrong codes now lock the attempt, with statuses 302 and 401.
 - I wrote no volume or sequence rules, such as for login bursts or a `GET /browser/` 302 followed by `POST /mfa/register`. The conversion targets I used do not take Sigma correlations, and my lab ran every client from one address, so I could not test grouping.
 - pgAdmin logs `Internal user <account> logged in.` once per unauthenticated sign-in, with the Kerberos account named. A real Kerberos login logs the same line as far as the code goes, and I had no key distribution center, the server that issues Kerberos tickets, to capture one. Treat the line as evidence that a login happened and not that it was an unauthenticated sign-in.
 - I tested nginx only. Apache deployments, and any deployment where the proxy strips the Authorization header before pgAdmin sees it, are untested, and a stripped header means the no-header 401 case applies.
-- Every capture ran on pgAdmin main at the pinned commit, and I did not capture the released fix's behaviour here.
+- Every capture behind the rules above ran on pgAdmin main at the pinned commit. On the fixed 9.20 build the two request-shape rules still fire on the same attempts and the two status-keyed rules drop, as the report says; I took no other 9.20 captures.
 
 ### What would let me write more
 

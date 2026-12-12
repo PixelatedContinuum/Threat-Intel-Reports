@@ -257,6 +257,11 @@ events:
     event_url: /feeds/misp/3d46b2a8-dcd5-56e3-80f3-cc19a7369651.json
     report_url: /reports/opendirectory-79-137-192-3-20260515/
     detection_url: /hunting-detections/opendirectory-79-137-192-3-20260515-detections/
+  - slug: pgadmin4-four-cves-2026
+    uuid: 3ce21926-e639-5fa0-b0c5-25a2624fec2d
+    event_url: /feeds/misp/3ce21926-e639-5fa0-b0c5-25a2624fec2d.json
+    report_url: /reports/pgadmin4-four-cves-2026/
+    detection_url: /hunting-detections/pgadmin4-four-cves-2026-detections/
   - slug: quasar-xworm-powershell
     uuid: 8975ee88-1a24-52cc-8c39-74ddf2741efb
     event_url: /feeds/misp/8975ee88-1a24-52cc-8c39-74ddf2741efb.json

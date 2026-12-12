@@ -76,7 +76,7 @@ tactics:
       - T1566.004
     technique_count: 16
     report_count: 55
-    rule_count: 67
+    rule_count: 70
   - name: Execution
     slug: execution
     techniques:
@@ -142,10 +142,11 @@ tactics:
       - T1547.006
       - T1547.009
       - T1554
+      - T1556.006
       - T1653
-    technique_count: 32
+    technique_count: 33
     report_count: 119
-    rule_count: 160
+    rule_count: 161
   - name: Privilege Escalation
     slug: privilege-escalation
     techniques:
@@ -269,14 +270,15 @@ tactics:
       - T1553.002
       - T1553.004
       - T1553.005
+      - T1556.006
       - T1601.002
       - T1685
       - T1685.001
       - T1686
       - T1686.003
-    technique_count: 13
+    technique_count: 14
     report_count: 43
-    rule_count: 57
+    rule_count: 58
   - name: Credential Access
     slug: credential-access
     techniques:
@@ -312,6 +314,7 @@ tactics:
       - T1555.003
       - T1555.004
       - T1555.005
+      - T1556.006
       - T1557
       - T1557.001
       - T1557.002
@@ -321,9 +324,9 @@ tactics:
       - T1606
       - T1606.001
       - T1649
-    technique_count: 41
+    technique_count: 42
     report_count: 127
-    rule_count: 73
+    rule_count: 74
   - name: Discovery
     slug: discovery
     techniques:
@@ -10183,6 +10186,15 @@ techniques:
         tactic: Initial Access
         confidence: HIGH
     detections:
+      - url: /hunting-detections/pgadmin4-four-cves-2026-detections
+        title: Four pgAdmin 4 Vulnerabilities, Found in a Source Audit and Fixed in 9.20
+        date: '2026-12-10'
+        report_url: /reports/pgadmin4-four-cves-2026/
+        rules: >-
+          pgAdmin 4 Login Request With Non-Negotiate Authorization Scheme (SIGMA, Detection);
+          pgAdmin 4 Object Browser OID Parameter With Non-Numeric Value (SIGMA, Detection); pgAdmin
+          4 Login POST With Remote User Recorded In Access Log (SIGMA, Hunting)
+        count: 3
       - url: /hunting-detections/inv-2026-080-cyberstrike-ad-workbench-detections
         title: An AI Pentest Platform Drives Commodity Tooling Against Portuguese Government Targets
         date: '2026-11-12'
@@ -10318,9 +10330,9 @@ techniques:
     url: /techniques/T1190/
     mitre_url: https://attack.mitre.org/techniques/T1190/
     report_count: 15
-    rule_count: 53
+    rule_count: 56
     actor_count: 8
-    score: 68
+    score: 71
   - id: T1195.002
     name: Compromise Software Supply Chain
     tactic: Initial Access
@@ -13973,6 +13985,28 @@ techniques:
     rule_count: 1
     actor_count: 4
     score: 2
+  - id: T1556.006
+    name: Multi-Factor Authentication
+    tactic: Defense Impairment
+    tactics:
+      - Defense Impairment
+      - Persistence
+      - Credential Access
+    reports: []
+    detections:
+      - url: /hunting-detections/pgadmin4-four-cves-2026-detections
+        title: Four pgAdmin 4 Vulnerabilities, Found in a Source Audit and Fixed in 9.20
+        date: '2026-12-10'
+        report_url: /reports/pgadmin4-four-cves-2026/
+        rules: pgAdmin 4 MFA Registration Endpoint POST (SIGMA, Hunting)
+        count: 1
+    actors: []
+    url: /techniques/T1556.006/
+    mitre_url: https://attack.mitre.org/techniques/T1556/006/
+    report_count: 0
+    rule_count: 1
+    actor_count: 0
+    score: 1
   - id: T1557
     name: Adversary-in-the-Middle
     tactic: Credential Access

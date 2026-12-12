@@ -5,6 +5,12 @@
     "uuid": "8bc8284b-deb5-546c-a233-57ea34b2ea0d"
   },
   "events": {
+    "3ce21926-e639-5fa0-b0c5-25a2624fec2d": {
+      "slug": "pgadmin4-four-cves-2026",
+      "hash": "811ff0b2cd5f01432165f117293f020105871a021f9b7672db3e71f56f4e3585",
+      "timestamp": 1797082825,
+      "first_published": "2026-12-12"
+    },
     "cb7f6c2d-9ea5-5a87-9c05-dfd0c39655d1": {
       "slug": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
       "hash": "b543303217156f6cde6e92bf4d2c213a32756088818718fb8f6fbb04be8c0157",

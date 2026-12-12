@@ -1,4 +1,41 @@
 {
+  "3ce21926-e639-5fa0-b0c5-25a2624fec2d": {
+    "Orgc": {
+      "name": "The Hunters Ledger",
+      "uuid": "8bc8284b-deb5-546c-a233-57ea34b2ea0d"
+    },
+    "Tag": [
+      {
+        "name": "tlp:clear",
+        "colour": "#ffffff"
+      },
+      {
+        "name": "hunters-ledger:topic=\"Vuln Research\"",
+        "colour": "#58a6ff"
+      },
+      {
+        "name": "hunters-ledger:topic=\"Exploitation\"",
+        "colour": "#58a6ff"
+      },
+      {
+        "name": "hunters-ledger:topic=\"Python\"",
+        "colour": "#58a6ff"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Exploit Public-Facing Application - T1190\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Multi-Factor Authentication - T1556.006\"",
+        "colour": "#0088cc"
+      }
+    ],
+    "info": "Four pgAdmin 4 Vulnerabilities, Found in a Source Audit and Fixed in 9.20",
+    "date": "2026-12-10",
+    "analysis": 2,
+    "threat_level_id": 1,
+    "timestamp": 1797082825
+  },
   "cb7f6c2d-9ea5-5a87-9c05-dfd0c39655d1": {
     "Orgc": {
       "name": "The Hunters Ledger",
