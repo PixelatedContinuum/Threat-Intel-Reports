@@ -1051,7 +1051,7 @@ Watermark=0 in CS config reliably indicates a license-stripped build per NCC Gro
 
 Machine-readable IOC feed: [`/ioc-feeds/open-directory-172-105-0-126-20260406-iocs.json`](/ioc-feeds/open-directory-172-105-0-126-20260406-iocs.json)
 
-The feed contains 13 file hashes (SHA256 / SHA1 / MD5 for 7 binaries including overlay-stripped variants), 4 network indicators, host-based file path indicators, behavioral indicators, and protocol-level signatures. All hashes validated; confidence HIGH for all network and file indicators derived from static analysis.
+The feed contains 13 file hashes (SHA256 / SHA1 / MD5 for 7 binaries including overlay-stripped variants), 4 network indicators, host-based file path indicators, behavioral indicators, and protocol-level signatures. All hashes validated; confidence is HIGH on 45 of the feed's 46 entries and MODERATE on one.
 
 **Highest-value indicators for immediate hunting:**
 

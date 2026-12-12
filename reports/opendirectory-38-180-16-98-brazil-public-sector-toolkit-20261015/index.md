@@ -666,7 +666,7 @@ I do not assign a tracking designation of my own. My threshold for one is three 
 {: .hl-tier-2}
 {: .hl-tab-indicators}
 
-The machine-readable indicator set is published separately as a [JSON IOC feed](/ioc-feeds/opendirectory-38-180-16-98-brazil-public-sector-toolkit-20261015/), undefanged and ready for ingestion. It carries 41 operator-side indicator entries: 2 full SHA-256 file hashes, 9 address and port entries over the three operator servers, 4 URLs, 12 file paths, 1 mutex, 1 TLS certificate, 3 service fingerprints, 6 relay network signatures, 2 behavioural patterns and 1 operator host-name fingerprint. Every entry carries its own confidence and action, and those govern over the feed-level label. The feed's validator parsed 30 entries in 4 of its 10 containers; the other containers were not machine-checked.
+The machine-readable indicator set is published separately as a [JSON IOC feed](/ioc-feeds/opendirectory-38-180-16-98-brazil-public-sector-toolkit-20261015/), undefanged and ready for ingestion. It carries 41 operator-side indicator entries: 2 full SHA-256 file hashes, 9 address and port entries over the three operator servers, 4 URLs, 12 file paths, 1 mutex, 1 TLS certificate, 3 service fingerprints, 6 relay network signatures, 2 behavioural patterns and 1 operator host-name fingerprint. Every entry carries its own confidence, and all but two carry an action; those govern over the feed-level label. The feed's validator parsed 30 entries in 4 of its 10 containers; the other containers were not machine-checked.
 
 | Indicator | What it is | Confidence | Action |
 |---|---|---|---|
@@ -677,7 +677,7 @@ The machine-readable indicator set is published separately as a [JSON IOC feed](
 | `986f697d2ef67a38e25c6a17cdecd7bb50148f2c2993864c748e3504d3d747f0` | `Relay.java.new`, the TCP 53 relay source | DEFINITE | HUNT, BLOCK |
 | `0ce2e8a961c564e9d76c2f59662c1107b33e2c32922e39a4c0d900e79722e7bc` | SHA-256 of the "Update Service" certificate on 209[.]99[.]185[.]148 | HIGH | HUNT for reissues |
 
-Read the context fields before blocking. The port 53 entry is a historical operator role, held at HIGH. The `READY2` first payload is DEFINITE only for the contained run of the wls-variant file, and which file was actually deployed is not established. The feed carries the same HIGH with the same scope note. A connection that announces only `READY` is the pod lane, whose source I never read, and it matters just as much.
+Read the `notes` and `false_positive_note` fields before blocking. The port 53 entry is a historical operator role, held at HIGH. The `READY2` first payload is DEFINITE only for the contained run of the wls-variant file, and which file was actually deployed is not established. The feed carries the same HIGH with the same scope note. A connection that announces only `READY` is the pod lane, whose source I never read, and it matters just as much.
 
 The first address is recycled: its port 443 certificate, JARM and SSH key belong to earlier tenants, and ports 4000 and 111 were seen on it in the window but no operator file names them, so their role is unestablished. The second address also hosts ten third-party parked domains. The two URLs on port 8146 belong to the `bpupdate.exe` builds, whose tie to the operator is address-only, and they are carried at MODERATE.
 

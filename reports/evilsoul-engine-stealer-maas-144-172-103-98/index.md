@@ -685,7 +685,7 @@ For a defender triaging quickly, these are the discriminating indicators, chosen
 - **ABE-tool drop path**: `%TEMP%\executor\chromelevator.exe` and `chrome_decrypt.dll`.
 - **Shared Steam API key**: `440D7F4D810EF9298D25EDDF37C1F902` (byte-identical across Maploot/Tinarox).
 
-For reproduction, the SHA256 for the `299a2e7f` Socket.IO WebPanel tier is `299a2e7fa8a69c495ec19fecf55d93bb766addaa78e89a4e1ad78a9cea59b31c`, for Maploot it is `763303b69ad589bef248b66d1db93d5e567d9d60f95511806289289ff42a548e`, and for Tinarox it is `fe55908030318879f08b185b9c5b6e6f9d6f691154c361d60cce80162d844212`. The full set, with per-indicator confidence and recommended action of `BLOCK` or `HUNT`, is in the feed.
+For reproduction, the SHA256 for the `299a2e7f` Socket.IO WebPanel tier is `299a2e7fa8a69c495ec19fecf55d93bb766addaa78e89a4e1ad78a9cea59b31c`, for Maploot it is `763303b69ad589bef248b66d1db93d5e567d9d60f95511806289289ff42a548e`, and for Tinarox it is `fe55908030318879f08b185b9c5b6e6f9d6f691154c361d60cce80162d844212`. The full set, with confidence on each indicator and, on many, an `action` field (almost always `BLOCK`, `HUNT` or `MONITOR`), is in the feed.
 
 A durability caveat, repeated because it governs how these are used: because every EvilSoul-Engine customer build is uniquely repacked, the file hashes have **LOW** durability against *new* builds. They catch the specific samples analyzed, not the next customer's payload. Treat the string/behavioral anchors and the network indicators as the primary detection layer; treat the hashes as a confirming layer for known samples.
 

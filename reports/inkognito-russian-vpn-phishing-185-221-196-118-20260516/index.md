@@ -747,7 +747,7 @@ The cross-cluster overlap test was run against 35 cluster-defining IOCs spanning
 
 ### 8.1 Highest-priority block-list candidates
 
-I keep the block-list itself out of this section and in the feed alone, where it belongs: 6 IPs across the operator's EspoCRM back-office, primary and previous phishing/proxy hosts, and two sanctioned-provider VPN endpoints; 15 domains spanning the INK VPN and INK Lens brand infrastructure, the CryptOne fake exchange, and three 2023 BEC burn domains; 2 URLs; and 3 sample hashes for the VPN client bundle, brand logo and favicon. The feed carries full context per entry (`first_seen`, `last_seen`, `confidence`, `purpose`, `notes`), the service objects, and the complete subdomain enumeration.
+I keep the block-list itself out of this section and in the feed alone, where it belongs: 6 IPs across the operator's EspoCRM back-office, primary and previous phishing/proxy hosts, and two sanctioned-provider VPN endpoints; 15 domains spanning the INK VPN and INK Lens brand infrastructure, the CryptOne fake exchange, and three 2023 BEC burn domains; 2 URLs; and 3 sample hashes for the VPN client bundle, brand logo and favicon. The feed carries a `confidence` on every entry, a `purpose` and an `action` on most, `first_seen` and `last_seen` on some, the service objects, and the complete subdomain enumeration.
 
 ### 8.2 Brand-impersonation phishing subdomains (DNS hunt list)
 
@@ -1054,7 +1054,7 @@ The operator's underground forum identity (if any), alias on XSS, Exploit[.]in, 
 
 ### 13.6 Detection and IOC Deliverables
 
-- **IOC Feed (machine-readable JSON):** [`/ioc-feeds/inkognito-russian-vpn-phishing-185-221-196-118-20260516-iocs.json`](/ioc-feeds/inkognito-russian-vpn-phishing-185-221-196-118-20260516-iocs.json), full validated IOC inventory with context fields, unfanged for SIEM/EDR ingestion.
+- **IOC Feed (machine-readable JSON):** [`/ioc-feeds/inkognito-russian-vpn-phishing-185-221-196-118-20260516-iocs.json`](/ioc-feeds/inkognito-russian-vpn-phishing-185-221-196-118-20260516-iocs.json), full validated IOC inventory, unfanged for SIEM/EDR ingestion.
 - **Detection File (YARA + Sigma + Suricata):** [`/hunting-detections/inkognito-russian-vpn-phishing-185-221-196-118-20260516-detections/`](/hunting-detections/inkognito-russian-vpn-phishing-185-221-196-118-20260516-detections/), 16 rules across three detection layers, CC BY 4.0 licensed.
 
 ---
