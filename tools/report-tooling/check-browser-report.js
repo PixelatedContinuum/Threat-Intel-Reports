@@ -531,7 +531,8 @@ function readSourceDeclarations(s) {
 function figureNavRowVerdict(decl, figures) {
   if (!decl || typeof decl.figureNav !== 'boolean') return { na: false, reason: figures + ' figures present but no chip row was built, and the report source could not be read to tell whether it declares figure_nav' + (decl && decl.why ? ' (' + decl.why + ')' : '') };
   if (!decl.figureNav) return { na: true, reason: 'the front matter of ' + decl.path + ' declares no figure_nav, and only a report that declares it gets a chip row (' + figures + ' figures on the page)' };
-  return { na: false, reason: figures + ' figures present but no chip row was built; the source declares figure_nav (' + decl.path + '), so a chip row was expected' };
+  /* T-0721 P7c: the source DECLARES figure_nav and the page built no chip row: a page defect, a FAIL (fail: true), not "could not run". */
+  return { na: false, fail: true, reason: figures + ' figures present but no chip row was built; the source declares figure_nav (' + decl.path + '), so a chip row was expected' };
 }
 function glossaryRowVerdict(decl) {
   if (!decl || !decl.glossary) return { na: false, reason: 'no .hl-gloss elements were created, so the tooltip could not be exercised; whether the source carries a glossary term could not be read (' + ((decl && decl.why) || 'no source') + ')' };
@@ -543,12 +544,26 @@ function glossaryRowVerdict(decl) {
 var TEARDOWN_IDS_EXPR = '(function(){var ds=[].slice.call(document.querySelectorAll(".hl-rv-source details,.hl-post-content details")),seen=[],n=0,w=0,c=0;' +
   'ds.forEach(function(d){if(seen.indexOf(d)>=0)return;seen.push(d);n++;if(d.id||d.querySelector("[id]")){w++;if(!d.open)c++;}});' +
   'return {details:n,withId:w,closedWithId:c};})()';
+/* The closed teardown the reveal check navigates to: the first closed <details> (source teardowns first) that holds an id, as a descendant
+   OR as its own id (T-0721 P7c: hl-imodes-card, hl-capaxes-card are cards with their own id; TEARDOWN_IDS_EXPR counts them, so the pick
+   must too). Returns {id, token, cls, source, own} or null. */
+var TEARDOWN_PICK_EXPR = '(function(){var lists=[".hl-rv-source details:not([open])",".hl-post-content details:not([open])"];' +
+  'for(var l=0;l<lists.length;l++){var ds=document.querySelectorAll(lists[l]);' +
+  'for(var i=0;i<ds.length;i++){var own=!!ds[i].id;var e=own?ds[i]:ds[i].querySelector("[id]");if(!e)continue;' +
+  'var p=e.closest(".hl-rv-panel");' +
+  'return {id:e.id,token:p?p.id.replace(/^tab-/,""):null,cls:String(ds[i].className||""),source:l===0,own:own};}}' +
+  'return null;})()';
+/* Every closed <details> that carries its OWN id, in either list, once (T-0721 P7c): the reveal check navigates to each, not only to the first pick. */
+var TEARDOWN_OWN_IDS_EXPR = '(function(){var ds=[].slice.call(document.querySelectorAll(".hl-rv-source details:not([open]),.hl-post-content details:not([open])")),out=[];' +
+  'ds.forEach(function(d){if(!d.id)return;var p=d.closest(".hl-rv-panel");out.push({id:d.id,token:p?p.id.replace(/^tab-/,""):null,cls:String(d.className||"")});});' +
+  'return out;})()';
 function teardownIdRowVerdict(t) {
   if (!t || typeof t.details !== 'number') return { na: false, reason: 'the report\'s teardowns could not be counted, so the reveal path was not exercised' };
   if (t.withId === 0) return { na: true, reason: t.details ? 'none of the report\'s ' + t.details + ' <details> element(s) (its teardowns and any the page generated) holds an element id, so there is no id to link to inside one' : 'the report has no teardown at all' };
   return { na: false, reason: t.withId + ' of ' + t.details + ' <details> element(s) hold an id (' + t.closedWithId + ' closed), but none could be exercised as a closed teardown with an id, so the reveal path was not exercised' };
 }
-function verdictRow(name, v) { if (v.na) notApplicableRow(name, v.reason); else check('NOT CHECKED: ' + name, false, v.reason); }
+/* failName: the row's name when the verdict is a FAIL (a plain name, so check() prints FAIL and the exit code moves). */
+function verdictRow(name, v, failName) { if (v.na) notApplicableRow(name, v.reason); else if (v.fail) check(failName || name, false, v.reason); else check('NOT CHECKED: ' + name, false, v.reason); }
 function noThreatTabReason(what) { return 'a vulnerability research report has no ' + what + ' by definition (its tabs are overview, defend, findings, method, disclosure and confidence), so there is nothing for this row to measure'; }
 /* What each dashboard view reads, mirrored from hl-report-tabs.js on purpose and read from the report's own SOURCE tables
    (never from the view), so a page whose view dropped a table it should have read cannot excuse itself. J5 (Joseph, 2026-10-30):
@@ -6059,14 +6074,8 @@ async function tabbedChecks(page, opts) {
      case the first closed <details> that does hold one is used and named, and a
      synthetic id inside a source teardown is exercised as a hashchange, the same
      route part 1 used for this case. */
-  var teardown = await page.evaluate('(function(){' +
-    'var lists=[".hl-rv-source details:not([open])",".hl-post-content details:not([open])"];' +
-    'for(var l=0;l<lists.length;l++){var ds=document.querySelectorAll(lists[l]);' +
-    'for(var i=0;i<ds.length;i++){var e=ds[i].querySelector("[id]");if(!e)continue;' +
-    'var p=e.closest(".hl-rv-panel");' +
-    'return {id:e.id,token:p?p.id.replace(/^tab-/,""):null,cls:String(ds[i].className||""),' +
-    'source:l===0};}}' +
-    'return null;})()');
+  var teardown = await page.evaluate(TEARDOWN_PICK_EXPR);
+  var ownIdsAll = (await page.json(TEARDOWN_OWN_IDS_EXPR)) || [];
   if (!teardown) {
     /* T-0721 P7b: NOT APPLICABLE only when no teardown of the report holds an id at all; one that does but could not be exercised stays NOT CHECKED. */
     verdictRow('an id inside a collapsed teardown', teardownIdRowVerdict(await page.json(TEARDOWN_IDS_EXPR)));
@@ -6078,6 +6087,23 @@ async function tabbedChecks(page, opts) {
       td.top !== null && td.top < 1280,
       '#' + teardown.id + ' (' + (teardown.cls || 'details') + ') -> ' + td.panel +
         ', details ' + (td.open ? 'open' : 'STILL CLOSED') + ', top ' + td.top);
+    /* T-0721 P7c: a closed details with its own id is exercised like a descendant id: each one, cold, must open its tab and itself. */
+    var ownIds = ownIdsAll.filter(function (o) { return o.id !== teardown.id; });
+    /* A PASS row that exercised nothing is not printed: the first pick's row above already covers a lone own-id details. */
+    if (ownIds.length) {
+      var ownBad = [], ownRows = [];
+      for (var oi = 0; oi < ownIds.length; oi++) {
+        await gotoAndWait(page, url + '#' + ownIds[oi].id);
+        var oh = await waitForReveal(page, ownIds[oi].id);
+        ownRows.push('#' + ownIds[oi].id + ' -> ' + (oh.panel || 'none'));
+        if (!(oh.panel === 'tab-' + ownIds[oi].token && oh.hidden === false && oh.open === true && oh.top !== null && oh.top < 1280)) {
+          ownBad.push('#' + ownIds[oi].id + ' (' + (ownIds[oi].cls || 'details') + '): panel ' + (oh.panel || 'none') + ', details ' + (oh.open ? 'open' : 'STILL CLOSED') + ', top ' + oh.top);
+        }
+      }
+      check('a cold link to the id of each closed details that carries its own id opens the tab and the details',
+        ownBad.length === 0,
+        ownIdsAll.length + ' closed details with their own id (' + (ownIdsAll.length - ownIds.length) + ' by the row above, ' + ownIds.length + ' here)' + (ownBad.length ? '; ' + ownBad.length + ' failing: ' + ownBad.join(' | ') : ': ' + ownRows.join(', ')));
+    }
     if (!teardown.source) {
       /* Name the synthetic round trip, rather than letting a dashboard fold
          stand in silently for a report teardown. */
@@ -6995,7 +7021,7 @@ async function main() {
       'targets:chips.map(function(a){return a.getAttribute("href");})};})()');
     if (!fignav) {
       /* T-0721 P7b: NOT APPLICABLE only when the source front matter declares no figure_nav; a declared one with no chip row stays NOT CHECKED. */
-      verdictRow('this report declares no figure-nav chips', figureNavRowVerdict(sourceDecl, inputs.figures));
+      verdictRow('this report declares no figure-nav chips', figureNavRowVerdict(sourceDecl, inputs.figures), 'the figure-nav chips are built and painted');
     } else {
       check('the figure-nav chips are built and painted',
         fignav.display !== 'none' && fignav.w > 50 && fignav.chips > 0,
@@ -7189,6 +7215,9 @@ if (require.main === module) {
     glossaryRowVerdict: glossaryRowVerdict,
     teardownIdRowVerdict: teardownIdRowVerdict,
     TEARDOWN_IDS_EXPR: TEARDOWN_IDS_EXPR,
+    TEARDOWN_PICK_EXPR: TEARDOWN_PICK_EXPR,
+    TEARDOWN_OWN_IDS_EXPR: TEARDOWN_OWN_IDS_EXPR,
+    verdictRow: verdictRow,
     reportPaths: reportPaths,
     bodyLines: bodyLines,
     firstBodyDifference: firstBodyDifference,
