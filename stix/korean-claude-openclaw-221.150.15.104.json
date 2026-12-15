@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--303eb2ae-5172-426f-9bef-10f7841fe515",
+    "id": "bundle--5a4976cd-5f30-4b7f-949f-b5ce219e25d1",
     "objects": [
         {
             "type": "identity",
@@ -34,7 +34,7 @@
             "id": "indicator--e3c11a2a-efa6-5c35-8948-3d0499fed5f7",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:57.16419Z",
-            "modified": "2026-10-17T16:28:31.626777Z",
+            "modified": "2026-12-15T19:15:22.991624Z",
             "name": "ipv4: 221.150.15.104",
             "description": "Operator residential exposure (Korea Telecom AS4766); open directory on port 8080 leaked ~/.claude/ and ~/.openclaw/ contents",
             "indicator_types": [
@@ -43,7 +43,7 @@
             "pattern": "[ipv4-addr:value = '221.150.15.104']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-05-27T00:00:00Z",
+            "valid_from": "2026-03-11T00:00:00Z",
             "confidence": 95,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"

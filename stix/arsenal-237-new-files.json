@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--10d92ce0-b2ec-413d-9b99-dc704e87df51",
+    "id": "bundle--c7f530ec-b631-4fff-a2b6-b5972fb468cf",
     "objects": [
         {
             "type": "identity",
@@ -1656,10 +1656,13 @@
             "id": "tool--98ecf30e-cc99-599b-a4c5-bd66ff291681",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:55.347873Z",
-            "modified": "2026-09-19T20:27:55.347873Z",
+            "modified": "2026-12-15T19:15:18.63115Z",
             "name": "nethost.dll",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1668,10 +1671,13 @@
             "id": "tool--8e7e93f7-4b77-5666-a76a-48d2a887d83a",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:55.34799Z",
-            "modified": "2026-09-19T20:27:55.34799Z",
+            "modified": "2026-12-15T19:15:18.631344Z",
             "name": "full_test_enc.exe",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1680,10 +1686,13 @@
             "id": "tool--726e1b7b-edd1-5445-8162-6b96b801e80d",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:55.348075Z",
-            "modified": "2026-09-19T20:27:55.348075Z",
+            "modified": "2026-12-15T19:15:18.631448Z",
             "name": "Browser credential extraction tool from Arsenal-237 campaign",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1692,10 +1701,13 @@
             "id": "tool--560920b7-b2dd-5da2-bb40-e6ef07c83fd2",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:55.348157Z",
-            "modified": "2026-09-19T20:27:55.348157Z",
+            "modified": "2026-12-15T19:15:18.631555Z",
             "name": "dec_fixed.exe",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {

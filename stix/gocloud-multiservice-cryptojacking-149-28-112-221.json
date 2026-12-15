@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--ad2be2c3-832d-45df-833e-e8a74513b231",
+    "id": "bundle--f637a857-1f09-4581-9dcd-df794963684c",
     "objects": [
         {
             "type": "identity",
@@ -1336,10 +1336,13 @@
             "id": "tool--3131185c-24a9-5f4b-9e48-23643bc13f31",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.132752Z",
-            "modified": "2026-10-01T19:54:14.132752Z",
+            "modified": "2026-12-15T19:15:21.116125Z",
             "name": "winminer.ps1",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1348,10 +1351,13 @@
             "id": "tool--28b6c08f-ec19-52af-bbc6-323022290344",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.132836Z",
-            "modified": "2026-10-01T19:54:14.132836Z",
+            "modified": "2026-12-15T19:15:21.116311Z",
             "name": "fix_fofa.py",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1360,10 +1366,13 @@
             "id": "tool--65056a35-8395-500b-b4b4-e18c583cc662",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.132902Z",
-            "modified": "2026-10-01T19:54:14.132902Z",
+            "modified": "2026-12-15T19:15:21.116413Z",
             "name": "fix_fofa2.py",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1372,10 +1381,13 @@
             "id": "tool--a544493e-970f-5e1f-921a-48ff5adc5735",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.132968Z",
-            "modified": "2026-10-01T19:54:14.132968Z",
+            "modified": "2026-12-15T19:15:21.116511Z",
             "name": "WinRing0x64.sys",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1384,10 +1396,13 @@
             "id": "tool--f1e0485e-29a6-584d-89dc-12506a23cfaf",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.133029Z",
-            "modified": "2026-10-01T19:54:14.133029Z",
+            "modified": "2026-12-15T19:15:21.116601Z",
             "name": "inject_fofa.sh",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1396,10 +1411,13 @@
             "id": "tool--df0f8d62-a1bc-5461-b9e7-46d95e61cfd9",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.133092Z",
-            "modified": "2026-10-01T19:54:14.133092Z",
+            "modified": "2026-12-15T19:15:21.116693Z",
             "name": "redrop.py",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1408,10 +1426,13 @@
             "id": "tool--5486332c-9401-5bc4-a162-e9f49598ef32",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.133154Z",
-            "modified": "2026-10-01T19:54:14.133154Z",
+            "modified": "2026-12-15T19:15:21.116781Z",
             "name": "run_report.py",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1420,10 +1441,13 @@
             "id": "tool--cd537e09-2c05-5363-aca8-9815db855b0a",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.133216Z",
-            "modified": "2026-10-01T19:54:14.133216Z",
+            "modified": "2026-12-15T19:15:21.116873Z",
             "name": "log4j_listener.py",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1432,10 +1456,13 @@
             "id": "tool--18d4b1be-01f3-5fca-b823-ae658bb39c7f",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.133277Z",
-            "modified": "2026-10-01T19:54:14.133277Z",
+            "modified": "2026-12-15T19:15:21.116964Z",
             "name": "fix_vultr.sh",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1444,10 +1471,13 @@
             "id": "tool--a0463eb4-115b-5f75-bd64-dfef32e5b594",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.133337Z",
-            "modified": "2026-10-01T19:54:14.133337Z",
+            "modified": "2026-12-15T19:15:21.117064Z",
             "name": "deploy_v3.sh",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1456,10 +1486,13 @@
             "id": "tool--f5e0cd61-3454-5894-9856-b5c01f1f464c",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.133398Z",
-            "modified": "2026-10-01T19:54:14.133398Z",
+            "modified": "2026-12-15T19:15:21.117156Z",
             "name": "a.py",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1468,10 +1501,13 @@
             "id": "tool--e2e52ae2-2634-51f4-b55d-87db31b69c0f",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.133459Z",
-            "modified": "2026-10-01T19:54:14.133459Z",
+            "modified": "2026-12-15T19:15:21.117247Z",
             "name": "miner.sh",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1480,10 +1516,13 @@
             "id": "tool--64a34cd2-5302-5a5a-9ff0-4c86e53b1528",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.13352Z",
-            "modified": "2026-10-01T19:54:14.13352Z",
+            "modified": "2026-12-15T19:15:21.117338Z",
             "name": "batch_exploit.py",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1492,10 +1531,13 @@
             "id": "tool--1ce3162d-e168-55cf-a77e-ea31b270c8dc",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.133582Z",
-            "modified": "2026-10-01T19:54:14.133582Z",
+            "modified": "2026-12-15T19:15:21.117427Z",
             "name": "add_oa_funcs.py",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1504,10 +1546,13 @@
             "id": "tool--db53095e-2d64-52d2-9215-517845954f76",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.133642Z",
-            "modified": "2026-10-01T19:54:14.133642Z",
+            "modified": "2026-12-15T19:15:21.117516Z",
             "name": "setup.bat",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1516,10 +1561,13 @@
             "id": "tool--42f9a4f6-47f8-58c9-9611-67ad0e1f36fd",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.133703Z",
-            "modified": "2026-10-01T19:54:14.133703Z",
+            "modified": "2026-12-15T19:15:21.117606Z",
             "name": "watchdog2.py",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1528,10 +1576,13 @@
             "id": "tool--f6338217-0ec1-57c0-9aed-6cc872b42878",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.133763Z",
-            "modified": "2026-10-01T19:54:14.133763Z",
+            "modified": "2026-12-15T19:15:21.117697Z",
             "name": "probe_target.py",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1540,10 +1591,13 @@
             "id": "tool--c72addcc-ebc0-5507-b571-fb3eb42c226f",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.133828Z",
-            "modified": "2026-10-01T19:54:14.133828Z",
+            "modified": "2026-12-15T19:15:21.117785Z",
             "name": "loop_scan.py",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1552,10 +1606,13 @@
             "id": "tool--7d3a3c89-07ac-5bfe-831d-2b1a1d327ab7",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.133889Z",
-            "modified": "2026-10-01T19:54:14.133889Z",
+            "modified": "2026-12-15T19:15:21.117874Z",
             "name": "report_server.py",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1564,10 +1621,13 @@
             "id": "tool--01bad0ab-9f55-51f1-8b5c-2b414b172714",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.13395Z",
-            "modified": "2026-10-01T19:54:14.13395Z",
+            "modified": "2026-12-15T19:15:21.117963Z",
             "name": "xmrig.exe",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1576,10 +1636,13 @@
             "id": "tool--2a1646c2-9dc1-5357-98d7-9379fc8b4f34",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.134009Z",
-            "modified": "2026-10-01T19:54:14.134009Z",
+            "modified": "2026-12-15T19:15:21.118063Z",
             "name": "exploit_v3.py",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1588,10 +1651,13 @@
             "id": "tool--a60085d8-c069-5b64-8f6f-6f9ab8001b67",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.134071Z",
-            "modified": "2026-10-01T19:54:14.134071Z",
+            "modified": "2026-12-15T19:15:21.118156Z",
             "name": "scanner.py",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1600,10 +1666,13 @@
             "id": "tool--a219883e-344b-5bba-8a47-e4e705dbe405",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.134129Z",
-            "modified": "2026-10-01T19:54:14.134129Z",
+            "modified": "2026-12-15T19:15:21.118243Z",
             "name": "exploit_v2.py",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1612,10 +1681,13 @@
             "id": "tool--120e1be8-66e7-513a-808f-419e97003772",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.13419Z",
-            "modified": "2026-10-01T19:54:14.13419Z",
+            "modified": "2026-12-15T19:15:21.118333Z",
             "name": "infect.ps1",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1624,10 +1696,13 @@
             "id": "tool--aba2a464-e2cd-5689-90ce-5f7dc1c803d8",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.134251Z",
-            "modified": "2026-10-01T19:54:14.134251Z",
+            "modified": "2026-12-15T19:15:21.118424Z",
             "name": "add_log4spring_to_batch.py",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1636,10 +1711,13 @@
             "id": "tool--f4ae2117-1ef9-523b-8a77-234922b170b2",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.134312Z",
-            "modified": "2026-10-01T19:54:14.134312Z",
+            "modified": "2026-12-15T19:15:21.118513Z",
             "name": "config.json",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1648,10 +1726,13 @@
             "id": "tool--469cd010-0062-59c9-9fc8-f32e14c8113b",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.134372Z",
-            "modified": "2026-10-01T19:54:14.134372Z",
+            "modified": "2026-12-15T19:15:21.118632Z",
             "name": "append_part.py",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1660,10 +1741,13 @@
             "id": "tool--5a2d92d0-087b-541c-82a5-15581b72a481",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.134433Z",
-            "modified": "2026-10-01T19:54:14.134433Z",
+            "modified": "2026-12-15T19:15:21.11873Z",
             "name": "insert_zero.py",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1672,10 +1756,13 @@
             "id": "tool--9871b17b-c8a9-5f31-aafb-a889c677b281",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.134494Z",
-            "modified": "2026-10-01T19:54:14.134494Z",
+            "modified": "2026-12-15T19:15:21.118824Z",
             "name": "omnihunter.py",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1684,10 +1771,13 @@
             "id": "tool--8cc40458-014d-5002-a2c5-55c1f5d3cc18",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.134554Z",
-            "modified": "2026-10-01T19:54:14.134554Z",
+            "modified": "2026-12-15T19:15:21.118932Z",
             "name": "zero_day_extras.py",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1696,10 +1786,13 @@
             "id": "tool--e922212d-ad07-5691-ba4f-6e8732f05d7c",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.134613Z",
-            "modified": "2026-10-01T19:54:14.134613Z",
+            "modified": "2026-12-15T19:15:21.119039Z",
             "name": "loop_batch.py",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1708,10 +1801,13 @@
             "id": "tool--fccad669-7f51-5f32-962d-9ad2db5848b1",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.134673Z",
-            "modified": "2026-10-01T19:54:14.134673Z",
+            "modified": "2026-12-15T19:15:21.119145Z",
             "name": "fofa_batch.py",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1720,10 +1816,13 @@
             "id": "tool--a20b1e42-ab5e-5e85-866a-e1160c02ed85",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.134734Z",
-            "modified": "2026-10-01T19:54:14.134734Z",
+            "modified": "2026-12-15T19:15:21.119235Z",
             "name": "authorized_keys",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1732,10 +1831,13 @@
             "id": "tool--520d1984-695b-51ce-b00a-3e3135c35cd8",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.134794Z",
-            "modified": "2026-10-01T19:54:14.134794Z",
+            "modified": "2026-12-15T19:15:21.119321Z",
             "name": "re_exploit.py",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1744,10 +1846,13 @@
             "id": "tool--35ecda6c-00db-5ad3-accd-053e177c9c35",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.134857Z",
-            "modified": "2026-10-01T19:54:14.134857Z",
+            "modified": "2026-12-15T19:15:21.119406Z",
             "name": "upgrade_v31.sh",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1756,10 +1861,13 @@
             "id": "tool--21894871-ad5b-5623-b92c-7b412e83f3b4",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.134917Z",
-            "modified": "2026-10-01T19:54:14.134917Z",
+            "modified": "2026-12-15T19:15:21.119491Z",
             "name": "report_miner.sh",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1768,10 +1876,13 @@
             "id": "tool--6731a2b5-ad6c-5729-b1fb-6ca9022acd90",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.134977Z",
-            "modified": "2026-10-01T19:54:14.134977Z",
+            "modified": "2026-12-15T19:15:21.119578Z",
             "name": "allinone.ps1",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1780,10 +1891,13 @@
             "id": "tool--b2e52178-3dd8-52d5-930a-696ca5278cba",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.13504Z",
-            "modified": "2026-10-01T19:54:14.13504Z",
+            "modified": "2026-12-15T19:15:21.119668Z",
             "name": "deploy.ps1",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1792,10 +1906,13 @@
             "id": "tool--0266b609-212c-51c3-8cd3-b86076fb1928",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.1351Z",
-            "modified": "2026-10-01T19:54:14.1351Z",
+            "modified": "2026-12-15T19:15:21.119753Z",
             "name": "vultr_miner_serve.sh",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1804,10 +1921,13 @@
             "id": "tool--caca3d01-9c70-59f4-a0c9-0a51e6b85a48",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.135161Z",
-            "modified": "2026-10-01T19:54:14.135161Z",
+            "modified": "2026-12-15T19:15:21.119838Z",
             "name": "exploit_runner.py",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1816,10 +1936,13 @@
             "id": "tool--bb7e063d-937f-52e0-8c59-3be4134985e1",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.135223Z",
-            "modified": "2026-10-01T19:54:14.135223Z",
+            "modified": "2026-12-15T19:15:21.119925Z",
             "name": "listener2.py",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1828,10 +1951,13 @@
             "id": "tool--5a31e7dd-678b-5b19-9d7d-883cc6d7aae2",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:14.135283Z",
-            "modified": "2026-10-01T19:54:14.135283Z",
+            "modified": "2026-12-15T19:15:21.120047Z",
             "name": "setup.sh",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {

@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--76abca0f-a4ca-4311-9d78-2feb9ebf51fe",
+    "id": "bundle--3f9c0aca-e767-4a10-bfc8-8fa89e1f6208",
     "objects": [
         {
             "type": "identity",
@@ -485,10 +485,13 @@
             "id": "tool--a9dd14e9-1489-5506-8c2a-6506599bf0a7",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.594422Z",
-            "modified": "2026-10-01T19:54:15.594422Z",
+            "modified": "2026-12-15T19:15:24.287993Z",
             "name": "OpenStrike C beacon",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -497,10 +500,13 @@
             "id": "tool--89de73ed-b52f-5725-9b1d-e1485941fb23",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.594501Z",
-            "modified": "2026-10-01T19:54:15.594501Z",
+            "modified": "2026-12-15T19:15:24.288173Z",
             "name": "SEH-based shellcode loader - CreateThread",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -509,10 +515,13 @@
             "id": "tool--96ff8677-d043-52c2-8899-d2cb30ec3210",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.594569Z",
-            "modified": "2026-10-01T19:54:15.594569Z",
+            "modified": "2026-12-15T19:15:24.288275Z",
             "name": "VEH test harness",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -521,10 +530,13 @@
             "id": "tool--90fb547f-6228-5806-b83d-34707246b2f1",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.594656Z",
-            "modified": "2026-10-01T19:54:15.594656Z",
+            "modified": "2026-12-15T19:15:24.288375Z",
             "name": "Entry-point debugger",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -533,10 +545,13 @@
             "id": "tool--cff9d26f-f8d4-5313-8528-043475a6005e",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.594747Z",
-            "modified": "2026-10-01T19:54:15.594747Z",
+            "modified": "2026-12-15T19:15:24.288471Z",
             "name": "Entry-point debugger - INT3 patch at CALL RAX",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -545,10 +560,13 @@
             "id": "tool--6b703025-d6f1-5db4-a869-8964b18fc04e",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.594831Z",
-            "modified": "2026-10-01T19:54:15.594831Z",
+            "modified": "2026-12-15T19:15:24.288568Z",
             "name": "CS 3.x DLL beacon - MSVC 2012",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -557,10 +575,13 @@
             "id": "tool--aec206f6-a214-521a-9cbb-8d183a28eeef",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.594898Z",
-            "modified": "2026-10-01T19:54:15.594898Z",
+            "modified": "2026-12-15T19:15:24.288663Z",
             "name": "OpenStrike C beacon - custom C implant",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -569,10 +590,13 @@
             "id": "tool--47e0a832-3f46-50fe-aa4f-8bc536b4c9e2",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.594963Z",
-            "modified": "2026-10-01T19:54:15.594963Z",
+            "modified": "2026-12-15T19:15:24.288758Z",
             "name": "Minimal shellcode runner",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -581,10 +605,13 @@
             "id": "tool--0ad1531c-4abc-5f7d-8a28-7c0215096cd4",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.595025Z",
-            "modified": "2026-10-01T19:54:15.595025Z",
+            "modified": "2026-12-15T19:15:24.288851Z",
             "name": "Minimal shellcode runner - bare VirtualAlloc+call",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -593,10 +620,13 @@
             "id": "tool--36a8dd21-b25b-50a6-bbdd-a4594c1041dc",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.595088Z",
-            "modified": "2026-10-01T19:54:15.595088Z",
+            "modified": "2026-12-15T19:15:24.288942Z",
             "name": "Shellcode stager",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -605,10 +635,13 @@
             "id": "tool--945e6206-033e-51b2-8625-28479250bf55",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.59515Z",
-            "modified": "2026-10-01T19:54:15.59515Z",
+            "modified": "2026-12-15T19:15:24.28906Z",
             "name": "VEH test harness - reads C:\\cs_final.dat",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -617,10 +650,13 @@
             "id": "tool--65c134e0-c337-56b9-a2a0-06e2527e34ca",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.595211Z",
-            "modified": "2026-10-01T19:54:15.595211Z",
+            "modified": "2026-12-15T19:15:24.289162Z",
             "name": "SEH-based shellcode loader",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -629,10 +665,13 @@
             "id": "tool--24281894-85e3-5c9d-9c9a-131e761d1029",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.595274Z",
-            "modified": "2026-10-01T19:54:15.595274Z",
+            "modified": "2026-12-15T19:15:24.289253Z",
             "name": "Shellcode stager - downloads from /qz99",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {

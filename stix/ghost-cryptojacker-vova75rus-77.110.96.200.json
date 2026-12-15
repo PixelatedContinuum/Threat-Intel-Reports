@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--f4d5e8c6-08ea-401c-ac66-b0b21bcc413b",
+    "id": "bundle--1bad04cd-020a-4c7b-8e15-f9a98f06989a",
     "objects": [
         {
             "type": "identity",
@@ -990,7 +990,7 @@
             "id": "indicator--be07cd65-95b6-5ca4-8279-d70ba1dd7dad",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-30T03:16:41.105399Z",
-            "modified": "2026-10-17T16:27:46.360834Z",
+            "modified": "2026-12-15T19:15:20.457778Z",
             "name": "sha256: eaaa10c840de23335abae1a9ead0a6a7fb7be5187cd19ad05137feab12bb7301",
             "description": "LD_PRELOAD userland rootkit ELF64 - BYTE-IDENTICAL across both customer hosts 77.110.96.200 and 77.110.125.145; refutes per-victim compilation; GCC 13.3.0 Ubuntu 24.04 GLIBC 2.34+; 0/0 VT detections (never scanned)",
             "indicator_types": [
@@ -999,7 +999,7 @@
             "pattern": "[file:hashes.'SHA-256' = 'eaaa10c840de23335abae1a9ead0a6a7fb7be5187cd19ad05137feab12bb7301']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-05-25T00:00:00Z",
+            "valid_from": "2026-04-08T17:42:05Z",
             "confidence": 95,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -1656,10 +1656,13 @@
             "id": "tool--c56f982b-3d7f-5540-91f5-8575d8315c67",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-30T03:16:41.117863Z",
-            "modified": "2026-09-30T03:16:41.117863Z",
+            "modified": "2026-12-15T19:15:20.476338Z",
             "name": "Operator-A bash command history recovered from 77.110.96.200 open directory; 1472 lines; 48 unique Cyrillic words; MIRROR Telegram bot token 8315596543:... typed in plaintext and NEVER cleared",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {

@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--ee015c4b-f014-405b-9675-924a46255b27",
+    "id": "bundle--2491f386-e56d-41f4-94e3-988dbdf3716b",
     "objects": [
         {
             "type": "identity",
@@ -34,7 +34,7 @@
             "id": "indicator--239f6e4e-3c13-5fe8-ad3e-e7301628774c",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:58.23996Z",
-            "modified": "2026-10-17T16:27:48.535811Z",
+            "modified": "2026-12-15T19:15:25.579425Z",
             "name": "ipv4: 13.140.145.210",
             "description": "VT 0/91. Shodan geolocation for this address is wrong (reports US/Dallas/SoftLayer from a stale legacy registration on the 13.x block); VT, Censys and rDNS agree on Contabo France",
             "indicator_types": [
@@ -43,7 +43,7 @@
             "pattern": "[ipv4-addr:value = '13.140.145.210']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-08-18T00:00:00Z",
+            "valid_from": "2026-06-08T00:00:00Z",
             "confidence": 95,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"

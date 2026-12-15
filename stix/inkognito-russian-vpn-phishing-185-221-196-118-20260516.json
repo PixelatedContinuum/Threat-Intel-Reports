@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--ab8847ec-8154-4fe8-89c4-bf83cc69086d",
+    "id": "bundle--4c11f56b-5f6d-46d2-8763-a4c82eb7e9ac",
     "objects": [
         {
             "type": "identity",
@@ -34,7 +34,7 @@
             "id": "indicator--4d34289a-957c-5cbd-9286-ddb8dbf5bcdb",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:56.863435Z",
-            "modified": "2026-10-17T16:27:46.99322Z",
+            "modified": "2026-12-15T19:15:21.453086Z",
             "name": "domain: 00000xtrading.ru",
             "description": "Former operator EspoCRM back-office (May 2025 → Apr 2026, ~353 days). Decommissioned 2026-04-07.",
             "indicator_types": [
@@ -43,7 +43,7 @@
             "pattern": "[domain-name:value = '00000xtrading.ru']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-05-16T00:00:00Z",
+            "valid_from": "2025-05-17T00:00:00Z",
             "confidence": 80,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -64,7 +64,7 @@
             "id": "indicator--e0cb692d-a0c1-5052-a577-443ef281be6b",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:56.864194Z",
-            "modified": "2026-10-17T16:27:46.993762Z",
+            "modified": "2026-12-15T19:15:21.45675Z",
             "name": "ipv4: 176.124.211.174",
             "description": "Operator's CURRENT primary phishing/proxy host. Hosts inklens.ru (165 subdomains post-migration), inkconnect.ru (INK VPN flagship), and adjacent operator domains.",
             "indicator_types": [
@@ -73,7 +73,7 @@
             "pattern": "[ipv4-addr:value = '176.124.211.174']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-05-16T00:00:00Z",
+            "valid_from": "2026-04-02T00:00:00Z",
             "confidence": 80,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -124,7 +124,7 @@
             "id": "indicator--9dcf70b9-0194-56b8-8db4-65c5d4d1c93d",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:56.865486Z",
-            "modified": "2026-10-17T16:27:46.994614Z",
+            "modified": "2026-12-15T19:15:21.45812Z",
             "name": "ipv4: 185.221.196.118",
             "description": "Single-tenant operator IP per DomainTools reverse-PDNS; 9 historical resolutions are all operator-controlled domains. 0/92 VirusTotal detection.",
             "indicator_types": [
@@ -133,7 +133,7 @@
             "pattern": "[ipv4-addr:value = '185.221.196.118']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-05-16T00:00:00Z",
+            "valid_from": "2025-05-17T00:00:00Z",
             "confidence": 80,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -154,7 +154,7 @@
             "id": "indicator--b450a63d-cd62-501f-a2d3-49bb492780e6",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:56.865972Z",
-            "modified": "2026-10-17T16:27:46.995028Z",
+            "modified": "2026-12-15T19:15:21.458584Z",
             "name": "ipv4: 193.46.56.182",
             "description": "Stark Industries Solutions is a UK/EU-sanctioned bulletproof hosting provider per joint Five Eyes action against Russian-aligned bulletproof hosters.",
             "indicator_types": [
@@ -163,7 +163,7 @@
             "pattern": "[ipv4-addr:value = '193.46.56.182']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-05-16T00:00:00Z",
+            "valid_from": "2023-11-17T00:00:00Z",
             "confidence": 80,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -184,7 +184,7 @@
             "id": "indicator--c6e9f5c7-c8b6-57d4-890c-bb549d9453e8",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:56.866445Z",
-            "modified": "2026-10-17T16:27:46.995396Z",
+            "modified": "2026-12-15T19:15:21.45904Z",
             "name": "ipv4: 77.239.101.23",
             "description": "Operator's previous primary phishing/proxy host (Mar 2026 → Apr 2026), held 502 unique operator subdomains across inklens.ru + bikaf.ru + inklens.co.uk before migration to Timeweb.",
             "indicator_types": [
@@ -193,7 +193,7 @@
             "pattern": "[ipv4-addr:value = '77.239.101.23']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-05-16T00:00:00Z",
+            "valid_from": "2026-03-24T00:00:00Z",
             "confidence": 80,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -244,7 +244,7 @@
             "id": "indicator--b9792ead-dd4b-5964-9ef5-7df4d1426909",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:56.86743Z",
-            "modified": "2026-10-17T16:27:46.996187Z",
+            "modified": "2026-12-15T19:15:21.460173Z",
             "name": "ipv4: 79.137.203.87",
             "description": "Secondary operator VPN node host (sister to BellaMain server at 79.137.192.3). Hosted ger.bigass.monster (German VPN node) Nov 2025 → Apr 2026, gr.nodes.unloki.ru (Greek VPN node) Feb-Oct 2025.",
             "indicator_types": [
@@ -253,7 +253,7 @@
             "pattern": "[ipv4-addr:value = '79.137.203.87']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-05-16T00:00:00Z",
+            "valid_from": "2025-02-06T00:00:00Z",
             "confidence": 80,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -274,7 +274,7 @@
             "id": "indicator--93e1b747-e62c-5ad4-a57d-975d5acae2c2",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:56.868016Z",
-            "modified": "2026-12-02T12:34:45.309273Z",
+            "modified": "2026-12-15T19:15:21.460649Z",
             "name": "ipv4: 91.108.241.156",
             "description": "Brief origin for divar-irantop.shop (Jan 2024). Shared Aeza hosting only, which counts zero as a link to the operator; the divar-irantop.shop linkage is held at INSUFFICIENT.",
             "indicator_types": [
@@ -283,7 +283,7 @@
             "pattern": "[ipv4-addr:value = '91.108.241.156']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-05-16T00:00:00Z",
+            "valid_from": "2024-01-16T00:00:00Z",
             "confidence": 40,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -304,7 +304,7 @@
             "id": "indicator--4fad89f9-fd56-5c18-b6ad-3bebf3c34cd9",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:56.868642Z",
-            "modified": "2026-10-17T16:27:46.996927Z",
+            "modified": "2026-12-15T19:15:21.46116Z",
             "name": "ipv4: 92.38.219.225",
             "description": "Initial bikaf.ru setup IP (Feb 21-25, 2026) before migration to U1host.",
             "indicator_types": [
@@ -313,7 +313,7 @@
             "pattern": "[ipv4-addr:value = '92.38.219.225']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-05-16T00:00:00Z",
+            "valid_from": "2026-02-22T00:00:00Z",
             "confidence": 80,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -334,7 +334,7 @@
             "id": "indicator--104745c3-1dd1-53b0-894e-5b5c460878a5",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:56.869265Z",
-            "modified": "2026-12-02T12:34:45.310109Z",
+            "modified": "2026-12-15T19:15:21.461589Z",
             "name": "ipv4: 94.228.168.80",
             "description": "Brief origin for divar-irantop.shop (Jan 2024). Shared Aeza hosting only, which counts zero as a link to the operator; the divar-irantop.shop linkage is held at INSUFFICIENT.",
             "indicator_types": [
@@ -343,7 +343,7 @@
             "pattern": "[ipv4-addr:value = '94.228.168.80']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-05-16T00:00:00Z",
+            "valid_from": "2024-01-16T00:00:00Z",
             "confidence": 40,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -364,7 +364,7 @@
             "id": "indicator--64d50e8c-4725-50f4-88a1-f47617eee08b",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:56.869759Z",
-            "modified": "2026-10-17T16:27:46.997702Z",
+            "modified": "2026-12-15T19:15:21.462031Z",
             "name": "domain: a-loader.site",
             "description": "Historical operator domain (Aug-Sep 2023, 19-day burn). Shared Aeza DNS (ns1.aezadns.com). Bridge IOC between Cluster A era and Cluster B operator (now downgraded to LOW per §22.9.1 cluster boundary).",
             "indicator_types": [
@@ -373,7 +373,7 @@
             "pattern": "[domain-name:value = 'a-loader.site']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-05-16T00:00:00Z",
+            "valid_from": "2023-08-29T00:00:00Z",
             "confidence": 40,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -424,7 +424,7 @@
             "id": "indicator--65bd2b34-1954-56cd-850c-151c230414f9",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:56.870637Z",
-            "modified": "2026-10-17T16:27:46.998461Z",
+            "modified": "2026-12-15T19:15:21.463027Z",
             "name": "domain: api.inkconnect.ru",
             "description": "INK VPN backend API endpoint. CORS allows custom X-Admin-Token header, operator's custom auth primitive.",
             "indicator_types": [
@@ -433,7 +433,7 @@
             "pattern": "[domain-name:value = 'api.inkconnect.ru']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-05-16T00:00:00Z",
+            "valid_from": "2026-04-17T00:00:00Z",
             "confidence": 80,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -514,7 +514,7 @@
             "id": "indicator--fdddef0f-a21b-5312-be81-1c9168a2814b",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:56.872195Z",
-            "modified": "2026-10-17T16:27:46.999964Z",
+            "modified": "2026-12-15T19:15:21.464396Z",
             "name": "domain: bikaf.ru",
             "description": "Bikaf VPN, operator's consumer VPN brand (Feb 2026). Decommissioned ~April 2026. Minimal MVP page with Google OAuth signin (contrasts with INK VPN's polished SPA).",
             "indicator_types": [
@@ -523,7 +523,7 @@
             "pattern": "[domain-name:value = 'bikaf.ru']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-05-16T00:00:00Z",
+            "valid_from": "2026-02-22T00:00:00Z",
             "confidence": 80,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -634,7 +634,7 @@
             "id": "indicator--0893edb6-299b-5a34-b8f0-968d93022caf",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:56.874397Z",
-            "modified": "2026-10-17T16:27:47.001711Z",
+            "modified": "2026-12-15T19:15:21.466091Z",
             "name": "domain: cryptone.bot",
             "description": "CryptOne fake crypto exchange, production frontend (Cloudflare-fronted, origin hidden). Live since 2026-03-05. Cluster B-controlled but also referenced from Cluster A's open directory at 79.137.192.3/cryptone/ staging path.",
             "indicator_types": [
@@ -643,7 +643,7 @@
             "pattern": "[domain-name:value = 'cryptone.bot']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-05-16T00:00:00Z",
+            "valid_from": "2026-03-02T00:00:00Z",
             "confidence": 80,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -694,7 +694,7 @@
             "id": "indicator--caa0877f-b5f0-57d5-9dfd-d9d4d6e2edb4",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:56.875214Z",
-            "modified": "2026-12-02T12:34:45.315356Z",
+            "modified": "2026-12-15T19:15:21.466931Z",
             "name": "domain: divar-irantop.shop",
             "description": "Same brief-Aeza-co-residency evidence quality used to exclude bclub.mp. Naming theme strongly Iran-targeting but linkage to Cluster B is not conclusive.",
             "indicator_types": [
@@ -703,7 +703,7 @@
             "pattern": "[domain-name:value = 'divar-irantop.shop']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-05-16T00:00:00Z",
+            "valid_from": "2023-10-10T00:00:00Z",
             "confidence": 40,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -724,7 +724,7 @@
             "id": "indicator--ad7126bf-a3d8-52cc-bef2-ebd1f25912ae",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:56.875595Z",
-            "modified": "2026-12-02T12:34:45.315885Z",
+            "modified": "2026-12-15T19:15:21.467364Z",
             "name": "domain: evotoptan.com",
             "description": "Briefly hit 79.137.192.3 for 22 minutes on 2026-03-31. Monitor-only, hunt, not block. Not counted as a link between Cluster A and Cluster B (I hold the link at INSUFFICIENT): the 22-minute stay is consistent with config testing, accidental pointer, or deliberate panel import.",
             "indicator_types": [
@@ -733,7 +733,7 @@
             "pattern": "[domain-name:value = 'evotoptan.com']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-05-16T00:00:00Z",
+            "valid_from": "2026-03-30T00:00:00Z",
             "confidence": 40,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -754,7 +754,7 @@
             "id": "indicator--58e66ada-6709-5ba0-bfd9-c800d3b9d601",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:56.875977Z",
-            "modified": "2026-10-17T16:27:47.003244Z",
+            "modified": "2026-12-15T19:15:21.467823Z",
             "name": "domain: fi1.inklens.co.uk",
             "description": "Operator's CURRENT back-office (Apr 2026 → present). Replaced 00000xtrading.ru with 30-hour overlap during migration. Resolves to 185.221.196.118 (Aeza IT).",
             "indicator_types": [
@@ -763,7 +763,7 @@
             "pattern": "[domain-name:value = 'fi1.inklens.co.uk']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-05-16T00:00:00Z",
+            "valid_from": "2026-04-06T00:00:00Z",
             "confidence": 80,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -1084,7 +1084,7 @@
             "id": "indicator--0db82f4b-d03f-5dab-b5c8-d1f0b2b8f125",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:56.881845Z",
-            "modified": "2026-10-17T16:27:47.008069Z",
+            "modified": "2026-12-15T19:15:21.474098Z",
             "name": "domain: inkconnect.ru",
             "description": "INK VPN flagship, operator's primary Russian consumer VPN brand. Registered REGRU-RU 2026-04-17 with 11-minute deployment-to-live window. React/Vite SPA frontend; nginx 1.29.8 + Caddy reverse proxy. Payment via SBP, T-Pay, card. Hosted Timeweb 176.124.211.174.",
             "indicator_types": [
@@ -1093,7 +1093,7 @@
             "pattern": "[domain-name:value = 'inkconnect.ru']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-05-16T00:00:00Z",
+            "valid_from": "2026-04-17T00:00:00Z",
             "confidence": 80,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -1114,7 +1114,7 @@
             "id": "indicator--c75b83a2-c90b-5f8b-afbd-3bd672b56032",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:56.882213Z",
-            "modified": "2026-10-17T16:27:47.008536Z",
+            "modified": "2026-12-15T19:15:21.474504Z",
             "name": "domain: inklens.co.uk",
             "description": "Apex chameleon decoy, operator deliberately redirects apex to GitHub Pages (Apr 2026) then AmazonS3 (May 2026) so casual researchers see legitimate hosting. Operational subdomains (fi1, de1, marzban, api) run hidden underneath on Aeza IT. Registered Gandi (FR) 2026-03-19.",
             "indicator_types": [
@@ -1123,7 +1123,7 @@
             "pattern": "[domain-name:value = 'inklens.co.uk']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-05-16T00:00:00Z",
+            "valid_from": "2026-03-19T00:00:00Z",
             "confidence": 80,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -1144,7 +1144,7 @@
             "id": "indicator--95429e33-99e3-58e5-908a-0c11a95242a7",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:56.882613Z",
-            "modified": "2026-10-17T16:27:47.009009Z",
+            "modified": "2026-12-15T19:15:21.4749Z",
             "name": "domain: inklens.ru",
             "description": "INK Lens, operator's primary phishing/proxy infrastructure. 467+ brand-impersonation subdomains spoofing Wells Fargo, Accenture, Tencent, Sina, Tele2, AnyDesk, OWA 2013, Jenkins, MS Software Download Center, Asana, Siri, and others. Registered REGRU-RU 2026-03-18.",
             "indicator_types": [
@@ -1153,7 +1153,7 @@
             "pattern": "[domain-name:value = 'inklens.ru']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-05-16T00:00:00Z",
+            "valid_from": "2026-03-18T00:00:00Z",
             "confidence": 80,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -1264,7 +1264,7 @@
             "id": "indicator--6e7fd7c5-3584-5b6f-823c-7931271f2c29",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:56.884817Z",
-            "modified": "2026-10-17T16:27:47.011558Z",
+            "modified": "2026-12-15T19:15:21.476682Z",
             "name": "domain: petkovalegal.eu",
             "description": "Operator BEC burn domain (June 2023). Themed as Bulgarian/Russian-style legal practice ('Petkova Legal'). Operator-controlled period 2023-06-24 → 2024-06-18 (~12 months). Self-served mail.*, ns1.*, ns2.* on Stark 193.46.56.182. SOA admin@petkovalegal.eu.",
             "indicator_types": [
@@ -1273,7 +1273,7 @@
             "pattern": "[domain-name:value = 'petkovalegal.eu']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-05-16T00:00:00Z",
+            "valid_from": "2023-06-22T00:00:00Z",
             "confidence": 80,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -1324,7 +1324,7 @@
             "id": "indicator--25de8008-20c9-5741-b0c2-4b5662094fd1",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:56.885842Z",
-            "modified": "2026-10-17T16:27:47.012592Z",
+            "modified": "2026-12-15T19:15:21.477602Z",
             "name": "domain: unloki.ru",
             "description": "Long-term operator VPN brand front (Outline-based for censored regions). Registered REGRU-RU 2023-08-31; on Stark Industries 193.46.56.182 since 2023-11-17 (2.5+ years continuous).",
             "indicator_types": [
@@ -1333,7 +1333,7 @@
             "pattern": "[domain-name:value = 'unloki.ru']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-05-16T00:00:00Z",
+            "valid_from": "2023-08-31T00:00:00Z",
             "confidence": 80,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -1354,7 +1354,7 @@
             "id": "indicator--98d36a27-60ea-541f-b0d3-82d89ff1b962",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:56.886342Z",
-            "modified": "2026-10-17T16:27:47.013185Z",
+            "modified": "2026-12-15T19:15:21.478099Z",
             "name": "domain: users.outline.unloki.ru",
             "description": "Outline VPN service for users in censored regions (Iran/RU/CN/etc.). Outline is Jigsaw/Google's open-source censorship-circumvention proxy tool. Operator runs an actual Outline server here.",
             "indicator_types": [
@@ -1363,7 +1363,7 @@
             "pattern": "[domain-name:value = 'users.outline.unloki.ru']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-05-16T00:00:00Z",
+            "valid_from": "2024-02-12T00:00:00Z",
             "confidence": 80,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -1384,7 +1384,7 @@
             "id": "indicator--3767e482-fd46-5d7c-ba4a-3bacb2013627",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:56.886792Z",
-            "modified": "2026-10-17T16:27:47.013655Z",
+            "modified": "2026-12-15T19:15:21.478556Z",
             "name": "domain: vagtec.eu",
             "description": "Operator BEC burn domain (June 2023). Generic tech-themed name. Operator-controlled period 2023-06-15 → 2024-06-06 (~12 months, much longer than initially assumed). Then drop-caught by Sedo/Bodis parking. Self-served mail.*, ns1.*, ns2.* on Stark 193.46.56.182. SOA admin@vagtec.eu.",
             "indicator_types": [
@@ -1393,7 +1393,7 @@
             "pattern": "[domain-name:value = 'vagtec.eu']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-05-16T00:00:00Z",
+            "valid_from": "2023-06-13T00:00:00Z",
             "confidence": 80,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -1414,7 +1414,7 @@
             "id": "indicator--9a8433c7-1e0a-5b22-851d-79fb7e1c9099",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:56.887271Z",
-            "modified": "2026-10-17T16:27:47.01419Z",
+            "modified": "2026-12-15T19:15:21.479342Z",
             "name": "domain: vetcorbeanca.eu",
             "description": "Operator BEC burn domain (June 2023). Themed as Romanian veterinary clinic in Corbeanca (a real town near Bucharest). 6-day apex burn; self-served mail.*, ns1.*, ns2.* infrastructure on Stark 193.46.56.182. SOA admin@vetcorbeanca.eu.",
             "indicator_types": [
@@ -1423,7 +1423,7 @@
             "pattern": "[domain-name:value = 'vetcorbeanca.eu']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-05-16T00:00:00Z",
+            "valid_from": "2023-06-08T00:00:00Z",
             "confidence": 80,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -1682,10 +1682,13 @@
             "id": "tool--1a1934e8-0d3b-5081-a34a-e042a1d2a025",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:56.892375Z",
-            "modified": "2026-09-19T20:27:56.892375Z",
+            "modified": "2026-12-15T19:15:21.483942Z",
             "name": "INK VPN favicon SVG at inkconnect.ru/favicon.svg",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1694,10 +1697,13 @@
             "id": "tool--203acf2c-c784-560b-945c-01a02eb7c280",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:56.892531Z",
-            "modified": "2026-09-19T20:27:56.892531Z",
+            "modified": "2026-12-15T19:15:21.484145Z",
             "name": "INK VPN main JavaScript bundle at inkconnect.ru/assets/index-CoeWw2zM.js",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1706,10 +1712,13 @@
             "id": "tool--89b59348-b562-5638-8f6b-82ef6ddefd8c",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:56.892649Z",
-            "modified": "2026-09-19T20:27:56.892649Z",
+            "modified": "2026-12-15T19:15:21.484254Z",
             "name": "INK VPN brand logo PNG at inkconnect.ru/logo.png",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {

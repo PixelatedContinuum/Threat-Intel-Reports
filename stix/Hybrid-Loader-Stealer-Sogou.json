@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--7885226b-c41f-4b96-97e0-be31f05fbae3",
+    "id": "bundle--c134790f-28f6-4d30-80fc-5ba0ab4d0418",
     "objects": [
         {
             "type": "identity",
@@ -183,10 +183,13 @@
             "id": "tool--2ae33423-5b4c-5513-8490-952253498e3e",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:11.461878Z",
-            "modified": "2026-10-01T19:54:11.461878Z",
+            "modified": "2026-12-15T19:15:17.029124Z",
             "name": "Installer",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {

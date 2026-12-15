@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--f6e4a68d-17d8-440c-9d73-321ab4cef0bb",
+    "id": "bundle--cefe58fc-3001-417f-bf66-e88fabff6353",
     "objects": [
         {
             "type": "identity",
@@ -34,7 +34,7 @@
             "id": "indicator--0c0f10d3-c985-5380-a23b-951f0c37f71d",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:22.420392Z",
-            "modified": "2026-10-17T16:28:40.389133Z",
+            "modified": "2026-12-15T19:15:35.792394Z",
             "name": "ipv4: 91.236.230.250",
             "description": "Hardcoded in a.png reverse shell, hosts open directory with malware toolkit",
             "indicator_types": [
@@ -43,7 +43,7 @@
             "pattern": "[ipv4-addr:value = '91.236.230.250']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-02-08T00:00:00Z",
+            "valid_from": "2026-02-06T00:00:00Z",
             "confidence": 80,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -280,10 +280,13 @@
             "id": "tool--12d59d2f-e631-5640-9709-6fed0159a514",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:22.427455Z",
-            "modified": "2026-10-01T19:54:22.427455Z",
+            "modified": "2026-12-15T19:15:35.8015Z",
             "name": "238a9850787c",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -292,10 +295,13 @@
             "id": "tool--a1df9986-77f1-526f-afaf-269fca449408",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:22.427533Z",
-            "modified": "2026-10-01T19:54:22.427533Z",
+            "modified": "2026-12-15T19:15:35.801674Z",
             "name": "8524fbc0d73e",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -304,10 +310,13 @@
             "id": "tool--1ca95fcc-4b7d-5ef6-baf3-4e0512f5e521",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:22.427599Z",
-            "modified": "2026-10-01T19:54:22.427599Z",
+            "modified": "2026-12-15T19:15:35.801768Z",
             "name": "ffc6662c5d68",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {

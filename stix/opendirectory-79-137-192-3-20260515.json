@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--b2bd7e9b-de3b-420b-b8e1-451a7e87c646",
+    "id": "bundle--279321d5-dd0d-4c46-a8bc-355eda1e4ed2",
     "objects": [
         {
             "type": "identity",
@@ -1214,7 +1214,7 @@
             "id": "indicator--835e7fcb-cb7b-5047-8f2f-d850274c7d89",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:00.888577Z",
-            "modified": "2026-10-17T16:27:51.603082Z",
+            "modified": "2026-12-15T19:15:30.060761Z",
             "name": "sha256: 219cd4f6177a2358ec7f06b230d611f47e1049fcb3e2b44d06ec410b336382b0",
             "indicator_types": [
                 "malicious-activity"
@@ -1222,7 +1222,7 @@
             "pattern": "[file:hashes.'SHA-256' = '219cd4f6177a2358ec7f06b230d611f47e1049fcb3e2b44d06ec410b336382b0']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-05-15T00:00:00Z",
+            "valid_from": "2024-04-18T00:00:00Z",
             "confidence": 95,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -1245,7 +1245,7 @@
             "id": "indicator--a91be888-c519-535f-9ffc-5fce3143a387",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:00.88917Z",
-            "modified": "2026-10-17T16:27:51.603586Z",
+            "modified": "2026-12-15T19:15:30.0624Z",
             "name": "sha256: 2c656360c4e58854dca35ff21b3fc62db41155ca76f8568ecc18fa52aa38fb31",
             "description": "Hardcoded Telegram bot token 6797512084 + group -1002104835510 + admin alias @AresRS34",
             "indicator_types": [
@@ -1254,7 +1254,7 @@
             "pattern": "[file:hashes.'SHA-256' = '2c656360c4e58854dca35ff21b3fc62db41155ca76f8568ecc18fa52aa38fb31']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-05-15T00:00:00Z",
+            "valid_from": "2024-04-18T00:00:00Z",
             "confidence": 95,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -1285,7 +1285,7 @@
             "id": "indicator--4652c8d4-2fc6-505a-8a87-f4ebc56946fc",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:00.889808Z",
-            "modified": "2026-10-17T16:27:51.604168Z",
+            "modified": "2026-12-15T19:15:30.063101Z",
             "name": "sha256: 504b1a30ce7060eafa7b2a3f6249c954a0be6ce1d2930e03b030434cb232600a",
             "indicator_types": [
                 "malicious-activity"
@@ -1293,7 +1293,7 @@
             "pattern": "[file:hashes.'SHA-256' = '504b1a30ce7060eafa7b2a3f6249c954a0be6ce1d2930e03b030434cb232600a']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-05-15T00:00:00Z",
+            "valid_from": "2024-04-18T00:00:00Z",
             "confidence": 95,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -1379,7 +1379,7 @@
             "id": "indicator--0bdd4f90-17e2-5af9-a648-4ae6bd76f23a",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:00.891242Z",
-            "modified": "2026-10-17T16:27:51.605671Z",
+            "modified": "2026-12-15T19:15:30.065016Z",
             "name": "sha256: 705793c011fdfe17941700a3bf42eee0ba2ebdc04870ce19779ea528b3565fac",
             "indicator_types": [
                 "malicious-activity"
@@ -1387,7 +1387,7 @@
             "pattern": "[file:hashes.'SHA-256' = '705793c011fdfe17941700a3bf42eee0ba2ebdc04870ce19779ea528b3565fac']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-05-15T00:00:00Z",
+            "valid_from": "2024-04-18T00:00:00Z",
             "confidence": 95,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -1474,7 +1474,7 @@
             "id": "indicator--6a921d96-534d-59fd-a6a7-1423dfe3c1f4",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:00.892753Z",
-            "modified": "2026-10-17T16:27:51.607155Z",
+            "modified": "2026-12-15T19:15:30.066546Z",
             "name": "sha256: b2f4f1617577d14612b30a54a733b15af809c399f325717b4329c13aaa4c915c",
             "indicator_types": [
                 "malicious-activity"
@@ -1482,7 +1482,7 @@
             "pattern": "[file:hashes.'SHA-256' = 'b2f4f1617577d14612b30a54a733b15af809c399f325717b4329c13aaa4c915c']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-05-15T00:00:00Z",
+            "valid_from": "2024-04-18T00:00:00Z",
             "confidence": 95,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -1545,7 +1545,7 @@
             "id": "indicator--f93c9e10-f908-557b-a878-a64dc1b8f2ed",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:00.893869Z",
-            "modified": "2026-10-17T16:27:51.60825Z",
+            "modified": "2026-12-15T19:15:30.067661Z",
             "name": "sha256: e21fb63a3b4d65a3d48dec1bf17a84a414482f819b93cb8d77a81852dc34c95f",
             "indicator_types": [
                 "malicious-activity"
@@ -1553,7 +1553,7 @@
             "pattern": "[file:hashes.'SHA-256' = 'e21fb63a3b4d65a3d48dec1bf17a84a414482f819b93cb8d77a81852dc34c95f']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-05-15T00:00:00Z",
+            "valid_from": "2024-04-18T00:00:00Z",
             "confidence": 95,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -1584,7 +1584,7 @@
             "id": "indicator--cb1ced5e-8ce2-5a01-bcd8-c67bfa2749db",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:00.894435Z",
-            "modified": "2026-10-17T16:27:51.608822Z",
+            "modified": "2026-12-15T19:15:30.068268Z",
             "name": "sha256: ee9d4fccebbf73fb33980da15142bc71e5d9661d1bc583c2b09b77490065efd9",
             "indicator_types": [
                 "malicious-activity"
@@ -1592,7 +1592,7 @@
             "pattern": "[file:hashes.'SHA-256' = 'ee9d4fccebbf73fb33980da15142bc71e5d9661d1bc583c2b09b77490065efd9']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-05-15T00:00:00Z",
+            "valid_from": "2024-04-18T00:00:00Z",
             "confidence": 95,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -1936,10 +1936,13 @@
             "id": "tool--997724ea-3ee6-53ce-b5ca-a52bc14c2163",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:00.90199Z",
-            "modified": "2026-09-19T20:28:00.90199Z",
+            "modified": "2026-12-15T19:15:30.075144Z",
             "name": "Drops %APPDATA%\\4k2pchh9ur.exe 448KB; same C2 cohort",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1984,10 +1987,13 @@
             "id": "tool--2720b4bb-1a83-52d5-9bae-79cc9aecbe37",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:00.90241Z",
-            "modified": "2026-09-19T20:28:00.90241Z",
+            "modified": "2026-12-15T19:15:30.075582Z",
             "name": "Same vendor family (457aecd8)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -2122,10 +2128,13 @@
             "id": "tool--a58b59e5-3da7-58b9-b239-28b8fa9e8f88",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:00.903333Z",
-            "modified": "2026-09-19T20:28:00.903333Z",
+            "modified": "2026-12-15T19:15:30.076434Z",
             "name": "Contacts DIFFERENT C2 45.81.39.169",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -2170,10 +2179,13 @@
             "id": "tool--88b2d77e-df5f-5d52-ac56-121544fd75e8",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:00.903774Z",
-            "modified": "2026-09-19T20:28:00.903774Z",
+            "modified": "2026-12-15T19:15:30.07677Z",
             "name": "Same vendor family (e827d13c)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {

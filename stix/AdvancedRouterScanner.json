@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--d20f5e31-8ed4-41b0-ae79-018e2f7cbe3c",
+    "id": "bundle--63014e2e-8aec-47a7-98e7-f65a0ea9efdd",
     "objects": [
         {
             "type": "identity",
@@ -86,10 +86,13 @@
             "id": "tool--f1e8c9a2-c2fa-53f9-a40d-4eb4152a348a",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:54.222682Z",
-            "modified": "2026-09-19T20:27:54.222682Z",
+            "modified": "2026-12-15T19:15:16.816784Z",
             "name": "0d2803fdf1b1",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -98,10 +101,13 @@
             "id": "tool--5a41cdfd-9631-5acc-b551-372f2b39b5f4",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:54.222816Z",
-            "modified": "2026-09-19T20:27:54.222816Z",
+            "modified": "2026-12-15T19:15:16.816933Z",
             "name": "f7c4710fd67b",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {

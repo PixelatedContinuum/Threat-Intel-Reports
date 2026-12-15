@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--eecece5e-a9bb-4dec-b18a-8e80e6408f75",
+    "id": "bundle--435ff84f-9775-4255-b0c5-bd7dfbd46873",
     "objects": [
         {
             "type": "identity",
@@ -836,10 +836,13 @@
             "id": "tool--e656a4ac-4e66-528e-b9c9-c1c6fda22871",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.198739Z",
-            "modified": "2026-10-01T19:54:15.198739Z",
+            "modified": "2026-12-15T19:15:23.473907Z",
             "name": "Gen-1 OpenStrike prototype",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -848,10 +851,13 @@
             "id": "tool--72abb135-5f78-5b33-8917-624ee7dae833",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.198825Z",
-            "modified": "2026-10-01T19:54:15.198825Z",
+            "modified": "2026-12-15T19:15:23.474109Z",
             "name": "Gen-4 OpenStrike beacon",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -860,10 +866,13 @@
             "id": "tool--0716f982-817b-5e0a-9ffb-813eeacc58e1",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.198892Z",
-            "modified": "2026-10-01T19:54:15.198892Z",
+            "modified": "2026-12-15T19:15:23.474213Z",
             "name": "Base shellcode indirect-call loader",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -872,10 +881,13 @@
             "id": "tool--a5711192-90cd-505e-b145-feda4758c03f",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.198956Z",
-            "modified": "2026-10-01T19:54:15.198956Z",
+            "modified": "2026-12-15T19:15:23.474312Z",
             "name": "CS 4.4 beacon DLL (0d050b35)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -884,10 +896,13 @@
             "id": "tool--231fd13b-f719-5ad0-94b7-12b666a4e4a3",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.199019Z",
-            "modified": "2026-10-01T19:54:15.199019Z",
+            "modified": "2026-12-15T19:15:23.474407Z",
             "name": "CS 3.x beacon DLL",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -896,10 +911,13 @@
             "id": "tool--965947f8-4917-596b-a5b1-9da7f8133bc0",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.199082Z",
-            "modified": "2026-10-01T19:54:15.199082Z",
+            "modified": "2026-12-15T19:15:23.474502Z",
             "name": "Artifact-wrapped beacon",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -908,10 +926,13 @@
             "id": "tool--25530026-ed7a-5bd1-894f-50ad18dd4ac8",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.199144Z",
-            "modified": "2026-10-01T19:54:15.199144Z",
+            "modified": "2026-12-15T19:15:23.474594Z",
             "name": "Sniffer beacon config",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -920,10 +941,13 @@
             "id": "tool--ec9845b4-4267-5bcf-a9ef-640cc8c5cec8",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.199205Z",
-            "modified": "2026-10-01T19:54:15.199205Z",
+            "modified": "2026-12-15T19:15:23.474683Z",
             "name": ".NET execute-assembly test binary",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -932,10 +956,13 @@
             "id": "tool--0531ff14-a0de-5ef0-913d-c59941bea809",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.199268Z",
-            "modified": "2026-10-01T19:54:15.199268Z",
+            "modified": "2026-12-15T19:15:23.474776Z",
             "name": "x64 Artifact Kit service variant",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -944,10 +971,13 @@
             "id": "tool--5b2702a9-6fa4-525a-845e-833e1f63f74a",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.199331Z",
-            "modified": "2026-10-01T19:54:15.199331Z",
+            "modified": "2026-12-15T19:15:23.47487Z",
             "name": "Artifact Kit service variant",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -956,10 +986,13 @@
             "id": "tool--ddb3223e-0756-5e44-9ae9-7d3a3d9d4100",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.199393Z",
-            "modified": "2026-10-01T19:54:15.199393Z",
+            "modified": "2026-12-15T19:15:23.474963Z",
             "name": "sRDI v2 loader",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -968,10 +1001,13 @@
             "id": "tool--7f264340-084b-5c04-be9d-a3806cb1a1b6",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.199457Z",
-            "modified": "2026-10-01T19:54:15.199457Z",
+            "modified": "2026-12-15T19:15:23.475062Z",
             "name": "Custom CreateThread loader (820cf45c)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -980,10 +1016,13 @@
             "id": "tool--19c382e2-4883-5ba4-8c8a-bdc1f9d5333f",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.199518Z",
-            "modified": "2026-10-01T19:54:15.199518Z",
+            "modified": "2026-12-15T19:15:23.475153Z",
             "name": "1KB PE stager",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -992,10 +1031,13 @@
             "id": "tool--e39cd03a-ada2-5420-859e-3900d9e02ab8",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.19958Z",
-            "modified": "2026-10-01T19:54:15.19958Z",
+            "modified": "2026-12-15T19:15:23.475245Z",
             "name": "Custom CreateThread loader (89ec81f8)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1004,10 +1046,13 @@
             "id": "tool--db35f68a-9203-5d1d-aa63-0133476d9c9e",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.199641Z",
-            "modified": "2026-10-01T19:54:15.199641Z",
+            "modified": "2026-12-15T19:15:23.475337Z",
             "name": "Simple LoadLibraryA",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1016,10 +1061,13 @@
             "id": "tool--54173852-8497-5b7d-a19b-ffc5d7027586",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.199706Z",
-            "modified": "2026-10-01T19:54:15.199706Z",
+            "modified": "2026-12-15T19:15:23.47543Z",
             "name": "Gen-2 OpenStrike",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1028,10 +1076,13 @@
             "id": "tool--29d31f5f-00ac-5173-8be3-ba91e0287ec4",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.199769Z",
-            "modified": "2026-10-01T19:54:15.199769Z",
+            "modified": "2026-12-15T19:15:23.475523Z",
             "name": "CS 4.4 beacon DLL (ad1fc7f8)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1040,10 +1091,13 @@
             "id": "tool--6aaf60ed-de60-59d1-811e-a1e65952e37b",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.199837Z",
-            "modified": "2026-10-01T19:54:15.199837Z",
+            "modified": "2026-12-15T19:15:23.475635Z",
             "name": "CovertVPN L2 bridge",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1052,10 +1106,13 @@
             "id": "tool--95fe1087-1195-560f-acf4-5187d3228fdd",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.1999Z",
-            "modified": "2026-10-01T19:54:15.1999Z",
+            "modified": "2026-12-15T19:15:23.475734Z",
             "name": "Disk-drop loader",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1064,10 +1121,13 @@
             "id": "tool--762d89ec-2fc3-5455-b6ec-4cab06c89db0",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.199963Z",
-            "modified": "2026-10-01T19:54:15.199963Z",
+            "modified": "2026-12-15T19:15:23.475832Z",
             "name": "Hardcoded-offset RDI loader",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1076,10 +1136,13 @@
             "id": "tool--a25240bf-561a-5880-81b5-a3c8e1685ff4",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.200024Z",
-            "modified": "2026-10-01T19:54:15.200024Z",
+            "modified": "2026-12-15T19:15:23.475924Z",
             "name": "PS1 stager wrapper",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {

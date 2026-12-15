@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--38ffd941-7c23-4211-b961-1e1942f11ea2",
+    "id": "bundle--fdd94dae-f842-4fc6-be61-00d5bce94291",
     "objects": [
         {
             "type": "identity",
@@ -1462,10 +1462,13 @@
             "id": "tool--51bc88ac-1909-5cdd-a97b-a004a5a69f12",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:13.177235Z",
-            "modified": "2026-10-01T19:54:13.177235Z",
+            "modified": "2026-12-15T19:15:19.57427Z",
             "name": "static/tpkg.exe",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1510,10 +1513,13 @@
             "id": "tool--4b957a0e-efed-5e07-9309-2a437bad6185",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:13.177478Z",
-            "modified": "2026-10-01T19:54:13.177478Z",
+            "modified": "2026-12-15T19:15:19.574733Z",
             "name": "Tinarox app.asar",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1558,10 +1564,13 @@
             "id": "tool--d53e47ff-7191-50dc-bee2-feb1cb30cbe6",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:13.177701Z",
-            "modified": "2026-10-01T19:54:13.177701Z",
+            "modified": "2026-12-15T19:15:19.575096Z",
             "name": "evilsoul.cc node.exe build (68f438ac)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1588,10 +1597,13 @@
             "id": "tool--afcfd12c-3ff5-59e6-90f0-2f739547ca91",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:13.177853Z",
-            "modified": "2026-10-01T19:54:13.177853Z",
+            "modified": "2026-12-15T19:15:19.575325Z",
             "name": "static/sfix.exe",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1600,10 +1612,13 @@
             "id": "tool--e675fa5c-f90a-5555-b249-7e1a94c1fc93",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:13.177921Z",
-            "modified": "2026-10-01T19:54:13.177921Z",
+            "modified": "2026-12-15T19:15:19.575439Z",
             "name": "evilsoul.cc node.exe build (7eb13438)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1612,10 +1627,13 @@
             "id": "tool--c760731b-beb1-542e-9ade-7a7bb67b2434",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:13.177988Z",
-            "modified": "2026-10-01T19:54:13.177988Z",
+            "modified": "2026-12-15T19:15:19.575568Z",
             "name": "Sibling EvilSoul node.exe build (93418568)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1642,10 +1660,13 @@
             "id": "tool--f74c71fe-d8db-5a4f-a72e-64ed43a00e9a",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:13.178131Z",
-            "modified": "2026-10-01T19:54:13.178131Z",
+            "modified": "2026-12-15T19:15:19.575832Z",
             "name": "TinaroxGamesFree.exe",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1672,10 +1693,13 @@
             "id": "tool--cbe66483-3a8f-51d7-a3d1-5ea4d2b73ae0",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:13.178277Z",
-            "modified": "2026-10-01T19:54:13.178277Z",
+            "modified": "2026-12-15T19:15:19.576047Z",
             "name": "Sibling EvilSoul node.exe build (bfd3fe4f)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1702,10 +1726,13 @@
             "id": "tool--dff3e5e0-bdac-52f1-a41f-dd8e43084704",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:13.178422Z",
-            "modified": "2026-10-01T19:54:13.178422Z",
+            "modified": "2026-12-15T19:15:19.576257Z",
             "name": "static/sv2.exe",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1714,10 +1741,13 @@
             "id": "tool--75f1c114-02ff-552e-94e0-55c28d4f2cb9",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:13.178487Z",
-            "modified": "2026-10-01T19:54:13.178487Z",
+            "modified": "2026-12-15T19:15:19.576354Z",
             "name": "static/snew.exe",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {

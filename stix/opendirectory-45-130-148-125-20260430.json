@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--1e5ac0b1-8107-4ec7-98c7-33368331c847",
+    "id": "bundle--61b46f25-1763-44e2-b34f-3f7ac702c319",
     "objects": [
         {
             "type": "identity",
@@ -34,7 +34,7 @@
             "id": "indicator--b88583ed-5f96-51aa-a903-3c4cc6b4487e",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:00.278496Z",
-            "modified": "2026-10-17T16:27:50.884202Z",
+            "modified": "2026-12-15T19:15:28.97273Z",
             "name": "ipv4: 45.130.148.125",
             "description": "AdaptixC2 beacon C2 endpoint (HTTP plaintext, no TLS). Combined with open-directory staging on TCP/8888, same IP, two services. ASN AS35682 BEST INTERNET SOLUTION XK (Uzbekistan). | Open-directory staging endpoint (HTTP). Static-since-discovery for 80+ hours. Source of the entire toolkit.",
             "indicator_types": [
@@ -43,7 +43,7 @@
             "pattern": "[ipv4-addr:value = '45.130.148.125']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-04-30T00:00:00Z",
+            "valid_from": "2026-04-26T00:00:00Z",
             "confidence": 80,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -889,10 +889,13 @@
             "id": "tool--b0e66980-03a7-5247-a1f9-a321396f58d3",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:00.299968Z",
-            "modified": "2026-09-19T20:28:00.299968Z",
+            "modified": "2026-12-15T19:15:28.997024Z",
             "name": "Small PowerShell AMSI bypass",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -913,10 +916,13 @@
             "id": "tool--0e9732c6-b4ee-57a3-9321-feb6be429f83",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:00.300174Z",
-            "modified": "2026-09-19T20:28:00.300174Z",
+            "modified": "2026-12-15T19:15:28.997323Z",
             "name": "XOR-0xA7-decoded beacon shellcode",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -949,10 +955,13 @@
             "id": "tool--65d0fb7d-d86c-5fe3-8b0a-29dca78e0198",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:00.300476Z",
-            "modified": "2026-09-19T20:28:00.300476Z",
+            "modified": "2026-12-15T19:15:28.997589Z",
             "name": "Classic netcat (316f9165)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -961,10 +970,13 @@
             "id": "tool--eb767160-3138-5a5b-b384-2fdd50f25066",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:00.300604Z",
-            "modified": "2026-09-19T20:28:00.300604Z",
+            "modified": "2026-12-15T19:15:28.997695Z",
             "name": "AdaptixC2 Windows beacon (358edb5d)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -997,10 +1009,13 @@
             "id": "tool--647f61bc-0c6c-50c8-a946-6a30cbbe13f7",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:00.300866Z",
-            "modified": "2026-09-19T20:28:00.300866Z",
+            "modified": "2026-12-15T19:15:28.997978Z",
             "name": "AdaptixC2 Windows beacon (5bc6603e)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1021,10 +1036,13 @@
             "id": "tool--87db9afe-d2c1-5bad-baf6-da5306378d99",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:00.301126Z",
-            "modified": "2026-09-19T20:28:00.301126Z",
+            "modified": "2026-12-15T19:15:28.998207Z",
             "name": "Operator-written .NET v4.7.2 PE injector",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1033,10 +1051,13 @@
             "id": "tool--add3e1b8-9529-5d6a-8720-9e808ffccbf1",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:00.301222Z",
-            "modified": "2026-09-19T20:28:00.301222Z",
+            "modified": "2026-12-15T19:15:28.998311Z",
             "name": "AdaptixC2 Windows beacon DLL renamed for sideload. Identical imphash",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1105,10 +1126,13 @@
             "id": "tool--806a5614-3e4a-5f72-a615-d20117a6799a",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:00.302169Z",
-            "modified": "2026-09-19T20:28:00.302169Z",
+            "modified": "2026-12-15T19:15:28.998859Z",
             "name": "Operator-written PowerShell loader. 5-block logic: AMSI bypass",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1141,10 +1165,13 @@
             "id": "tool--68373f1e-ea28-5c4c-91a6-469f309a2351",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:00.3024Z",
-            "modified": "2026-09-19T20:28:00.3024Z",
+            "modified": "2026-12-15T19:15:28.99912Z",
             "name": "lazagne 324 KB stock PyInstaller-built variant. Vanilla credential extractor.",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1165,10 +1192,13 @@
             "id": "tool--82760a83-7a92-5415-b3a8-a0f4e4803807",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:00.302567Z",
-            "modified": "2026-09-19T20:28:00.302567Z",
+            "modified": "2026-12-15T19:15:28.999321Z",
             "name": "AdaptixC2 Windows beacon (e55fd33b)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1177,10 +1207,13 @@
             "id": "tool--8c352705-2b40-539e-9d52-5048e6b4e348",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:00.302678Z",
-            "modified": "2026-09-19T20:28:00.302678Z",
+            "modified": "2026-12-15T19:15:28.999406Z",
             "name": "Classic netcat (e8fbec25)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1213,10 +1246,13 @@
             "id": "tool--18d35a6c-cfe2-518f-b09f-dae32f89b16e",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:00.302967Z",
-            "modified": "2026-09-19T20:28:00.302967Z",
+            "modified": "2026-12-15T19:15:28.999697Z",
             "name": "AdaptixC2 Gopher Go agent",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1237,10 +1273,13 @@
             "id": "tool--8bc64dad-8c41-5dde-985e-1edc8662d9af",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:00.303123Z",
-            "modified": "2026-09-19T20:28:00.303123Z",
+            "modified": "2026-12-15T19:15:28.999878Z",
             "name": "Uncustomized PowerShell template",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {

@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--7e2afc71-b700-4fd4-9e51-53ae5bdb8340",
+    "id": "bundle--c5fcabce-b96f-406d-abe9-d7a0456c13d1",
     "objects": [
         {
             "type": "identity",
@@ -946,10 +946,13 @@
             "id": "tool--2fbfcdfd-577d-5687-b84d-b5a4ea4b5c6f",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:12.726089Z",
-            "modified": "2026-10-01T19:54:12.726089Z",
+            "modified": "2026-12-15T19:15:18.915023Z",
             "name": "q.exe",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -958,10 +961,13 @@
             "id": "tool--396fc653-f1cf-5954-b412-d2d80e8cd84f",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:12.72622Z",
-            "modified": "2026-10-01T19:54:12.72622Z",
+            "modified": "2026-12-15T19:15:18.915222Z",
             "name": "ct.bat",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -970,10 +976,13 @@
             "id": "tool--22b30454-aeee-5141-9b04-2e88ec06bc35",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:12.726324Z",
-            "modified": "2026-10-01T19:54:12.726324Z",
+            "modified": "2026-12-15T19:15:18.91533Z",
             "name": "svhost.js",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -982,10 +991,13 @@
             "id": "tool--4634c541-7106-53c9-b6f3-c0bdd766cdea",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:12.726421Z",
-            "modified": "2026-10-01T19:54:12.726421Z",
+            "modified": "2026-12-15T19:15:18.915428Z",
             "name": "client.exe",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -994,10 +1006,13 @@
             "id": "tool--441c3e1d-874b-5c20-8f90-a4f576240adf",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:12.726517Z",
-            "modified": "2026-10-01T19:54:12.726517Z",
+            "modified": "2026-12-15T19:15:18.915525Z",
             "name": "bk.exe",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1006,10 +1021,13 @@
             "id": "tool--04ab9a36-6c1f-5b7a-b7e4-f392a7d600c9",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:12.72661Z",
-            "modified": "2026-10-01T19:54:12.72661Z",
+            "modified": "2026-12-15T19:15:18.915623Z",
             "name": "cls.exe",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1018,10 +1036,13 @@
             "id": "tool--c6750e0f-6848-5055-840e-6624bb6ba197",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:12.726719Z",
-            "modified": "2026-10-01T19:54:12.726719Z",
+            "modified": "2026-12-15T19:15:18.915721Z",
             "name": "SvchostPayload",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1030,10 +1051,13 @@
             "id": "tool--8c58dc7a-d99e-58c2-992c-0f0427c66a3d",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:12.726817Z",
-            "modified": "2026-10-01T19:54:12.726817Z",
+            "modified": "2026-12-15T19:15:18.915815Z",
             "name": "svhost4.exe",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1042,10 +1066,13 @@
             "id": "tool--fa256b38-12b1-5955-aa73-934fa95c41dd",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:12.726913Z",
-            "modified": "2026-10-01T19:54:12.726913Z",
+            "modified": "2026-12-15T19:15:18.915908Z",
             "name": "rr.exe",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1054,10 +1081,13 @@
             "id": "tool--6c36af25-2513-5dea-97b7-6c88dbdecc89",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:12.727007Z",
-            "modified": "2026-10-01T19:54:12.727007Z",
+            "modified": "2026-12-15T19:15:18.916009Z",
             "name": "ab.exe",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1066,10 +1096,13 @@
             "id": "tool--5c0144d7-9fb5-563a-962f-2a656247fd49",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:12.727101Z",
-            "modified": "2026-10-01T19:54:12.727101Z",
+            "modified": "2026-12-15T19:15:18.916104Z",
             "name": "Crystal-Monk.dll",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1078,10 +1111,13 @@
             "id": "tool--c6eb08b6-15b4-513c-95be-9357dcb80814",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:12.727194Z",
-            "modified": "2026-10-01T19:54:12.727194Z",
+            "modified": "2026-12-15T19:15:18.916195Z",
             "name": "s.exe",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {

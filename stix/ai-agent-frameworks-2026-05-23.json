@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--9f23d6ee-f9f8-40f6-b79a-f48453cb737d",
+    "id": "bundle--bd7f1155-fa02-4ecb-b14f-0431040ffdd7",
     "objects": [
         {
             "type": "identity",
@@ -64,7 +64,7 @@
             "id": "indicator--b2ab1ebe-0d71-599c-bd69-654e47b8bb43",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-12-01T18:22:21.424499Z",
-            "modified": "2026-12-01T18:22:21.424499Z",
+            "modified": "2026-12-15T19:15:17.245896Z",
             "name": "ipv4: 209.38.205.158",
             "description": "Turkish ARPA / OpenClaw operator C2 ingestion endpoint (state-insurer victim observability harvest); DigitalOcean LLC",
             "indicator_types": [
@@ -73,7 +73,7 @@
             "pattern": "[ipv4-addr:value = '209.38.205.158']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-06-04T00:00:00Z",
+            "valid_from": "2026-03-14T00:00:00Z",
             "confidence": 95,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -94,7 +94,7 @@
             "id": "indicator--11d50efc-cb1c-5cf4-af18-2f5df7a38c17",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-12-01T18:22:21.424957Z",
-            "modified": "2026-12-01T18:22:21.424957Z",
+            "modified": "2026-12-15T19:15:17.246639Z",
             "name": "ipv4: 213.165.51.115",
             "description": "Russian Gemini operator credential mill C2 / open-directory host; AEZA GROUP LLC (Russian bulletproof hosting, US-registered)",
             "indicator_types": [
@@ -103,7 +103,7 @@
             "pattern": "[ipv4-addr:value = '213.165.51.115']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-06-04T00:00:00Z",
+            "valid_from": "2026-03-30T00:00:00Z",
             "confidence": 95,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -124,7 +124,7 @@
             "id": "indicator--e3c11a2a-efa6-5c35-8948-3d0499fed5f7",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-12-01T18:22:21.425368Z",
-            "modified": "2026-12-01T18:22:21.425368Z",
+            "modified": "2026-12-15T19:15:17.247217Z",
             "name": "ipv4: 221.150.15.104",
             "description": "Korean Claude Code + OpenClaw operator; Korea Telecom; open-directory exposes attacker-customized settings.local.json",
             "indicator_types": [
@@ -133,7 +133,7 @@
             "pattern": "[ipv4-addr:value = '221.150.15.104']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-06-04T00:00:00Z",
+            "valid_from": "2026-03-11T00:00:00Z",
             "confidence": 95,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -244,7 +244,7 @@
             "id": "indicator--215711cc-f340-5ebb-9104-905e26c66de9",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-12-01T18:22:21.427748Z",
-            "modified": "2026-12-02T12:34:43.722672Z",
+            "modified": "2026-12-15T19:15:17.250206Z",
             "name": "ipv4: 5.230.201.54",
             "description": "Sliver-derivative C2 platform; Netherlands (RIPE NCC), AS200051; v30-v39 loader iterations in 1 day; staging/learning phase (empty Sliver DB)",
             "indicator_types": [
@@ -253,7 +253,7 @@
             "pattern": "[ipv4-addr:value = '5.230.201.54']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-06-04T00:00:00Z",
+            "valid_from": "2026-05-20T00:00:00Z",
             "confidence": 95,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -334,7 +334,7 @@
             "id": "indicator--31de5704-b9f1-5a38-af29-a1d3c16f093c",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-12-01T18:22:21.429134Z",
-            "modified": "2026-12-01T18:22:21.429134Z",
+            "modified": "2026-12-15T19:15:17.251879Z",
             "name": "ipv4: 77.110.96.200",
             "description": "AEZA Germany GPU cryptojacking platform (operator-A); GHOST kit customer; self-hosted XMR pool proxy on :3333; CFX pool proxy on :4444; Hysteria v2 panel on :3301; libpam_cache.so + ghost.sh + hyst.sh + min1.sh deployed",
             "indicator_types": [
@@ -343,7 +343,7 @@
             "pattern": "[ipv4-addr:value = '77.110.96.200']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-06-04T00:00:00Z",
+            "valid_from": "2026-04-08T00:00:00Z",
             "confidence": 95,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -454,7 +454,7 @@
             "id": "indicator--32bf839a-9a7a-5a3f-816e-5d26483fa081",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-12-01T18:22:21.430914Z",
-            "modified": "2026-12-01T18:22:21.430914Z",
+            "modified": "2026-12-15T19:15:17.253792Z",
             "name": "ipv4: 87.106.143.220",
             "description": "Rovodev/Pandora Mirai botnet C2 (Matrix C2 + standalone Mirai-clone); 1&1 IONOS Germany",
             "indicator_types": [
@@ -463,7 +463,7 @@
             "pattern": "[ipv4-addr:value = '87.106.143.220']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-06-04T00:00:00Z",
+            "valid_from": "2026-01-22T00:00:00Z",
             "confidence": 95,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -2645,10 +2645,13 @@
             "id": "tool--b8d07e03-8e20-5ce7-9473-3e2eaf8f9efc",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-12-01T18:22:21.473375Z",
-            "modified": "2026-12-01T18:22:21.473375Z",
+            "modified": "2026-12-15T19:15:17.298165Z",
             "name": "Default Hermes/OpenClaw persona template",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -2729,10 +2732,13 @@
             "id": "tool--bbe92de3-07af-5df2-95fb-6ffd89bbe60c",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-12-01T18:22:21.473856Z",
-            "modified": "2026-12-01T18:22:21.473856Z",
+            "modified": "2026-12-15T19:15:17.298771Z",
             "name": "Mirai.AW!xp ARM variant",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -2777,10 +2783,13 @@
             "id": "tool--85e7c649-6b2e-5a5d-9391-085334e5253d",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-12-01T18:22:21.474138Z",
-            "modified": "2026-12-01T18:22:21.474138Z",
+            "modified": "2026-12-15T19:15:17.299093Z",
             "name": "Hermes ecosystem godmode jailbreak skill",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -2861,10 +2870,13 @@
             "id": "tool--ae7a23c2-8731-53f5-b77f-2fc70576adbf",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-12-01T18:22:21.47463Z",
-            "modified": "2026-12-01T18:22:21.47463Z",
+            "modified": "2026-12-15T19:15:17.299607Z",
             "name": "Hermes 87-skill bundled manifest",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {

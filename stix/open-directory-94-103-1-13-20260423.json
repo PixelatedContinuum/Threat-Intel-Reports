@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--ec3b0a06-f6d2-4cb2-8821-9ea890d24da0",
+    "id": "bundle--7d1980c6-fcba-4db8-b773-7915abfbe116",
     "objects": [
         {
             "type": "identity",
@@ -1436,10 +1436,13 @@
             "id": "tool--c9717000-f1dd-5313-ba2b-1ad1fcf5180b",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:57.777953Z",
-            "modified": "2026-09-19T20:27:57.777953Z",
+            "modified": "2026-12-15T19:15:24.859157Z",
             "name": "1 (008d097e)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1448,10 +1451,13 @@
             "id": "tool--8f2bf0d5-d266-5327-a987-e0dd69103356",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:57.778071Z",
-            "modified": "2026-09-19T20:27:57.778071Z",
+            "modified": "2026-12-15T19:15:24.85935Z",
             "name": "Mimikatz kernel driver",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1496,10 +1502,13 @@
             "id": "tool--f33a4567-afb5-535f-8a05-1c17c11bebf1",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:57.77836Z",
-            "modified": "2026-09-19T20:27:57.77836Z",
+            "modified": "2026-12-15T19:15:24.859716Z",
             "name": "983 (13faff78)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1508,10 +1517,13 @@
             "id": "tool--73e6db3c-51da-5b0a-aa82-dc69b5b49c80",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:57.778454Z",
-            "modified": "2026-09-19T20:27:57.778454Z",
+            "modified": "2026-12-15T19:15:24.859829Z",
             "name": "4",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1520,10 +1532,13 @@
             "id": "tool--5315e76e-3aee-5b3f-98b0-be877bedb33f",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:57.778541Z",
-            "modified": "2026-09-19T20:27:57.778541Z",
+            "modified": "2026-12-15T19:15:24.859924Z",
             "name": "GodPotato CLR v2 variant",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1550,10 +1565,13 @@
             "id": "tool--9412283a-abee-5c9c-bbcc-61a2399e1495",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:57.778797Z",
-            "modified": "2026-09-19T20:27:57.778797Z",
+            "modified": "2026-12-15T19:15:24.860152Z",
             "name": "Obfuscated GodPotato",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1652,10 +1670,13 @@
             "id": "tool--c40739ba-6492-5f61-9355-fa63bfde7c44",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:57.779389Z",
-            "modified": "2026-09-19T20:27:57.779389Z",
+            "modified": "2026-12-15T19:15:24.860801Z",
             "name": "Stock gentilkiwi mimikatz",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1664,10 +1685,13 @@
             "id": "tool--c745467a-b4ce-5e3b-aaba-e6be59272c1f",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:57.779476Z",
-            "modified": "2026-09-19T20:27:57.779476Z",
+            "modified": "2026-12-15T19:15:24.8609Z",
             "name": "Stock PrintNightmare CVE-2021-1675 payload DLL",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1676,10 +1700,13 @@
             "id": "tool--43b93b92-058c-5a36-ae6e-b076654ffd72",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:57.779556Z",
-            "modified": "2026-09-19T20:27:57.779556Z",
+            "modified": "2026-12-15T19:15:24.861004Z",
             "name": "11 (7ad4db7a)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1688,10 +1715,13 @@
             "id": "tool--51c64ffc-e50b-59de-b2f2-0fa932c7a200",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:57.77965Z",
-            "modified": "2026-09-19T20:27:57.77965Z",
+            "modified": "2026-12-15T19:15:24.8611Z",
             "name": "Stock public PrintSpoofer x64 tool",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1718,10 +1748,13 @@
             "id": "tool--8452d8a1-ec77-54a6-8e7c-0aba096d4ff7",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:57.779836Z",
-            "modified": "2026-09-19T20:27:57.779836Z",
+            "modified": "2026-12-15T19:15:24.861307Z",
             "name": "PuTTY plink SSH client",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1730,10 +1763,13 @@
             "id": "tool--ec728b5f-a551-538e-bfce-ce6c789650cb",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:57.779921Z",
-            "modified": "2026-09-19T20:27:57.779921Z",
+            "modified": "2026-12-15T19:15:24.861401Z",
             "name": "Standard GodPotato",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1742,10 +1778,13 @@
             "id": "tool--1fc0a5aa-1d68-5718-ab65-2ca86f6ab131",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:57.780Z",
-            "modified": "2026-09-19T20:27:57.780Z",
+            "modified": "2026-12-15T19:15:24.861499Z",
             "name": "983 (ad8b5fc7)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1754,10 +1793,13 @@
             "id": "tool--c7db7d2b-1605-543a-b30e-63c2efe231b9",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:57.780076Z",
-            "modified": "2026-09-19T20:27:57.780076Z",
+            "modified": "2026-12-15T19:15:24.861593Z",
             "name": "Mimikatz SSPI password filter for LSA persistent credential harvesting",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1784,10 +1826,13 @@
             "id": "tool--fa3ba9bf-2609-53fe-a332-1b4f67b3c101",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:57.780278Z",
-            "modified": "2026-09-19T20:27:57.780278Z",
+            "modified": "2026-12-15T19:15:24.861794Z",
             "name": "1 (bec87d17)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1796,10 +1841,13 @@
             "id": "tool--f61b7196-56e5-5431-af73-c54b183746e1",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:57.780371Z",
-            "modified": "2026-09-19T20:27:57.780371Z",
+            "modified": "2026-12-15T19:15:24.861887Z",
             "name": "GodPotato variant",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1808,10 +1856,13 @@
             "id": "tool--2c595536-9365-53ad-9a9d-101a7cba7a62",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:57.780468Z",
-            "modified": "2026-09-19T20:27:57.780468Z",
+            "modified": "2026-12-15T19:15:24.86198Z",
             "name": "MSILHeracles Potato variant",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1820,10 +1871,13 @@
             "id": "tool--50737df5-ad6a-5870-89e7-60103ae0107e",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:57.780551Z",
-            "modified": "2026-09-19T20:27:57.780551Z",
+            "modified": "2026-12-15T19:15:24.862079Z",
             "name": "Mimikatz Win2000-targeted variant",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1850,10 +1904,13 @@
             "id": "tool--f2ceaf62-74f7-51ca-afda-81625223f689",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:57.780776Z",
-            "modified": "2026-09-19T20:27:57.780776Z",
+            "modified": "2026-12-15T19:15:24.862298Z",
             "name": "11 (e452de35)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1862,10 +1919,13 @@
             "id": "tool--f1abfa7f-14bd-5986-ade7-d170910019b0",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:57.780871Z",
-            "modified": "2026-09-19T20:27:57.780871Z",
+            "modified": "2026-12-15T19:15:24.862391Z",
             "name": "Chisel tunneling tool",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {

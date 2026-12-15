@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--f330d889-e719-4f42-8656-ea188f4b18b1",
+    "id": "bundle--418bf25f-6475-4060-9d0d-448d80d969ae",
     "objects": [
         {
             "type": "identity",
@@ -1719,10 +1719,13 @@
             "id": "tool--4b67bb01-5efa-54c5-97fe-8ab6834704ed",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:01.445195Z",
-            "modified": "2026-09-19T20:28:01.445195Z",
+            "modified": "2026-12-15T19:15:30.998067Z",
             "name": "matrix/amps/ssdp_amplifier.py",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1731,10 +1734,13 @@
             "id": "tool--bd6ff1e1-c738-5232-a52e-7cf58c68d310",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:01.445294Z",
-            "modified": "2026-09-19T20:28:01.445294Z",
+            "modified": "2026-12-15T19:15:30.99825Z",
             "name": "matrix/exploits/cve_2017_6077.py",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1743,10 +1749,13 @@
             "id": "tool--62e68a57-11f3-53e8-9930-bc8caf517a29",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:01.44538Z",
-            "modified": "2026-09-19T20:28:01.44538Z",
+            "modified": "2026-12-15T19:15:30.998353Z",
             "name": "layer7_ultra.py",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1773,10 +1782,13 @@
             "id": "tool--3a9ff09d-470f-55c4-9dc3-00b6c9edacd4",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:01.445573Z",
-            "modified": "2026-09-19T20:28:01.445573Z",
+            "modified": "2026-12-15T19:15:30.998585Z",
             "name": "matrix/amps/memcached_amplifier.py",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1785,10 +1797,13 @@
             "id": "tool--71b0bc4d-a8fb-5daa-ba54-6ee690701d21",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:01.445664Z",
-            "modified": "2026-09-19T20:28:01.445664Z",
+            "modified": "2026-12-15T19:15:30.998689Z",
             "name": "bot.sh",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1815,10 +1830,13 @@
             "id": "tool--336d7b07-016b-527d-8641-14fa710a7aa9",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:01.44629Z",
-            "modified": "2026-09-19T20:28:01.44629Z",
+            "modified": "2026-12-15T19:15:30.998912Z",
             "name": "http_flood.py",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1863,10 +1881,13 @@
             "id": "tool--3be5d6c3-edf4-5dad-aebd-531b28ac7e7d",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:01.446618Z",
-            "modified": "2026-09-19T20:28:01.446618Z",
+            "modified": "2026-12-15T19:15:30.999301Z",
             "name": "dns_amp.py",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1875,10 +1896,13 @@
             "id": "tool--92e718d4-7ef5-532c-a00d-af3f08cd518f",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:01.446729Z",
-            "modified": "2026-09-19T20:28:01.446729Z",
+            "modified": "2026-12-15T19:15:30.999396Z",
             "name": "matrix/proxies/proxy_chain.py",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1941,10 +1965,13 @@
             "id": "tool--54a80a3e-66fc-5d9a-b4bc-80660600fa95",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:01.447209Z",
-            "modified": "2026-09-19T20:28:01.447209Z",
+            "modified": "2026-12-15T19:15:30.999848Z",
             "name": "matrix/payloads/bot_payload.sh",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -2043,10 +2070,13 @@
             "id": "tool--f404b9a3-9d59-5dbe-80de-d287c09f8590",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:01.44788Z",
-            "modified": "2026-09-19T20:28:01.44788Z",
+            "modified": "2026-12-15T19:15:31.000548Z",
             "name": "matrix/amps/ntp_amplifier.py",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -2109,10 +2139,13 @@
             "id": "tool--45250bfc-d52c-5912-9a6c-7ccd9adabd95",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:01.448339Z",
-            "modified": "2026-09-19T20:28:01.448339Z",
+            "modified": "2026-12-15T19:15:31.001047Z",
             "name": "matrix/proxies/socks5_manager.py",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -2211,10 +2244,13 @@
             "id": "tool--f635df54-2402-5622-bcef-1d3568daed25",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:01.4491Z",
-            "modified": "2026-09-19T20:28:01.4491Z",
+            "modified": "2026-12-15T19:15:31.001746Z",
             "name": "matrix/exploits/multi_cve.py",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {

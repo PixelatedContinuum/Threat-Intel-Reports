@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--306f5a0d-2c2a-4f9a-b010-7a4a3a19b9da",
+    "id": "bundle--7d7f56ed-5a1f-46c3-9ece-9ed770c7c71f",
     "objects": [
         {
             "type": "identity",
@@ -1236,10 +1236,13 @@
             "id": "tool--bc5539c6-9831-5db9-a93b-d181e0311bc8",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:05.144405Z",
-            "modified": "2026-09-19T20:28:05.144405Z",
+            "modified": "2026-12-15T19:15:36.3579Z",
             "name": "ScreenConnect client installer v2",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1284,10 +1287,13 @@
             "id": "tool--51dea5ad-bd4a-50eb-bc62-9e29875daed7",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:05.144741Z",
-            "modified": "2026-09-19T20:28:05.144741Z",
+            "modified": "2026-12-15T19:15:36.358331Z",
             "name": "Stage 1 (23463187)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1314,10 +1320,13 @@
             "id": "tool--d98bc49e-cea9-5a7c-ad27-90b91591222b",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:05.144953Z",
-            "modified": "2026-09-19T20:28:05.144953Z",
+            "modified": "2026-12-15T19:15:36.35854Z",
             "name": "Public ysoserial.net deserialization exploit generator",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1344,10 +1353,13 @@
             "id": "tool--c6ba3f85-be91-5e80-9109-3bfe4b6a1412",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:05.145135Z",
-            "modified": "2026-09-19T20:28:05.145135Z",
+            "modified": "2026-12-15T19:15:36.358743Z",
             "name": "Stage 2 inner loader",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1356,10 +1368,13 @@
             "id": "tool--6c535f9f-cb1d-5a58-bd42-abc22bafdd4a",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:05.145215Z",
-            "modified": "2026-09-19T20:28:05.145215Z",
+            "modified": "2026-12-15T19:15:36.358838Z",
             "name": "Stage 1 (5285f566)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1368,10 +1383,13 @@
             "id": "tool--98b6635c-092f-53ab-a44f-0707c409e9a1",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:05.145293Z",
-            "modified": "2026-09-19T20:28:05.145293Z",
+            "modified": "2026-12-15T19:15:36.358933Z",
             "name": "Stage 1 (57fa1c8e)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1416,10 +1434,13 @@
             "id": "tool--47aeb6a4-9712-5025-a010-c34b02cf8474",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:05.145557Z",
-            "modified": "2026-09-19T20:28:05.145557Z",
+            "modified": "2026-12-15T19:15:36.359239Z",
             "name": "Stage 1 (69e4b2fe)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1428,10 +1449,13 @@
             "id": "tool--56e94a4f-be63-52a0-b321-240faf3b5057",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:05.145644Z",
-            "modified": "2026-09-19T20:28:05.145644Z",
+            "modified": "2026-12-15T19:15:36.359339Z",
             "name": "PowerShell fileless dropper (6adb3df4)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1440,10 +1464,13 @@
             "id": "tool--d2b338e2-ff3f-5b8c-8b51-4548608fe611",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:05.145724Z",
-            "modified": "2026-09-19T20:28:05.145724Z",
+            "modified": "2026-12-15T19:15:36.359439Z",
             "name": "Stage 3",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1452,10 +1479,13 @@
             "id": "tool--e40d1aca-de91-5269-88d8-1f54b206b260",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:05.145809Z",
-            "modified": "2026-09-19T20:28:05.145809Z",
+            "modified": "2026-12-15T19:15:36.359534Z",
             "name": "ScreenConnect client installer v3",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1464,10 +1494,13 @@
             "id": "tool--adf48a85-fe3d-5592-b1c3-bf412e303407",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:05.145908Z",
-            "modified": "2026-09-19T20:28:05.145908Z",
+            "modified": "2026-12-15T19:15:36.359628Z",
             "name": "Unknown DGA family",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1476,10 +1509,13 @@
             "id": "tool--734aa3f6-f932-50c3-ad40-b096d4184175",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:05.146004Z",
-            "modified": "2026-09-19T20:28:05.146004Z",
+            "modified": "2026-12-15T19:15:36.35972Z",
             "name": "PureHVNC victim stub",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1488,10 +1524,13 @@
             "id": "tool--b3a5024c-707b-5a4a-9a3f-2dd4a284aa3d",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:05.146096Z",
-            "modified": "2026-09-19T20:28:05.146096Z",
+            "modified": "2026-12-15T19:15:36.359815Z",
             "name": "ScreenConnect launcher",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1536,10 +1575,13 @@
             "id": "tool--abd816e0-dd1d-51ff-b802-01fc33f9ae78",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:05.146392Z",
-            "modified": "2026-09-19T20:28:05.146392Z",
+            "modified": "2026-12-15T19:15:36.360148Z",
             "name": "Stage 1 (978ead96)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1548,10 +1590,13 @@
             "id": "tool--4452c13a-3c83-56a1-a36f-68df1865ab17",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:05.146473Z",
-            "modified": "2026-09-19T20:28:05.146473Z",
+            "modified": "2026-12-15T19:15:36.360245Z",
             "name": "PowerShell fileless dropper (9ce4b25e)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1578,10 +1623,13 @@
             "id": "tool--fd848fef-cf2d-55a7-9eb6-7920d8fbbd3c",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:05.1467Z",
-            "modified": "2026-09-19T20:28:05.1467Z",
+            "modified": "2026-12-15T19:15:36.360462Z",
             "name": "Stage 1 (a5f36f63)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1608,10 +1656,13 @@
             "id": "tool--30e4f0a9-bd6e-52f6-ba4c-ee685fcba3fe",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:05.146933Z",
-            "modified": "2026-09-19T20:28:05.146933Z",
+            "modified": "2026-12-15T19:15:36.360666Z",
             "name": "Stage 1 (a9341a1a)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1638,10 +1689,13 @@
             "id": "tool--0d13f26a-7b6e-57ba-9801-98a7ab5378d7",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:05.147137Z",
-            "modified": "2026-09-19T20:28:05.147137Z",
+            "modified": "2026-12-15T19:15:36.360869Z",
             "name": "Stage 1 (c31e7a44)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1650,10 +1704,13 @@
             "id": "tool--e594ecb7-0236-53fc-8041-b76cefcba2ee",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:05.147244Z",
-            "modified": "2026-09-19T20:28:05.147244Z",
+            "modified": "2026-12-15T19:15:36.360965Z",
             "name": "Stage 1 (defa0f24)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1662,10 +1719,13 @@
             "id": "tool--0f2bc2ce-f9a7-5077-995e-8cae6b30ef26",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:05.1474Z",
-            "modified": "2026-09-19T20:28:05.1474Z",
+            "modified": "2026-12-15T19:15:36.361066Z",
             "name": "Operator PE-to-base64 encoding utility",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {

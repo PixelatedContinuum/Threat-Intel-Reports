@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--26bd7126-da58-4bc0-ba42-ec837d8e5094",
+    "id": "bundle--e35bac51-d89d-40b6-b037-82cd8d338456",
     "objects": [
         {
             "type": "identity",
@@ -64,7 +64,7 @@
             "id": "indicator--c6f83846-a4a9-54ab-8210-23f94452a86c",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-15T04:43:04.90462Z",
-            "modified": "2026-11-15T04:43:04.90462Z",
+            "modified": "2026-12-15T19:15:22.09632Z",
             "name": "ipv4: 198.44.116.69",
             "description": "Single operator-owned host in the corpus (infrastructure.md section 1, item 1). Logged activity 2026-10-30 09:52Z to 2026-10-31 12:13Z; the time zone of the http.server logs is MODERATE. WHOIS for 198.44.116.0/24 names Hostwinds LLC while Vantage and VirusTotal show another AS owner label; the abuse contact was not checked. Commercial hosting: the address can be reassigned, so time-box any block. | Shared commercial hosting. The address may be reassigned; re-check before a permanent block.",
             "indicator_types": [
@@ -73,7 +73,7 @@
             "pattern": "[ipv4-addr:value = '198.44.116.69']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-11-15T00:00:00Z",
+            "valid_from": "2026-10-30T00:00:00Z",
             "confidence": 80,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -1550,10 +1550,13 @@
             "id": "tool--17d6cd49-7550-50ba-bd10-63c6a0f8d5bb",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-15T04:43:04.940883Z",
-            "modified": "2026-11-15T04:43:04.940883Z",
+            "modified": "2026-12-15T19:15:22.125359Z",
             "name": "Second capture 2026-11-14. Use on this exact hash only: other chisel builds are legitimate tools used by many. Whether it ran on any victim is not shown.",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1562,10 +1565,13 @@
             "id": "tool--4062c0f5-35ef-52eb-afc8-c274e6fb32f3",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-15T04:43:04.941Z",
-            "modified": "2026-11-15T04:43:04.941Z",
+            "modified": "2026-12-15T19:15:22.125556Z",
             "name": "Python source written by the operator. Held in the captured directory; whether it ran on any victim is shown only where the case notes say so. Hash changes with any edit (044569af)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1574,10 +1580,13 @@
             "id": "tool--752cba10-03c6-542a-9356-5ca4fd44fe32",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-15T04:43:04.941104Z",
-            "modified": "2026-11-15T04:43:04.941104Z",
+            "modified": "2026-12-15T19:15:22.125672Z",
             "name": "Python source written by the operator. Held in the captured directory; whether it ran on any victim is shown only where the case notes say so. Hash changes with any edit (1f1f28ec)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1586,10 +1595,13 @@
             "id": "tool--6cc29758-722f-5387-90fd-246044f30dca",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-15T04:43:04.941203Z",
-            "modified": "2026-11-15T04:43:04.941203Z",
+            "modified": "2026-12-15T19:15:22.125779Z",
             "name": "Python source written by the operator. Held in the captured directory; whether it ran on any victim is shown only where the case notes say so. Hash changes with any edit (3e18453f)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1598,10 +1610,13 @@
             "id": "tool--1f6fea89-5f20-5ae2-ab9c-186b4dddba00",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-15T04:43:04.941298Z",
-            "modified": "2026-11-15T04:43:04.941298Z",
+            "modified": "2026-12-15T19:15:22.125883Z",
             "name": "Python source written by the operator. Held in the captured directory; whether it ran on any victim is shown only where the case notes say so. Hash changes with any edit (53dbc125)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1610,10 +1625,13 @@
             "id": "tool--25a8a785-c420-58b0-980e-80b346884ae5",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-15T04:43:04.941392Z",
-            "modified": "2026-11-15T04:43:04.941392Z",
+            "modified": "2026-12-15T19:15:22.125993Z",
             "name": "Python source written by the operator. Held in the captured directory; whether it ran on any victim is shown only where the case notes say so. Hash changes with any edit (5754b27c)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1622,10 +1640,13 @@
             "id": "tool--e5f48ee5-cf6b-5dd5-a32c-83afca010172",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-15T04:43:04.941484Z",
-            "modified": "2026-11-15T04:43:04.941484Z",
+            "modified": "2026-12-15T19:15:22.126112Z",
             "name": "Python source written by the operator. Held in the captured directory; whether it ran on any victim is shown only where the case notes say so. Hash changes with any edit (581a23e3)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1634,10 +1655,13 @@
             "id": "tool--03509e98-11d9-53ef-a216-5c1159507981",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-15T04:43:04.941577Z",
-            "modified": "2026-11-15T04:43:04.941577Z",
+            "modified": "2026-12-15T19:15:22.126229Z",
             "name": "Python source written by the operator. Held in the captured directory; whether it ran on any victim is shown only where the case notes say so. Hash changes with any edit (59c3bd56)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1646,10 +1670,13 @@
             "id": "tool--40165c4c-bd8b-5287-af66-21eda92be637",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-15T04:43:04.941672Z",
-            "modified": "2026-11-15T04:43:04.941672Z",
+            "modified": "2026-12-15T19:15:22.126349Z",
             "name": "Python source written by the operator. Held in the captured directory; whether it ran on any victim is shown only where the case notes say so. Hash changes with any edit (67b4214a)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1658,10 +1685,13 @@
             "id": "tool--c918c339-69a6-529e-bf89-ce94f477daa3",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-15T04:43:04.941765Z",
-            "modified": "2026-11-15T04:43:04.941765Z",
+            "modified": "2026-12-15T19:15:22.126458Z",
             "name": "Python source written by the operator. Held in the captured directory; whether it ran on any victim is shown only where the case notes say so. Hash changes with any edit (6f8ff1b3)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1670,10 +1700,13 @@
             "id": "tool--006c3294-1a99-5a0d-add2-e4080ea03cea",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-15T04:43:04.941857Z",
-            "modified": "2026-11-15T04:43:04.941857Z",
+            "modified": "2026-12-15T19:15:22.126565Z",
             "name": "Python source written by the operator. Held in the captured directory; whether it ran on any victim is shown only where the case notes say so. Hash changes with any edit (76773e6b)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1682,10 +1715,13 @@
             "id": "tool--8a60d050-d941-53ff-8a96-58388a634e86",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-15T04:43:04.941954Z",
-            "modified": "2026-11-15T04:43:04.941954Z",
+            "modified": "2026-12-15T19:15:22.12667Z",
             "name": "Python source written by the operator. Held in the captured directory; whether it ran on any victim is shown only where the case notes say so. Hash changes with any edit (76d901ac)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1694,10 +1730,13 @@
             "id": "tool--a5e5509b-2832-5af0-b66a-90d63917637a",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-15T04:43:04.942044Z",
-            "modified": "2026-11-15T04:43:04.942044Z",
+            "modified": "2026-12-15T19:15:22.126774Z",
             "name": "Python source written by the operator. Held in the captured directory; whether it ran on any victim is shown only where the case notes say so. Hash changes with any edit (896146dc)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1706,10 +1745,13 @@
             "id": "tool--ba899355-6ac3-526b-a5ef-334e99480366",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-15T04:43:04.942135Z",
-            "modified": "2026-11-15T04:43:04.942135Z",
+            "modified": "2026-12-15T19:15:22.126879Z",
             "name": "Python source written by the operator. Held in the captured directory; whether it ran on any victim is shown only where the case notes say so. Hash changes with any edit (a5853acd)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1718,10 +1760,13 @@
             "id": "tool--5f60ad2f-22c4-53e7-bbf2-bfb2eaabd383",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-15T04:43:04.942227Z",
-            "modified": "2026-11-15T04:43:04.942227Z",
+            "modified": "2026-12-15T19:15:22.12699Z",
             "name": "Python source written by the operator. Held in the captured directory; whether it ran on any victim is shown only where the case notes say so. Hash changes with any edit (b660141d)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1730,10 +1775,13 @@
             "id": "tool--692cef97-05cd-5e3d-8ae5-9d9761052626",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-15T04:43:04.942318Z",
-            "modified": "2026-11-15T04:43:04.942318Z",
+            "modified": "2026-12-15T19:15:22.127099Z",
             "name": "Python source written by the operator. Held in the captured directory; whether it ran on any victim is shown only where the case notes say so. Hash changes with any edit (bc9af45c)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1742,10 +1790,13 @@
             "id": "tool--dfebeb0d-b942-5b0c-ae4a-1664f0bfd090",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-15T04:43:04.942407Z",
-            "modified": "2026-11-15T04:43:04.942407Z",
+            "modified": "2026-12-15T19:15:22.127199Z",
             "name": "Python source written by the operator. Held in the captured directory; whether it ran on any victim is shown only where the case notes say so. Hash changes with any edit (bce9a747)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1754,10 +1805,13 @@
             "id": "tool--fe3d473e-d448-552d-afb6-e5de6e75a179",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-15T04:43:04.942497Z",
-            "modified": "2026-11-15T04:43:04.942497Z",
+            "modified": "2026-12-15T19:15:22.127301Z",
             "name": "Python source written by the operator. Held in the captured directory; whether it ran on any victim is shown only where the case notes say so. Hash changes with any edit (c62479d5)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1766,10 +1820,13 @@
             "id": "tool--38a6b001-d1bc-5269-bdbc-3d4ce448f4c5",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-15T04:43:04.942588Z",
-            "modified": "2026-11-15T04:43:04.942588Z",
+            "modified": "2026-12-15T19:15:22.127405Z",
             "name": "Python source written by the operator. Held in the captured directory; whether it ran on any victim is shown only where the case notes say so. Hash changes with any edit (d0890156)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1778,10 +1835,13 @@
             "id": "tool--6f267f8a-a14b-5150-99ee-af3b4c6dc6b7",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-15T04:43:04.94268Z",
-            "modified": "2026-11-15T04:43:04.94268Z",
+            "modified": "2026-12-15T19:15:22.127505Z",
             "name": "Python source written by the operator. Held in the captured directory; whether it ran on any victim is shown only where the case notes say so. Hash changes with any edit (da6300c4)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1790,10 +1850,13 @@
             "id": "tool--9738a815-c177-577e-983c-59bead798dda",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-15T04:43:04.942772Z",
-            "modified": "2026-11-15T04:43:04.942772Z",
+            "modified": "2026-12-15T19:15:22.127608Z",
             "name": "Python source written by the operator. Held in the captured directory; whether it ran on any victim is shown only where the case notes say so. Hash changes with any edit (dd510773)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1802,10 +1865,13 @@
             "id": "tool--7a4b8d37-3b8e-55ad-bb56-eeb0b264b6ff",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-15T04:43:04.942863Z",
-            "modified": "2026-11-15T04:43:04.942863Z",
+            "modified": "2026-12-15T19:15:22.127708Z",
             "name": "Python source written by the operator. Held in the captured directory; whether it ran on any victim is shown only where the case notes say so. Hash changes with any edit (dfd7e80e)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1814,10 +1880,13 @@
             "id": "tool--9f418ced-7109-5dde-b54b-74c674af5a63",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-15T04:43:04.942962Z",
-            "modified": "2026-11-15T04:43:04.942962Z",
+            "modified": "2026-12-15T19:15:22.12781Z",
             "name": "Python source written by the operator. Held in the captured directory; whether it ran on any victim is shown only where the case notes say so. Hash changes with any edit (dff6b8c2)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1826,10 +1895,13 @@
             "id": "tool--78d518b6-c185-54df-8fc0-699be9aa55c4",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-15T04:43:04.943051Z",
-            "modified": "2026-11-15T04:43:04.943051Z",
+            "modified": "2026-12-15T19:15:22.12791Z",
             "name": "Python source written by the operator. Held in the captured directory; whether it ran on any victim is shown only where the case notes say so. Hash changes with any edit (e47ad08b)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1838,10 +1910,13 @@
             "id": "tool--b1f5c8fd-24d4-5657-89aa-0623c742c7e5",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-15T04:43:04.943141Z",
-            "modified": "2026-11-15T04:43:04.943141Z",
+            "modified": "2026-12-15T19:15:22.128028Z",
             "name": "Python source written by the operator. Held in the captured directory; whether it ran on any victim is shown only where the case notes say so. Hash changes with any edit (e4d7f354)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1850,10 +1925,13 @@
             "id": "tool--d0bc85ed-22d7-591c-88cf-a6eadd3e114e",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-15T04:43:04.943232Z",
-            "modified": "2026-11-15T04:43:04.943232Z",
+            "modified": "2026-12-15T19:15:22.128136Z",
             "name": "Python source written by the operator. Held in the captured directory; whether it ran on any victim is shown only where the case notes say so. Hash changes with any edit (f66ae5e8)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1862,10 +1940,13 @@
             "id": "tool--5ec5171c-cb59-520e-8e64-b03dad32cb46",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-15T04:43:04.943335Z",
-            "modified": "2026-11-15T04:43:04.943335Z",
+            "modified": "2026-12-15T19:15:22.128246Z",
             "name": "Python source written by the operator. Held in the captured directory; whether it ran on any victim is shown only where the case notes say so. Hash changes with any edit (f8fd8371)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {

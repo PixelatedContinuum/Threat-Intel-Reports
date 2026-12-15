@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--cf7dcad9-efb6-478b-8823-0cc6fcf2ce69",
+    "id": "bundle--a599fbb7-75d7-49e3-9685-73ad92dab63f",
     "objects": [
         {
             "type": "identity",
@@ -34,7 +34,7 @@
             "id": "indicator--b2ab1ebe-0d71-599c-bd69-654e47b8bb43",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:22.20277Z",
-            "modified": "2026-10-17T16:28:40.243588Z",
+            "modified": "2026-12-15T19:15:35.468115Z",
             "name": "ipv4: 209.38.205.158",
             "description": "Operator C2 host (DigitalOcean); ARPA platform; ports 8090 dashboard, 8095 degraded topology, 8096 ingestion endpoint, 8098 closed since 2026-03-14",
             "indicator_types": [
@@ -43,7 +43,7 @@
             "pattern": "[ipv4-addr:value = '209.38.205.158']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-05-25T00:00:00Z",
+            "valid_from": "2026-03-14T00:00:00Z",
             "confidence": 95,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -1191,10 +1191,13 @@
             "id": "tool--9f5c8fb1-c6cc-5ba3-ab93-d2e5d2eb3b5e",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:22.228338Z",
-            "modified": "2026-10-01T19:54:22.228338Z",
+            "modified": "2026-12-15T19:15:35.502885Z",
             "name": "Default Hermes / OpenClaw persona template",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {

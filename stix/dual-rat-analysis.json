@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--5b9fc9bc-39fd-475e-a697-d181b3f89e41",
+    "id": "bundle--c0a63600-ad5d-4bab-b23d-2646bfa5f8c3",
     "objects": [
         {
             "type": "identity",
@@ -317,10 +317,13 @@
             "id": "tool--4634c541-7106-53c9-b6f3-c0bdd766cdea",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:12.952502Z",
-            "modified": "2026-10-01T19:54:12.952502Z",
+            "modified": "2026-12-15T19:15:19.24287Z",
             "name": "client.exe",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -329,10 +332,13 @@
             "id": "tool--553392d6-b994-5723-b71b-c97f7431e5ff",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:12.952582Z",
-            "modified": "2026-10-01T19:54:12.952582Z",
+            "modified": "2026-12-15T19:15:19.243051Z",
             "name": "server (1).exe",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {

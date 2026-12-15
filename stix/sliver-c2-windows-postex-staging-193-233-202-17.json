@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--18aef785-b6dc-4e58-bd26-7cf2e694e5d8",
+    "id": "bundle--ab17ca06-087d-4922-840d-a1d54874cf99",
     "objects": [
         {
             "type": "identity",
@@ -64,7 +64,7 @@
             "id": "indicator--90abda04-920c-5c9e-a5a8-5d6d0d2c07f6",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:02.629527Z",
-            "modified": "2026-10-17T16:27:53.613324Z",
+            "modified": "2026-12-15T19:15:32.555313Z",
             "name": "ipv4: 193.233.202.17",
             "description": "Confirmed dynamically as the beacon destination on both 80 and 443, and hardcoded in 22 recovered binaries. 15 of 90 engines malicious, reputation -12 as of 2026-09-06",
             "indicator_types": [
@@ -73,7 +73,7 @@
             "pattern": "[ipv4-addr:value = '193.233.202.17']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-09-07T00:00:00Z",
+            "valid_from": "2026-04-22T00:00:00Z",
             "confidence": 95,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -394,7 +394,7 @@
             "id": "indicator--f139bc3e-acbb-5ef0-911a-5837e960d0bd",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:02.634607Z",
-            "modified": "2026-10-17T16:27:53.617878Z",
+            "modified": "2026-12-15T19:15:32.561468Z",
             "name": "domain: itemrange.com",
             "description": "Current contract C2 value, set at block 25437624. Registered 2026-07-01 with a machine-generated registrant organisation 8fc09420615ed80d. 21 of 90 malicious, reputation -11",
             "indicator_types": [
@@ -403,7 +403,7 @@
             "pattern": "[domain-name:value = 'itemrange.com']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-09-07T00:00:00Z",
+            "valid_from": "2026-07-01T00:00:00Z",
             "confidence": 80,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -424,7 +424,7 @@
             "id": "indicator--eaa878ea-db63-595b-9445-3db013568a3c",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:02.63499Z",
-            "modified": "2026-10-17T16:27:53.618271Z",
+            "modified": "2026-12-15T19:15:32.56218Z",
             "name": "domain: publisherresolution.com",
             "description": "First value written to the Ethereum resolver contract at block 24783833. Also the domain the operator whitelisted through the victim's DNS filter and planted in internal DNS, which is what links the two campaign strands. 18 of 90 malicious",
             "indicator_types": [
@@ -433,7 +433,7 @@
             "pattern": "[domain-name:value = 'publisherresolution.com']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-09-07T00:00:00Z",
+            "valid_from": "2026-04-01T00:00:00Z",
             "confidence": 95,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -454,7 +454,7 @@
             "id": "indicator--e0f393a8-f82b-5a26-ab53-28dda452e9d5",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:02.635388Z",
-            "modified": "2026-10-17T16:27:53.618672Z",
+            "modified": "2026-12-15T19:15:32.562687Z",
             "name": "domain: resumeacceptable.com",
             "description": "Contract C2 value set at block 24980089. 17 of 90 malicious",
             "indicator_types": [
@@ -463,7 +463,7 @@
             "pattern": "[domain-name:value = 'resumeacceptable.com']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-09-07T00:00:00Z",
+            "valid_from": "2026-04-28T00:00:00Z",
             "confidence": 80,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -484,7 +484,7 @@
             "id": "indicator--1b77f473-f8fe-5074-bce0-4e98b851217d",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:02.635814Z",
-            "modified": "2026-10-17T16:27:53.619101Z",
+            "modified": "2026-12-15T19:15:32.563159Z",
             "name": "domain: simultaneouslypower.com",
             "description": "Contract C2 value set at block 25302771. 18 of 90 malicious, reputation -11",
             "indicator_types": [
@@ -493,7 +493,7 @@
             "pattern": "[domain-name:value = 'simultaneouslypower.com']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-09-07T00:00:00Z",
+            "valid_from": "2026-06-12T00:00:00Z",
             "confidence": 80,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -514,7 +514,7 @@
             "id": "indicator--dbb85681-ee63-5d73-bee8-c28b6b2006ac",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:02.636224Z",
-            "modified": "2026-10-17T16:27:53.619488Z",
+            "modified": "2026-12-15T19:15:32.563693Z",
             "name": "domain: wiselystarting.com",
             "description": "Contract C2 value set at block 25345369. 20 of 90 malicious, reputation -11",
             "indicator_types": [
@@ -523,7 +523,7 @@
             "pattern": "[domain-name:value = 'wiselystarting.com']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-09-07T00:00:00Z",
+            "valid_from": "2026-06-18T00:00:00Z",
             "confidence": 80,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -3282,10 +3282,13 @@
             "id": "tool--ee30ad3e-ac01-50d1-8a9a-dde0300fdf6f",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:02.693471Z",
-            "modified": "2026-09-19T20:28:02.693471Z",
+            "modified": "2026-12-15T19:15:32.618995Z",
             "name": "jp.exe",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -3330,10 +3333,13 @@
             "id": "tool--b311c404-b1b7-533a-bae4-02b943a7c0aa",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:02.69381Z",
-            "modified": "2026-09-19T20:28:02.69381Z",
+            "modified": "2026-12-15T19:15:32.619398Z",
             "name": "nc64.exe",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -3360,10 +3366,13 @@
             "id": "tool--641fe94a-24e7-5b0e-8edb-eb9b4286e4c3",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:02.693995Z",
-            "modified": "2026-09-19T20:28:02.693995Z",
+            "modified": "2026-12-15T19:15:32.619594Z",
             "name": "efspot.exe",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -3750,10 +3759,13 @@
             "id": "tool--3adb8767-bd30-5c32-bf5e-81edb07d8d00",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:02.695979Z",
-            "modified": "2026-09-19T20:28:02.695979Z",
+            "modified": "2026-12-15T19:15:32.621705Z",
             "name": "getsys.exe",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -3762,10 +3774,13 @@
             "id": "tool--e1fb836f-1398-5087-9aa0-3e7aff0d8fee",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:02.696058Z",
-            "modified": "2026-09-19T20:28:02.696058Z",
+            "modified": "2026-12-15T19:15:32.621797Z",
             "name": "task39_past.xml",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -3846,10 +3861,13 @@
             "id": "tool--8f7e6952-dd3b-54e7-98b4-ec5cfeb4a3d0",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:02.69747Z",
-            "modified": "2026-09-19T20:28:02.69747Z",
+            "modified": "2026-12-15T19:15:32.622274Z",
             "name": "task39_exec.xml",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -3912,10 +3930,13 @@
             "id": "tool--aa317eb1-d238-51d6-9f57-3e0c683414ee",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:02.69789Z",
-            "modified": "2026-09-19T20:28:02.69789Z",
+            "modified": "2026-12-15T19:15:32.622643Z",
             "name": "task_useradd.xml",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -3978,10 +3999,13 @@
             "id": "tool--3d684beb-ba9d-5060-8859-13a83b49d59c",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:02.698252Z",
-            "modified": "2026-09-19T20:28:02.698252Z",
+            "modified": "2026-12-15T19:15:32.62302Z",
             "name": "ps64.exe",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -3990,10 +4014,13 @@
             "id": "tool--f3963681-5b58-5c7b-aa3c-dc55f168e91c",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:02.698352Z",
-            "modified": "2026-09-19T20:28:02.698352Z",
+            "modified": "2026-12-15T19:15:32.623125Z",
             "name": "cons_c1.0.1.msi decrypted stage 3 payload",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -4074,10 +4101,13 @@
             "id": "tool--e64d6c45-4228-53e2-9c27-8ae07784f486",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:02.698914Z",
-            "modified": "2026-09-19T20:28:02.698914Z",
+            "modified": "2026-12-15T19:15:32.623855Z",
             "name": "task39.xml",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -4158,10 +4188,13 @@
             "id": "tool--77ab8c52-7d8e-573e-a4be-c0644ae15649",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:02.699472Z",
-            "modified": "2026-09-19T20:28:02.699472Z",
+            "modified": "2026-12-15T19:15:32.624392Z",
             "name": "bkshell.exe",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -4278,10 +4311,13 @@
             "id": "tool--e4f7a8a4-a786-5ad7-ac8d-d45945f4a0b4",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:02.700086Z",
-            "modified": "2026-09-19T20:28:02.700086Z",
+            "modified": "2026-12-15T19:15:32.625078Z",
             "name": "rtunnel2.exe",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -4308,10 +4344,13 @@
             "id": "tool--d4aa9a27-ac09-56e0-ae71-ba65845b1cf1",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:02.700245Z",
-            "modified": "2026-09-19T20:28:02.700245Z",
+            "modified": "2026-12-15T19:15:32.625264Z",
             "name": "gp_run.ps1",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -4572,10 +4611,13 @@
             "id": "tool--f8b27224-a666-5231-9736-75685c1938a8",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:02.701665Z",
-            "modified": "2026-09-19T20:28:02.701665Z",
+            "modified": "2026-12-15T19:15:32.626682Z",
             "name": "slv_beacon_sc.bin",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -4602,10 +4644,13 @@
             "id": "tool--2a68c93a-cd1e-5730-9c3a-7df7d450011c",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:02.701857Z",
-            "modified": "2026-09-19T20:28:02.701857Z",
+            "modified": "2026-12-15T19:15:32.626864Z",
             "name": "task39_now.xml",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {

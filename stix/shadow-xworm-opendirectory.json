@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--370e0dab-4703-4525-b338-d66e459088c9",
+    "id": "bundle--85a34629-39eb-405a-a6fd-7a0ab9d9cd31",
     "objects": [
         {
             "type": "identity",
@@ -722,10 +722,13 @@
             "id": "tool--a2679b1c-221e-5b15-83b3-3f1c9f269aeb",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:20.313725Z",
-            "modified": "2026-10-01T19:54:20.313725Z",
+            "modified": "2026-12-15T19:15:32.318751Z",
             "name": "Shadow RAT v2.6.4.0 production build",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -734,10 +737,13 @@
             "id": "tool--f2842a39-7b4f-55f3-a67e-227883a78e23",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:20.313815Z",
-            "modified": "2026-10-01T19:54:20.313815Z",
+            "modified": "2026-12-15T19:15:32.318931Z",
             "name": "XWorm 3.0-5.0 builder output #2",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -746,10 +752,13 @@
             "id": "tool--d8640bfa-e83d-5b2e-b534-8b9b612a986e",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:20.313888Z",
-            "modified": "2026-10-01T19:54:20.313888Z",
+            "modified": "2026-12-15T19:15:32.319054Z",
             "name": "Shadow RAT v2.6.4.0 staging/test build",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -758,10 +767,13 @@
             "id": "tool--c9f59c21-4b02-56dd-8676-02d413cce25b",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:20.313958Z",
-            "modified": "2026-10-01T19:54:20.313958Z",
+            "modified": "2026-12-15T19:15:32.319159Z",
             "name": "Shadow RAT shared library",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -770,10 +782,13 @@
             "id": "tool--295650c6-c3e5-5e73-a6c4-efc6b62d7701",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:20.314023Z",
-            "modified": "2026-10-01T19:54:20.314023Z",
+            "modified": "2026-12-15T19:15:32.319248Z",
             "name": "XWorm 3.0-5.0 builder output #1",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {

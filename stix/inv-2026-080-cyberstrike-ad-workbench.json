@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--7f2adf77-9f13-4030-86d7-d84b49d188b2",
+    "id": "bundle--24a5ac64-62d3-4888-92ae-3b06e2a36ed6",
     "objects": [
         {
             "type": "identity",
@@ -34,7 +34,7 @@
             "id": "indicator--f42bb164-b9b6-573a-a001-0c2cc5b1971c",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-13T16:44:07.584124Z",
-            "modified": "2026-11-13T16:44:07.584124Z",
+            "modified": "2026-12-15T19:15:21.813711Z",
             "name": "ipv4: 199.247.13.103",
             "description": "Vultr (The Constant Company, AS20473) commercial hosting address in 199.247.0.0/19. Caveats before blocking: the address served unrelated tenants in 2019 to 2021 and 2023 to 2024, and whether the operator rented this instance or compromised it is INSUFFICIENT, so a block can fall on an innocent owner or a future tenant; time-box any block and re-check the address first. Ports 8081 (HTTP 404 on 2026-10-07) and 8090 (tool staging: chisel, dnsplugin.dll) also seen. | Shared commercial hosting. The address has had other tenants and may be reassigned; the instance may belong to a third party. Do not treat as a permanent block.",
             "indicator_types": [
@@ -43,7 +43,7 @@
             "pattern": "[ipv4-addr:value = '199.247.13.103']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-11-12T00:00:00Z",
+            "valid_from": "2026-09-26T00:00:00Z",
             "confidence": 80,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -659,10 +659,13 @@
             "id": "tool--3ca5a914-bb8e-5fb3-b1ec-bedad0fdf87e",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-13T16:44:07.606237Z",
-            "modified": "2026-11-13T16:44:07.606237Z",
+            "modified": "2026-12-15T19:15:21.83407Z",
             "name": "On load runs three hidden net commands: creates a domain account and adds it to Domain Admins and local Administrators. Compile date 2026-10-05. Whether it ran on any victim is INSUFFICIENT.",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -671,10 +674,13 @@
             "id": "tool--364b2680-6964-507f-a0f4-1960dcb08001",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-13T16:44:07.606357Z",
-            "modified": "2026-11-13T16:44:07.606357Z",
+            "modified": "2026-12-15T19:15:21.834268Z",
             "name": "Renamed GodPotato fork that adds an LSASS minidump; named pipe SvcUtil\\pipe\\epmapper. Run evidence NOT CHECKED.",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -683,10 +689,13 @@
             "id": "tool--e72921a8-6fb7-5354-8b7f-cec482cd12e2",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-13T16:44:07.606453Z",
-            "modified": "2026-11-13T16:44:07.606453Z",
+            "modified": "2026-12-15T19:15:21.834387Z",
             "name": "Circulating public build",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -695,10 +704,13 @@
             "id": "tool--92a2074b-a7dc-52cb-a842-9c6b437758eb",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-13T16:44:07.606541Z",
-            "modified": "2026-11-13T16:44:07.606541Z",
+            "modified": "2026-12-15T19:15:21.834489Z",
             "name": "Source of the PwnKit driver. A source file on disk",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -719,10 +731,13 @@
             "id": "tool--19751ddc-811c-5561-93d4-1c83c3e51561",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-13T16:44:07.606706Z",
-            "modified": "2026-11-13T16:44:07.606706Z",
+            "modified": "2026-12-15T19:15:21.834685Z",
             "name": "Operator-written gconv module for the PwnKit chain; writes a root proof file to /tmp. Whether it ran is not shown.",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -731,10 +746,13 @@
             "id": "tool--122726e5-7921-5d20-86b0-e2a5efda74eb",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-13T16:44:07.606787Z",
-            "modified": "2026-11-13T16:44:07.606787Z",
+            "modified": "2026-12-15T19:15:21.834782Z",
             "name": "Static driver embedding pwnkit.so; PwnKit-style pkexec chain. GCC Ubuntu 15.2.0 build string on the operator ELFs.",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -755,10 +773,13 @@
             "id": "tool--045c31c9-a04e-5b2a-8f9b-090995e598a9",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-13T16:44:07.606973Z",
-            "modified": "2026-11-13T16:44:07.606973Z",
+            "modified": "2026-12-15T19:15:21.834968Z",
             "name": "Source of dnsplugin.dll. A source file on disk",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -767,10 +788,13 @@
             "id": "tool--a9e7ad7c-25e4-5383-9178-0546f63b6721",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-13T16:44:07.607061Z",
-            "modified": "2026-11-13T16:44:07.607061Z",
+            "modified": "2026-12-15T19:15:21.835108Z",
             "name": "Public ly4k PwnKit exploit rebuilt by the operator; the hash identifies the operator's build",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -779,10 +803,13 @@
             "id": "tool--9e7477a4-53aa-5315-a575-0974dd6205d1",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-13T16:44:07.607146Z",
-            "modified": "2026-11-13T16:44:07.607146Z",
+            "modified": "2026-12-15T19:15:21.835207Z",
             "name": "Source of pwnkit.so",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -791,10 +818,13 @@
             "id": "tool--1460feef-89a7-5661-af5a-279a1c8569a8",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-13T16:44:07.607241Z",
-            "modified": "2026-11-13T16:44:07.607241Z",
+            "modified": "2026-12-15T19:15:21.835324Z",
             "name": "Go build info: module github.com/jpillora/chisel",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -803,10 +833,13 @@
             "id": "tool--7f7b8690-b523-58d9-9929-9eec703fd673",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-13T16:44:07.607332Z",
-            "modified": "2026-11-13T16:44:07.607332Z",
+            "modified": "2026-12-15T19:15:21.835417Z",
             "name": "Other revision of the PwnKit driver",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -815,10 +848,13 @@
             "id": "tool--c945a0f9-86ca-5d2b-86bc-b94910074555",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-13T16:44:07.607409Z",
-            "modified": "2026-11-13T16:44:07.607409Z",
+            "modified": "2026-12-15T19:15:21.835508Z",
             "name": "Renamed GodPotato fork without the LSASS dump; same pipe name.",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {

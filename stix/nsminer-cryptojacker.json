@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--d3a4a65e-2d5d-44dc-95ce-31fcc39ebfd3",
+    "id": "bundle--bf4473d8-7003-44dd-bd99-c26154456829",
     "objects": [
         {
             "type": "identity",
@@ -34,7 +34,7 @@
             "id": "indicator--372252b6-c79c-570f-aa94-dd698fd7fed3",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:57.511085Z",
-            "modified": "2026-10-17T16:28:32.047635Z",
+            "modified": "2026-12-15T19:15:24.035071Z",
             "name": "domain: hrtests.ru",
             "indicator_types": [
                 "malicious-activity"
@@ -43,13 +43,14 @@
             "pattern_type": "stix",
             "pattern_version": "2.1",
             "valid_from": "2026-02-02T00:00:00Z",
-            "confidence": 60,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
             ],
+            "x_hl_unstated": [
+                "confidence"
+            ],
             "x_opencti_detection": false,
-            "x_opencti_main_observable_type": "Domain-Name",
-            "x_opencti_score": 60
+            "x_opencti_main_observable_type": "Domain-Name"
         },
         {
             "type": "url",
@@ -63,7 +64,7 @@
             "id": "indicator--c0a3c761-1047-54a2-997e-ed2bc05378c4",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:57.511706Z",
-            "modified": "2026-10-17T16:28:32.048183Z",
+            "modified": "2026-12-15T19:15:24.03886Z",
             "name": "url: http://hrtests.ru/S.php",
             "indicator_types": [
                 "malicious-activity"
@@ -72,13 +73,14 @@
             "pattern_type": "stix",
             "pattern_version": "2.1",
             "valid_from": "2026-02-02T00:00:00Z",
-            "confidence": 60,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
             ],
+            "x_hl_unstated": [
+                "confidence"
+            ],
             "x_opencti_detection": false,
-            "x_opencti_main_observable_type": "Url",
-            "x_opencti_score": 60
+            "x_opencti_main_observable_type": "Url"
         },
         {
             "type": "domain-name",
@@ -92,7 +94,7 @@
             "id": "indicator--74bb5087-b725-5b31-8ab8-3341c5410653",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:57.512336Z",
-            "modified": "2026-10-17T16:28:32.048617Z",
+            "modified": "2026-12-15T19:15:24.03972Z",
             "name": "domain: testswork.ru",
             "indicator_types": [
                 "malicious-activity"
@@ -101,13 +103,14 @@
             "pattern_type": "stix",
             "pattern_version": "2.1",
             "valid_from": "2026-02-02T00:00:00Z",
-            "confidence": 60,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
             ],
+            "x_hl_unstated": [
+                "confidence"
+            ],
             "x_opencti_detection": false,
-            "x_opencti_main_observable_type": "Domain-Name",
-            "x_opencti_score": 60
+            "x_opencti_main_observable_type": "Domain-Name"
         },
         {
             "type": "file",
@@ -255,10 +258,13 @@
             "id": "tool--1f42c527-18cf-50bd-9821-b753e1ff3707",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:57.51623Z",
-            "modified": "2026-09-19T20:27:57.51623Z",
+            "modified": "2026-12-15T19:15:24.044066Z",
             "name": "40fe74d3a111",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -267,10 +273,13 @@
             "id": "tool--87b20cd8-dff5-59fd-ba83-2a42c50c5140",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:57.51633Z",
-            "modified": "2026-09-19T20:27:57.51633Z",
+            "modified": "2026-12-15T19:15:24.044249Z",
             "name": "42422d912b9c",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -279,10 +288,13 @@
             "id": "tool--acd6fa25-74fc-5e4a-bb5c-6a93c72300b0",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:57.516414Z",
-            "modified": "2026-09-19T20:27:57.516414Z",
+            "modified": "2026-12-15T19:15:24.044352Z",
             "name": "572a6f9cb5b3",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -291,10 +303,13 @@
             "id": "tool--bc7b78e9-4bd9-53d0-92c6-dc2d6db92079",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:57.516491Z",
-            "modified": "2026-09-19T20:27:57.516491Z",
+            "modified": "2026-12-15T19:15:24.04445Z",
             "name": "67eff17c53a7",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -303,10 +318,13 @@
             "id": "tool--4b7e4c71-29fb-5a13-90f2-ea55e3ec9110",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:57.516567Z",
-            "modified": "2026-09-19T20:27:57.516567Z",
+            "modified": "2026-12-15T19:15:24.044542Z",
             "name": "a0eba3fda0d7",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -315,10 +333,13 @@
             "id": "tool--e29963a1-fe96-5c6a-a3da-2a12b3653301",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:57.516702Z",
-            "modified": "2026-09-19T20:27:57.516702Z",
+            "modified": "2026-12-15T19:15:24.044632Z",
             "name": "d0326f0ddce4",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -327,10 +348,13 @@
             "id": "tool--2f9c4fe7-7b38-590d-a8b4-346525113a4e",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:57.516837Z",
-            "modified": "2026-09-19T20:27:57.516837Z",
+            "modified": "2026-12-15T19:15:24.04472Z",
             "name": "e06aa8ce984b",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {

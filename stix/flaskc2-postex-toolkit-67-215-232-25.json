@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--cbabdbd3-2821-41f8-9a37-4f56be2215cd",
+    "id": "bundle--90176006-b86a-4060-b4bc-2d50d562baeb",
     "objects": [
         {
             "type": "identity",
@@ -34,7 +34,7 @@
             "id": "indicator--3877e5cf-fb53-54e7-880c-5c91e2f8a645",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:56.140831Z",
-            "modified": "2026-10-17T16:27:46.13625Z",
+            "modified": "2026-12-15T19:15:20.042296Z",
             "name": "ipv4: 67.215.232.25",
             "description": "VT 15/91 malicious, reputation -1. communicating_files=0 (beacon implant unrecovered). IP-only (no domain), fully blockable at the IP. No sibling C2 found (5 convergent negative pivots).",
             "indicator_types": [
@@ -43,7 +43,7 @@
             "pattern": "[ipv4-addr:value = '67.215.232.25']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-06-12T00:00:00Z",
+            "valid_from": "2026-03-11T00:00:00Z",
             "confidence": 80,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -849,10 +849,13 @@
             "id": "tool--2eaef1c0-1b00-58e1-a7df-761e3586797d",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:56.157181Z",
-            "modified": "2026-09-19T20:27:56.157181Z",
+            "modified": "2026-12-15T19:15:20.063509Z",
             "name": "Non-weaponized demonstration PoC for the WER ALPC LPE",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -975,10 +978,13 @@
             "id": "tool--d4d00aae-6a88-5829-946b-e0c9afcc9d11",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:27:56.158047Z",
-            "modified": "2026-09-19T20:27:56.158047Z",
+            "modified": "2026-12-15T19:15:20.064561Z",
             "name": "AES in-memory .NET assembly loader webshell",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {

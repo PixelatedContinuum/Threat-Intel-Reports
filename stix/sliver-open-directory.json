@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--ae3e3b53-509a-4029-bbaf-fa0abcc1276b",
+    "id": "bundle--61c53bae-9dfe-4c6c-ab36-0b905ea27f5b",
     "objects": [
         {
             "type": "identity",
@@ -34,7 +34,7 @@
             "id": "indicator--f0d906fd-c2d0-5c67-becb-f48377b0a012",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:04.69948Z",
-            "modified": "2026-10-17T16:28:40.165164Z",
+            "modified": "2026-12-15T19:15:35.213372Z",
             "name": "ipv4: 45.94.31.220",
             "description": "Open directory indexed at 21:45 UTC on 2026-02-14 (6.75 hours post-build). Infrastructure may have been re-established with new IOCs if operator became aware of exposure. Monitor for similar hosting patterns.",
             "indicator_types": [
@@ -43,7 +43,7 @@
             "pattern": "[ipv4-addr:value = '45.94.31.220']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-03-01T00:00:00Z",
+            "valid_from": "2026-02-14T15:01:23Z",
             "confidence": 80,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -94,7 +94,7 @@
             "id": "indicator--8b6efd7b-c37c-59a1-bd8c-2f66ca147b27",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:04.701126Z",
-            "modified": "2026-10-17T16:28:40.166149Z",
+            "modified": "2026-12-15T19:15:35.218334Z",
             "name": "url: http://45.94.31.220:8000/OneDriveSync.exe",
             "description": "HTTP (not HTTPS) indicates payload delivery prioritizes availability over encryption. Wireshark/network sensors will capture full payload during download.",
             "indicator_types": [
@@ -103,7 +103,7 @@
             "pattern": "[url:value = 'http://45.94.31.220:8000/OneDriveSync.exe']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-03-01T00:00:00Z",
+            "valid_from": "2026-02-14T15:01:23Z",
             "confidence": 95,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -124,7 +124,7 @@
             "id": "indicator--65a57841-bd46-566e-8bc1-6e004a89ca94",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:04.701662Z",
-            "modified": "2026-10-17T16:28:40.166583Z",
+            "modified": "2026-12-15T19:15:35.219118Z",
             "name": "domain: mailmassange.duckdns.org",
             "description": "DuckDNS subdomains can be rapidly re-assigned to new attacker infrastructure. Detect by behavioral pattern (Sliver beacon heartbeat) rather than domain alone.",
             "indicator_types": [
@@ -133,7 +133,7 @@
             "pattern": "[domain-name:value = 'mailmassange.duckdns.org']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-03-01T00:00:00Z",
+            "valid_from": "2026-02-14T15:01:23Z",
             "confidence": 80,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -154,7 +154,7 @@
             "id": "indicator--7b313cb4-961c-54b0-9d04-6af34ceb7cd8",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:04.702208Z",
-            "modified": "2026-10-17T16:28:40.167044Z",
+            "modified": "2026-12-15T19:15:35.220013Z",
             "name": "domain: mailuxe.net",
             "description": "If domain is sinkholed by defensive parties, check for fallback to mailmassange.duckdns.org",
             "indicator_types": [
@@ -163,7 +163,7 @@
             "pattern": "[domain-name:value = 'mailuxe.net']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-03-01T00:00:00Z",
+            "valid_from": "2026-02-14T15:01:23Z",
             "confidence": 80,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -186,7 +186,7 @@
             "id": "indicator--25c4bb20-6142-5af8-beaf-643b9f7918c3",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:04.702784Z",
-            "modified": "2026-10-17T16:28:40.167516Z",
+            "modified": "2026-12-15T19:15:35.220597Z",
             "name": "sha256: d94c74a6cd6629be66898eaab03ce0446f655689e28e08f0c166eaf4af9d04ea",
             "description": "Same C2 configuration as OneDriveSync.exe. Compression ratio indicates 50% size reduction; use for bandwidth-constrained delivery scenarios.",
             "indicator_types": [
@@ -195,7 +195,7 @@
             "pattern": "[file:hashes.'SHA-256' = 'd94c74a6cd6629be66898eaab03ce0446f655689e28e08f0c166eaf4af9d04ea']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-03-01T00:00:00Z",
+            "valid_from": "2026-02-14T00:00:00Z",
             "confidence": 95,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
@@ -218,7 +218,7 @@
             "id": "indicator--3c1e1859-a04a-5217-be9a-df5e8cd36145",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-09-19T20:28:04.703384Z",
-            "modified": "2026-10-17T16:28:40.168047Z",
+            "modified": "2026-12-15T19:15:35.222399Z",
             "name": "sha256: e2ad6f8202994058cc987cc971698238c2dc63a951dd1e43063cc9b8b138713b",
             "description": "Polymorphic builds may produce different hashes; use certificate serial (659EEB5AA4A489FB238993AF259D23F057F6D6D6) as more durable indicator. File can be executed to trigger full kill chain but requires elevated privileges for some evasion techniques.",
             "indicator_types": [
@@ -227,7 +227,7 @@
             "pattern": "[file:hashes.'SHA-256' = 'e2ad6f8202994058cc987cc971698238c2dc63a951dd1e43063cc9b8b138713b']",
             "pattern_type": "stix",
             "pattern_version": "2.1",
-            "valid_from": "2026-03-01T00:00:00Z",
+            "valid_from": "2026-02-14T00:00:00Z",
             "confidence": 95,
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"

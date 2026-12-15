@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--8ae1dada-f524-48f4-bd7c-4dc5f775ea65",
+    "id": "bundle--77d94c4c-c7d5-49f9-a8ca-82d58000df7a",
     "objects": [
         {
             "type": "identity",
@@ -390,10 +390,13 @@
             "id": "tool--17a1f44a-047e-5d65-a83b-d0a13def6276",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.807665Z",
-            "modified": "2026-10-01T19:54:15.807665Z",
+            "modified": "2026-12-15T19:15:24.600163Z",
             "name": "Covenant C2 GruntStager Build 1",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -402,10 +405,13 @@
             "id": "tool--c387dfad-7c72-5fca-86ac-e371e8184cc1",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.807753Z",
-            "modified": "2026-10-01T19:54:15.807753Z",
+            "modified": "2026-12-15T19:15:24.600338Z",
             "name": "PowerShell fileless loader wrapping Covenant GruntStager Build 2",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -414,10 +420,13 @@
             "id": "tool--4b2aa423-bafa-53f1-88aa-e7a6ad5b7554",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.80783Z",
-            "modified": "2026-10-01T19:54:15.80783Z",
+            "modified": "2026-12-15T19:15:24.600436Z",
             "name": "Proof-of-concept DLL",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -426,10 +435,13 @@
             "id": "tool--f78bd2c8-7c4c-537e-aaef-f2c984753ebe",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-10-01T19:54:15.807901Z",
-            "modified": "2026-10-01T19:54:15.807901Z",
+            "modified": "2026-12-15T19:15:24.600532Z",
             "name": "Covenant GruntStager Build 2",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {

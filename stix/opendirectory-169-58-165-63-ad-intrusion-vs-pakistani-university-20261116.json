@@ -1,6 +1,6 @@
 {
     "type": "bundle",
-    "id": "bundle--45fb395d-edee-4d1a-a34f-36ecf8780948",
+    "id": "bundle--dc1cd99a-1036-420d-bb41-081bfc2fe2a7",
     "objects": [
         {
             "type": "identity",
@@ -1214,10 +1214,13 @@
             "id": "tool--ca62cb7d-63ec-50a8-89bc-61e20840246e",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-17T13:58:43.267257Z",
-            "modified": "2026-11-17T13:58:43.267257Z",
+            "modified": "2026-12-15T19:15:27.891728Z",
             "name": "npcap_cert.bat",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1226,10 +1229,13 @@
             "id": "tool--0a5fbfa7-4dac-5423-8669-4454bc6dbfe8",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-17T13:58:43.267358Z",
-            "modified": "2026-11-17T13:58:43.267358Z",
+            "modified": "2026-12-15T19:15:27.891908Z",
             "name": "sliver.exe",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1238,10 +1244,13 @@
             "id": "tool--fe6078f9-7665-5300-966a-ca8f6cf989ad",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-17T13:58:43.267439Z",
-            "modified": "2026-11-17T13:58:43.267439Z",
+            "modified": "2026-12-15T19:15:27.892009Z",
             "name": "esxi_implant",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1250,10 +1259,13 @@
             "id": "tool--ced97c7f-38ae-577f-959b-0b466b4b44e8",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-17T13:58:43.267515Z",
-            "modified": "2026-11-17T13:58:43.267515Z",
+            "modified": "2026-12-15T19:15:27.8921Z",
             "name": "u131.exe",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1262,10 +1274,13 @@
             "id": "tool--357971c2-9ecc-5f15-b0f3-d5554196ef3a",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-17T13:58:43.267595Z",
-            "modified": "2026-11-17T13:58:43.267595Z",
+            "modified": "2026-12-15T19:15:27.8922Z",
             "name": "Listed by the open directory (13a692be)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1274,10 +1289,13 @@
             "id": "tool--3188536a-6322-5476-912d-49ec044e4e9b",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-17T13:58:43.267667Z",
-            "modified": "2026-11-17T13:58:43.267667Z",
+            "modified": "2026-12-15T19:15:27.892287Z",
             "name": "meter4446.exe",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1286,10 +1304,13 @@
             "id": "tool--44cc2202-78d4-5d86-ae1a-3a01d38a04eb",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-17T13:58:43.267748Z",
-            "modified": "2026-11-17T13:58:43.267748Z",
+            "modified": "2026-12-15T19:15:27.89242Z",
             "name": "Listed by the open directory (25805201)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1298,10 +1319,13 @@
             "id": "tool--f8585654-2d80-5ffb-bb63-3fa6d7404234",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-17T13:58:43.267819Z",
-            "modified": "2026-11-17T13:58:43.267819Z",
+            "modified": "2026-12-15T19:15:27.892517Z",
             "name": "sliver.exe.gz",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1328,10 +1352,13 @@
             "id": "tool--f3ed111c-0b94-54fa-916e-f09c31cc6c5f",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-17T13:58:43.268034Z",
-            "modified": "2026-11-17T13:58:43.268034Z",
+            "modified": "2026-12-15T19:15:27.892756Z",
             "name": "u237.exe",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1340,10 +1367,13 @@
             "id": "tool--2267c4f1-813d-52ee-9e65-4d2b5351fdcb",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-17T13:58:43.268112Z",
-            "modified": "2026-11-17T13:58:43.268112Z",
+            "modified": "2026-12-15T19:15:27.892845Z",
             "name": "r.ps1",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1352,10 +1382,13 @@
             "id": "tool--26081a38-94de-5fa8-8f7c-6817b6c464bc",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-17T13:58:43.268195Z",
-            "modified": "2026-11-17T13:58:43.268195Z",
+            "modified": "2026-12-15T19:15:27.892946Z",
             "name": "Listed by the open directory (557ab7f9)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1364,10 +1397,13 @@
             "id": "tool--150fdfdd-d112-5513-b4b7-4120511b4c61",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-17T13:58:43.26827Z",
-            "modified": "2026-11-17T13:58:43.26827Z",
+            "modified": "2026-12-15T19:15:27.89304Z",
             "name": "meter86.exe",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1376,10 +1412,13 @@
             "id": "tool--1418477d-3345-5ed4-a8ea-4840b7dbfcb5",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-17T13:58:43.268348Z",
-            "modified": "2026-11-17T13:58:43.268348Z",
+            "modified": "2026-12-15T19:15:27.893138Z",
             "name": "Listed by the open directory (6272bbc5)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1388,10 +1427,13 @@
             "id": "tool--c6eb08b6-15b4-513c-95be-9357dcb80814",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-30T14:31:04.888609Z",
-            "modified": "2026-11-30T14:31:04.888609Z",
+            "modified": "2026-12-15T19:15:27.893226Z",
             "name": "s.exe",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1400,10 +1442,13 @@
             "id": "tool--95133c96-e4cc-57f6-9a48-7b080b301db3",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-17T13:58:43.268428Z",
-            "modified": "2026-11-17T13:58:43.268428Z",
+            "modified": "2026-12-15T19:15:27.893322Z",
             "name": "Listed by the open directory (7195cb0a)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1412,10 +1457,13 @@
             "id": "tool--8da570b8-1323-51c1-aa5f-a12e70dbb0e7",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-17T13:58:43.268501Z",
-            "modified": "2026-11-17T13:58:43.268501Z",
+            "modified": "2026-12-15T19:15:27.893406Z",
             "name": "meter64.exe",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1424,10 +1472,13 @@
             "id": "tool--38f38810-36b6-5f2d-bc1a-85a98b78a510",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-17T13:58:43.26858Z",
-            "modified": "2026-11-17T13:58:43.26858Z",
+            "modified": "2026-12-15T19:15:27.893502Z",
             "name": "Listed by the open directory (81e26fd1)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1436,10 +1487,13 @@
             "id": "tool--ab198632-5665-5ae6-b119-bf3ad02ecbb0",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-17T13:58:43.268653Z",
-            "modified": "2026-11-17T13:58:43.268653Z",
+            "modified": "2026-12-15T19:15:27.893586Z",
             "name": "meter5555_183.exe",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1448,10 +1502,13 @@
             "id": "tool--7853da5c-d8b3-5a6d-a2db-45250c2c8548",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-17T13:58:43.268727Z",
-            "modified": "2026-11-17T13:58:43.268727Z",
+            "modified": "2026-12-15T19:15:27.89367Z",
             "name": "u218.exe",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1460,10 +1517,13 @@
             "id": "tool--0dff04a4-a8cd-5bde-959c-2b861667fe9c",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-17T13:58:43.268808Z",
-            "modified": "2026-11-17T13:58:43.268808Z",
+            "modified": "2026-12-15T19:15:27.893808Z",
             "name": "Listed by the open directory (a9316c74)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1490,10 +1550,13 @@
             "id": "tool--47b47101-8bc2-5d91-9f85-0fe3bd45d5bb",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-17T13:58:43.268981Z",
-            "modified": "2026-11-17T13:58:43.268981Z",
+            "modified": "2026-12-15T19:15:27.894012Z",
             "name": "loop.ps1",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1502,10 +1565,13 @@
             "id": "tool--3d25473d-d5f2-5d29-b970-d5d0aef2f04d",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-17T13:58:43.269064Z",
-            "modified": "2026-11-17T13:58:43.269064Z",
+            "modified": "2026-12-15T19:15:27.894113Z",
             "name": "Listed by the open directory (c408c0a2)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1514,10 +1580,13 @@
             "id": "tool--c5b8a386-83ad-5047-8339-4f67154935c1",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-17T13:58:43.26914Z",
-            "modified": "2026-11-17T13:58:43.26914Z",
+            "modified": "2026-12-15T19:15:27.894204Z",
             "name": "meter4444.exe",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1526,10 +1595,13 @@
             "id": "tool--8f8190bb-4239-5d78-8322-7f488086f9e8",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-17T13:58:43.269215Z",
-            "modified": "2026-11-17T13:58:43.269215Z",
+            "modified": "2026-12-15T19:15:27.894291Z",
             "name": "met183.exe",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1538,10 +1610,13 @@
             "id": "tool--4a24ba47-f512-5e03-9a65-a3b14c8ab4bd",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-17T13:58:43.26929Z",
-            "modified": "2026-11-17T13:58:43.26929Z",
+            "modified": "2026-12-15T19:15:27.894376Z",
             "name": "npcap_install.bat",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
@@ -1550,10 +1625,13 @@
             "id": "tool--5743a5ac-898f-540f-bb64-72073fcaeba1",
             "created_by_ref": "identity--8bc8284b-deb5-546c-a233-57ea34b2ea0d",
             "created": "2026-11-17T13:58:43.269372Z",
-            "modified": "2026-11-17T13:58:43.269372Z",
+            "modified": "2026-12-15T19:15:27.894473Z",
             "name": "Listed by the open directory (f5f3f432)",
             "object_marking_refs": [
                 "marking-definition--613f2e26-407d-48c7-9eca-b8e91df99dc9"
+            ],
+            "x_hl_unstated": [
+                "stix_class"
             ]
         },
         {
