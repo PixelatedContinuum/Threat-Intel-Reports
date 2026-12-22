@@ -1,0 +1,10 @@
+---
+---
+{%- comment -%}
+T-1402.2.1: site override of the Type-on-Strap theme asset. The theme builds
+this file from every page and post, including pages carrying `unlisted: true`.
+Nothing on this site reads it (search uses Pagefind; no page uses the theme's
+`search` layout), so it renders an empty JSON array and no page's text can
+appear in the public file.
+{%- endcomment -%}
+[]

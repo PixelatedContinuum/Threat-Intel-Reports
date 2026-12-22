@@ -123,13 +123,24 @@ function main() {
         is precisely how the card slug broke. Mirror the Liquid here and assert
         every detection page resolves.
 
-        T-0842 R4-08: a page with no entry can be two different things, and the
-        manifest tells them apart. A page whose manifest rules carry no ATT&CK
-        IDs is coverage-free - generate-detection-attack.js returns early for
-        it by design - and accusing it of a key-derivation bug pointed the
-        reader at the layout for a defect that was never there. Only a page
-        with no manifest entry at all (or an empty one) is a derivation
-        problem. */
+        T-0842 R4-08: a page with no entry can be several different things, and
+        the manifest tells them apart. A page whose manifest rules are a
+        non-empty array with no ATT&CK IDs is coverage-free -
+        generate-detection-attack.js returns early for it by design - and
+        accusing it of a key-derivation bug pointed the reader at the layout
+        for a defect that was never there (noCoverage).
+
+        T-1402.2.1: a page whose key EXISTS with a null value prints no rule
+        and needs no table, so it passes and is counted in the note line. The
+        manifest generator writes a rule-free page as a bare `slug:` key
+        (generate-detection-manifests.js toYaml), which js-yaml reads as null;
+        it never emits `[]` (an empty rules array serialises the same bare
+        key), so an empty array or an absent key is NOT a declared-empty page
+        and still lands in noEntry as a key-derivation problem. A page that
+        has rule blocks while its manifest entry is empty is caught by
+        check-detection-manifest.js:94 (stale manifest against the fresh
+        regeneration) and, when a Tier line went unconsumed, its generator's
+        reconcile at generate-detection-manifests.js:125. */
   var missingKey = detFiles
     .filter(function (f) { return /\.md$/.test(f) && f !== 'index.md'; })
     .map(function (f) { return f.split('/').pop().replace(/\.md$/, ''); })
@@ -139,10 +150,12 @@ function main() {
     manifest = yaml.load(fs.readFileSync(path.join(ROOT, '_data',
       'detection_manifests.yml'), 'utf8')) || {};
   } catch (e) { manifest = null; }   // undistinguishable: the generic remedy below
-  var noCoverage = [], noEntry = [];
+  var noCoverage = [], noEntry = [], declaredEmpty = [];
   missingKey.forEach(function (key) {
     var rules = manifest && manifest[key];
     if (Array.isArray(rules) && rules.length) noCoverage.push(key);
+    else if (manifest && Object.prototype.hasOwnProperty.call(manifest, key) &&
+             rules === null) declaredEmpty.push(key);
     else noEntry.push(key);
   });
   if (noCoverage.length) {
@@ -172,8 +185,10 @@ function main() {
   }
 
   // Floor: no detection page in the manifest means every per-page check above passed on
-  // nothing. NOT CHECKED, never PASS.
-  if (pageCount === 0) {
+  // nothing. NOT CHECKED, never PASS. A declared-empty page is a page the
+  // manifest names and this gate verified needs no table, so it counts against
+  // the floor.
+  if (pageCount === 0 && declaredEmpty.length === 0) {
     console.log('NOT CHECKED  0 detection page(s) in the manifest, so no ATT&CK strip data was verified');
     process.exit(2);
   }
@@ -182,6 +197,8 @@ function main() {
   console.log('   note  ' + pageCount + ' detection page(s), ' + rowCount +
     ' technique row(s), ATT&CK ' + catalog.version +
     ', ' + AC.TACTIC_ORDER.length + ' tactics');
+  console.log('   note  ' + declaredEmpty.length + ' detection page(s) declared empty in ' +
+    '_data/detection_manifests.yml (no rules, no ATT&CK table needed)');
 
   // 4. unresolved IDs: always named, never silent, never a pass-by-omission
   var un = Object.keys(built.unresolvedAll).sort(CATALOG.compareId);
