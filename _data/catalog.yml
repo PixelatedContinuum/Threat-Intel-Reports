@@ -43,6 +43,18 @@ entries:
 #    detection_url: /hunting-detections/nemesiis-post-exploitation-operators-detections
 #    ioc_url: /ioc-feeds/nemesiis-post-exploitation-operators-iocs.json
   # =====
+  # ===== PENDING GO-LIVE: AI-directed intrusion operator, INV-2026-092 (uncomment at launch) =====
+  # Withheld on purpose: the report, detection page and IOC feed are an unlisted PREVIEW (T-1402.2). Go-live waits on Joseph.
+  # Go-live flip: preview-and-go-live.md. Re-read this block against the report title, date and Threat Level line.
+  #  - title: "An intrusion campaign against internet-facing servers, with AI agents used in part of it"
+  #    date: 2026-12-22
+  #    severity: critical
+  #    tags: [AI, Exploitation, C2, Cred Theft]
+  #    report_url: /reports/ai-directed-intrusion-operator/
+  #    cover_label: "AI-Assisted"
+  #    detection_url: /hunting-detections/ai-directed-intrusion-operator-detections
+  #    ioc_url: /ioc-feeds/ai-directed-intrusion-operator-iocs.json
+  # =============================================================================================
   - title: "Four pgAdmin 4 Vulnerabilities, Found in a Source Audit and Fixed in 9.20"
     date: 2026-12-10
     severity: critical

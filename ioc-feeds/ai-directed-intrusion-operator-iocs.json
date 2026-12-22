@@ -1,0 +1,74 @@
+{
+  "metadata": {
+    "malware_name": "OneDriveSyncCore kit (working label)",
+    "family": "Unknown",
+    "report_date": "2026-12-22",
+    "analyst": "The Hunters Ledger",
+    "confidence": "HIGH",
+    "tlp": "TLP:CLEAR",
+    "description": "Indicators from this campaign that other teams had already published.",
+    "indicator_context": {
+      "microsoftupdateonline.com": "HIGH. Parent of the first client host. Published by WithSecure on or before 2026-12-11, Darktrace and LevelBlue.",
+      "sync.microsoftupdateonline.com": "HIGH. First client host. Published by WithSecure on or before 2026-12-11.",
+      "gupdateonline.com": "HIGH. Second client domain family. Published by Huntress, 2026-12-15.",
+      "OneDriveSyncCore": "HIGH. Scheduled task name. Published by Huntress, 2026-12-15."
+    }
+  },
+  "file_hashes": {
+    "sha256": [
+      {
+        "value": "67efd79e09dd699ffadb84627ed4441425167b6427e4aa9b31e4250ffde7812d",
+        "filename": "stage-one stager (PowerShell)",
+        "type": "PowerShell script",
+        "confidence": "HIGH",
+        "context": "published by LevelBlue SpiderLabs through AlienVault, 2026-12-16"
+      },
+      {
+        "value": "838cb370182a70ef4e9d118224a400481eb12374643043ff0545a20704f5a078",
+        "filename": "hcs.exe",
+        "type": ".NET executable, renamed PrintNotifyPotato",
+        "confidence": "HIGH",
+        "context": "published by LevelBlue SpiderLabs through AlienVault, 2026-12-16, under the name DCOMPotato"
+      }
+    ],
+    "md5": [
+      {
+        "value": "5246810324efdba1b90f95a9e888ce99",
+        "filename": "hcs.exe",
+        "type": ".NET executable, renamed PrintNotifyPotato",
+        "confidence": "HIGH",
+        "context": "same file as the sha256 entry"
+      }
+    ],
+    "sha1": []
+  },
+  "network_indicators": {
+    "ipv4": [],
+    "ipv6": [],
+    "domains": [
+      "microsoftupdateonline.com",
+      "sync.microsoftupdateonline.com",
+      "gupdateonline.com"
+    ],
+    "urls": [],
+    "email_addresses": [],
+    "user_agents": []
+  },
+  "host_indicators": {
+    "registry_keys": [],
+    "file_paths": [],
+    "mutex_names": [],
+    "service_names": [],
+    "scheduled_tasks": [
+      {
+        "task_name": "OneDriveSyncCore",
+        "action": "runs a PowerShell client from a folder under ProgramData",
+        "trigger": "every minute as SYSTEM, or every 30 minutes as the web user",
+        "confidence": "HIGH",
+        "context": "name published by Huntress, 2026-12-15"
+      }
+    ],
+    "named_pipes": []
+  },
+  "hunt_only_never_block": []
+}

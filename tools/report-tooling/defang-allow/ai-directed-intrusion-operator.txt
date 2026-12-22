@@ -1,0 +1,8 @@
+hunt.io  # vendor, cited publication
+socradar.io  # vendor, cited publication
+unit42.paloaltonetworks.com  # vendor, cited publication
+www.sophos.com  # vendor, cited publication
+www.cisa.gov  # government advisory, cited
+www.withsecure.com  # vendor, cited publication
+www.darktrace.com  # vendor, cited publication
+www.huntress.com  # vendor, cited publication

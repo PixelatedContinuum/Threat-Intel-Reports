@@ -518,6 +518,7 @@ ai-agent-frameworks-2026-05-23-detections:
     robustness: 1
     confidence: "MODERATE"
     attack: [T1090.004, T1665]
+ai-directed-intrusion-operator-detections:
 arsenal-237-BdApiUtil64-sys-detections:
   - name: "BdApiUtil64.sys Baidu Driver Identity (Signer, PDB, and Internal Object Names)"
     engine: yara
