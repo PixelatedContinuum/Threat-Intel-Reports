@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-08T02:31:33Z",
+ "generated_at": "2026-12-22T20:11:24Z",
  "counts": {
   "indicators": 2230,
   "reports": 64,
@@ -74,7 +74,9 @@
    "webserver-compromise-kit-91-236-230-250-iocs.json",
    "webshells-to-the-cloud.json"
   ],
-  "embargoed": [],
+  "embargoed": [
+   "nemesiis-post-exploitation-operators-iocs.json"
+  ],
   "unknown": [],
   "empty": []
  },

@@ -1818,6 +1818,101 @@
       name: "Ingress Tool Transfer"
       rules: "Eureka Apps-Delta Response Containing XStream Gadget Markers (Flowbits Pair) (SURICATA, Detection)"
       count: 1
+"nemesiis-post-exploitation-operators-detections":
+  total: 18
+  tactics: 10
+  unresolved: []
+  rows:
+    - tactic: "Reconnaissance"
+      id: "T1595.002"
+      name: "Vulnerability Scanning"
+      rules: "NemesIIS CVE-2026-142748 Request Strings In IIS URI Stem (SIGMA, Detection); sid 1409001 NemesIIS cookieless path with WinSxS request (SURICATA, Detection); sid 1409005 NemesIIS cookieless path with encoded U+2028 request (SURICATA, Detection); sid 1409004 public PoC User-Agent (SURICATA, Hunting)"
+      count: 4
+    - tactic: "Resource Development"
+      id: "T1587.001"
+      name: "Malware"
+      rules: "INV2026094_NemesIIS_PostEx_Driver_Script (YARA, Detection)"
+      count: 1
+    - tactic: "Resource Development"
+      id: "T1588.002"
+      name: "Tool"
+      rules: "INV2026094_GodPotato_DotNet_Assembly (YARA, Hunting)"
+      count: 1
+    - tactic: "Resource Development"
+      id: "T1588.005"
+      name: "Exploits"
+      rules: "INV2026094_NemesIIS_PoC_RequestBuilder (YARA, Hunting)"
+      count: 1
+    - tactic: "Initial Access"
+      id: "T1190"
+      name: "Exploit Public-Facing Application"
+      rules: "INV2026094_NemesIIS_PoC_RequestBuilder (YARA, Hunting); NemesIIS CVE-2026-142748 Request Strings In IIS URI Stem (SIGMA, Detection); sid 1409001 NemesIIS cookieless path with WinSxS request (SURICATA, Detection); sid 1409005 NemesIIS cookieless path with encoded U+2028 request (SURICATA, Detection); sid 1409002 X-NemesIIS response header (SURICATA, Hunting); sid 1409003 NEMESIIS-RCE response body (SURICATA, Hunting)"
+      count: 6
+    - tactic: "Execution"
+      id: "T1047"
+      name: "Windows Management Instrumentation"
+      rules: "WMI Printer Connection Coercion via Win32_Printer (SIGMA, Detection)"
+      count: 1
+    - tactic: "Execution"
+      id: "T1059.003"
+      name: "Windows Command Shell"
+      rules: "SQL Server xp_cmdshell Spawning Mail Out via BCP or Curl (SIGMA, Detection)"
+      count: 1
+    - tactic: "Execution"
+      id: "T1059.006"
+      name: "Python"
+      rules: "INV2026094_NemesIIS_PostEx_Driver_Script (YARA, Detection)"
+      count: 1
+    - tactic: "Persistence"
+      id: "T1098.007"
+      name: "Additional Local or Domain Groups"
+      rules: "Local Account Or Group Member Added By A Batch File In ProgramData (SIGMA, Detection)"
+      count: 1
+    - tactic: "Persistence"
+      id: "T1136.001"
+      name: "Local Account"
+      rules: "Local Account Or Group Member Added By A Batch File In ProgramData (SIGMA, Detection)"
+      count: 1
+    - tactic: "Stealth"
+      id: "T1134.001"
+      name: "Token Impersonation/Theft"
+      rules: "INV2026094_GodPotato_DotNet_Assembly (YARA, Hunting); WMI Printer Connection Coercion via Win32_Printer (SIGMA, Detection)"
+      count: 2
+    - tactic: "Credential Access"
+      id: "T1003.001"
+      name: "LSASS Memory"
+      rules: "INV2026094_Mimikatz_LSA_Batch (YARA, Hunting); Mimikatz LSA Injection Command Line (SIGMA, Hunting)"
+      count: 2
+    - tactic: "Credential Access"
+      id: "T1187"
+      name: "Forced Authentication"
+      rules: "WMI Printer Connection Coercion via Win32_Printer (SIGMA, Detection)"
+      count: 1
+    - tactic: "Collection"
+      id: "T1119"
+      name: "Automated Collection"
+      rules: "INV2026094_NemesIIS_PostEx_Driver_Script (YARA, Detection)"
+      count: 1
+    - tactic: "Collection"
+      id: "T1213.006"
+      name: "Databases"
+      rules: "PowerShell SQL Database Backup Uploaded to Cloud Storage (SIGMA, Detection)"
+      count: 1
+    - tactic: "Collection"
+      id: "T1560"
+      name: "Archive Collected Data"
+      rules: "PowerShell SQL Database Backup Uploaded to Cloud Storage (SIGMA, Detection)"
+      count: 1
+    - tactic: "Command and Control"
+      id: "T1105"
+      name: "Ingress Tool Transfer"
+      rules: "sid 1409015 split credential-dumper chunk download (SURICATA, Hunting)"
+      count: 1
+    - tactic: "Exfiltration"
+      id: "T1567.002"
+      name: "Exfiltration to Cloud Storage"
+      rules: "PowerShell SQL Database Backup Uploaded to Cloud Storage (SIGMA, Detection); sid 1409010 cloud storage PUT (SURICATA, Hunting)"
+      count: 2
 "new-files-found-20260408-detections":
   total: 12
   tactics: 5

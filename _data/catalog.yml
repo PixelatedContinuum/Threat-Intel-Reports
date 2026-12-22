@@ -33,6 +33,16 @@
 #     it has no section of its own yet (Joseph, 2026-11-27: revisit at five or six).
 
 entries:
+  # ===== PENDING GO-LIVE — NemesIIS post-exploitation operators (uncomment at launch) =====
+#  - title: "One IIS flaw, three operator sets: what happened after NemesIIS exploitation"
+#    date: 2026-12-22
+#    severity: critical
+#    tags: [Mass Exploitation, IIS, Cred Theft]
+#    report_url: /reports/nemesiis-post-exploitation-operators/
+#    cover_label: "IIS Exploitation"
+#    detection_url: /hunting-detections/nemesiis-post-exploitation-operators-detections
+#    ioc_url: /ioc-feeds/nemesiis-post-exploitation-operators-iocs.json
+  # =====
   - title: "Four pgAdmin 4 Vulnerabilities, Found in a Source Audit and Fixed in 9.20"
     date: 2026-12-10
     severity: critical

@@ -3568,6 +3568,160 @@ multivector-ecommerce-rce-toolkit-192-3-1-116-detections:
     robustness: 2
     confidence: "MODERATE"
     attack: [T1110.001]
+nemesiis-post-exploitation-operators-detections:
+  - name: "INV2026094_NemesIIS_PostEx_Driver_Script"
+    engine: yara
+    tier: Detection
+    fence: 0
+    hash: "4e04c2ff"
+    head: "rule INV2026094_NemesIIS_PostEx_Driver_Script { "
+    robustness: 2
+    confidence: "MODERATE"
+    attack: [T1587.001, T1059.006, T1119]
+  - name: "INV2026094_NemesIIS_PoC_RequestBuilder"
+    engine: yara
+    tier: Hunting
+    fence: 1
+    hash: "d008a5ed"
+    head: "rule INV2026094_NemesIIS_PoC_RequestBuilder { me"
+    robustness: 2
+    confidence: "HIGH (public PoC match; not operator-specific)"
+    attack: [T1588.005, T1190]
+  - name: "INV2026094_GodPotato_DotNet_Assembly"
+    engine: yara
+    tier: Hunting
+    fence: 2
+    hash: "a3bdfa99"
+    head: "rule INV2026094_GodPotato_DotNet_Assembly { meta"
+    robustness: 2
+    confidence: "HIGH"
+    attack: [T1588.002, T1134.001]
+  - name: "INV2026094_Mimikatz_LSA_Batch"
+    engine: yara
+    tier: Hunting
+    fence: 3
+    hash: "09224ae0"
+    head: "rule INV2026094_Mimikatz_LSA_Batch { meta: descr"
+    robustness: 1
+    confidence: "HIGH"
+    attack: [T1003.001]
+  - name: "NemesIIS CVE-2026-142748 Request Strings In IIS URI Stem"
+    engine: sigma
+    tier: Detection
+    fence: 4
+    hash: "3148bbd1"
+    head: "title: NemesIIS CVE-2026-142748 Request Strings "
+    robustness: 2
+    confidence: "MODERATE. The strings come from the exploit request and survived IIS logging for stand-in paths, but the false-positive rate is not measured and the exploit path was not tested. Level stays high because neither string belongs in a normal request path (my judgment, not measured)."
+    attack: [T1190, T1595.002]
+  - name: "Local Account Or Group Member Added By A Batch File In ProgramData"
+    engine: sigma
+    tier: Detection
+    fence: 5
+    hash: "b524f6f4"
+    head: "title: Local Account Or Group Member Added By A "
+    robustness: 2
+    confidence: "MODERATE"
+    attack: [T1136.001, T1098.007]
+  - name: "PowerShell SQL Database Backup Uploaded to Cloud Storage"
+    engine: sigma
+    tier: Detection
+    fence: 6
+    hash: "b559eb4c"
+    head: "title: PowerShell SQL Database Backup Uploaded t"
+    robustness: 2
+    confidence: "MODERATE"
+    attack: [T1567.002, T1560, T1213.006]
+  - name: "WMI Printer Connection Coercion via Win32_Printer"
+    engine: sigma
+    tier: Detection
+    fence: 7
+    hash: "740aa185"
+    head: "title: WMI Printer Connection Coercion via Win32"
+    robustness: 2
+    confidence: "MODERATE"
+    attack: [T1047, T1187, T1134.001]
+  - name: "SQL Server xp_cmdshell Spawning Mail Out via BCP or Curl"
+    engine: sigma
+    tier: Detection
+    fence: 8
+    hash: "7e8dc93d"
+    head: "title: SQL Server xp_cmdshell Spawning Mail Out "
+    robustness: 2
+    confidence: "MODERATE"
+    attack: [T1059.003]
+  - name: "Mimikatz LSA Injection Command Line"
+    engine: sigma
+    tier: Hunting
+    fence: 9
+    hash: "7460b04f"
+    head: "title: Mimikatz LSA Injection Command Line id: 4"
+    robustness: 2
+    confidence: "HIGH"
+    attack: [T1003.001]
+  - name: "sid 1409001 NemesIIS cookieless path with WinSxS request"
+    engine: suricata
+    tier: Detection
+    fence: 10
+    hash: "f6b3a7de"
+    head: "alert http $EXTERNAL_NET any -> $HOME_NET any (m"
+    robustness: 3
+    confidence: "HIGH"
+    attack: [T1190, T1595.002]
+  - name: "sid 1409005 NemesIIS cookieless path with encoded U+2028 request"
+    engine: suricata
+    tier: Detection
+    fence: 11
+    hash: "a425d07c"
+    head: "alert http $EXTERNAL_NET any -> $HOME_NET any (m"
+    robustness: 3
+    confidence: "HIGH"
+    attack: [T1190, T1595.002]
+  - name: "sid 1409002 X-NemesIIS response header"
+    engine: suricata
+    tier: Hunting
+    fence: 12
+    hash: "daf46967"
+    head: "alert http $HOME_NET any -> $EXTERNAL_NET any (m"
+    robustness: 1
+    confidence: "HIGH (marker of the public PoC)"
+    attack: [T1190]
+  - name: "sid 1409003 NEMESIIS-RCE response body"
+    engine: suricata
+    tier: Hunting
+    fence: 13
+    hash: "05bce573"
+    head: "alert http $HOME_NET any -> $EXTERNAL_NET any (m"
+    robustness: 1
+    confidence: "HIGH"
+    attack: [T1190]
+  - name: "sid 1409004 public PoC User-Agent"
+    engine: suricata
+    tier: Hunting
+    fence: 14
+    hash: "ab2cf902"
+    head: "alert http $EXTERNAL_NET any -> $HOME_NET any (m"
+    robustness: 1
+    confidence: "HIGH"
+    attack: [T1595.002]
+  - name: "sid 1409010 cloud storage PUT"
+    engine: suricata
+    tier: Hunting
+    fence: 15
+    hash: "5272f984"
+    head: "alert http $HOME_NET any -> $EXTERNAL_NET any (m"
+    robustness: 2
+    confidence: "LOW"
+    attack: [T1567.002]
+  - name: "sid 1409015 split credential-dumper chunk download"
+    engine: suricata
+    tier: Hunting
+    fence: 16
+    hash: "9e461d47"
+    head: "alert http $HOME_NET any -> $EXTERNAL_NET any (m"
+    robustness: 1
+    confidence: "MODERATE"
+    attack: [T1105]
 new-files-found-20260408-detections:
   - name: "OpenStrike Gen-4 Beacon"
     engine: yara
