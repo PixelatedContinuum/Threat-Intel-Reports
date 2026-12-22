@@ -331,9 +331,10 @@
   var THREAT_LEVELS = { LOW: 'low', MEDIUM: 'medium', MODERATE: 'medium', HIGH: 'high', CRITICAL: 'critical' };
   // The header block that opens a report (no h2). A threat report carries "Threat Level: X"; a vulnerability research report (header opens on "Advisory:",
   // report-structure-template) carries "Highest Severity: X". One severity word, read the same way from either line, and labelled by the line it came from.
-  var HEADER_LINE = /^(Campaign Identifier|Advisory|Last Updated|Threat Level|Highest Severity):/, SEVERITY_LINE = /(?:^|\s)(Threat Level|Highest Severity):\s*(CRITICAL|HIGH|MEDIUM|MODERATE|LOW)\b/i;
+  // T-1402.2.2: only a "(provisional)" stated on the line itself is carried, and only for the header badge; word stays the bare level.
+  var HEADER_LINE = /^(Campaign Identifier|Advisory|Last Updated|Threat Level|Highest Severity):/, SEVERITY_LINE = /(?:^|\s)(Threat Level|Highest Severity):\s*(CRITICAL|HIGH|MEDIUM|MODERATE|LOW)\b(?:\s*(\(\s*provisional\s*\)))?/i;
   function headerParagraphs() { return sections.flatMap(function (s) { return Array.from(s.node.children); }).filter(function (n) { return n.tagName === 'P' && HEADER_LINE.test(text(n)); }); }
-  function severityLine(paras) { var m = paras.map(text).join(' ').match(SEVERITY_LINE); return m ? { word: m[2], line: /^highest/i.test(m[1]) ? 'Highest Severity' : 'Threat Level' } : null; }
+  function severityLine(paras) { var m = paras.map(text).join(' ').match(SEVERITY_LINE); return m ? { word: m[2], provisional: !!m[3], line: /^highest/i.test(m[1]) ? 'Highest Severity' : 'Threat Level' } : null; }
   function parseScore(value) {
     var t = String(value).replace(/\s+/g, ' ').trim(), n = t.match(/^(\d+(?:\.\d+)?)\s*(?:\/\s*(\d+(?:\.\d+)?)|out of\s*(\d+(?:\.\d+)?))?/);
     if (n) return { text: t, num: +n[1], max: +(n[2] || n[3] || 10), rest: t.slice(n[0].length).replace(/^[\s,;:()\-]+|[\s,;:()\-]+$/g, '') };
@@ -1831,7 +1832,7 @@
   var metadata = headerParagraphs();
   metadata.forEach(function (p) { p.classList.add('hl-rv-metadata'); });
   var level = severityLine(metadata);
-  if (level) { var masthead = document.querySelector('.hl-post-header__eyebrow'); if (masthead) make('span', 'hl-rv-threat', level.line + ': ' + level.word, masthead); }
+  if (level) { var masthead = document.querySelector('.hl-post-header__eyebrow'); if (masthead) make('span', 'hl-rv-threat', level.line + ': ' + level.word + (level.provisional ? ' (provisional)' : ''), masthead); }
   var printStyle = make('style', '', null, document.body);
   var printTitle = text(document.querySelector('.hl-post-header__title'));
   var canonical = document.querySelector('link[rel=canonical]');

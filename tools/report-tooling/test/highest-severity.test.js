@@ -80,6 +80,26 @@ test('known positive, inline layout: the severity fact carries the level, so the
   } finally { f.w.close(); }
 });
 
+test('T-1402.2.2: a provisional threat level shows (provisional) on the header badge, and the tile and colour keep the bare level', () => {
+  const PROVISIONAL_HEADER = THREAT_HEADER.replace('</strong> HIGH</p>', '</strong> CRITICAL (provisional)</p>');
+  for (const inline of [false, true]) {
+    const f = build(PROVISIONAL_HEADER, { inline });
+    try {
+      assert.equal(txt(f.d.querySelector('.hl-post-header__eyebrow .hl-rv-threat')), 'Threat Level: CRITICAL (provisional)');
+      assert.equal(txt(f.d.querySelector(inline ? '.hl-fact[data-rv-tile="threat"] strong' : '.hl-rv-tile[data-rv-tile=threat] strong')), 'CRITICAL', 'the tile keeps the bare level');
+      if (inline) assert.equal(f.d.querySelector('.hl-fact[data-rv-tile="threat"]').dataset.rvLevel, 'critical', 'the colour stays the bare level');
+    } finally { f.w.close(); }
+  }
+});
+
+test('T-1402.2.2 control: a plain threat level badge and tile stay bare (nothing is added)', () => {
+  const f = build(THREAT_HEADER);
+  try {
+    assert.equal(txt(f.d.querySelector('.hl-rv-threat')), 'Threat Level: HIGH');
+    assert.equal(txt(f.d.querySelector('.hl-rv-tile[data-rv-tile=threat] strong')), 'HIGH');
+  } finally { f.w.close(); }
+});
+
 test('every word reads from the Highest Severity line (LOW, MEDIUM, MODERATE, HIGH, CRITICAL) and its level attribute is the same one Threat Level gives', () => {
   const levels = { LOW: 'low', MEDIUM: 'medium', MODERATE: 'medium', HIGH: 'high', CRITICAL: 'critical' };
   for (const [word, level] of Object.entries(levels)) {
