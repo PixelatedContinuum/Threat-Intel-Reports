@@ -624,6 +624,8 @@ The files speak of one "user", which looks like one person and does not prove it
 
 My read is that one person with AI agents is most likely, because that is how people operate with these tools at the moment, and I have seen no reports of people renting out their setup to others. That rests on how these tools are being used generally, and the files here still do not decide it. Timing and other context could show whether it is one person or several working in shifts.
 
+During this investigation the thought came to me that actors could be selling AI tools and whole environments to other threat actors, with the skills and workflows already set up. Think AI hack bots as a service. Criminals already sell AI tools on underground forums, [Google Threat Intelligence Group reported in November 2025](https://cloud.google.com/blog/topics/threat-intelligence/threat-actor-usage-of-ai-tools), and a complete, ready-to-use setup would be the next step. I have no proof that is what was happening here, and I do not think it was, but it is something to look out for in the future.
+
 Almost all of this evidence comes from the operator's own files, and AI agents wrote much of it. That limits how far any of these calls can rise.
 
 ### Intrusions, not tests
@@ -773,6 +775,7 @@ The background on the flaw and on the earlier publications rests on vendor pages
 
 ### AI agents used in intrusions
 
+- Google Threat Intelligence Group (November 5, 2025): [GTIG AI Threat Tracker: Advances in Threat Actor Usage of AI Tools](https://cloud.google.com/blog/topics/threat-intelligence/threat-actor-usage-of-ai-tools).
 - SOCRadar (November 30, 2026): [AI agents and payment processors](https://socradar.io/blog/ai-agents-compromised-payment-processors-737793-cards/).
 - Hunt.io (December 16, 2026): [Hunting AI offensive frameworks](https://hunt.io/blog/hunting-ai-offensive-frameworks).
 

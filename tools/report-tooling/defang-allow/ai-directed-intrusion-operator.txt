@@ -6,3 +6,4 @@ www.cisa.gov  # government advisory, cited
 www.withsecure.com  # vendor, cited publication
 www.darktrace.com  # vendor, cited publication
 www.huntress.com  # vendor, cited publication
+cloud.google.com  # vendor, cited publication (GTIG AI Threat Tracker)
