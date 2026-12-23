@@ -1,6 +1,6 @@
 # Hunters Ledger - consolidated Suricata detection feed
 # https://the-hunters-ledger.com/  |  License: CC BY 4.0
-# 151 rules from 42 campaigns. SIDs are STABLE across rebuilds (persistent
+# 158 rules from 43 campaigns. SIDs are STABLE across rebuilds (persistent
 # sid-map.json; allocated block 3500000-3509999 via sidallocation.org).
 # Above each rule: '# <campaign> (orig sid:N)', then annotation lines:
 #   TIER: Detection|Hunting  |  robustness N  |  confidence X
@@ -353,6 +353,37 @@ alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"THL HUNT MultiVector-192.3.1
 #   rate-limited
 #   FP: Same as the restPassword variant above: a legitimate high-traffic reset flow or retry loop, kept at Hunting for the same coarse-volumetric reason.
 alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"THL HUNT MultiVector-192.3.1.116 Password-Reset Endpoint POST Burst (forgetPwd Verification-Code Brute-Force Indicator)"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"forgetPwd"; nocase; threshold:type threshold,track by_src,count 50,seconds 600; reference:url,the-hunters-ledger.com/hunting-detections/multivector-ecommerce-rce-toolkit-192-3-1-116-detections/; classtype:attempted-admin; sid:3500168; rev:3; metadata:author The_Hunters_Ledger, date 2026-07-21;)
+# nemesiis-post-exploitation-operators (orig sid:1409001)
+#   TIER: Detection  |  robustness 3  |  confidence HIGH
+#   FP: scanners and validation replays
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"THL DETECT INV-2026-094 NemesIIS CVE-2026-142748 Cookieless Path WinSxS Request (Exploit Request Shape)"; flow:established,to_server; http.uri.raw; content:"(X(A))"; nocase; content:"WinSxS"; nocase; content:"default.aspx"; nocase; reference:url,the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/; classtype:web-application-attack; sid:3500241; rev:2; metadata:author The_Hunters_Ledger, date 2026-12-21, updated 2026-12-22;)
+# nemesiis-post-exploitation-operators (orig sid:1409005)
+#   TIER: Detection  |  robustness 3  |  confidence HIGH
+#   FP: scanners and validation replays
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"THL DETECT INV-2026-094 NemesIIS CVE-2026-142748 Cookieless Path U+2028 Request (Exploit Request Shape)"; flow:established,to_server; http.uri.raw; content:"(X(A))"; nocase; content:"%E2%80%A8"; nocase; reference:url,the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/; classtype:web-application-attack; sid:3500242; rev:1; metadata:author The_Hunters_Ledger, date 2026-12-22;)
+# nemesiis-post-exploitation-operators (orig sid:1409002)
+#   TIER: Hunting  |  robustness 1  |  confidence HIGH (MARKER OF THE PUBLIC POC)  |  BROAD - triage before alerting
+#   FP: validation runs
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"THL HUNT INV-2026-094 NemesIIS X-NemesIIS Response Header (Exploit Success Marker)"; flow:established,to_client; http.response_header; content:"X-NemesIIS"; nocase; reference:url,the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/; classtype:web-application-attack; sid:3500243; rev:1; metadata:author The_Hunters_Ledger, date 2026-12-21;)
+# nemesiis-post-exploitation-operators (orig sid:1409003)
+#   TIER: Hunting  |  robustness 1  |  confidence HIGH  |  BROAD - triage before alerting
+#   FP: pages or write-ups quoting the marker
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"THL HUNT INV-2026-094 NemesIIS NEMESIIS-RCE Response Body (Exploit Success Marker)"; flow:established,to_client; file_data; content:"NEMESIIS-RCE:"; nocase; reference:url,the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/; classtype:web-application-attack; sid:3500244; rev:1; metadata:author The_Hunters_Ledger, date 2026-12-21;)
+# nemesiis-post-exploitation-operators (orig sid:1409004)
+#   TIER: Hunting  |  robustness 1  |  confidence HIGH  |  BROAD - triage before alerting
+#   rate-limited
+#   FP: researchers and scanners using the PoC
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"THL HUNT INV-2026-094 NemesIIS Public PoC User-Agent (Scanner Request)"; flow:established,to_server; http.user_agent; content:"nemesiis-cve-2026-142748-poc"; endswith; nocase; threshold:type limit,track by_src,count 1,seconds 3600; reference:url,the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/; classtype:web-application-attack; sid:3500245; rev:1; metadata:author The_Hunters_Ledger, date 2026-12-21;)
+# nemesiis-post-exploitation-operators (orig sid:1409010)
+#   TIER: Hunting  |  robustness 2  |  confidence LOW  |  BROAD - triage before alerting
+#   rate-limited
+#   FP: any legitimate blob upload
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"THL HUNT INV-2026-094 Cloud Storage PUT Upload via Curl (Database Exfil Pattern)"; flow:established,to_server; http.method; content:"PUT"; http.host; content:"blob.core.windows.net"; http.header; content:"x-ms-blob-type"; nocase; content:"BlockBlob"; nocase; threshold:type limit,track by_src,count 1,seconds 3600; reference:url,the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/; classtype:policy-violation; sid:3500246; rev:1; metadata:author The_Hunters_Ledger, date 2026-12-21;)
+# nemesiis-post-exploitation-operators (orig sid:1409015)
+#   TIER: Hunting  |  robustness 1  |  confidence MODERATE  |  BROAD - triage before alerting
+#   rate-limited
+#   FP: unrelated files with the same part names
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"THL HUNT INV-2026-094 Split Credential-Dumper Chunk Download (mk.pNN or mimikatz.pN)"; flow:established,to_server; http.method; content:"GET"; http.uri; content:".p"; pcre:"/\/(?:mk\.p(?:0[0-9]|1[0-5])|mimikatz\.p[0-3])(?:\?|$)/"; threshold:type both,track by_src,count 3,seconds 600; reference:url,the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/; classtype:trojan-activity; sid:3500247; rev:1; metadata:author The_Hunters_Ledger, date 2026-12-21;)
 # new-files-found-20260408 (orig sid:9002001)
 #   TIER: Hunting  |  robustness 2  |  confidence MODERATE  |  BROAD - triage before alerting
 #   rate-limited

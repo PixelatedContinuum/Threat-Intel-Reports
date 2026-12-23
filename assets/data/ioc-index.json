@@ -1,11 +1,11 @@
 {
- "generated_at": "2026-12-22T22:34:43Z",
+ "generated_at": "2026-12-23T16:49:39Z",
  "counts": {
-  "indicators": 2230,
-  "reports": 64,
-  "multi_report": 146,
+  "indicators": 2234,
+  "reports": 65,
+  "multi_report": 147,
   "suppressed_benign": 113,
-  "never_block": 155
+  "never_block": 157
  },
  "coverage": {
   "indexed": [
@@ -46,6 +46,7 @@
    "korean-claude-openclaw-221.150.15.104-iocs.json",
    "malware-analysis-houselet.json",
    "multivector-ecommerce-rce-toolkit-192-3-1-116-iocs.json",
+   "nemesiis-post-exploitation-operators-iocs.json",
    "new-files-found-20260408-iocs.json",
    "newdouble-clickfix-iocs.json",
    "nsminer-cryptojacker.json",
@@ -75,8 +76,7 @@
    "webshells-to-the-cloud.json"
   ],
   "embargoed": [
-   "ai-directed-intrusion-operator-iocs.json",
-   "nemesiis-post-exploitation-operators-iocs.json"
+   "ai-directed-intrusion-operator-iocs.json"
   ],
   "unknown": [],
   "empty": []
@@ -378,6 +378,14 @@
    "report_url": "/reports/multivector-ecommerce-rce-toolkit-192-3-1-116/",
    "detection_url": "/hunting-detections/multivector-ecommerce-rce-toolkit-192-3-1-116-detections",
    "ioc_url": "/ioc-feeds/multivector-ecommerce-rce-toolkit-192-3-1-116-iocs.json"
+  },
+  "nemesiis-post-exploitation-operators": {
+   "title": "One IIS flaw, three operator sets: what happened after NemesIIS exploitation",
+   "date": "2026-12-22",
+   "severity": "critical",
+   "report_url": "/reports/nemesiis-post-exploitation-operators/",
+   "detection_url": "/hunting-detections/nemesiis-post-exploitation-operators-detections",
+   "ioc_url": "/ioc-feeds/nemesiis-post-exploitation-operators-iocs.json"
   },
   "new-files-found-20260408": {
    "title": "OpenStrike Expanded Toolkit — 106 New Files (2026-04-08)",
@@ -3112,6 +3120,10 @@
     "role": "Hash equals the GodPotato V1.20 release. Public tool; hunt context only."
    },
    {
+    "report": "nemesiis-post-exploitation-operators",
+    "role": "public tool; not specific to these operators"
+   },
+   {
     "report": "open-directory-94-103-1-13-20260423",
     "role": "Standard GodPotato, labeled in version info"
    },
@@ -3144,6 +3156,10 @@
    {
     "report": "flaskc2-postex-toolkit-67-215-232-25",
     "role": "PrintSpoofer64, public native tool (prebuilt, hash-match). Spooler named-pipe SeImpersonate privesc. p.exe and P64.exe are byte-identical."
+   },
+   {
+    "report": "nemesiis-post-exploitation-operators",
+    "role": "public tool; not specific to these operators"
    },
    {
     "report": "open-directory-94-103-1-13-20260423",
@@ -5682,6 +5698,81 @@
     "report": "multivector-ecommerce-rce-toolkit-192-3-1-116"
    }
   ],
+  "sha256:3a9cdf9cf594292ed531c96571b0e76dd6d7de12ba9aa868bb05236638b8a13a": [
+   {
+    "report": "nemesiis-post-exploitation-operators",
+    "role": "public file; matches any user of it"
+   }
+  ],
+  "sha256:61c0810a23580cf492a6ba4f7654566108331e7a4134c968c2d6a05261b2d8a1": [
+   {
+    "report": "nemesiis-post-exploitation-operators",
+    "role": "public tool; not specific to these operators"
+   },
+   {
+    "report": "open-directory-94-103-1-13-20260423",
+    "role": "Stock gentilkiwi mimikatz, 2022-09-19 build"
+   },
+   {
+    "report": "opendirectory-45-130-148-125-20260430"
+   },
+   {
+    "report": "sliver-c2-windows-postex-staging-193-233-202-17",
+    "role": "Stock mimikatz, compiled 2022-09-19"
+   }
+  ],
+  "filename:mimikatz.exe": [
+   {
+    "report": "nemesiis-post-exploitation-operators",
+    "role": "public tool; not specific to these operators"
+   },
+   {
+    "report": "open-directory-94-103-1-13-20260423",
+    "role": "Stock gentilkiwi mimikatz, 2022-09-19 build"
+   },
+   {
+    "report": "opendirectory-45-130-148-125-20260430"
+   }
+  ],
+  "filename:gp.exe": [
+   {
+    "report": "nemesiis-post-exploitation-operators",
+    "role": "public tool; not specific to these operators"
+   },
+   {
+    "report": "open-directory-94-103-1-13-20260423",
+    "role": "Standard GodPotato, labeled in version info"
+   },
+   {
+    "report": "sliver-c2-windows-postex-staging-193-233-202-17",
+    "role": "Stock GodPotato, .NET x86"
+   }
+  ],
+  "filename:ps64.exe": [
+   {
+    "report": "nemesiis-post-exploitation-operators",
+    "role": "public tool; not specific to these operators"
+   },
+   {
+    "report": "sliver-c2-windows-postex-staging-193-233-202-17",
+    "role": "Stock PrintSpoofer"
+   }
+  ],
+  "ipv4:172.86.118.64": [
+   {
+    "report": "nemesiis-post-exploitation-operators"
+   }
+  ],
+  "ipv4:172.86.118.94": [
+   {
+    "report": "nemesiis-post-exploitation-operators"
+   }
+  ],
+  "domain:authshieldmax.com": [
+   {
+    "report": "nemesiis-post-exploitation-operators"
+   }
+  ],
   "sha256:042761408e83155d24884a72291d9f10803becd790fbcfa6ff65e9e72eb44446": [
    {
     "report": "new-files-found-20260408"
@@ -6543,16 +6634,6 @@
     "role": "MSILHeracles Potato variant, epoch-zero timestamp (evasion)"
    }
   ],
-  "filename:gp.exe": [
-   {
-    "report": "open-directory-94-103-1-13-20260423",
-    "role": "Standard GodPotato, labeled in version info"
-   },
-   {
-    "report": "sliver-c2-windows-postex-staging-193-233-202-17",
-    "role": "Stock GodPotato, .NET x86"
-   }
-  ],
   "sha256:f90fd97e5cdc1dd6262df9f56068b6ccb753268eaea5a06178856c35f57eeaad": [
    {
     "report": "open-directory-94-103-1-13-20260423"
@@ -6573,28 +6654,6 @@
    {
     "report": "open-directory-94-103-1-13-20260423",
     "role": "GodPotato CLR v2 variant"
-   }
-  ],
-  "sha256:61c0810a23580cf492a6ba4f7654566108331e7a4134c968c2d6a05261b2d8a1": [
-   {
-    "report": "open-directory-94-103-1-13-20260423",
-    "role": "Stock gentilkiwi mimikatz, 2022-09-19 build"
-   },
-   {
-    "report": "opendirectory-45-130-148-125-20260430"
-   },
-   {
-    "report": "sliver-c2-windows-postex-staging-193-233-202-17",
-    "role": "Stock mimikatz, compiled 2022-09-19"
-   }
-  ],
-  "filename:mimikatz.exe": [
-   {
-    "report": "open-directory-94-103-1-13-20260423",
-    "role": "Stock gentilkiwi mimikatz, 2022-09-19 build"
-   },
-   {
-    "report": "opendirectory-45-130-148-125-20260430"
    }
   ],
   "sha256:028f91c8430b11f62ebc08ea0e5199589283ab9d4bcec44381877ec59a7c1e2d": [
@@ -12066,12 +12125,6 @@
     "role": "Deployment via xcopy, CRLF line endings"
    }
   ],
-  "filename:ps64.exe": [
-   {
-    "report": "sliver-c2-windows-postex-staging-193-233-202-17",
-    "role": "Stock PrintSpoofer"
-   }
-  ],
   "sha256:8823f98a6774b1dc812687476e0866f31b1601f4c42b880bd9a7f57a309d27b4": [
    {
     "report": "sliver-c2-windows-postex-staging-193-233-202-17",
@@ -13996,6 +14049,18 @@
   "filename:internal_scan.svg": [
    {
     "report": "multivector-ecommerce-rce-toolkit-192-3-1-116"
+   }
+  ],
+  "ipv4:216.126.224.95": [
+   {
+    "report": "nemesiis-post-exploitation-operators",
+    "role": "ipv4"
+   }
+  ],
+  "ipv4:172.67.192.40": [
+   {
+    "report": "nemesiis-post-exploitation-operators",
+    "role": "ipv4"
    }
   ],
   "ipv4:202.71.14.31": [

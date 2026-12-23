@@ -5,6 +5,12 @@
     "uuid": "8bc8284b-deb5-546c-a233-57ea34b2ea0d"
   },
   "events": {
+    "95142f3a-5737-504c-aa2a-62455b2f728a": {
+      "slug": "nemesiis-post-exploitation-operators",
+      "hash": "410e3d66cbd1ff195aebfc4ee6d916a6581ac69957be5c9f1a3ebd9686fe946b",
+      "timestamp": 1798044694,
+      "first_published": "2026-12-23"
+    },
     "3ce21926-e639-5fa0-b0c5-25a2624fec2d": {
       "slug": "pgadmin4-four-cves-2026",
       "hash": "811ff0b2cd5f01432165f117293f020105871a021f9b7672db3e71f56f4e3585",

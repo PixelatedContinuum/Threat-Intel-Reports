@@ -8203,6 +8203,131 @@
     - type: "filename"
       value: "internal_scan.svg"
       context: "The cloud-metadata entity is the standout - it targets cloud IAM credential theft rather than internal service discovery."
+"nemesiis-post-exploitation-operators":
+  slug: "nemesiis-post-exploitation-operators"
+  page_url: "/ioc-feeds/nemesiis-post-exploitation-operators/"
+  title: "One IIS flaw, three operator sets: what happened after NemesIIS exploitation"
+  date: "2026-12-22"
+  severity: "critical"
+  feed_url: "/ioc-feeds/nemesiis-post-exploitation-operators-iocs.json"
+  report_url: "/reports/nemesiis-post-exploitation-operators/"
+  detection_url: "/hunting-detections/nemesiis-post-exploitation-operators-detections"
+  total: 16
+  untyped: 2
+  counts:
+    domain: 1
+    filename: 4
+    ipv4: 2
+    path: 5
+    sha256: 4
+  has_confidence: true
+  has_action: false
+  has_fp_risk: false
+  rows:
+    - type: "ipv4"
+      value: "172.86.118.64"
+      context: null
+      confidence: null
+      action: null
+      fp_risk: null
+    - type: "ipv4"
+      value: "172.86.118.94"
+      context: null
+      confidence: null
+      action: null
+      fp_risk: null
+    - type: "domain"
+      value: "authshieldmax.com"
+      context: null
+      confidence: null
+      action: null
+      fp_risk: null
+    - type: "sha256"
+      value: "3a9cdf9cf594292ed531c96571b0e76dd6d7de12ba9aa868bb05236638b8a13a"
+      context: "public file; matches any user of it"
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "sha256"
+      value: "61c0810a23580cf492a6ba4f7654566108331e7a4134c968c2d6a05261b2d8a1"
+      context: "public tool; not specific to these operators"
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "sha256"
+      value: "8524fbc0d73e711e69d60c64f1f1b7bef35c986705880643dd4d5e17779e586d"
+      context: "public tool; not specific to these operators"
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "sha256"
+      value: "9a8e9d587b570d4074f1c8317b163aa8d0c566efd88f294d9d85bc7776352a28"
+      context: "public tool; not specific to these operators"
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "path"
+      value: "C:\\ProgramData\\mk.stdout"
+      context: null
+      confidence: null
+      action: null
+      fp_risk: null
+    - type: "path"
+      value: "C:\\Windows\\Temp\\gp.exe"
+      context: null
+      confidence: null
+      action: null
+      fp_risk: null
+    - type: "path"
+      value: "C:\\Windows\\Temp\\mimikatz.exe"
+      context: null
+      confidence: null
+      action: null
+      fp_risk: null
+    - type: "path"
+      value: "C:\\Windows\\Temp\\mk.bat"
+      context: null
+      confidence: null
+      action: null
+      fp_risk: null
+    - type: "path"
+      value: "C:\\Windows\\Temp\\ps64.exe"
+      context: null
+      confidence: null
+      action: null
+      fp_risk: null
+    - type: "filename"
+      value: "gp.exe"
+      context: "public tool; not specific to these operators"
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "filename"
+      value: "mimikatz.exe"
+      context: "public tool; not specific to these operators"
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "filename"
+      value: "nemesiis_poc.py"
+      context: "public file; matches any user of it"
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+    - type: "filename"
+      value: "ps64.exe"
+      context: "public tool; not specific to these operators"
+      confidence: "HIGH"
+      action: null
+      fp_risk: null
+  never_block_total: 2
+  never_block_rows:
+    - type: "ipv4"
+      value: "172.67.192.40"
+      context: "Shared Cloudflare edge in front of the control domain on 2026-12-03. Blocking it would block unrelated sites."
+    - type: "ipv4"
+      value: "216.126.224.95"
+      context: "Default relay written into operator scripts. Not shown live. First published by Lupovis, 2026-12-17."
 "new-files-found-20260408":
   slug: "new-files-found-20260408"
   page_url: "/ioc-feeds/new-files-found-20260408/"

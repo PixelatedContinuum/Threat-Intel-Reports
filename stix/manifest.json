@@ -1,14 +1,29 @@
 {
   "spec": "The Hunters Ledger STIX 2.1 bundle manifest: poll this file, compare sha256 per bundle, fetch what changed.",
   "license": "CC BY 4.0",
-  "count": 48,
+  "count": 49,
   "zip": {
     "file": "hunters-ledger-stix-bundles.zip",
     "url": "https://the-hunters-ledger.com/stix/hunters-ledger-stix-bundles.zip",
-    "sha256": "4f8a7038b6718269f7d82cbceddc96397f636863ff0fbe701936ae3523bf2bae",
-    "bytes": 1998478
+    "sha256": "f8bbce00b398c089ba18277e07178bb53ee6263ef9a1c9a300093331e125fa55",
+    "bytes": 2211462
   },
   "bundles": [
+    {
+      "slug": "nemesiis-post-exploitation-operators",
+      "title": "One IIS flaw, three operator sets: what happened after NemesIIS exploitation",
+      "date": "2026-12-22",
+      "file": "nemesiis-post-exploitation-operators.json",
+      "url": "https://the-hunters-ledger.com/stix/nemesiis-post-exploitation-operators.json",
+      "report_url": "https://the-hunters-ledger.com/reports/nemesiis-post-exploitation-operators/",
+      "bundle_id": "bundle--eb84529b-c179-471d-9db4-e6b4c9516465",
+      "report_id": "report--f6de8d92-907c-5058-88f6-d9f92ae95b53",
+      "sha256": "0056edda4de9d3fc2b26d86e6550c7b61ff06fdeda094905d4089a0b172f9a3d",
+      "bytes": 847720,
+      "objects": 1097,
+      "indicators": 20,
+      "modified": "2026-12-23T16:49:47.629109Z"
+    },
     {
       "slug": "opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116",
       "title": "A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged",

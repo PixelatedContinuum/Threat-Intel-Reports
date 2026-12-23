@@ -22,8 +22,8 @@ tactics:
       - T1596.003
       - T1596.005
     technique_count: 14
-    report_count: 28
-    rule_count: 5
+    report_count: 30
+    rule_count: 9
   - name: Resource Development
     slug: resource-development
     techniques:
@@ -53,8 +53,8 @@ tactics:
       - T1608.003
       - T1608.005
     technique_count: 25
-    report_count: 75
-    rule_count: 37
+    report_count: 77
+    rule_count: 40
   - name: Initial Access
     slug: initial-access
     techniques:
@@ -75,8 +75,8 @@ tactics:
       - T1566.003
       - T1566.004
     technique_count: 16
-    report_count: 55
-    rule_count: 70
+    report_count: 57
+    rule_count: 76
   - name: Execution
     slug: execution
     techniques:
@@ -106,8 +106,8 @@ tactics:
       - T1610
       - T1651
     technique_count: 25
-    report_count: 142
-    rule_count: 179
+    report_count: 143
+    rule_count: 182
   - name: Persistence
     slug: persistence
     techniques:
@@ -145,8 +145,8 @@ tactics:
       - T1556.006
       - T1653
     technique_count: 33
-    report_count: 119
-    rule_count: 161
+    report_count: 121
+    rule_count: 163
   - name: Privilege Escalation
     slug: privilege-escalation
     techniques:
@@ -188,8 +188,8 @@ tactics:
       - T1548.002
       - T1611
     technique_count: 37
-    report_count: 158
-    rule_count: 187
+    report_count: 159
+    rule_count: 190
   - name: Stealth
     slug: stealth
     techniques:
@@ -257,8 +257,8 @@ tactics:
       - T1622
       - T1684.001
     technique_count: 63
-    report_count: 284
-    rule_count: 268
+    report_count: 285
+    rule_count: 270
   - name: Defense Impairment
     slug: defense-impairment
     techniques:
@@ -287,6 +287,7 @@ tactics:
       - T1003.002
       - T1003.003
       - T1003.004
+      - T1003.005
       - T1003.006
       - T1003.008
       - T1040
@@ -324,9 +325,9 @@ tactics:
       - T1606
       - T1606.001
       - T1649
-    technique_count: 42
-    report_count: 127
-    rule_count: 74
+    technique_count: 43
+    report_count: 134
+    rule_count: 77
   - name: Discovery
     slug: discovery
     techniques:
@@ -385,12 +386,13 @@ tactics:
       - T1563.002
       - T1570
     technique_count: 15
-    report_count: 38
+    report_count: 39
     rule_count: 21
   - name: Collection
     slug: collection
     techniques:
       - T1005
+      - T1039
       - T1056
       - T1056.001
       - T1056.002
@@ -406,6 +408,7 @@ tactics:
       - T1213
       - T1213.002
       - T1213.003
+      - T1213.006
       - T1530
       - T1557
       - T1557.001
@@ -413,9 +416,9 @@ tactics:
       - T1560
       - T1602.001
       - T1602.002
-    technique_count: 23
-    report_count: 96
-    rule_count: 44
+    technique_count: 25
+    report_count: 99
+    rule_count: 47
   - name: Command and Control
     slug: command-and-control
     techniques:
@@ -452,8 +455,8 @@ tactics:
       - T1573.002
       - T1665
     technique_count: 32
-    report_count: 193
-    rule_count: 295
+    report_count: 195
+    rule_count: 296
   - name: Exfiltration
     slug: exfiltration
     techniques:
@@ -463,8 +466,8 @@ tactics:
       - T1567
       - T1567.002
     technique_count: 5
-    report_count: 37
-    rule_count: 23
+    report_count: 38
+    rule_count: 25
   - name: Impact
     slug: impact
     techniques:
@@ -585,6 +588,11 @@ techniques:
     tactics:
       - Credential Access
     reports:
+      - url: /reports/nemesiis-post-exploitation-operators/
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        tactic: Credential Access
+        confidence: HIGH
       - url: /reports/inv-2026-080-cyberstrike-ad-workbench/
         title: An AI Pentest Platform Drives Commodity Tooling Against Portuguese Government Targets
         date: '2026-11-12'
@@ -606,6 +614,14 @@ techniques:
         tactic: Credential Access
         confidence: HIGH
     detections:
+      - url: /hunting-detections/nemesiis-post-exploitation-operators-detections
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        report_url: /reports/nemesiis-post-exploitation-operators/
+        rules: >-
+          INV2026094_Mimikatz_LSA_Batch (YARA, Hunting); Mimikatz LSA Injection Command Line (SIGMA,
+          Hunting)
+        count: 2
       - url: /hunting-detections/inv-2026-080-cyberstrike-ad-workbench-detections
         title: An AI Pentest Platform Drives Commodity Tooling Against Portuguese Government Targets
         date: '2026-11-12'
@@ -641,16 +657,21 @@ techniques:
       - UTA-2026-024
     url: /techniques/T1003.001/
     mitre_url: https://attack.mitre.org/techniques/T1003/001/
-    report_count: 4
-    rule_count: 5
+    report_count: 5
+    rule_count: 7
     actor_count: 4
-    score: 9
+    score: 12
   - id: T1003.002
     name: Security Account Manager
     tactic: Credential Access
     tactics:
       - Credential Access
     reports:
+      - url: /reports/nemesiis-post-exploitation-operators/
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        tactic: Credential Access
+        confidence: HIGH
       - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
         title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
         date: '2026-11-17'
@@ -711,10 +732,10 @@ techniques:
       - UTA-2026-025
     url: /techniques/T1003.002/
     mitre_url: https://attack.mitre.org/techniques/T1003/002/
-    report_count: 6
+    report_count: 7
     rule_count: 4
     actor_count: 4
-    score: 10
+    score: 11
   - id: T1003.003
     name: NTDS
     tactic: Credential Access
@@ -741,6 +762,11 @@ techniques:
     tactics:
       - Credential Access
     reports:
+      - url: /reports/nemesiis-post-exploitation-operators/
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        tactic: Credential Access
+        confidence: HIGH
       - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
         title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
         date: '2026-11-17'
@@ -767,16 +793,40 @@ techniques:
       - UTA-2026-024
     url: /techniques/T1003.004/
     mitre_url: https://attack.mitre.org/techniques/T1003/004/
-    report_count: 3
+    report_count: 4
     rule_count: 1
     actor_count: 1
-    score: 4
+    score: 5
+  - id: T1003.005
+    name: Cached Domain Credentials
+    tactic: Credential Access
+    tactics:
+      - Credential Access
+    reports:
+      - url: /reports/nemesiis-post-exploitation-operators/
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        tactic: Credential Access
+        confidence: HIGH
+    detections: []
+    actors: []
+    url: /techniques/T1003.005/
+    mitre_url: https://attack.mitre.org/techniques/T1003/005/
+    report_count: 1
+    rule_count: 0
+    actor_count: 0
+    score: 1
   - id: T1003.006
     name: DCSync
     tactic: Credential Access
     tactics:
       - Credential Access
     reports:
+      - url: /reports/nemesiis-post-exploitation-operators/
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        tactic: Credential Access
+        confidence: HIGH
       - url: /reports/opendirectory-45-130-148-125-20260430/
         title: AdaptixC2 Open Directory Exposure (45.130.148.125)
         date: '2026-04-30'
@@ -787,10 +837,10 @@ techniques:
       - UTA-2026-006
     url: /techniques/T1003.006/
     mitre_url: https://attack.mitre.org/techniques/T1003/006/
-    report_count: 1
+    report_count: 2
     rule_count: 0
     actor_count: 1
-    score: 1
+    score: 2
   - id: T1003.008
     name: /etc/passwd and /etc/shadow
     tactic: Credential Access
@@ -816,6 +866,11 @@ techniques:
     tactics:
       - Collection
     reports:
+      - url: /reports/nemesiis-post-exploitation-operators/
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        tactic: Collection
+        confidence: HIGH
       - url: /reports/inv-2026-083-federal-ad-credential-access-rig/
         title: A Credential-Access Rig Aimed at a US Federal Agriculture Department
         date: '2026-11-15'
@@ -959,10 +1014,10 @@ techniques:
       - n-3-xl
     url: /techniques/T1005/
     mitre_url: https://attack.mitre.org/techniques/T1005/
-    report_count: 20
+    report_count: 21
     rule_count: 4
     actor_count: 12
-    score: 24
+    score: 25
   - id: T1007
     name: System Service Discovery
     tactic: Discovery
@@ -1446,6 +1501,11 @@ techniques:
     tactics:
       - Lateral Movement
     reports:
+      - url: /reports/nemesiis-post-exploitation-operators/
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        tactic: Lateral Movement
+        confidence: HIGH
       - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
         title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
         date: '2026-11-17'
@@ -1508,10 +1568,10 @@ techniques:
       - UTA-2026-025
     url: /techniques/T1021.002/
     mitre_url: https://attack.mitre.org/techniques/T1021/002/
-    report_count: 7
+    report_count: 8
     rule_count: 4
     actor_count: 5
-    score: 11
+    score: 12
   - id: T1021.004
     name: SSH
     tactic: Lateral Movement
@@ -2858,6 +2918,25 @@ techniques:
     rule_count: 3
     actor_count: 1
     score: 3
+  - id: T1039
+    name: Data from Network Shared Drive
+    tactic: Collection
+    tactics:
+      - Collection
+    reports:
+      - url: /reports/nemesiis-post-exploitation-operators/
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        tactic: Collection
+        confidence: HIGH
+    detections: []
+    actors: []
+    url: /techniques/T1039/
+    mitre_url: https://attack.mitre.org/techniques/T1039/
+    report_count: 1
+    rule_count: 0
+    actor_count: 0
+    score: 1
   - id: T1040
     name: Network Sniffing
     tactic: Credential Access
@@ -3281,6 +3360,12 @@ techniques:
         tactic: Execution
         confidence: HIGH
     detections:
+      - url: /hunting-detections/nemesiis-post-exploitation-operators-detections
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        report_url: /reports/nemesiis-post-exploitation-operators/
+        rules: WMI Printer Connection Coercion via Win32_Printer (SIGMA, Detection)
+        count: 1
       - url: /hunting-detections/arsenal-237-lpe-exe-detections
         title: 'Arsenal-237 New Files: lpe.exe (Privilege Escalation)'
         date: '2026-01-25'
@@ -3296,9 +3381,9 @@ techniques:
     url: /techniques/T1047/
     mitre_url: https://attack.mitre.org/techniques/T1047/
     report_count: 6
-    rule_count: 2
+    rule_count: 3
     actor_count: 3
-    score: 8
+    score: 9
   - id: T1048.003
     name: Exfiltration Over Unencrypted Non-C2 Protocol
     tactic: Exfiltration
@@ -4750,6 +4835,11 @@ techniques:
     tactics:
       - Execution
     reports:
+      - url: /reports/nemesiis-post-exploitation-operators/
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        tactic: Execution
+        confidence: HIGH
       - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
         title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
         date: '2026-11-17'
@@ -4841,6 +4931,12 @@ techniques:
         tactic: Execution
         confidence: HIGH
     detections:
+      - url: /hunting-detections/nemesiis-post-exploitation-operators-detections
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        report_url: /reports/nemesiis-post-exploitation-operators/
+        rules: SQL Server xp_cmdshell Spawning Mail Out via BCP or Curl (SIGMA, Detection)
+        count: 1
       - url: >-
           /hunting-detections/opendirectory-13-140-145-210-weblogic-deserialization-telecom-harvester-20260817-detections
         title: Carrier Credential Harvesting Through a Customer's Router
@@ -4885,10 +4981,10 @@ techniques:
       - n-3-xl
     url: /techniques/T1059.003/
     mitre_url: https://attack.mitre.org/techniques/T1059/003/
-    report_count: 18
-    rule_count: 6
+    report_count: 19
+    rule_count: 7
     actor_count: 11
-    score: 24
+    score: 26
   - id: T1059.004
     name: Unix Shell
     tactic: Execution
@@ -5156,6 +5252,12 @@ techniques:
         tactic: Execution
         confidence: DEFINITE
     detections:
+      - url: /hunting-detections/nemesiis-post-exploitation-operators-detections
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        report_url: /reports/nemesiis-post-exploitation-operators/
+        rules: INV2026094_NemesIIS_PostEx_Driver_Script (YARA, Detection)
+        count: 1
       - url: /hunting-detections/inv-2026-082-detections
         title: A Threat Actor Configured an Enterprise AI-Agent Platform as a Command and Relay Channel
         date: '2026-11-15'
@@ -5245,9 +5347,9 @@ techniques:
     url: /techniques/T1059.006/
     mitre_url: https://attack.mitre.org/techniques/T1059/006/
     report_count: 6
-    rule_count: 26
+    rule_count: 27
     actor_count: 11
-    score: 32
+    score: 33
   - id: T1059.007
     name: JavaScript
     tactic: Execution
@@ -6589,6 +6691,11 @@ techniques:
       - Privilege Escalation
       - Initial Access
     reports:
+      - url: /reports/nemesiis-post-exploitation-operators/
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        tactic: Stealth
+        confidence: HIGH
       - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
         title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
         date: '2026-11-17'
@@ -6620,10 +6727,10 @@ techniques:
       - UTA-2026-024
     url: /techniques/T1078.002/
     mitre_url: https://attack.mitre.org/techniques/T1078/002/
-    report_count: 5
+    report_count: 6
     rule_count: 0
     actor_count: 2
-    score: 5
+    score: 6
   - id: T1078.003
     name: Local Accounts
     tactic: Stealth
@@ -7837,6 +7944,12 @@ techniques:
       - Privilege Escalation
     reports: []
     detections:
+      - url: /hunting-detections/nemesiis-post-exploitation-operators-detections
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        report_url: /reports/nemesiis-post-exploitation-operators/
+        rules: Local Account Or Group Member Added By A Batch File In ProgramData (SIGMA, Detection)
+        count: 1
       - url: /hunting-detections/cloudsync-assembler-toolkit-91-197-98-188-detections
         title: 'CloudSync: An Assembler''s Intrusion Toolkit'
         date: '2026-08-03'
@@ -7849,9 +7962,9 @@ techniques:
     url: /techniques/T1098.007/
     mitre_url: https://attack.mitre.org/techniques/T1098/007/
     report_count: 0
-    rule_count: 1
+    rule_count: 2
     actor_count: 0
-    score: 1
+    score: 2
   - id: T1102
     name: Web Service
     tactic: Command and Control
@@ -8062,6 +8175,11 @@ techniques:
     tactics:
       - Command and Control
     reports:
+      - url: /reports/nemesiis-post-exploitation-operators/
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        tactic: Command and Control
+        confidence: HIGH
       - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
         title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
         date: '2026-11-17'
@@ -8188,6 +8306,12 @@ techniques:
         tactic: Command and Control
         confidence: HIGH
     detections:
+      - url: /hunting-detections/nemesiis-post-exploitation-operators-detections
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        report_url: /reports/nemesiis-post-exploitation-operators/
+        rules: sid 1409015 split credential-dumper chunk download (SURICATA, Hunting)
+        count: 1
       - url: >-
           /hunting-detections/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116-detections
         title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
@@ -8378,10 +8502,10 @@ techniques:
       - vova75rus
     url: /techniques/T1105/
     mitre_url: https://attack.mitre.org/techniques/T1105/
-    report_count: 25
-    rule_count: 37
+    report_count: 26
+    rule_count: 38
     actor_count: 18
-    score: 62
+    score: 64
   - id: T1106
     name: Native API
     tactic: Execution
@@ -8518,6 +8642,11 @@ techniques:
     tactics:
       - Credential Access
     reports:
+      - url: /reports/nemesiis-post-exploitation-operators/
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        tactic: Credential Access
+        confidence: HIGH
       - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
         title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
         date: '2026-11-17'
@@ -8575,10 +8704,10 @@ techniques:
       - UTA-2026-019
     url: /techniques/T1110.001/
     mitre_url: https://attack.mitre.org/techniques/T1110/001/
-    report_count: 5
+    report_count: 6
     rule_count: 6
     actor_count: 2
-    score: 11
+    score: 12
   - id: T1110.002
     name: Password Cracking
     tactic: Credential Access
@@ -9037,6 +9166,12 @@ techniques:
         tactic: Collection
         confidence: HIGH
     detections:
+      - url: /hunting-detections/nemesiis-post-exploitation-operators-detections
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        report_url: /reports/nemesiis-post-exploitation-operators/
+        rules: INV2026094_NemesIIS_PostEx_Driver_Script (YARA, Detection)
+        count: 1
       - url: /hunting-detections/ai-agent-frameworks-2026-05-23-detections
         title: Multi-Actor AI-Agent Framework Abuse (8 Operators)
         date: '2026-06-16'
@@ -9071,9 +9206,9 @@ techniques:
     url: /techniques/T1119/
     mitre_url: https://attack.mitre.org/techniques/T1119/
     report_count: 5
-    rule_count: 7
+    rule_count: 8
     actor_count: 4
-    score: 12
+    score: 13
   - id: T1123
     name: Audio Capture
     tactic: Collection
@@ -9566,6 +9701,14 @@ techniques:
         tactic: Privilege Escalation
         confidence: HIGH
     detections:
+      - url: /hunting-detections/nemesiis-post-exploitation-operators-detections
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        report_url: /reports/nemesiis-post-exploitation-operators/
+        rules: >-
+          INV2026094_GodPotato_DotNet_Assembly (YARA, Hunting); WMI Printer Connection Coercion via
+          Win32_Printer (SIGMA, Detection)
+        count: 2
       - url: /hunting-detections/inv-2026-080-cyberstrike-ad-workbench-detections
         title: An AI Pentest Platform Drives Commodity Tooling Against Portuguese Government Targets
         date: '2026-11-12'
@@ -9600,9 +9743,9 @@ techniques:
     url: /techniques/T1134.001/
     mitre_url: https://attack.mitre.org/techniques/T1134/001/
     report_count: 9
-    rule_count: 10
+    rule_count: 12
     actor_count: 3
-    score: 19
+    score: 21
   - id: T1134.002
     name: Create Process with Token
     tactic: Stealth
@@ -9742,6 +9885,11 @@ techniques:
     tactics:
       - Persistence
     reports:
+      - url: /reports/nemesiis-post-exploitation-operators/
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        tactic: Persistence
+        confidence: HIGH
       - url: /reports/sliver-c2-windows-postex-staging-193-233-202-17/
         title: Sliver C2 Windows Post-Exploitation Staging, 193.233.202.17
         date: '2026-09-07'
@@ -9758,6 +9906,12 @@ techniques:
         tactic: Persistence
         confidence: HIGH
     detections:
+      - url: /hunting-detections/nemesiis-post-exploitation-operators-detections
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        report_url: /reports/nemesiis-post-exploitation-operators/
+        rules: Local Account Or Group Member Added By A Batch File In ProgramData (SIGMA, Detection)
+        count: 1
       - url: >-
           /hunting-detections/opendirectory-13-140-145-210-weblogic-deserialization-telecom-harvester-20260817-detections
         title: Carrier Credential Harvesting Through a Customer's Router
@@ -9800,10 +9954,10 @@ techniques:
       - UTA-2026-024
     url: /techniques/T1136.001/
     mitre_url: https://attack.mitre.org/techniques/T1136/001/
-    report_count: 3
-    rule_count: 5
+    report_count: 4
+    rule_count: 6
     actor_count: 3
-    score: 8
+    score: 10
   - id: T1136.002
     name: Domain Account
     tactic: Persistence
@@ -10068,15 +10222,21 @@ techniques:
         date: '2026-11-15'
         tactic: Credential Access
         confidence: HIGH
-    detections: []
+    detections:
+      - url: /hunting-detections/nemesiis-post-exploitation-operators-detections
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        report_url: /reports/nemesiis-post-exploitation-operators/
+        rules: WMI Printer Connection Coercion via Win32_Printer (SIGMA, Detection)
+        count: 1
     actors:
       - UTA-2026-025
     url: /techniques/T1187/
     mitre_url: https://attack.mitre.org/techniques/T1187/
     report_count: 1
-    rule_count: 0
+    rule_count: 1
     actor_count: 1
-    score: 1
+    score: 2
   - id: T1189
     name: Drive-by Compromise
     tactic: Initial Access
@@ -10110,6 +10270,11 @@ techniques:
     tactics:
       - Initial Access
     reports:
+      - url: /reports/nemesiis-post-exploitation-operators/
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        tactic: Initial Access
+        confidence: HIGH
       - url: /reports/inv-2026-082-agent-platform-command-channel/
         title: A Threat Actor Configured an Enterprise AI-Agent Platform as a Command and Relay Channel
         date: '2026-11-15'
@@ -10186,6 +10351,17 @@ techniques:
         tactic: Initial Access
         confidence: HIGH
     detections:
+      - url: /hunting-detections/nemesiis-post-exploitation-operators-detections
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        report_url: /reports/nemesiis-post-exploitation-operators/
+        rules: >-
+          INV2026094_NemesIIS_PoC_RequestBuilder (YARA, Hunting); NemesIIS CVE-2026-142748 Request
+          Strings In IIS URI Stem (SIGMA, Detection); sid 1409001 NemesIIS cookieless path with
+          WinSxS request (SURICATA, Detection); sid 1409005 NemesIIS cookieless path with encoded
+          U+2028 request (SURICATA, Detection); sid 1409002 X-NemesIIS response header (SURICATA,
+          Hunting); sid 1409003 NEMESIIS-RCE response body (SURICATA, Hunting)
+        count: 6
       - url: /hunting-detections/pgadmin4-four-cves-2026-detections
         title: Four pgAdmin 4 Vulnerabilities, Found in a Source Audit and Fixed in 9.20
         date: '2026-12-10'
@@ -10329,10 +10505,10 @@ techniques:
       - UTA-2026-025
     url: /techniques/T1190/
     mitre_url: https://attack.mitre.org/techniques/T1190/
-    report_count: 15
-    rule_count: 56
+    report_count: 16
+    rule_count: 62
     actor_count: 8
-    score: 71
+    score: 78
   - id: T1195.002
     name: Compromise Software Supply Chain
     tactic: Initial Access
@@ -10752,6 +10928,31 @@ techniques:
     rule_count: 0
     actor_count: 1
     score: 1
+  - id: T1213.006
+    name: Databases
+    tactic: Collection
+    tactics:
+      - Collection
+    reports:
+      - url: /reports/nemesiis-post-exploitation-operators/
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        tactic: Collection
+        confidence: HIGH
+    detections:
+      - url: /hunting-detections/nemesiis-post-exploitation-operators-detections
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        report_url: /reports/nemesiis-post-exploitation-operators/
+        rules: PowerShell SQL Database Backup Uploaded to Cloud Storage (SIGMA, Detection)
+        count: 1
+    actors: []
+    url: /techniques/T1213.006/
+    mitre_url: https://attack.mitre.org/techniques/T1213/006/
+    report_count: 1
+    rule_count: 1
+    actor_count: 0
+    score: 2
   - id: T1218
     name: System Binary Proxy Execution
     tactic: Stealth
@@ -13342,6 +13543,11 @@ techniques:
     tactics:
       - Credential Access
     reports:
+      - url: /reports/nemesiis-post-exploitation-operators/
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        tactic: Credential Access
+        confidence: HIGH
       - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
         title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
         date: '2026-11-17'
@@ -13427,10 +13633,10 @@ techniques:
       - n-3-xl
     url: /techniques/T1552.001/
     mitre_url: https://attack.mitre.org/techniques/T1552/001/
-    report_count: 7
+    report_count: 8
     rule_count: 8
     actor_count: 6
-    score: 15
+    score: 16
   - id: T1552.002
     name: Credentials in Registry
     tactic: Credential Access
@@ -14240,6 +14446,12 @@ techniques:
         tactic: Collection
         confidence: HIGH
     detections:
+      - url: /hunting-detections/nemesiis-post-exploitation-operators-detections
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        report_url: /reports/nemesiis-post-exploitation-operators/
+        rules: PowerShell SQL Database Backup Uploaded to Cloud Storage (SIGMA, Detection)
+        count: 1
       - url: /hunting-detections/bellamain-turkish-phaas-79-137-192-3-20260516-detections
         title: BellaMain Turkish PhaaS Panel (79.137.192.3)
         date: '2026-05-16'
@@ -14252,9 +14464,9 @@ techniques:
     url: /techniques/T1560/
     mitre_url: https://attack.mitre.org/techniques/T1560/
     report_count: 2
-    rule_count: 1
+    rule_count: 2
     actor_count: 2
-    score: 3
+    score: 4
   - id: T1561
     name: Disk Wipe
     tactic: Impact
@@ -14689,6 +14901,11 @@ techniques:
     tactics:
       - Exfiltration
     reports:
+      - url: /reports/nemesiis-post-exploitation-operators/
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        tactic: Exfiltration
+        confidence: HIGH
       - url: /reports/inv-2026-083-federal-ad-credential-access-rig/
         title: A Credential-Access Rig Aimed at a US Federal Agriculture Department
         date: '2026-11-15'
@@ -14715,6 +14932,14 @@ techniques:
         tactic: Exfiltration
         confidence: HIGH
     detections:
+      - url: /hunting-detections/nemesiis-post-exploitation-operators-detections
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        report_url: /reports/nemesiis-post-exploitation-operators/
+        rules: >-
+          PowerShell SQL Database Backup Uploaded to Cloud Storage (SIGMA, Detection); sid 1409010
+          cloud storage PUT (SURICATA, Hunting)
+        count: 2
       - url: /hunting-detections/webshells-to-the-cloud-detections
         title: From Webshells to The Cloud
         date: '2025-10-15'
@@ -14729,10 +14954,10 @@ techniques:
       - n-3-xl
     url: /techniques/T1567.002/
     mitre_url: https://attack.mitre.org/techniques/T1567/002/
-    report_count: 5
-    rule_count: 2
+    report_count: 6
+    rule_count: 4
     actor_count: 5
-    score: 7
+    score: 10
   - id: T1568
     name: Dynamic Resolution
     tactic: Command and Control
@@ -14987,6 +15212,11 @@ techniques:
     tactics:
       - Command and Control
     reports:
+      - url: /reports/nemesiis-post-exploitation-operators/
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        tactic: Command and Control
+        confidence: HIGH
       - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
         title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
         date: '2026-11-17'
@@ -15179,10 +15409,10 @@ techniques:
       - vova75rus
     url: /techniques/T1572/
     mitre_url: https://attack.mitre.org/techniques/T1572/
-    report_count: 15
+    report_count: 16
     rule_count: 28
     actor_count: 16
-    score: 43
+    score: 44
   - id: T1573
     name: Encrypted Channel
     tactic: Command and Control
@@ -16039,6 +16269,12 @@ techniques:
         tactic: Resource Development
         confidence: HIGH
     detections:
+      - url: /hunting-detections/nemesiis-post-exploitation-operators-detections
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        report_url: /reports/nemesiis-post-exploitation-operators/
+        rules: INV2026094_NemesIIS_PostEx_Driver_Script (YARA, Detection)
+        count: 1
       - url: /hunting-detections/rovodev-mirai-matrix-c2-87.106.143.220-detections
         title: Rovodev AI-Co-Authored Mirai Variant + Matrix C2 (87.106.143.220)
         date: '2026-05-26'
@@ -16072,9 +16308,9 @@ techniques:
     url: /techniques/T1587.001/
     mitre_url: https://attack.mitre.org/techniques/T1587/001/
     report_count: 8
-    rule_count: 9
+    rule_count: 10
     actor_count: 7
-    score: 17
+    score: 18
   - id: T1587.002
     name: Code Signing Certificates
     tactic: Resource Development
@@ -16230,6 +16466,12 @@ techniques:
         tactic: Resource Development
         confidence: DEFINITE
     detections:
+      - url: /hunting-detections/nemesiis-post-exploitation-operators-detections
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        report_url: /reports/nemesiis-post-exploitation-operators/
+        rules: INV2026094_GodPotato_DotNet_Assembly (YARA, Hunting)
+        count: 1
       - url: /hunting-detections/evilsoul-engine-stealer-maas-detections
         title: 'EvilSoul-Engine: A Brazilian Stealer-Builder Malware-as-a-Service'
         date: '2026-07-03'
@@ -16257,9 +16499,9 @@ techniques:
     url: /techniques/T1588.002/
     mitre_url: https://attack.mitre.org/techniques/T1588/002/
     report_count: 11
-    rule_count: 2
+    rule_count: 3
     actor_count: 9
-    score: 13
+    score: 14
   - id: T1588.003
     name: Code Signing Certificates
     tactic: Resource Development
@@ -16322,6 +16564,12 @@ techniques:
         tactic: Resource Development
         confidence: HIGH
     detections:
+      - url: /hunting-detections/nemesiis-post-exploitation-operators-detections
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        report_url: /reports/nemesiis-post-exploitation-operators/
+        rules: INV2026094_NemesIIS_PoC_RequestBuilder (YARA, Hunting)
+        count: 1
       - url: >-
           /hunting-detections/opendirectory-13-140-145-210-weblogic-deserialization-telecom-harvester-20260817-detections
         title: Carrier Credential Harvesting Through a Customer's Router
@@ -16343,9 +16591,9 @@ techniques:
     url: /techniques/T1588.005/
     mitre_url: https://attack.mitre.org/techniques/T1588/005/
     report_count: 3
-    rule_count: 2
+    rule_count: 3
     actor_count: 3
-    score: 5
+    score: 6
   - id: T1588.007
     name: Artificial Intelligence
     tactic: Resource Development
@@ -16598,6 +16846,11 @@ techniques:
     tactics:
       - Reconnaissance
     reports:
+      - url: /reports/nemesiis-post-exploitation-operators/
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        tactic: Reconnaissance
+        confidence: HIGH
       - url: /reports/inv-2026-080-cyberstrike-ad-workbench/
         title: An AI Pentest Platform Drives Commodity Tooling Against Portuguese Government Targets
         date: '2026-11-12'
@@ -16639,6 +16892,16 @@ techniques:
         tactic: Reconnaissance
         confidence: HIGH
     detections:
+      - url: /hunting-detections/nemesiis-post-exploitation-operators-detections
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        report_url: /reports/nemesiis-post-exploitation-operators/
+        rules: >-
+          NemesIIS CVE-2026-142748 Request Strings In IIS URI Stem (SIGMA, Detection); sid 1409001
+          NemesIIS cookieless path with WinSxS request (SURICATA, Detection); sid 1409005 NemesIIS
+          cookieless path with encoded U+2028 request (SURICATA, Detection); sid 1409004 public PoC
+          User-Agent (SURICATA, Hunting)
+        count: 4
       - url: /hunting-detections/ghost-cryptojacker-vova75rus-77.110.96.200-detections
         title: GHOST Cryptojacker Kit — Vova75Rus Supply Chain (77.110.96.200)
         date: '2026-05-25'
@@ -16659,10 +16922,10 @@ techniques:
       - vova75rus
     url: /techniques/T1595.002/
     mitre_url: https://attack.mitre.org/techniques/T1595/002/
-    report_count: 8
-    rule_count: 3
+    report_count: 9
+    rule_count: 7
     actor_count: 8
-    score: 11
+    score: 16
   - id: T1595.003
     name: Wordlist Scanning
     tactic: Reconnaissance
@@ -16714,6 +16977,11 @@ techniques:
     tactics:
       - Reconnaissance
     reports:
+      - url: /reports/nemesiis-post-exploitation-operators/
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        tactic: Reconnaissance
+        confidence: HIGH
       - url: /reports/opendirectory-13-140-145-210-weblogic-deserialization-telecom-harvester-20260817/
         title: Carrier Credential Harvesting Through a Customer's Router
         date: '2026-08-18'
@@ -16744,10 +17012,10 @@ techniques:
       - UTA-2026-023
     url: /techniques/T1596.005/
     mitre_url: https://attack.mitre.org/techniques/T1596/005/
-    report_count: 3
+    report_count: 4
     rule_count: 2
     actor_count: 3
-    score: 5
+    score: 6
   - id: T1601.002
     name: Downgrade System Image
     tactic: Defense Impairment
@@ -16864,6 +17132,11 @@ techniques:
     tactics:
       - Resource Development
     reports:
+      - url: /reports/nemesiis-post-exploitation-operators/
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        tactic: Resource Development
+        confidence: HIGH
       - url: /reports/inv-2026-083-federal-ad-credential-access-rig/
         title: A Credential-Access Rig Aimed at a US Federal Agriculture Department
         date: '2026-11-15'
@@ -16903,16 +17176,21 @@ techniques:
       - UTA-2026-025
     url: /techniques/T1608.001/
     mitre_url: https://attack.mitre.org/techniques/T1608/001/
-    report_count: 6
+    report_count: 7
     rule_count: 0
     actor_count: 5
-    score: 6
+    score: 7
   - id: T1608.002
     name: Upload Tool
     tactic: Resource Development
     tactics:
       - Resource Development
     reports:
+      - url: /reports/nemesiis-post-exploitation-operators/
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        tactic: Resource Development
+        confidence: HIGH
       - url: /reports/opendirectory-169-58-165-63-ad-intrusion-vs-pakistani-university-20261116/
         title: A Prepared Intruder Inside a Pakistani University, With an ESXi Path Staged
         date: '2026-11-17'
@@ -16922,10 +17200,10 @@ techniques:
     actors: []
     url: /techniques/T1608.002/
     mitre_url: https://attack.mitre.org/techniques/T1608/002/
-    report_count: 1
+    report_count: 2
     rule_count: 0
     actor_count: 0
-    score: 1
+    score: 2
   - id: T1608.003
     name: Install Digital Certificate
     tactic: Resource Development

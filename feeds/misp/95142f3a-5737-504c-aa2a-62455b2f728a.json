@@ -1,0 +1,829 @@
+{
+  "Event": {
+    "uuid": "95142f3a-5737-504c-aa2a-62455b2f728a",
+    "info": "One IIS flaw, three operator sets: what happened after NemesIIS exploitation",
+    "date": "2026-12-22",
+    "threat_level_id": 1,
+    "analysis": 2,
+    "timestamp": 1798044694,
+    "publish_timestamp": 1798044694,
+    "published": true,
+    "Orgc": {
+      "name": "The Hunters Ledger",
+      "uuid": "8bc8284b-deb5-546c-a233-57ea34b2ea0d"
+    },
+    "Tag": [
+      {
+        "name": "tlp:clear",
+        "colour": "#ffffff"
+      },
+      {
+        "name": "hunters-ledger:topic=\"Mass Exploitation\"",
+        "colour": "#58a6ff"
+      },
+      {
+        "name": "hunters-ledger:topic=\"IIS\"",
+        "colour": "#58a6ff"
+      },
+      {
+        "name": "hunters-ledger:topic=\"Cred Theft\"",
+        "colour": "#58a6ff"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Steganography - T1001.002\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"LSASS Memory - T1003.001\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Security Account Manager - T1003.002\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"LSA Secrets - T1003.004\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Cached Domain Credentials - T1003.005\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"DCSync - T1003.006\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Data from Local System - T1005\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"System Service Discovery - T1007\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Fallback Channels - T1008\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"System Network Configuration Discovery - T1016\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Internet Connection Discovery - T1016.001\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Remote System Discovery - T1018\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Remote Desktop Protocol - T1021.001\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"SMB/Windows Admin Shares - T1021.002\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Windows Remote Management - T1021.006\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Obfuscated Files or Information - T1027\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Compile After Delivery - T1027.004\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Dynamic API Resolution - T1027.007\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Command Obfuscation - T1027.010\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Encrypted/Encoded File - T1027.013\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Data Transfer Size Limits - T1030\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"System Owner/User Discovery - T1033\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Masquerade Task or Service - T1036.004\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Match Legitimate Resource Name or Location - T1036.005\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Data from Network Shared Drive - T1039\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Exfiltration Over C2 Channel - T1041\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Network Service Discovery - T1046\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Windows Management Instrumentation - T1047\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Exfiltration Over Unencrypted Non-C2 Protocol - T1048.003\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"System Network Connections Discovery - T1049\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Scheduled Task - T1053.005\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"PowerShell - T1059.001\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Windows Command Shell - T1059.003\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Unix Shell - T1059.004\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Python - T1059.006\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Exploitation for Privilege Escalation - T1068\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Domain Groups - T1069.002\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"File Deletion - T1070.004\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Clear Persistence - T1070.009\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Web Protocols - T1071.001\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Local Data Staging - T1074.001\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Remote Data Staging - T1074.002\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Valid Accounts - T1078\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Domain Accounts - T1078.002\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Local Accounts - T1078.003\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Cloud Accounts - T1078.004\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"System Information Discovery - T1082\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"File and Directory Discovery - T1083\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Local Account - T1087.001\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Domain Account - T1087.002\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Proxy - T1090\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Internal Proxy - T1090.001\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"External Proxy - T1090.002\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Non-Application Layer Protocol - T1095\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Additional Local or Domain Groups - T1098.007\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Dead Drop Resolver - T1102.001\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Ingress Tool Transfer - T1105\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Password Guessing - T1110.001\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Password Spraying - T1110.003\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Modify Registry - T1112\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Automated Collection - T1119\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Standard Encoding - T1132.001\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Token Impersonation/Theft - T1134.001\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Network Share Discovery - T1135\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Local Account - T1136.001\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Domain Account - T1136.002\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Deobfuscate/Decode Files or Information - T1140\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Forced Authentication - T1187\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Exploit Public-Facing Application - T1190\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Exploitation of Remote Services - T1210\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Databases - T1213.006\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Domain Trust Discovery - T1482\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Web Shell - T1505.003\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Security Software Discovery - T1518.001\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Windows Service - T1543.003\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Registry Run Keys / Startup Folder - T1547.001\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Bypass User Account Control - T1548.002\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Pass the Hash - T1550.002\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Credentials In Files - T1552.001\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Cloud Instance Metadata API - T1552.005\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Group Policy Preferences - T1552.006\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Credentials from Password Stores - T1555\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Credentials from Web Browsers - T1555.003\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Windows Credential Manager - T1555.004\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Golden Ticket - T1558.001\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Archive Collected Data - T1560\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Archive via Library - T1560.002\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Hidden Window - T1564.003\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Exfiltration to Cloud Storage - T1567.002\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Service Execution - T1569.002\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Non-Standard Port - T1571\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Protocol Tunneling - T1572\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Symmetric Cryptography - T1573.001\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Asymmetric Cryptography - T1573.002\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"DLL - T1574.001\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Domains - T1583.001\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Virtual Private Server - T1583.003\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Web Services - T1583.006\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Malware - T1587.001\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Digital Certificates - T1587.003\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Exploits - T1587.004\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Tool - T1588.002\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Exploits - T1588.005\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Artificial Intelligence - T1588.007\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Vulnerability Scanning - T1595.002\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Search Open Technical Databases - T1596\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"WHOIS - T1596.002\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Scan Databases - T1596.005\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Upload Malware - T1608.001\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Upload Tool - T1608.002\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"System Language Discovery - T1614.001\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Group Policy Discovery - T1615\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Reflective Code Loading - T1620\"",
+        "colour": "#0088cc"
+      },
+      {
+        "name": "misp-galaxy:mitre-attack-pattern=\"Disable or Modify Tools - T1685\"",
+        "colour": "#0088cc"
+      }
+    ],
+    "Attribute": [
+      {
+        "uuid": "288e9d33-4e3e-5354-aaf1-b3635b9bc585",
+        "type": "link",
+        "category": "External analysis",
+        "value": "https://the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/",
+        "to_ids": false,
+        "comment": "Detection rules, The Hunters Ledger",
+        "timestamp": 1798044694
+      },
+      {
+        "uuid": "2bc289b5-033a-54ec-adab-1af9259c1fb0",
+        "type": "link",
+        "category": "External analysis",
+        "value": "https://the-hunters-ledger.com/ioc-feeds/nemesiis-post-exploitation-operators-iocs.json",
+        "to_ids": false,
+        "comment": "IOC feed (JSON), The Hunters Ledger",
+        "timestamp": 1798044694
+      },
+      {
+        "uuid": "50d622cc-22f9-583b-9f2c-538b031881dc",
+        "type": "link",
+        "category": "External analysis",
+        "value": "https://the-hunters-ledger.com/reports/nemesiis-post-exploitation-operators/",
+        "to_ids": false,
+        "comment": "Report, The Hunters Ledger",
+        "timestamp": 1798044694
+      },
+      {
+        "uuid": "ff3c866c-c561-583e-8d7a-b13f126ca85f",
+        "type": "link",
+        "category": "External analysis",
+        "value": "https://the-hunters-ledger.com/stix/nemesiis-post-exploitation-operators.json",
+        "to_ids": false,
+        "comment": "STIX 2.1 bundle, The Hunters Ledger",
+        "timestamp": 1798044694
+      },
+      {
+        "uuid": "84787a66-d55b-5cb3-8f81-4d3d021cda98",
+        "type": "vulnerability",
+        "category": "External analysis",
+        "value": "CVE-2026-142748",
+        "to_ids": false,
+        "comment": "Named in the report",
+        "timestamp": 1798044694
+      },
+      {
+        "uuid": "f6a950de-53b6-526e-b664-9911f6e63d28",
+        "type": "vulnerability",
+        "category": "External analysis",
+        "value": "CVE-2026-145705",
+        "to_ids": false,
+        "comment": "Named in the report",
+        "timestamp": 1798044694
+      },
+      {
+        "uuid": "19bf9644-a0f7-5932-9935-828448c75381",
+        "type": "domain",
+        "category": "Network activity",
+        "value": "authshieldmax.com",
+        "to_ids": true,
+        "comment": "domain: authshieldmax.com",
+        "timestamp": 1798044694
+      },
+      {
+        "uuid": "93bccc18-2447-5ab8-83a6-68ed06c77074",
+        "type": "ip-dst",
+        "category": "Network activity",
+        "value": "172.86.118.64",
+        "to_ids": true,
+        "comment": "ipv4: 172.86.118.64",
+        "timestamp": 1798044694
+      },
+      {
+        "uuid": "0a297fa0-9cde-5bee-8b6d-d393ed57dcc1",
+        "type": "ip-dst",
+        "category": "Network activity",
+        "value": "172.86.118.94",
+        "to_ids": true,
+        "comment": "ipv4: 172.86.118.94",
+        "timestamp": 1798044694
+      },
+      {
+        "uuid": "6556742d-cf29-5125-b98d-61f18d514c71",
+        "type": "snort",
+        "category": "Network activity",
+        "value": "alert http $EXTERNAL_NET any -> $HOME_NET any (msg:\"THL DETECT INV-2026-094 NemesIIS CVE-2026-142748 Cookieless Path U+2028 Request (Exploit Request Shape)\"; flow:established,to_server; http.uri.raw; content:\"(X(A))\"; nocase; content:\"%E2%80%A8\"; nocase; reference:url,the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/; classtype:web-application-attack; sid:1409005; rev:1; metadata:author The_Hunters_Ledger, date 2026-12-22;)",
+        "to_ids": true,
+        "comment": "sid 1409005 NemesIIS cookieless path with encoded U+2028 request | TIER: Detection | robustness 3 | confidence HIGH | ATT&CK T1190, T1595.002 | rule hash a425d07c | https://the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/",
+        "timestamp": 1798044694,
+        "Tag": [
+          {
+            "name": "hunters-ledger:tier=\"Detection\"",
+            "colour": "#4ade80"
+          }
+        ]
+      },
+      {
+        "uuid": "92514b7e-6c03-53bf-9fc4-6d3271d29fe6",
+        "type": "snort",
+        "category": "Network activity",
+        "value": "alert http $EXTERNAL_NET any -> $HOME_NET any (msg:\"THL DETECT INV-2026-094 NemesIIS CVE-2026-142748 Cookieless Path WinSxS Request (Exploit Request Shape)\"; flow:established,to_server; http.uri.raw; content:\"(X(A))\"; nocase; content:\"WinSxS\"; nocase; content:\"default.aspx\"; nocase; reference:url,the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/; classtype:web-application-attack; sid:1409001; rev:2; metadata:author The_Hunters_Ledger, date 2026-12-21, updated 2026-12-22;)",
+        "to_ids": true,
+        "comment": "sid 1409001 NemesIIS cookieless path with WinSxS request | TIER: Detection | robustness 3 | confidence HIGH | ATT&CK T1190, T1595.002 | rule hash f6b3a7de | https://the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/",
+        "timestamp": 1798044694,
+        "Tag": [
+          {
+            "name": "hunters-ledger:tier=\"Detection\"",
+            "colour": "#4ade80"
+          }
+        ]
+      },
+      {
+        "uuid": "7d2e8efe-5208-5452-9ebc-d133c1beaaf5",
+        "type": "snort",
+        "category": "Network activity",
+        "value": "alert http $EXTERNAL_NET any -> $HOME_NET any (msg:\"THL HUNT INV-2026-094 NemesIIS Public PoC User-Agent (Scanner Request)\"; flow:established,to_server; http.user_agent; content:\"nemesiis-cve-2026-142748-poc\"; endswith; nocase; threshold:type limit,track by_src,count 1,seconds 3600; reference:url,the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/; classtype:web-application-attack; sid:1409004; rev:1; metadata:author The_Hunters_Ledger, date 2026-12-21;)",
+        "to_ids": false,
+        "comment": "sid 1409004 public PoC User-Agent | TIER: Hunting | robustness 1 | confidence HIGH | ATT&CK T1595.002 | rule hash ab2cf902 | https://the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/",
+        "timestamp": 1798044694,
+        "Tag": [
+          {
+            "name": "hunters-ledger:tier=\"Hunting\"",
+            "colour": "#4ade80"
+          }
+        ]
+      },
+      {
+        "uuid": "7701aa3b-48dc-5649-ad97-e27c93bdb98e",
+        "type": "snort",
+        "category": "Network activity",
+        "value": "alert http $HOME_NET any -> $EXTERNAL_NET any (msg:\"THL HUNT INV-2026-094 Cloud Storage PUT Upload via Curl (Database Exfil Pattern)\"; flow:established,to_server; http.method; content:\"PUT\"; http.host; content:\"blob.core.windows.net\"; http.header; content:\"x-ms-blob-type\"; nocase; content:\"BlockBlob\"; nocase; threshold:type limit,track by_src,count 1,seconds 3600; reference:url,the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/; classtype:policy-violation; sid:1409010; rev:1; metadata:author The_Hunters_Ledger, date 2026-12-21;)",
+        "to_ids": false,
+        "comment": "sid 1409010 cloud storage PUT | TIER: Hunting | robustness 2 | confidence LOW | ATT&CK T1567.002 | rule hash 5272f984 | https://the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/",
+        "timestamp": 1798044694,
+        "Tag": [
+          {
+            "name": "hunters-ledger:tier=\"Hunting\"",
+            "colour": "#4ade80"
+          }
+        ]
+      },
+      {
+        "uuid": "5204acba-c9bb-5e91-a36d-2ebdf03c3bd2",
+        "type": "snort",
+        "category": "Network activity",
+        "value": "alert http $HOME_NET any -> $EXTERNAL_NET any (msg:\"THL HUNT INV-2026-094 NemesIIS NEMESIIS-RCE Response Body (Exploit Success Marker)\"; flow:established,to_client; file_data; content:\"NEMESIIS-RCE:\"; nocase; reference:url,the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/; classtype:web-application-attack; sid:1409003; rev:1; metadata:author The_Hunters_Ledger, date 2026-12-21;)",
+        "to_ids": false,
+        "comment": "sid 1409003 NEMESIIS-RCE response body | TIER: Hunting | robustness 1 | confidence HIGH | ATT&CK T1190 | rule hash 05bce573 | https://the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/",
+        "timestamp": 1798044694,
+        "Tag": [
+          {
+            "name": "hunters-ledger:tier=\"Hunting\"",
+            "colour": "#4ade80"
+          }
+        ]
+      },
+      {
+        "uuid": "c5c0e45c-8c3a-555a-9995-0b416ef1163e",
+        "type": "snort",
+        "category": "Network activity",
+        "value": "alert http $HOME_NET any -> $EXTERNAL_NET any (msg:\"THL HUNT INV-2026-094 NemesIIS X-NemesIIS Response Header (Exploit Success Marker)\"; flow:established,to_client; http.response_header; content:\"X-NemesIIS\"; nocase; reference:url,the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/; classtype:web-application-attack; sid:1409002; rev:1; metadata:author The_Hunters_Ledger, date 2026-12-21;)",
+        "to_ids": false,
+        "comment": "sid 1409002 X-NemesIIS response header | TIER: Hunting | robustness 1 | confidence HIGH (marker of the public PoC) | ATT&CK T1190 | rule hash daf46967 | https://the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/",
+        "timestamp": 1798044694,
+        "Tag": [
+          {
+            "name": "hunters-ledger:tier=\"Hunting\"",
+            "colour": "#4ade80"
+          }
+        ]
+      },
+      {
+        "uuid": "cf2a3f91-a1fe-53fe-a4b4-d3e82c2e59aa",
+        "type": "snort",
+        "category": "Network activity",
+        "value": "alert http $HOME_NET any -> $EXTERNAL_NET any (msg:\"THL HUNT INV-2026-094 Split Credential-Dumper Chunk Download (mk.pNN or mimikatz.pN)\"; flow:established,to_server; http.method; content:\"GET\"; http.uri; content:\".p\"; pcre:\"/\\/(?:mk\\.p(?:0[0-9]|1[0-5])|mimikatz\\.p[0-3])(?:\\?|$)/\"; threshold:type both,track by_src,count 3,seconds 600; reference:url,the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/; classtype:trojan-activity; sid:1409015; rev:1; metadata:author The_Hunters_Ledger, date 2026-12-21;)",
+        "to_ids": false,
+        "comment": "sid 1409015 split credential-dumper chunk download | TIER: Hunting | robustness 1 | confidence MODERATE | ATT&CK T1105 | rule hash 9e461d47 | https://the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/",
+        "timestamp": 1798044694,
+        "Tag": [
+          {
+            "name": "hunters-ledger:tier=\"Hunting\"",
+            "colour": "#4ade80"
+          }
+        ]
+      },
+      {
+        "uuid": "269f1277-8c03-539b-a196-540a34a667fe",
+        "type": "sigma",
+        "category": "Payload installation",
+        "value": "title: Local Account Or Group Member Added By A Batch File In ProgramData\nid: 7c1f4a92-3d6e-4b0a-9f58-2a6e1c9d8b34\nstatus: experimental\ndescription: Detects net.exe adding a local user or group member when the parent command shell is running a batch file from ProgramData. In the INV-2026-094 chain the operator writes a batch file to ProgramData through a web server exploit, runs it as SYSTEM and uses it to create a backdoor administrator.\nreferences:\n    - https://the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/\nauthor: The Hunters Ledger\ndate: 2026-12-21\ntags:\n    - attack.persistence\n    - attack.t1136.001\n    - stp.3\nlogsource:\n    category: process_creation\n    product: windows\n    definition: Requires Windows process creation telemetry with Image, CommandLine and ParentCommandLine (Sysmon Event ID 1). Security Event ID 4688 does not carry the parent command line.\ndetection:\n    selection_img:\n        Image|endswith:\n            - '\\net.exe'\n            - '\\net1.exe'\n    selection_object:\n        CommandLine|contains:\n            - ' user '\n            - ' localgroup '\n    selection_add:\n        CommandLine|contains|windash: ' /add'\n    selection_parent:\n        ParentImage|endswith: '\\cmd.exe'\n        ParentCommandLine|contains|all:\n            - '\\ProgramData\\'\n            - '.bat'\n    condition: all of selection_*\nfalsepositives:\n    - Remote management or deployment tools that run account provisioning batch files from ProgramData\n    - Software installers that create a local service account from a script in ProgramData\nlevel: medium",
+        "to_ids": true,
+        "comment": "Local Account Or Group Member Added By A Batch File In ProgramData | TIER: Detection | robustness 2 | confidence MODERATE | ATT&CK T1136.001, T1098.007 | rule hash b524f6f4 | https://the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/",
+        "timestamp": 1798044694,
+        "Tag": [
+          {
+            "name": "hunters-ledger:tier=\"Detection\"",
+            "colour": "#4ade80"
+          }
+        ]
+      },
+      {
+        "uuid": "cbe8f555-266f-5713-a094-b0f92ff4a86d",
+        "type": "sigma",
+        "category": "Payload installation",
+        "value": "title: Mimikatz LSA Injection Command Line\nid: 46acf628-9e66-46f7-b28e-263fe7e1752a\nstatus: experimental\ndescription: Detects the mimikatz lsadump::lsa /inject invocation used by the operator mk.bat launchers to dump LSA secrets to C:\\ProgramData\\mk.stdout. Extends the public mimikatz command-line rule by requiring the /inject switch.\nreferences:\n    - https://the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/\n    - https://github.com/gentilkiwi/mimikatz\nauthor: The Hunters Ledger\ndate: 2026-12-21\ntags:\n    - attack.credential-access\n    - attack.t1003.001\n    - stp.3\nlogsource:\n    category: process_creation\n    product: windows\n    definition: Requires Windows process creation telemetry with CommandLine (Sysmon Event ID 1 or 4688 with command-line auditing).\ndetection:\n    selection_cmd:\n        CommandLine|contains|all:\n            - 'lsadump::lsa'\n            - '/inject'\n    condition: selection_cmd\nfalsepositives:\n    - Authorized credential-access testing or forensic recovery using mimikatz\n    - Lab exercises that run the public mimikatz lsadump module\nlevel: high",
+        "to_ids": false,
+        "comment": "Mimikatz LSA Injection Command Line | TIER: Hunting | robustness 2 | confidence HIGH | ATT&CK T1003.001 | rule hash 7460b04f | https://the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/",
+        "timestamp": 1798044694,
+        "Tag": [
+          {
+            "name": "hunters-ledger:tier=\"Hunting\"",
+            "colour": "#4ade80"
+          }
+        ]
+      },
+      {
+        "uuid": "9055d83b-b115-5078-96e8-043934c4fb38",
+        "type": "sigma",
+        "category": "Payload installation",
+        "value": "title: NemesIIS CVE-2026-142748 Request Strings In IIS URI Stem\nid: 15b946b9-f992-4d16-95fe-cc972a9da243\nstatus: experimental\ndescription: >-\n    Detects NemesIIS exploit request strings in the URI stem as IIS logs it, namely the WinSxS default.aspx\n    target or a U+2028 line separator, with any HTTP method (GET and POST tested). A U+2028 match alone does not prove this exploit.\nreferences:\n    - https://the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/\nauthor: The Hunters Ledger\ndate: 2026-12-21\nmodified: 2026-12-22\ntags:\n    - attack.initial-access\n    - attack.t1190\n    - stp.3\nlogsource:\n    category: webserver\n    definition: Requires IIS W3C access logs carrying cs-uri-stem, written in UTF-8 (the IIS default).\ndetection:\n    selection_winsxs:\n        cs-uri-stem|contains|all:\n            - 'WinSxS'\n            - 'default.aspx'\n    selection_u2028:\n        cs-uri-stem|contains:\n            - \"\\u2028\"\n            - '%E2%80%A8'\n    condition: 1 of selection_*\nfalsepositives:\n    - Authorized vulnerability validation or scanner replay against a test IIS host\n    - Security research traffic using the public proof-of-concept request builder\n    - Any other request with a U+2028 line separator in the URI stem, for example from a pasted link (rate not measured)\n    - An ordinary application path that contains both `WinSxS` and `default.aspx` (rate not measured)\nlevel: high",
+        "to_ids": true,
+        "comment": "NemesIIS CVE-2026-142748 Request Strings In IIS URI Stem | TIER: Detection | robustness 2 | confidence MODERATE. The strings come from the exploit request and survived IIS logging for stand-in paths, but the false-positive rate is not measured and the exploit path was not tested. Level stays high because neither string belongs in a normal request path (my judgment, not measured). | ATT&CK T1190, T1595.002 | rule hash 3148bbd1 | https://the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/",
+        "timestamp": 1798044694,
+        "Tag": [
+          {
+            "name": "hunters-ledger:tier=\"Detection\"",
+            "colour": "#4ade80"
+          }
+        ]
+      },
+      {
+        "uuid": "7e732153-000b-5568-be73-8cea8fdc4e12",
+        "type": "sigma",
+        "category": "Payload installation",
+        "value": "title: PowerShell SQL Database Backup Uploaded to Cloud Storage\nid: cfdf158e-bd53-400f-8101-6f5b555f9611\nstatus: experimental\ndescription: Detects a PowerShell script block that both issues BACKUP DATABASE WITH COMPRESSION and uploads the parts to a cloud storage service through curl, a database exfiltration step.\nreferences:\n    - https://the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/\nauthor: The Hunters Ledger\ndate: 2026-12-21\ntags:\n    - attack.exfiltration\n    - attack.t1567.002\n    - stp.3\nlogsource:\n    product: windows\n    category: ps_script\n    definition: Requires PowerShell Script Block Logging (event 4104).\ndetection:\n    selection_backup:\n        ScriptBlockText|contains|all:\n            - 'BACKUP DATABASE'\n            - 'WITH COMPRESSION'\n    selection_upload:\n        ScriptBlockText|contains:\n            - 'BlockBlob'\n            - 'x-ms-blob-type'\n            - 'blob.core.windows.net'\n    condition: selection_backup and selection_upload\nfalsepositives:\n    - Database administrators scripting SQL backups and a cloud storage upload in one maintenance script\n    - Authorized cloud backup automation that uses PowerShell and curl\nlevel: high",
+        "to_ids": true,
+        "comment": "PowerShell SQL Database Backup Uploaded to Cloud Storage | TIER: Detection | robustness 2 | confidence MODERATE | ATT&CK T1567.002, T1560, T1213.006 | rule hash b559eb4c | https://the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/",
+        "timestamp": 1798044694,
+        "Tag": [
+          {
+            "name": "hunters-ledger:tier=\"Detection\"",
+            "colour": "#4ade80"
+          }
+        ]
+      },
+      {
+        "uuid": "b3839bcc-d48c-5e42-bf64-c2173cff9022",
+        "type": "sigma",
+        "category": "Payload installation",
+        "value": "title: SQL Server xp_cmdshell Spawning Mail Out via BCP or Curl\nid: 3e3035ff-beba-4bd6-82ae-4e3dd935db8b\nstatus: experimental\ndescription: Detects cmd.exe spawned by sqlservr.exe running bcp queryout or curl toward an smtp URL, an xp_cmdshell mail-out step carried in the INV-2026-094 toolkit.\nreferences:\n    - https://the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/\nauthor: The Hunters Ledger\ndate: 2026-12-21\ntags:\n    - attack.execution\n    - attack.t1059.003\n    - stp.3\nlogsource:\n    category: process_creation\n    product: windows\n    definition: Requires Windows process creation telemetry with Image, ParentImage and CommandLine (Sysmon Event ID 1 or 4688 with command-line auditing).\ndetection:\n    selection_parent:\n        ParentImage|endswith: '\\sqlservr.exe'\n    selection_img:\n        Image|endswith: '\\cmd.exe'\n    selection_cmd:\n        CommandLine|contains:\n            - 'smtp://'\n            - '--mail-rcpt'\n            - 'queryout'\n    condition: selection_parent and selection_img and selection_cmd\nfalsepositives:\n    - Database administrators using bcp or curl from SQL Agent jobs through xp_cmdshell\n    - Authorized SQL Server maintenance automation that sends export files by mail\nlevel: high",
+        "to_ids": true,
+        "comment": "SQL Server xp_cmdshell Spawning Mail Out via BCP or Curl | TIER: Detection | robustness 2 | confidence MODERATE | ATT&CK T1059.003 | rule hash 7e8dc93d | https://the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/",
+        "timestamp": 1798044694,
+        "Tag": [
+          {
+            "name": "hunters-ledger:tier=\"Detection\"",
+            "colour": "#4ade80"
+          }
+        ]
+      },
+      {
+        "uuid": "130666cd-79a9-5741-a3f7-7b326fbf1ddc",
+        "type": "sigma",
+        "category": "Payload installation",
+        "value": "title: WMI Printer Connection Coercion via Win32_Printer\nid: 72c06318-62c4-4d91-80f5-4baedb29125d\nstatus: experimental\ndescription: Detects PowerShell invoking the Win32_Printer AddPrinterConnection method through CIM or WMI, the Print Spooler coercion trigger used to make the spooler authenticate to the operator named pipe in the INV-2026-094 chain.\nreferences:\n    - https://the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/\nauthor: The Hunters Ledger\ndate: 2026-12-21\ntags:\n    - attack.privilege-escalation\n    - attack.stealth\n    - attack.t1134.001\n    - stp.3\nlogsource:\n    category: process_creation\n    product: windows\n    definition: Requires Windows process creation telemetry with Image and CommandLine (Sysmon Event ID 1 or 4688 with command-line auditing).\ndetection:\n    selection_img:\n        Image|endswith:\n            - '\\powershell.exe'\n            - '\\pwsh.exe'\n    selection_printer:\n        CommandLine|contains|all:\n            - 'Win32_Printer'\n            - 'AddPrinterConnection'\n    selection_cim:\n        CommandLine|contains:\n            - 'Invoke-CimMethod'\n            - 'Invoke-WmiMethod'\n            - 'Get-WmiObject'\n    condition: selection_img and selection_printer and selection_cim\nfalsepositives:\n    - Login scripts or printer management automation mapping network printers\n    - Authorized system administration using PowerShell printer cmdlets with CIM\nlevel: high",
+        "to_ids": true,
+        "comment": "WMI Printer Connection Coercion via Win32_Printer | TIER: Detection | robustness 2 | confidence MODERATE | ATT&CK T1047, T1187, T1134.001 | rule hash 740aa185 | https://the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/",
+        "timestamp": 1798044694,
+        "Tag": [
+          {
+            "name": "hunters-ledger:tier=\"Detection\"",
+            "colour": "#4ade80"
+          }
+        ]
+      },
+      {
+        "uuid": "c6194566-3ba9-5bbc-a514-7270d62a9feb",
+        "type": "yara",
+        "category": "Payload installation",
+        "value": "rule INV2026094_GodPotato_DotNet_Assembly\n{\n   meta:\n      description = \"GodPotato .NET privilege-escalation tool: GodPotato class and native-API trigger strings\"\n      license = \"CC BY 4.0 - https://creativecommons.org/licenses/by/4.0/\"\n      author = \"The Hunters Ledger\"\n      reference = \"https://the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/\"\n      date = \"2026-12-21\"\n      hash1 = \"9a8e9d587b570d4074f1c8317b163aa8d0c566efd88f294d9d85bc7776352a28\"\n      family = \"GodPotato\"\n      malware_type = \"Tool\"\n      campaign = \"INV-2026-094\"\n      id = \"2d809489-7dce-5cd7-b88f-386deb9cce55\"\n   strings:\n      $c1 = \"GodPotatoContext\" ascii wide\n      $c2 = \"GodPotatoArgs\" ascii wide\n      $c3 = \"GodPotatoUnmarshalTrigger\" ascii wide\n      $c4 = \"GodPotato.NativeAPI\" ascii wide\n   condition:\n      uint16(0) == 0x5A4D and\n      filesize < 200KB and\n      all of ($c*)\n}",
+        "to_ids": false,
+        "comment": "INV2026094_GodPotato_DotNet_Assembly | TIER: Hunting | robustness 2 | confidence HIGH | ATT&CK T1588.002, T1134.001 | rule hash a3bdfa99 | https://the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/",
+        "timestamp": 1798044694,
+        "Tag": [
+          {
+            "name": "hunters-ledger:tier=\"Hunting\"",
+            "colour": "#4ade80"
+          }
+        ]
+      },
+      {
+        "uuid": "688ea9ee-e62a-5ca5-b72a-8bb97af8260a",
+        "type": "yara",
+        "category": "Payload installation",
+        "value": "rule INV2026094_Mimikatz_LSA_Batch\n{\n   meta:\n      description = \"Batch launcher that runs the mimikatz lsadump::lsa /inject module and redirects output to the ProgramData mk.stdout file from the Windows Temp directory (mk.bat family)\"\n      license = \"CC BY 4.0 - https://creativecommons.org/licenses/by/4.0/\"\n      author = \"The Hunters Ledger\"\n      reference = \"https://the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/\"\n      date = \"2026-12-21\"\n      family = \"NemesIIS\"\n      malware_type = \"Tool\"\n      campaign = \"INV-2026-094\"\n      id = \"06eb6c7e-3614-56a2-9f0d-f0b7fcd59de7\"\n   strings:\n      $echo = \"@echo off\" ascii\n      $cd = \"cd /d C:\\\\Windows\\\\Temp\" ascii\n      $inject = \"lsadump::lsa /inject\" ascii\n      $out = \"C:\\\\ProgramData\\\\mk.stdout\" ascii\n   condition:\n      filesize < 4KB and\n      all of ($echo, $cd, $inject, $out)\n}",
+        "to_ids": false,
+        "comment": "INV2026094_Mimikatz_LSA_Batch | TIER: Hunting | robustness 1 | confidence HIGH | ATT&CK T1003.001 | rule hash 09224ae0 | https://the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/",
+        "timestamp": 1798044694,
+        "Tag": [
+          {
+            "name": "hunters-ledger:tier=\"Hunting\"",
+            "colour": "#4ade80"
+          }
+        ]
+      },
+      {
+        "uuid": "2a1aab7c-95ed-5e01-a930-3549d576f3e2",
+        "type": "yara",
+        "category": "Payload installation",
+        "value": "rule INV2026094_NemesIIS_PoC_RequestBuilder\n{\n   meta:\n      description = \"NemesIIS CVE-2026-142748 request-builder script: cookieless-session path (X(A)), VB Shared Sub New injection, NEMESIIS-R marker and X-NemesIIS/X-Cmd header names. Detects the public NemesIIS PoC (github r0otsec/nemesiis-poc) and variants of it; a hit alone does not point to this operator\"\n      license = \"CC BY 4.0 - https://creativecommons.org/licenses/by/4.0/\"\n      author = \"The Hunters Ledger\"\n      reference = \"https://the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/\"\n      date = \"2026-12-21\"\n      hash1 = \"3a9cdf9cf594292ed531c96571b0e76dd6d7de12ba9aa868bb05236638b8a13a\"\n      family = \"NemesIIS\"\n      malware_type = \"Exploit\"\n      campaign = \"INV-2026-094\"\n      id = \"700c2ab4-2f03-55df-811a-b6a1936f7bc5\"\n   strings:\n      $path = \"/(X(A))/\" ascii\n      $marker_hdr = \"MARKER_HEADER = \\\"X-NemesIIS\\\"\" ascii\n      $cmd_hdr = \"CMD_HEADER = \\\"X-Cmd\\\"\" ascii\n      $ua = \"nemesiis-cve-2026-142748-poc\" ascii\n      $marker = \"NEMESIIS-R\" ascii\n      $vb = \"Shared Sub New\" ascii\n      $winsxs = \"aspnet_webadmin\" ascii\n   condition:\n      filesize < 2MB and\n      $path and $marker and\n      (($ua and $winsxs and $vb) or ($marker_hdr and $cmd_hdr and $winsxs))\n}",
+        "to_ids": false,
+        "comment": "INV2026094_NemesIIS_PoC_RequestBuilder | TIER: Hunting | robustness 2 | confidence HIGH (public PoC match; not operator-specific) | ATT&CK T1588.005, T1190 | rule hash d008a5ed | https://the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/",
+        "timestamp": 1798044694,
+        "Tag": [
+          {
+            "name": "hunters-ledger:tier=\"Hunting\"",
+            "colour": "#4ade80"
+          }
+        ]
+      },
+      {
+        "uuid": "dbd680de-9f30-516f-86c1-f32ce3c67a16",
+        "type": "yara",
+        "category": "Payload installation",
+        "value": "rule INV2026094_NemesIIS_PostEx_Driver_Script\n{\n   meta:\n      description = \"Python driver that calls the public NemesIIS exploit as a library (module.exec_cmd_once) to run post-exploitation actions: tool staging, credential dumping, account creation or mass recon\"\n      license = \"CC BY 4.0 - https://creativecommons.org/licenses/by/4.0/\"\n      author = \"The Hunters Ledger\"\n      reference = \"https://the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/\"\n      date = \"2026-12-21\"\n      family = \"NemesIIS\"\n      malware_type = \"Tool\"\n      campaign = \"INV-2026-094\"\n      id = \"b3a1d0b4-5f0e-5c7b-9a2d-6f1c2e8a4d17\"\n   strings:\n      $call = \".exec_cmd_once(\" ascii\n      $a2 = \"ps64.exe\" ascii\n      $a3 = \"gp.exe\" ascii\n      $a4 = \"mk.bat\" ascii\n      $a5 = \"mk.p%02d\" ascii\n      $a6 = \"mimikatz\" ascii\n      $a7 = \"svcadmin\" ascii\n   condition:\n      filesize < 100KB and\n      $call and\n      any of ($a*)\n}",
+        "to_ids": true,
+        "comment": "INV2026094_NemesIIS_PostEx_Driver_Script | TIER: Detection | robustness 2 | confidence MODERATE | ATT&CK T1587.001, T1059.006, T1119 | rule hash 4e04c2ff | https://the-hunters-ledger.com/hunting-detections/nemesiis-post-exploitation-operators-detections/",
+        "timestamp": 1798044694,
+        "Tag": [
+          {
+            "name": "hunters-ledger:tier=\"Detection\"",
+            "colour": "#4ade80"
+          }
+        ]
+      }
+    ],
+    "Object": []
+  }
+}

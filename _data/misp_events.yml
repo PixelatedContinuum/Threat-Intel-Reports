@@ -188,6 +188,11 @@ events:
     event_url: /feeds/misp/7a1fc79b-257b-587d-9691-da866766d383.json
     report_url: /reports/multivector-ecommerce-rce-toolkit-192-3-1-116/
     detection_url: /hunting-detections/multivector-ecommerce-rce-toolkit-192-3-1-116-detections/
+  - slug: nemesiis-post-exploitation-operators
+    uuid: 95142f3a-5737-504c-aa2a-62455b2f728a
+    event_url: /feeds/misp/95142f3a-5737-504c-aa2a-62455b2f728a.json
+    report_url: /reports/nemesiis-post-exploitation-operators/
+    detection_url: /hunting-detections/nemesiis-post-exploitation-operators-detections/
   - slug: new-files-found-20260408
     uuid: 8e859eb6-419c-5ddc-9d3c-dff1eafce995
     event_url: /feeds/misp/8e859eb6-419c-5ddc-9d3c-dff1eafce995.json

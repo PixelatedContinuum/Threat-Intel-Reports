@@ -1730,6 +1730,12 @@ families:
       A public Windows privilege-escalation tool in the Potato line that turns a service account's
       impersonation right into SYSTEM.
     reports:
+      - url: /reports/nemesiis-post-exploitation-operators/
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        detection_url: /hunting-detections/nemesiis-post-exploitation-operators-detections
+        ioc_url: /ioc-feeds/nemesiis-post-exploitation-operators-iocs.json
+        stix_url: /stix/nemesiis-post-exploitation-operators.json
       - url: /reports/inv-2026-080-cyberstrike-ad-workbench/
         title: An AI Pentest Platform Drives Commodity Tooling Against Portuguese Government Targets
         date: '2026-11-12'
@@ -1761,6 +1767,13 @@ families:
         ioc_url: /ioc-feeds/open-directory-94-103-1-13-20260423-iocs.json
         stix_url: /stix/open-directory-94-103-1-13-20260423.json
     detections:
+      - url: /hunting-detections/nemesiis-post-exploitation-operators-detections
+        title: 'One IIS flaw, three operator sets: what happened after NemesIIS exploitation'
+        date: '2026-12-22'
+        report_url: /reports/nemesiis-post-exploitation-operators/
+        label: GodPotato
+        rules:
+          - INV2026094_GodPotato_DotNet_Assembly
       - url: /hunting-detections/inv-2026-080-cyberstrike-ad-workbench-detections
         title: An AI Pentest Platform Drives Commodity Tooling Against Portuguese Government Targets
         date: '2026-11-12'
@@ -1791,8 +1804,8 @@ families:
         label: GodPotato
     actors: []
     tooling_labels: []
-    report_count: 5
-    rule_count: 1
+    report_count: 6
+    rule_count: 2
     feed_count: 4
     actor_count: 0
   - name: CyberStrikeAI
@@ -2127,6 +2140,9 @@ unmapped:
   - label: Multi-family (8 active operator cases)
     where:
       - feed ai-agent-frameworks-2026-05-23-iocs.json
+  - label: NemesIIS
+    where:
+      - detection nemesiis-post-exploitation-operators-detections
   - label: >-
       None. Bespoke operator toolkit combining hand-written WebLogic T3/JNDI tooling, unmodified
       public CVE exploits, tunnelling utilities, webshells and a userland rootkit staging set
@@ -2253,3 +2269,6 @@ unmapped:
   - label: newdouble ClickFix Steam-focused loader chain
     where:
       - detection newdouble-clickfix-detections
+  - label: public tools
+    where:
+      - feed nemesiis-post-exploitation-operators-iocs.json

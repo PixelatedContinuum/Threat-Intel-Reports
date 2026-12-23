@@ -34,14 +34,15 @@
 
 entries:
   # ===== PENDING GO-LIVE — NemesIIS post-exploitation operators (uncomment at launch) =====
-#  - title: "One IIS flaw, three operator sets: what happened after NemesIIS exploitation"
-#    date: 2026-12-22
-#    severity: critical
-#    tags: [Mass Exploitation, IIS, Cred Theft]
-#    report_url: /reports/nemesiis-post-exploitation-operators/
-#    cover_label: "IIS Exploitation"
-#    detection_url: /hunting-detections/nemesiis-post-exploitation-operators-detections
-#    ioc_url: /ioc-feeds/nemesiis-post-exploitation-operators-iocs.json
+  - title: "One IIS flaw, three operator sets: what happened after NemesIIS exploitation"
+    date: 2026-12-22
+    severity: critical
+    tags: [Mass Exploitation, IIS, Cred Theft]
+    report_url: /reports/nemesiis-post-exploitation-operators/
+    stix_url: /stix/nemesiis-post-exploitation-operators.json
+    cover_label: "IIS Exploitation"
+    detection_url: /hunting-detections/nemesiis-post-exploitation-operators-detections
+    ioc_url: /ioc-feeds/nemesiis-post-exploitation-operators-iocs.json
   # =====
   # ===== PENDING GO-LIVE: AI-directed intrusion operator, INV-2026-092 (uncomment at launch) =====
   # Withheld on purpose: the report, detection page and IOC feed are an unlisted PREVIEW (T-1402.2). Go-live waits on Joseph.
