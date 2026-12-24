@@ -109,6 +109,42 @@ function catalogRows(catalogText, slug) {
   return [{ status: 'PASS', text: 'catalog: parked as a commented block (' + parked + ' commented line(s) name ' + needle + ', 0 live)' }];
 }
 
+/* The one reading of a parked block, shared by the preview check and the go-live flip (golive-flip.js catalog): the block
+   around the first commented `report_url` line naming the report, uncommented, with its PENDING GO-LIVE banner dropped.
+   Returns { error } or { block, banner, text } where text is the catalog as the flip would write it. */
+function uncommentParked(catalogText, slug) {
+  var lines = catalogText.split('\n'), needle = '/reports/' + slug + '/';
+  var hit = -1;
+  lines.forEach(function (l, i) { if (hit === -1 && /^\s*#/.test(l) && /report_url\s*:/.test(l) && l.indexOf(needle) !== -1) hit = i; });
+  if (hit === -1) return { error: 'no parked entry names ' + needle };
+  var start = hit, end = hit;
+  while (start > 0 && /^\s*#\s{2,}\S/.test(lines[start - 1])) start--;
+  while (end + 1 < lines.length && /^\s*#\s{2,}\S/.test(lines[end + 1])) end++;
+  if (!/^\s*#\s{2}-\s/.test(lines[start])) return { error: 'the parked block around line ' + (hit + 1) + ' does not open on a `#  - title:` line (found: ' + lines[start].trim().slice(0, 80) + ')' };
+  var block = lines.slice(start, end + 1).map(function (l) { return l.replace(/^(\s*)#  /, '$1'); });
+  // the banner: from a `# ===== PENDING GO-LIVE` line above the block to the `# =====` closer below it
+  var bs = start, be = end;
+  var up = start - 1;
+  while (up >= 0 && /^\s*#/.test(lines[up]) && !/PENDING GO-LIVE/.test(lines[up])) up--;
+  var down = end + 1;
+  if (up >= 0 && /^\s*#\s*=+.*PENDING GO-LIVE/.test(lines[up]) && down < lines.length && /^\s*#\s*={10,}\s*$/.test(lines[down])) { bs = up; be = down; }
+  return { block: block, banner: bs < start ? start - bs + be - end : 0, text: lines.slice(0, bs).concat(block, lines.slice(be + 1)).join('\n') };
+}
+
+/* The parked block must uncomment to a catalog that parses and holds the entry: the go-live would otherwise stop on it. */
+function parkedYamlRows(catalogText, slug) {
+  var u = uncommentParked(catalogText, slug);
+  if (u.error) return [{ status: 'FAIL', text: 'catalog: ' + u.error }];
+  var yaml;
+  try { yaml = require('js-yaml'); } catch (e) { return [{ status: 'NOT CHECKED', text: 'catalog: js-yaml is not installed (run `npm ci` in tools/report-tooling), so the parked block was not parsed' }]; }
+  var doc;
+  try { doc = yaml.load(u.text); } catch (e) { return [{ status: 'FAIL', text: 'catalog: the parked block does not uncomment to valid YAML: ' + String(e.reason || e.message) + (e.mark ? ' (line ' + (e.mark.line + 1) + ')' : '') }]; }
+  var url = '/reports/' + slug + '/';
+  var found = ((doc && doc.entries) || []).some(function (x) { return x && x.report_url === url; });
+  return [found ? { status: 'PASS', text: 'catalog: the parked block uncomments to valid YAML with its entry under `entries:`' }
+    : { status: 'FAIL', text: 'catalog: the parked block does not uncomment to valid YAML holding an entry under `entries:` with report_url ' + url }];
+}
+
 function overall(rows) {
   if (rows.some(function (r) { return r.status === 'FAIL'; })) return 'FAIL';
   if (rows.some(function (r) { return r.status === 'NOT CHECKED'; })) return 'NOT CHECKED';
@@ -144,7 +180,10 @@ function check(opts) {
       else rows = rows.concat(flagRows('detection file (vault)', vrel, vtext, null));
     }
   }
-  rows = rows.concat(catalogRows(readText(path.join(repo, '_data', 'catalog.yml')), slug));
+  var catalogText = readText(path.join(repo, '_data', 'catalog.yml'));
+  var parked = catalogRows(catalogText, slug);
+  rows = rows.concat(parked);
+  if (parked[0].status === 'PASS') rows = rows.concat(parkedYamlRows(catalogText, slug));
   return { status: overall(rows), rows: rows };
 }
 
@@ -176,5 +215,5 @@ function checkUtaLog(opts) {
 
 module.exports = {
   check: check, checkUtaLog: checkUtaLog, frontMatter: frontMatter, fmValue: fmValue,
-  configSitemapFalse: configSitemapFalse, catalogRows: catalogRows
+  configSitemapFalse: configSitemapFalse, catalogRows: catalogRows, uncommentParked: uncommentParked
 };

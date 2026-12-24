@@ -80,7 +80,7 @@
 #   TLP, sid-map.json) are listed in the request, uncommitted.
 #   Steps, in run order (ids are the Run by column of the skill's run-order table):
 #     0a-check-record  0-main-branch (site and STIX on main)  0-preview-files (the report is still a preview)  0-site-clean (no uncommitted change in the site tree)  0-stix-clean
-#     2-catalog-uncomment (parked block live; a stale title FAILs)  2-strip-flags (unlisted, sitemap: false, preview_* from the report
+#     2-catalog-uncomment (parked block live, with stix_url; a stale title FAILs)  2-strip-flags (unlisted, sitemap: false, preview_* from the report
 #       and both detection copies)  2-tlp-clear (feed TLP CLEAR)  1f-generate/check-ioc-index  1g-generate/check-ioc-tables
 #     2-repoint-ioc-feed  4f-generate-actors, 4f-link-actors, 4f-check-actors  1b-generate/check  1h5-generate/check
 #     4g-generate/check-xref  4d-suricata-generate, 4d-suricata-validate (exit 3 is NOT CHECKED), 4d-suricata-publish, 4d-feed-shipped
@@ -403,7 +403,7 @@ g_suricata_publish() { # stage ONLY a validated feed: this step runs after 4d-su
 g_stix_index() { # refresh the private repo's collection index (go-live-artifacts.md, Step 6)
   "$PY" -c "import json,pathlib; o=pathlib.Path(r'$STIX'); b=sorted(p.name for p in (o/'bundles').glob('*.json')); json.dump({'name':'hunters-ledger','description':'Hunters Ledger campaign STIX 2.1 bundles','bundles':b}, open(o/'collection'/'index.json','w',encoding='utf-8'), indent=2); print('collection/index.json lists', len(b), 'bundle(s)')"
 }
-g_public_copy() { # copy the regenerated bundle onto the public site, add catalog stix_url and front matter stix_bundle, rebuild the zip
+g_public_copy() { # copy the regenerated bundle onto the public site, add catalog stix_url (2-catalog-uncomment already has) and front matter stix_bundle, rebuild the zip
   local src="$STIX/bundles/$VSLUG.json"
   [ -f "$src" ] || { echo "FAIL: the regenerated bundle $src does not exist"; return 1; }
   mkdir -p "$REPO/stix" && cp "$src" "$REPO/stix/$SLUG.json" || return 1
@@ -480,7 +480,8 @@ run_golive() {
   else step_na 0-stix-clean "vulnerability research report: no STIX repo is written"; fi
 
   # --- the flip's mechanical edits (preview-and-go-live.md, "Go-live flip", steps 1 and 2)
-  step 2-catalog-uncomment --rewrites "$REPO" -- "$N" "$T/lib/golive-flip.js" catalog --repo "$REPO" --slug "$SLUG" || return 1
+  local su=(); [ "$kind" != vuln ] && su=(--stix-url "/stix/$SLUG.json")
+  step 2-catalog-uncomment --rewrites "$REPO" -- "$N" "$T/lib/golive-flip.js" catalog --repo "$REPO" --slug "$SLUG" ${su[@]+"${su[@]}"} || return 1
   step 2-strip-flags --rewrites "$REPO" -- "$N" "$T/lib/golive-flip.js" strip --repo "$REPO" --slug "$SLUG" "${vq[@]}" || return 1
   if [ "$kind" = vuln ]; then step_na 2-tlp-clear "vulnerability research report: it has no IOC feed"
   else step 2-tlp-clear --rewrites "$REPO" -- "$N" "$T/lib/golive-flip.js" tlp --repo "$REPO" --slug "$SLUG" "${vq[@]}" || return 1; fi
@@ -580,7 +581,8 @@ run_golive() {
   step 5-companions -- "$N" "$T/check-companions.js" --root "$REPO" || return 1
   step 5-catalog-kind -- "$N" "$T/check-catalog-kind.js" || return 1
   step 5-defang -- "$N" "$T/check-defang.js" "$REPO/reports/$SLUG" || return 1
-  step 5c-sponsors --info-nc --cwd "$WF" -- "$PY" "$WF/.claude/scripts/check_sponsor_interests.py" --slug "$SLUG" || return 1
+  step 5c-sponsors --info-nc --cwd "$WF" -- "$PY" "$WF/.claude/scripts/check_sponsor_interests.py" --slug "$SLUG" \
+    --catalog "$REPO/_data/catalog.yml" --sponsors "$REPO/_data/sponsors.yml" || return 1
 
   # --- the local commits, only when nothing above stopped the run (a stop leaves the edits in the working tree, uncommitted)
   if [ "$FIRST_STOP" != 0 ] || [ "$WORST" != 0 ]; then

@@ -44,7 +44,7 @@ const done = (m) => fs.rmSync(m.d, { recursive: true, force: true });
 
 test('known positive: everything in place PASSes, with the row count as denominator', () => {
   const m = mk();
-  try { const r = run(m); assert.strictEqual(r.status, 'PASS', JSON.stringify(r.rows)); assert.strictEqual(r.rows.length, 8); } finally { done(m); }
+  try { const r = run(m); assert.strictEqual(r.status, 'PASS', JSON.stringify(r.rows)); assert.strictEqual(r.rows.length, 9); } finally { done(m); }
 });
 
 test('known negatives: each missing flag is a FAIL at its own row', () => {
@@ -130,4 +130,17 @@ test('UTA activity log: a cited UTA whose log names the slug PASSes (counted onc
   try { const r = PF.checkUtaLog({ repo: m.repo, slug: 's', vaultRoot: m.vault }); assert.strictEqual(r.status, 'PASS'); assert.match(r.rows[0].text, /0 UTA designation/); } finally { done(m); }
   m = mk({ noVault: true });
   try { assert.strictEqual(PF.checkUtaLog({ repo: m.repo, slug: 's', vaultRoot: m.vault }).status, 'NOT CHECKED'); } finally { done(m); }
+});
+
+// T-1401.4: the 094 shape: the `#  - ` lines start at column 0, so uncommenting gives a list item outside `entries:`
+test('T-1401.4: a parked block that does not uncomment to valid YAML FAILs; the same block indented like the list PASSes', () => {
+  const OLDER = '  - title: "Older"\n    report_url: /reports/older/\n';
+  const block = (ind) => 'entries:\n  # ===== PENDING GO-LIVE (uncomment at launch) =====\n' + ind + '#  - title: "T"\n' + ind + '#    report_url: /reports/s/\n  # ==========\n' + OLDER;
+  const bad = mk({ catalog: block('') }), good = mk({ catalog: block('  ') });
+  try {
+    const r = run(bad);
+    assert.strictEqual(r.status, 'FAIL', JSON.stringify(r.rows));
+    assert.ok(failing(r).some((t) => /does not uncomment to valid YAML/.test(t)), JSON.stringify(failing(r)));
+    assert.strictEqual(run(good).status, 'PASS', JSON.stringify(run(good).rows));
+  } finally { done(bad); done(good); }
 });

@@ -182,7 +182,7 @@ function mk(opts) {
   fs.writeFileSync(logf, '');
   const base_env = {
     STUB_LOG: logf, STUB_STATE: state, STUB_REPO: site, HL_WF: wf, HL_PY: '/usr/bin/python3', HL_GATES_PY: '/usr/bin/python3',
-    HL_POST_PUSH_TRIES: '3', HL_POST_PUSH_SLEEP: '0', HL_SITE_URL: 'https://example.invalid'
+    NODE_PATH: path.join(TOOLS, 'node_modules'), HL_POST_PUSH_TRIES: '3', HL_POST_PUSH_SLEEP: '0', HL_SITE_URL: 'https://example.invalid'
   };
   ['case_ledger', 'check_victim_naming', 'verify_detection_alignment', 'check_bundle_safety', 'check_bundle_staleness', 'generate']
     .forEach((n) => { base_env['STUB_REPO_WRITE_' + n] = n === 'generate' ? path.join(wf, 'repos', 'hunters-ledger-stix') : site; });

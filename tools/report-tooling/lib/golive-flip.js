@@ -4,8 +4,8 @@
 /* The mechanical edits of the go-live flip (T-0945 P1), driven by `publish.sh golive`. Each subcommand is one step: it
    edits the files it names, prints one line per decision, and exits 0 PASS, 1 FAIL, 2 NOT CHECKED. It never runs git.
 
-     node lib/golive-flip.js catalog  --repo DIR --slug S
-         Uncomment the report's parked catalog block (and drop the PENDING GO-LIVE banner lines that bracket it), after
+     node lib/golive-flip.js catalog  --repo DIR --slug S [--stix-url /stix/S.json]
+         Uncomment the report's parked catalog block (drop the PENDING GO-LIVE banner lines around it, add --stix-url), after
          reading it against the report front matter: a title that differs is a FAIL (preview-and-go-live.md, "Two things the
          flip list above misses", item 1: the parked block goes stale while the report is edited). Date, severity and cover
          label differences are printed as WARN and left for the person's re-read.
@@ -102,21 +102,16 @@ function cmdStrip(repo, slug, vaultRoot, vslug) {
 }
 
 /* ---- catalog ---- */
-function cmdCatalog(repo, slug) {
+function cmdCatalog(repo, slug, stixUrl) {
   var cp = path.join(repo, '_data', 'catalog.yml');
   var text = read(cp);
   if (text == null) { row('NOT CHECKED', 'catalog: ' + cp + ' unreadable'); return finish('catalog'); }
   var lines = text.split('\n'), needle = '/reports/' + slug + '/';
-  var hit = -1;
-  lines.forEach(function (l, i) { if (hit === -1 && /^\s*#/.test(l) && /report_url\s*:/.test(l) && l.indexOf(needle) !== -1) hit = i; });
   var live = lines.some(function (l) { return !/^\s*#/.test(l) && /report_url\s*:/.test(l) && l.indexOf(needle) !== -1; });
   if (live) { row('FAIL', 'catalog: a LIVE entry for ' + needle + ' already exists; the report is not a preview'); return finish('catalog'); }
-  if (hit === -1) { row('FAIL', 'catalog: no parked entry names ' + needle); return finish('catalog'); }
-  var start = hit, end = hit;
-  while (start > 0 && /^\s*#\s{2,}\S/.test(lines[start - 1])) start--;
-  while (end + 1 < lines.length && /^\s*#\s{2,}\S/.test(lines[end + 1])) end++;
-  if (!/^\s*#\s{2}-\s/.test(lines[start])) { row('FAIL', 'catalog: the parked block around line ' + (hit + 1) + ' does not open on a `#  - title:` line (found: ' + lines[start].trim().slice(0, 80) + ')'); return finish('catalog'); }
-  var block = lines.slice(start, end + 1).map(function (l) { return l.replace(/^(\s*)#  /, '$1'); });
+  var u = PF.uncommentParked(text, slug);
+  if (u.error) { row('FAIL', 'catalog: ' + u.error); return finish('catalog'); }
+  var block = u.block;
   var field = function (k) { var m = new RegExp('^\\s*(?:-\\s+)?' + k + '\\s*:\\s*(.*?)\\s*$').exec(block.filter(function (l) { return new RegExp('^\\s*(?:-\\s+)?' + k + '\\s*:').test(l); })[0] || ''); return m ? unq(m[1]) : null; };
   var rrt = read(path.join(repo, 'reports', slug, 'index.md')), fm = PF.frontMatter(rrt);
   var cmp = function (what, cat, rep, hard) {
@@ -130,17 +125,20 @@ function cmdCatalog(repo, slug) {
   cmp('severity', field('severity'), PF.fmValue(fm, 'preview_severity'), false);
   cmp('cover_label', field('cover_label'), PF.fmValue(fm, 'preview_cover_label'), false);
   if (rows.some(function (r) { return r.status === 'FAIL'; })) return finish('catalog');
-  // the banner: from a `# ===== PENDING GO-LIVE` line above the block to the `# =====` closer below it
-  var bs = start, be = end;
-  var up = start - 1;
-  while (up >= 0 && /^\s*#/.test(lines[up]) && !/PENDING GO-LIVE/.test(lines[up])) up--;
-  var down = end + 1;
-  if (up >= 0 && /^\s*#\s*=+.*PENDING GO-LIVE/.test(lines[up]) && down < lines.length && /^\s*#\s*={10,}\s*$/.test(lines[down])) { bs = up; be = down; }
-  var out = lines.slice(0, bs).concat(bs < start ? [] : [], block, lines.slice(be + 1));
-  fs.writeFileSync(cp, out.join('\n'));
-  row('PASS', 'catalog: uncommented ' + block.length + ' line(s) of the parked block' + (bs < start ? ' and removed the ' + (start - bs + be - end) + ' banner line(s) around it' : ' (no PENDING GO-LIVE banner found around it: left as is)') + ' in ' + cp);
+  var out = u.text;
+  // stix_url goes in with the entry, so every index generated after this step (4f actors, 4g families) already reads it (T-1401.4)
+  if (stixUrl && out.indexOf('stix_url: ' + stixUrl) === -1) {
+    out = out.split('\n').reduce(function (acc, l) {
+      var m = /^(\s*)report_url\s*:\s*(\S+)\s*$/.exec(l);
+      acc.push(l);
+      if (m && unq(m[2]) === needle) acc.push(m[1] + 'stix_url: ' + stixUrl);
+      return acc;
+    }, []).join('\n');
+  }
+  fs.writeFileSync(cp, out);
+  row('PASS', 'catalog: uncommented ' + block.length + ' line(s) of the parked block' + (u.banner ? ' and removed the ' + u.banner + ' banner line(s) around it' : ' (no PENDING GO-LIVE banner found around it: left as is)') + (stixUrl ? ', stix_url ' + stixUrl : '') + ' in ' + cp);
   // confirm it now reads as a live entry
-  var again = PF.catalogRows(out.join('\n'), slug);
+  var again = PF.catalogRows(out, slug);
   if (again[0].status === 'FAIL' && /LIVE entry/.test(again[0].text)) row('PASS', 'catalog: the entry is now live (1 uncommented report_url line)');
   else row('FAIL', 'catalog: after the edit the entry does not read as live: ' + again[0].text);
   finish('catalog');
@@ -242,7 +240,7 @@ if (!cmd || !repo || !slug || ['catalog', 'strip', 'tlp', 'repoint'].indexOf(cmd
 }
 repo = path.resolve(repo);
 var vroot = arg('--vault-root', null), vslug = arg('--vault-slug', slug);
-if (cmd === 'catalog') cmdCatalog(repo, slug);
+if (cmd === 'catalog') cmdCatalog(repo, slug, arg('--stix-url', null));
 else if (cmd === 'strip') cmdStrip(repo, slug, vroot, vslug);
 else if (cmd === 'tlp') cmdTlp(repo, slug, vroot, vslug);
 else cmdRepoint(repo, slug, vroot, vslug);

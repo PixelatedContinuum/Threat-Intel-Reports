@@ -528,3 +528,35 @@ test('T-1017 r1: a READY run WITHOUT --vault-dir still lists the vault report it
     assert.ok(sec && sec[0].includes('threat-intel-vault/reports/demo-campaign/index.md'), 'vault report path in the list: ' + (sec && sec[0]));
   } finally { h.cleanup(); }
 });
+
+// ---- T-1401.4: the defects of the INV-2026-094 go-live ----
+test('T-1401.4: the sponsor step reads the catalog and sponsors of the repo being published, not the script\'s default (the main checkout)', () => {
+  const h = H.mkGolive();
+  try {
+    const r = h.golive([], { STUB_WRITE_generate: 'bundles/demo-campaign.json' });
+    assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+    const call = h.log().filter((l) => /^check_sponsor_interests /.test(l));
+    assert.strictEqual(call.length, 1, call.join('\n'));
+    const site = fs.realpathSync(h.site);
+    assert.ok(call[0].includes('--catalog ' + path.join(site, '_data', 'catalog.yml')), call[0]);
+    assert.ok(call[0].includes('--sponsors ' + path.join(site, '_data', 'sponsors.yml')), call[0]);
+  } finally { h.cleanup(); }
+});
+
+test('T-1401.4: the generated indexes are built from a catalog that already carries stix_url, so the committed family index is not stale', () => {
+  const h = H.mkGolive();
+  try {
+    // generators that, like the real ones, copy the entry's stix_url into their index (the real check regenerates and diffs)
+    const gen = "require('fs').writeFileSync('../../_data/NAME.yml', 'stix_url: ' + /stix_url: \\/stix\\/demo-campaign\\.json/.test(require('fs').readFileSync('../../_data/catalog.yml', 'utf8')) + '\\n');\n";
+    ['family_index:generate-xref', 'actor_index:generate-actors'].forEach((p) => {
+      const [name, tool] = p.split(':');
+      fs.writeFileSync(path.join(h.tools, tool + '.js'), gen.replace('NAME', name));
+    });
+    h.git(h.site, ['commit', '-q', '-a', '-m', 'copying generators', '--no-verify']);
+    const r = h.golive([], { STUB_WRITE_generate: 'bundles/demo-campaign.json' });
+    assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+    for (const name of ['family_index', 'actor_index']) assert.strictEqual(h.git(h.site, ['show', 'HEAD:_data/' + name + '.yml']), 'stix_url: true', name);
+    const cat = read(path.join(h.site, '_data', 'catalog.yml'));
+    assert.strictEqual(cat.match(/stix_url: \/stix\/demo-campaign\.json/g).length, 1, 'added once: ' + cat);
+  } finally { h.cleanup(); }
+});
