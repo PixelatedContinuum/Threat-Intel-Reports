@@ -178,8 +178,7 @@ story.append(Paragraph("Monthly or Annual", S["title"]))
 story.append(rule())
 story.append(Paragraph(
     "Take whichever suits your budget cycle. Annual "
-    "prepay is cheaper because planning a year ahead is worth something to me, so that saving is "
-    "passed straight back rather than held as a negotiating chip. An annual term also "
+    "prepay is cheaper because planning a year ahead is worth something to me. An annual term also "
     "<b>locks your rate for its full length</b>, so a published price rise cannot reach you mid "
     "term, and the lock holds through renewal: keep sponsoring without a break and you keep the "
     "standard rate in place when you started. Introductory prices apply once. Monthly stays flexible and can be stopped at the end of any billing "
