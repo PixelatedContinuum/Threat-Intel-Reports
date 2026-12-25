@@ -32,6 +32,7 @@ function vaultFeed() {
       tlp: 'CLEAR',
       victim_names: [VICTIM_ORG, VICTIM_DOMAIN, VICTIM_IP],
       victim_names_note: NOTE,
+      victim_names_reason: NOTE,
       report_date: '2026-11-17'
     },
     network_indicators: { ipv4: [{ value: '185.38.150.7', context: 'C2 server' }] }
@@ -43,6 +44,7 @@ function controlFeed() {
   var f = vaultFeed();
   delete f.metadata.victim_names;
   delete f.metadata.victim_names_note;
+  delete f.metadata.victim_names_reason;
   f.network_indicators.ipv4.push({ value: VICTIM_IP, context: 'control' });
   f.network_indicators.domains = [{ value: VICTIM_DOMAIN, context: 'control' }];
   return f;
@@ -63,10 +65,10 @@ function containsAny(text) {
   });
 }
 
-test('strip removes both private keys and keeps every other key in order', function () {
+test('strip removes every private key and keeps every other key in order', function () {
   var src = vaultFeed();
   var r = FP.strip(src);
-  assert.deepStrictEqual(r.removed, ['victim_names', 'victim_names_note']);
+  assert.deepStrictEqual(r.removed, ['victim_names', 'victim_names_note', 'victim_names_reason']);
   assert.deepStrictEqual(Object.keys(r.feed.metadata), ['campaign_slug', 'tlp', 'report_date']);
   assert.deepStrictEqual(Object.keys(r.feed), Object.keys(src));
   // the input is not modified
@@ -92,7 +94,7 @@ test('publish-feed writes the site copy without the private metadata', function 
 
     var r = PF.publish(srcFile, out);
     assert.strictEqual(r.status, 0);
-    assert.deepStrictEqual(r.removed, ['victim_names', 'victim_names_note']);
+    assert.deepStrictEqual(r.removed, ['victim_names', 'victim_names_note', 'victim_names_reason']);
     var written = fs.readFileSync(path.join(out, 'priv-test-iocs.json'), 'utf8');
     assert.deepStrictEqual(containsAny(written), []);
     // what is kept is kept: the operator indicator is still there

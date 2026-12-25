@@ -12,7 +12,8 @@
    name, and three more live feeds carried an empty `victim_names: []`.
 
    The same route carries `victim_names_note`, the vault's prose about that list (its own text
-   reads "the site copy omits them"), so it is private for the same reason.
+   reads "the site copy omits them"), so it is private for the same reason. So does
+   `victim_names_reason`, required beside an empty list from 2027-01-01 (T-0874 D3, T-1454.8).
 
    A field joins this list when it exists only to feed a gate or to describe withheld data,
    not because its value happens to be sensitive. The Python gate keeps its own copy of this
@@ -22,7 +23,7 @@
    derived outputs strip before walking, so a feed copied by hand still cannot carry the list
    into the search index or the indicator pages). */
 
-var PRIVATE_METADATA_KEYS = ['victim_names', 'victim_names_note'];
+var PRIVATE_METADATA_KEYS = ['victim_names', 'victim_names_note', 'victim_names_reason'];
 
 function isObject(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
 
