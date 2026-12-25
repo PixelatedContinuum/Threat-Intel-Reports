@@ -95,6 +95,10 @@ Some things look like a fix and are not. Requiring a login is not protection. An
 
 An empty log clears nobody. Some requests leave no line, and an accepted event-socket login leaves none in the FreeSWITCH log.
 
+If you run a FreeSWITCH server on a public address, you can ask me whether that address is on my notice list. Write to [intel@the-hunters-ledger.com](mailto:intel@the-hunters-ledger.com) from a mailbox at the organisation that runs the server, and include the address. Before I answer I will ask for proof that does not come from the server itself, such as a reply from the contact listed for the address in the public registry, and I will not discuss anyone else's server.
+
+An address that is missing from the list is not cleared. The list holds only addresses where the operator's files show content or command output coming back, so it leaves out servers where only a login or a message was accepted.
+
 ### If a command ran
 
 First take the server off the network and image it, then close the flaw, then change passwords. This stops your phones. If you cannot do this yourself, call your phone supplier or an incident responder before changing anything.
@@ -165,7 +169,7 @@ Some of these servers are likely honeypots, which are fake systems set up to be 
 
 The notice list holds 886 addresses in 60 countries, at most 835 machines. On December 25, 2026, I sent notices to CERT.br and CERT-Bund with their rows encrypted, and to CISA and the Canadian Centre for Cyber Security with counts only. For the 260 addresses in 56 other countries I asked Shadowserver, through its web form, whether it takes such a list. All I have from Shadowserver is an automatic receipt.
 
-I do not publish the list. If your server is in Brazil or Germany, you can ask your national CERT, which holds the rows.
+I do not publish the list. If your server is in Brazil or Germany, you can also ask your national CERT, which holds the rows. Section 2 says how any owner can ask me.
 
 ---
 
