@@ -153,7 +153,7 @@ hl_idx: single
     </tbody>
   </table>
 
-  <p class="hl-panel__body" style="margin-top: 14px; margin-bottom: 0;">Two things worth knowing before you choose. An annual commitment <strong>locks your rate for the full term</strong>, so a published price rise cannot reach you mid term, and the lock holds through renewal. Keep sponsoring without a break and you keep the rate you started at, whatever the list price does later. Monthly stays flexible and can be stopped at the end of any billing month. Either way the placements, the benefits, and the editorial independence below are identical. If you are new and want to go annual straight away, you do not lose the intro rate: the first year is $2,200, which is the same discount the three intro months would have given you, applied to the annual price. The one benefit that does depend on how you pay is the research credits. An annual prepay opens both on payment. On monthly you earn one after every six completed months, because each credit is a real piece of work and six months of sponsorship is what earns it.</p>
+  <p class="hl-panel__body" style="margin-top: 14px; margin-bottom: 0;">Two things worth knowing before you choose. An annual commitment <strong>locks your rate for the full term</strong>, so a published price rise cannot reach you mid term, and the lock holds through renewal. Keep sponsoring without a break and you keep the standard rate that was in place when you started, whatever the list price does later. Introductory prices apply once, to your first 3 months or your first annual term, and the standard rate follows. Monthly stays flexible and can be stopped at the end of any billing month. Either way the placements, the benefits, and the editorial independence below are identical. If you are new and want to go annual straight away, you do not lose the intro rate: the first year is $2,200, which is the same discount the three intro months would have given you, applied to the annual price. The one benefit that does depend on how you pay is the research credits. An annual prepay opens both on payment. On monthly you earn one after every six completed months, because each credit is a real piece of work and six months of sponsorship is what earns it.</p>
 </div>
 
 {% include section-header.html label="Editorial Independence" accent="#58a6ff" %}
@@ -190,7 +190,7 @@ hl_idx: single
 
 <div class="hl-panel" style="--acc: #b8902f;">
   <p class="hl-panel__body" style="margin-bottom: 14px;">The full sponsorship pricing sheet is available as a printable PDF for circulation within your team or procurement process.</p>
-  <a href="/assets/files/Hunters-Ledger-Sponsorship-Pricing.pdf?v=20261225" class="hl-cta hl-cta--ghost" style="--acc: #b8902f;" target="_blank" rel="noopener noreferrer">
+  <a href="/assets/files/Hunters-Ledger-Sponsorship-Pricing.pdf?v=20261225b" class="hl-cta hl-cta--ghost" style="--acc: #b8902f;" target="_blank" rel="noopener noreferrer">
     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
     Download Pricing Sheet (PDF)
   </a>
