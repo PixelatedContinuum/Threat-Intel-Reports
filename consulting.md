@@ -1,6 +1,6 @@
 ---
 title: Consulting & Advisory
-description: "Independent security consulting: malware analysis, incident response advisory, detection engineering and AI workflow engineering."
+description: "Independent security consulting: malware analysis, vulnerability research and code review, incident response advisory, detection engineering and AI workflow engineering."
 layout: page
 permalink: /consulting/
 thumbnail: /assets/images/cards/consulting.png
@@ -25,6 +25,10 @@ hl_idx: single
   <div class="hl-panel" style="--acc: #f87171;">
     <div class="hl-panel__title">Malware Analysis &amp; RE</div>
     <p class="hl-panel__body">Full technical breakdown of what a sample actually does. Static and dynamic analysis, behavioral mapping, IOC extraction, and detection development. Can extend into campaign investigation or infrastructure pivoting when it adds value.</p>
+  </div>
+  <div class="hl-panel" style="--acc: #818cf8;">
+    <div class="hl-panel__title">Vulnerability Research &amp; Code Review</div>
+    <p class="hl-panel__body">Security review of source code you own or are authorized to have tested. I look for flaws in areas like authentication, permissions and data handling, then prove them in a lab before reporting them. You get reproduction steps, demonstrated impact and fix guidance. Recent public work includes <a href="{{ '/reports/pgadmin4-four-cves-2026/' | relative_url }}" style="color: #818cf8;">four CVEs in pgAdmin 4</a>, fixed in version 9.20.</p>
   </div>
   <div class="hl-panel" style="--acc: #c084fc;">
     <div class="hl-panel__title">AI Systems &amp; Workflow Engineering</div>

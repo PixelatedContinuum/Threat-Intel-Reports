@@ -51,7 +51,7 @@ hl_idx: single
 <div class="hl-feat-grid">
   <div class="hl-feat" style="--fa: #58a6ff;">
     <div class="hl-feat__dot"></div>
-    <div class="hl-feat__stat">130 Suricata rules</div>
+    <div class="hl-feat__stat">158 Suricata rules</div>
     <p class="hl-feat__desc">In a consolidated feed registered for suricata-update, running in stacks whose operators have never opened this site.</p>
   </div>
   <div class="hl-feat" style="--fa: #4ade80;">
@@ -66,7 +66,7 @@ hl_idx: single
   </div>
 </div>
 
-<p style="color: var(--hl-text-secondary); font-size: 0.9em; line-height: 1.6; margin: 14px 2px 2px;">And the reach compounds beyond the site. Every campaign also ships as <strong>machine-readable intelligence</strong>, a consolidated Suricata feed currently carrying 130 rules across 38 campaigns, 60 IOC feeds in JSON, and 44 STIX bundles built for OpenCTI and MISP. All of it is public and machine-readable, so it can go straight into a detection stack without anyone loading a page here. That is reach that does not depend on a visit to the site.</p>
+<p style="color: var(--hl-text-secondary); font-size: 0.9em; line-height: 1.6; margin: 14px 2px 2px;">And the reach compounds beyond the site. Every campaign also ships as <strong>machine-readable intelligence</strong>, a consolidated Suricata feed currently carrying 158 rules across 43 campaigns, 66 IOC feeds in JSON, and 49 STIX bundles built for OpenCTI and MISP. All of it is public and machine-readable, so it can go straight into a detection stack without anyone loading a page here. That is reach that does not depend on a visit to the site.</p>
 
 {% include section-header.html label="Sponsorship Tiers" accent="#b8902f" %}
 
@@ -146,14 +146,14 @@ hl_idx: single
       <tr><th>How you pay</th><th>Monthly Sponsor</th><th>Report Sponsor</th></tr>
     </thead>
     <tbody>
-      <tr><td>As you go</td><td>$500 per month</td><td>$150 per new report, $100 from the catalog (any age, bundled or not)</td></tr>
-      <tr><td>Bundled</td><td>Not applicable</td><td>3 new reports $335 (26% off), 6 for $630 (30% off)</td></tr>
-      <tr><td><strong>Annual</strong></td><td><strong>$5,000 per year.</strong> Two months free, a $1,000 saving, 17% off</td><td><strong>$1,170 for 12 new reports</strong> across the year, a $630 saving, 35% off</td></tr>
-      <tr><td>First time</td><td>First 3 months at $300 per month, or a first full year at $4,400</td><td>First new report $100</td></tr>
+      <tr><td>As you go</td><td>$250 per month</td><td>$100 per new report, $75 from the catalog (any age, bundled or not)</td></tr>
+      <tr><td>Bundled</td><td>Not applicable</td><td>3 new reports $255 (15% off), 6 for $480 (20% off)</td></tr>
+      <tr><td><strong>Annual</strong></td><td><strong>$2,500 per year.</strong> Two months free, a $500 saving, 17% off</td><td><strong>$900 for 12 new reports</strong> across the year, a $300 saving, 25% off</td></tr>
+      <tr><td>First time</td><td>First 3 months at $150 per month, or a first full year at $2,200</td><td>First new report $75</td></tr>
     </tbody>
   </table>
 
-  <p class="hl-panel__body" style="margin-top: 14px; margin-bottom: 0;">Two things worth knowing before you choose. An annual commitment <strong>locks your rate for the full term</strong>, so a published price rise cannot reach you mid term, and the lock holds through renewal. Keep sponsoring without a break and you keep the rate you started at, whatever the list price does later. Monthly stays flexible and can be stopped at the end of any billing month. Either way the placements, the benefits, and the editorial independence below are identical. If you are new and want to go annual straight away, you do not lose the intro rate: the first year is $4,400, which is the same discount the three intro months would have given you, applied to the annual price. The one benefit that does depend on how you pay is the research credits. An annual prepay opens all four on payment. On monthly you earn one after each completed quarter, because each credit is a real piece of work and a quarter of sponsorship is what earns it.</p>
+  <p class="hl-panel__body" style="margin-top: 14px; margin-bottom: 0;">Two things worth knowing before you choose. An annual commitment <strong>locks your rate for the full term</strong>, so a published price rise cannot reach you mid term, and the lock holds through renewal. Keep sponsoring without a break and you keep the rate you started at, whatever the list price does later. Monthly stays flexible and can be stopped at the end of any billing month. Either way the placements, the benefits, and the editorial independence below are identical. If you are new and want to go annual straight away, you do not lose the intro rate: the first year is $2,200, which is the same discount the three intro months would have given you, applied to the annual price. The one benefit that does depend on how you pay is the research credits. An annual prepay opens both on payment. On monthly you earn one after every six completed months, because each credit is a real piece of work and six months of sponsorship is what earns it.</p>
 </div>
 
 {% include section-header.html label="Editorial Independence" accent="#58a6ff" %}
@@ -190,7 +190,7 @@ hl_idx: single
 
 <div class="hl-panel" style="--acc: #b8902f;">
   <p class="hl-panel__body" style="margin-bottom: 14px;">The full sponsorship pricing sheet is available as a printable PDF for circulation within your team or procurement process.</p>
-  <a href="/assets/files/Hunters-Ledger-Sponsorship-Pricing.pdf?v=20260913" class="hl-cta hl-cta--ghost" style="--acc: #b8902f;" target="_blank" rel="noopener noreferrer">
+  <a href="/assets/files/Hunters-Ledger-Sponsorship-Pricing.pdf?v=20261225" class="hl-cta hl-cta--ghost" style="--acc: #b8902f;" target="_blank" rel="noopener noreferrer">
     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
     Download Pricing Sheet (PDF)
   </a>

@@ -89,8 +89,8 @@ story.append(Paragraph(
     S["body"]))
 story.append(Spacer(1, 3))
 # Figures a reader can check, rather than analytics nobody can audit.
-story.append(stat_strip([("3,500+", "on LinkedIn"), ("112", "Suricata rules live"),
-                         ("57", "IOC feeds"), ("41", "STIX bundles")], width=CONTENT_W,
+story.append(stat_strip([("3,500+", "on LinkedIn"), ("158", "Suricata rules live"),
+                         ("66", "IOC feeds"), ("49", "STIX bundles")], width=CONTENT_W,
                          colors=[None, T.hue_for("detections"), T.hue_for("iocs"), T.hue_for("stix")]))
 story.append(Spacer(1, 7))
 story.append(Paragraph(
@@ -166,9 +166,9 @@ cards.setStyle(TableStyle([
 story.append(cards)
 story.append(Spacer(1, 7))
 story.append(Paragraph(
-    "<b>First-time sponsor?</b> Your first run is discounted. First new report $100 (vs $150), or "
-    "your first 3 months of Monthly at $300/mo (vs $500). Going annual from the start keeps the "
-    "same discount: a first full year at $4,400.", S["small"]))
+    "<b>First-time sponsor?</b> Your first run is discounted. First new report $75 (vs $100), or "
+    "your first 3 months of Monthly at $150/mo (vs $250). Going annual from the start keeps the "
+    "same discount: a first full year at $2,200.", S["small"]))
 
 story.append(PageBreak())
 
@@ -177,14 +177,14 @@ story.append(Paragraph("THE HUNTER'S LEDGER", S["eyebrow"]))
 story.append(Paragraph("Monthly or Annual", S["title"]))
 story.append(rule())
 story.append(Paragraph(
-    "Both work, and either is equally welcome. Take whichever suits your budget cycle. Annual "
+    "Take whichever suits your budget cycle. Annual "
     "prepay is cheaper because planning a year ahead is worth something to me, so that saving is "
     "passed straight back rather than held as a negotiating chip. An annual term also "
     "<b>locks your rate for its full length</b>, so a published price rise cannot reach you mid "
     "term, and the lock holds through renewal: keep sponsoring without a break and you keep the "
     "rate you started at. Monthly stays flexible and can be stopped at the end of any billing "
     "month. The placements, the benefits, and the editorial independence are identical either "
-    "way.", S["body"]))
+    "way. Only credit timing differs: both open on annual payment, or one per six months paid monthly.", S["body"]))
 
 from reportlab.lib.styles import ParagraphStyle  # noqa: E402
 H, C, B = S["cell_h"], S["cell"], S["cell_b"]
@@ -197,16 +197,16 @@ def row_label(text, i):
 
 pay = [[Paragraph("How you pay", H), Paragraph("Monthly Sponsor", H),
         Paragraph("Report Sponsor", H)],
-       [row_label("As you go", 1), Paragraph("$500 per month", C),
-        Paragraph("$150 per new report, or $100 from the catalog", C)],
+       [row_label("As you go", 1), Paragraph("$250 per month", C),
+        Paragraph("$100 per new report, or $75 from the catalog", C)],
        [row_label("Bundled", 2), Paragraph("Not applicable", C),
-        Paragraph("3 new reports $335 (26% off) &nbsp;&middot;&nbsp; 6 for $630 (30% off)", C)],
+        Paragraph("3 new reports $255 (15% off) &nbsp;&middot;&nbsp; 6 for $480 (20% off)", C)],
        [row_label("Annual", 3),
-        Paragraph("<b>$5,000 per year.</b> Two months free, a $1,000 saving, 17% off", C),
-        Paragraph("<b>$1,170 for 12 new reports.</b> A $630 saving, 35% off", C)],
+        Paragraph("<b>$2,500 per year.</b> Two months free, a $500 saving, 17% off", C),
+        Paragraph("<b>$900 for 12 new reports.</b> A $300 saving, 25% off", C)],
        [row_label("First time", 4),
-        Paragraph("First 3 months at $300, or a first year at $4,400", C),
-        Paragraph("First new report $100", C)]]
+        Paragraph("First 3 months at $150, or a first year at $2,200", C),
+        Paragraph("First new report $75", C)]]
 story.append(dark_table(pay, [1.2 * inch, (CONTENT_W - 1.2 * inch) * 0.48, (CONTENT_W - 1.2 * inch) * 0.52], header_fill=GOLD))
 
 # ---------------------------------------------------------------- the rest
