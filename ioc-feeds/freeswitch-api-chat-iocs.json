@@ -1,0 +1,272 @@
+{
+  "metadata": {
+    "malware_name": "FreeSWITCH api chat exploitation toolset",
+    "family": "Unknown (operator scripts, no named family)",
+    "report_date": "2026-12-25",
+    "analyst": "The Hunters Ledger",
+    "confidence": "HIGH",
+    "tlp": "CLEAR",
+    "notes": "Hashes identify exact script copies: an edit changes them. A file name is given only as context. MD5 and SHA-1 were not recorded. I left out hashes of files that would point to the server I withhold."
+  },
+  "file_hashes": {
+    "sha256": [
+      {
+        "value": "d1ef63bc6faf181c84d818540a3c2daf181145eabde9005ef9b08172d989ddb7",
+        "type": "FreeSWITCH api chat sender, percent-encoded form",
+        "confidence": "HIGH"
+      },
+      {
+        "value": "a6f2e15434d9eb722efe87a082c01809364ae58bc343956992c3217ea03b6592",
+        "filename": "t1.py",
+        "type": "FreeSWITCH api chat sender, percent-encoded form",
+        "confidence": "HIGH"
+      },
+      {
+        "value": "e803f439a3e7dc80ffe566dd189508f64f49d6410de00aba2fbc7108763b853b",
+        "filename": "t2.py",
+        "type": "FreeSWITCH api chat sender, file collection",
+        "confidence": "HIGH"
+      },
+      {
+        "value": "1dcfa6648f6c5fbab6902232e9e0db4d4cc8c7b676172f7322e0b9ca4a1a63ec",
+        "filename": "t4.py",
+        "type": "FreeSWITCH api chat sender, file collection",
+        "confidence": "HIGH"
+      },
+      {
+        "value": "91a2f09722dac719f2f1e1936ae57bc25942f74ecdeac1d2d029feb59a18d0f4",
+        "filename": "t3.py (variant A)",
+        "type": "FreeSWITCH api chat sender, does not parse as Python",
+        "confidence": "HIGH"
+      },
+      {
+        "value": "aeb272564f3db561288f5da5b8ff0b64fcfae4987915f65c52ec286f9182ca9f",
+        "filename": "t3.py (variant B)",
+        "type": "FreeSWITCH api chat sender, eight return-route variants",
+        "confidence": "HIGH"
+      },
+      {
+        "value": "b31d3d0d5af0d578cb15188dedc2074b4cab5239e6e376eb8598685f1a3e30de",
+        "filename": "priv.py",
+        "type": "FreeSWITCH api chat sender, written to read the password file",
+        "confidence": "HIGH"
+      },
+      {
+        "value": "d68098ca890763888a326301435a2170b78e4a4b081886fdd8c3525385d5bc75",
+        "type": "FreeSWITCH api chat sender, form that ran nothing in our lab",
+        "confidence": "HIGH"
+      },
+      {
+        "value": "967054c2fe6095b24dea0385a925eec95d145179bf8044d4865727d71f4ff47c",
+        "type": "FreeSWITCH api chat sender, form that ran nothing in our lab",
+        "confidence": "HIGH"
+      },
+      {
+        "value": "c9f7da50b728487a720d4d5a6aa7ea54d7a7c188bbbcdf4392e5f22a736b4e8e",
+        "type": "FreeSWITCH api chat sender, form that ran nothing in our lab",
+        "confidence": "HIGH"
+      },
+      {
+        "value": "2a773858b803d8474681fb625301fc94fc0ebec7ddc4072d9846166d587fcf63",
+        "filename": "t202.py",
+        "type": "mass sender that lists servers answering 202",
+        "confidence": "HIGH"
+      },
+      {
+        "value": "309fabff4c450da6b603c3f5d246ed4aca56a7bcbde8b0a7f4420a796becdb9d",
+        "filename": "amsg.py",
+        "type": "SIP message sender that answers a login challenge",
+        "confidence": "HIGH"
+      },
+      {
+        "value": "c469edc5eadcfd92a690f6c6dc73527a938e785137ec5bcf8f53a8cef5386509",
+        "filename": "amsg2.py",
+        "type": "SIP message sender that answers a login challenge",
+        "confidence": "HIGH"
+      },
+      {
+        "value": "49c540645db35dce257794a309369ff8e5d3276bc57f2452386e2094a7604140",
+        "filename": "amsg3.py",
+        "type": "SIP message sender that answers a login challenge",
+        "confidence": "HIGH"
+      },
+      {
+        "value": "69f43f1112f7470f3068e5e23cb2babb2e0fb5d508fb5beb28cf7fd69729bdb2",
+        "filename": "fsprobe.py",
+        "type": "stop-message sender, doubled form",
+        "confidence": "HIGH"
+      },
+      {
+        "value": "843b163d93bf2ff3d58797490f799cea680be63ce8d4a3318511f38d8cd7ea19",
+        "filename": "sh.py",
+        "type": "stop-message sender, holds a form that stops stock 1.11.2 in our lab",
+        "confidence": "HIGH"
+      },
+      {
+        "value": "ee80dd3c9d971ed4864ac2851b11e6734c9092a731f904f71e3e028742082000",
+        "filename": "chk.py",
+        "type": "stop-message and process-kill sender",
+        "confidence": "HIGH"
+      },
+      {
+        "value": "9bc8a0d41eb89f8be167d35d8a538c190622ed5169cd634d5d292720001ff39e",
+        "filename": "esa.py (names itself fsauto.py v3)",
+        "type": "password guessing tool",
+        "confidence": "HIGH"
+      },
+      {
+        "value": "b042ec36f90cdf75b9171f26f99c18b68771c351dc51b56baaba5dc4dd306e30",
+        "filename": "sipx.py",
+        "type": "password guessing tool",
+        "confidence": "HIGH"
+      },
+      {
+        "value": "edca0b944744ef7dd8738ff34ed6912853c952619bbe9767c3af340c187f4b2c",
+        "filename": "a.sh (variant A)",
+        "type": "PBX credential dump script",
+        "confidence": "HIGH"
+      },
+      {
+        "value": "2f2c7153be04e3647c95e4be3c3f7867674104ca0a253dbc85a07f0012981ccb",
+        "filename": "s2.sh",
+        "type": "telephony configuration upload script",
+        "confidence": "HIGH"
+      },
+      {
+        "value": "a8c152a940bcddb6d3f20ba52ff350db7c30d807f59192ae6078ed45bbb83a4d",
+        "filename": "fsdial.py",
+        "type": "mass call tester",
+        "confidence": "HIGH"
+      },
+      {
+        "value": "0ad80aec0624668e6aa2bd4c56b642389027cee5280ce8312bf1a8d68faea810",
+        "filename": "k.sh",
+        "type": "bulk dialler, not shown to have run",
+        "confidence": "HIGH"
+      },
+      {
+        "value": "093d426ca1917368f662b6bec37c080c39d5b53ad6cf6237d8735c134ee894da",
+        "filename": "u7.py",
+        "type": "FreePBX UCP socket injector",
+        "confidence": "HIGH"
+      },
+      {
+        "value": "efd91abb4dc57549c0985361b346e3df0e192bb23d61fa0e27b44a637a53a61b",
+        "filename": "ucp4.sh",
+        "type": "FreePBX UCP template-account login",
+        "confidence": "HIGH"
+      },
+      {
+        "value": "91be93b4b6d6d9559b9ff1c9b04aed87c63b3142f62073c591f5aa2878b4abad",
+        "filename": "sq1.py",
+        "type": "FreePBX endpoint module SQL injection",
+        "confidence": "HIGH"
+      },
+      {
+        "value": "ea33255d60528786a0105f0e1cd4ecaca768b4d889caf310881c851859e7cbe9",
+        "filename": "pbx.py",
+        "type": "Issabel exploit script with a third party's banner",
+        "confidence": "MODERATE"
+      },
+      {
+        "value": "97cc9ee748ee013d1936b816cb11e86831f806359be58f7a6e004514e278c87e",
+        "filename": "pbx1.py",
+        "type": "Issabel exploit script with a third party's banner",
+        "confidence": "MODERATE"
+      },
+      {
+        "value": "35fc53caa450449e7a6139949fe2bf4a4484e04984705cedced9cd8082b4c4a5",
+        "filename": "wp.py",
+        "type": "web path prober",
+        "confidence": "HIGH"
+      },
+      {
+        "value": "9ce2da5d01884063a0e44dc7a04fbf4e365403c72549dfd3311b1abd2bad4af7",
+        "filename": "recv2.py",
+        "type": "listener that receives uploads",
+        "confidence": "HIGH"
+      }
+    ],
+    "md5": [],
+    "sha1": []
+  },
+  "network_indicators": {
+    "ipv4": [
+      {
+        "value": "192.210.214.175",
+        "purpose": "Attack server and listener for returned output",
+        "last_seen": "2026-12-24",
+        "confidence": "HIGH",
+        "action": "BLOCK",
+        "context": "Operator server. Latest dated work 2026-12-24 17:48:50 UTC, which is not a stop date"
+      },
+      {
+        "value": "205.234.152.230",
+        "purpose": "Attack server and listener for returned output",
+        "last_seen": "2026-12-16",
+        "confidence": "HIGH",
+        "action": "BLOCK",
+        "context": "Second server of the same operation. Rented address: in public honeypot lists from 2026-09-01, tenant at that time unknown. The date is the latest dated work in the files held, not a stop date"
+      }
+    ],
+    "ipv6": [],
+    "domains": [],
+    "urls": [],
+    "email_addresses": [],
+    "user_agents": [
+      {
+        "value": "fsauto/3",
+        "confidence": "HIGH",
+        "action": "HUNT",
+        "context": "Written in the SIP and HTTP requests of one password guessing tool"
+      }
+    ]
+  },
+  "host_indicators": {
+    "registry_keys": [],
+    "file_paths": [
+      {
+        "value": "/dev/shm/q.php",
+        "confidence": "MODERATE",
+        "action": "HUNT",
+        "context": "PHP helper left by the credential dump script. One server's error output names it; other runs are not shown"
+      },
+      {
+        "value": "/tmp/q.php",
+        "confidence": "MODERATE",
+        "action": "HUNT",
+        "context": "Fallback place for the same helper; a trace only if the script ran, which is not shown"
+      },
+      {
+        "value": "/tmp/l.tgz",
+        "confidence": "MODERATE",
+        "action": "HUNT",
+        "context": "Archive left by the configuration upload script; a trace only if it ran, which is not shown"
+      },
+      {
+        "value": "/tmp/p.*",
+        "confidence": "LOW",
+        "action": "HUNT",
+        "context": "Upload parts of the same script; pattern, short and generic; a trace only if it ran, which is not shown"
+      },
+      {
+        "value": "/var/www/html/cve.txt",
+        "confidence": "MODERATE",
+        "action": "HUNT",
+        "context": "Command output file named in an Issabel script; no server is shown to have written it"
+      }
+    ],
+    "mutex_names": [],
+    "service_names": [],
+    "scheduled_tasks": [],
+    "named_pipes": []
+  },
+  "hunt_only_never_block": [
+    {
+      "value": "webhook.site",
+      "type": "domain",
+      "confidence": "HIGH",
+      "context": "Public request-logging service named in two scripts that, as written, would not make a server contact it. Never block on our account"
+    }
+  ]
+}

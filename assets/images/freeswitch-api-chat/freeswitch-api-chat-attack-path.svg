@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1010" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#cccccc"/></marker>
+    <filter id="cardShadow" x="-2%" y="-2%" width="104%" height="108%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity="0.55"/></filter>
+  </defs>
+  <rect x="0" y="0" width="1000" height="1010" rx="0" fill="#161616" stroke="none"/>
+  <rect x="0.5" y="0.5" width="999" height="1009" rx="0" fill="none" stroke="#2a2a2a"/>
+  <text x="500" y="62" font-size="40" fill="#ffffff" font-weight="700" text-anchor="middle">From one chat message to lost data</text>
+  <text x="500" y="106" font-size="24" fill="#f5f5f5" text-anchor="middle">The FreeSWITCH API chat path, and where each fix closes it</text>
+  <text x="500" y="140" font-size="18" fill="#cccccc" text-anchor="middle">Solid border: shown in the files or the lab. Dashed border: not shown.</text>
+  <line x1="60" y1="166" x2="940" y2="166" stroke="#2a2a2a" stroke-width="1"/>
+  <g filter="url(#cardShadow)">
+  <rect x="20" y="194" width="168" height="330" rx="8" fill="#1a1a1a" stroke="#2a2a2a"/>
+  <rect x="20" y="194" width="168" height="42" rx="8" fill="#f97316" stroke="none"/>
+  <rect x="20" y="224" width="168" height="12" rx="0" fill="#f97316" stroke="none"/>
+  <text x="32" y="222" font-size="17" fill="#111111" font-weight="700" letter-spacing="0.5">STEP 1</text>
+  <text x="32" y="266" font-size="21" fill="#ffffff" font-weight="600">Internet</text>
+  <text x="32" y="291" font-size="21" fill="#ffffff" font-weight="600">scan</text>
+  <text x="32" y="330" font-size="17" fill="#e5e5e5">The operator</text>
+  <text x="32" y="357" font-size="17" fill="#e5e5e5">swept large</text>
+  <text x="32" y="384" font-size="17" fill="#e5e5e5">address lists</text>
+  <text x="32" y="411" font-size="17" fill="#e5e5e5">for phone</text>
+  <text x="32" y="438" font-size="17" fill="#e5e5e5">services and</text>
+  <text x="32" y="465" font-size="17" fill="#e5e5e5">logged who</text>
+  <text x="32" y="492" font-size="17" fill="#e5e5e5">answered.</text>
+  </g>
+  <line x1="190" y1="284" x2="216" y2="284" stroke="#cccccc" stroke-width="2" marker-end="url(#arrow)"/>
+  <g filter="url(#cardShadow)">
+  <rect x="218" y="194" width="168" height="330" rx="8" fill="#1a1a1a" stroke="#2a2a2a"/>
+  <rect x="218" y="194" width="168" height="42" rx="8" fill="#f97316" stroke="none"/>
+  <rect x="218" y="224" width="168" height="12" rx="0" fill="#f97316" stroke="none"/>
+  <text x="230" y="222" font-size="17" fill="#111111" font-weight="700" letter-spacing="0.5">STEP 2</text>
+  <text x="230" y="266" font-size="21" fill="#ffffff" font-weight="600">One chat</text>
+  <text x="230" y="291" font-size="21" fill="#ffffff" font-weight="600">message</text>
+  <text x="230" y="330" font-size="17" fill="#e5e5e5">A SIP text</text>
+  <text x="230" y="357" font-size="17" fill="#e5e5e5">message to the</text>
+  <text x="230" y="384" font-size="17" fill="#e5e5e5">phone server,</text>
+  <text x="230" y="411" font-size="17" fill="#e5e5e5">addressed to</text>
+  <text x="230" y="438" font-size="17" fill="#e5e5e5">api+</text>
+  </g>
+  <line x1="388" y1="284" x2="414" y2="284" stroke="#cccccc" stroke-width="2" marker-end="url(#arrow)"/>
+  <g filter="url(#cardShadow)">
+  <rect x="416" y="194" width="168" height="330" rx="8" fill="#1a1a1a" stroke="#2a2a2a"/>
+  <rect x="416" y="194" width="168" height="42" rx="8" fill="#dc2626" stroke="none"/>
+  <rect x="416" y="224" width="168" height="12" rx="0" fill="#dc2626" stroke="none"/>
+  <text x="428" y="222" font-size="17" fill="#ffffff" font-weight="700" letter-spacing="0.5">STEP 3</text>
+  <text x="428" y="266" font-size="21" fill="#ffffff" font-weight="600">Server runs</text>
+  <text x="428" y="291" font-size="21" fill="#ffffff" font-weight="600">a command</text>
+  <text x="428" y="330" font-size="17" fill="#e5e5e5">An unfixed</text>
+  <text x="428" y="357" font-size="17" fill="#e5e5e5">FreeSWITCH</text>
+  <text x="428" y="384" font-size="17" fill="#e5e5e5">starts a shell.</text>
+  <text x="428" y="411" font-size="17" fill="#e5e5e5">For most</text>
+  <text x="428" y="438" font-size="17" fill="#e5e5e5">servers, the</text>
+  <text x="428" y="465" font-size="17" fill="#e5e5e5">way in is</text>
+  <text x="428" y="492" font-size="17" fill="#e5e5e5">not shown.</text>
+  </g>
+  <line x1="586" y1="284" x2="612" y2="284" stroke="#cccccc" stroke-width="2" marker-end="url(#arrow)"/>
+  <g filter="url(#cardShadow)">
+  <rect x="614" y="194" width="168" height="330" rx="8" fill="#1a1a1a" stroke="#2a2a2a"/>
+  <rect x="614" y="194" width="168" height="42" rx="8" fill="#7f1d1d" stroke="none"/>
+  <rect x="614" y="224" width="168" height="12" rx="0" fill="#7f1d1d" stroke="none"/>
+  <text x="626" y="222" font-size="17" fill="#ffffff" font-weight="700" letter-spacing="0.5">STEP 4</text>
+  <text x="626" y="266" font-size="21" fill="#ffffff" font-weight="600">Data goes</text>
+  <text x="626" y="291" font-size="21" fill="#ffffff" font-weight="600">back</text>
+  <text x="626" y="330" font-size="17" fill="#e5e5e5">Files,</text>
+  <text x="626" y="357" font-size="17" fill="#e5e5e5">configuration</text>
+  <text x="626" y="384" font-size="17" fill="#e5e5e5">and logins go</text>
+  <text x="626" y="411" font-size="17" fill="#e5e5e5">to the operator,</text>
+  <text x="626" y="438" font-size="17" fill="#e5e5e5">from at least</text>
+  <text x="626" y="465" font-size="17" fill="#e5e5e5">528 phone server</text>
+  <text x="626" y="492" font-size="17" fill="#e5e5e5">addresses.</text>
+  </g>
+  <line x1="784" y1="284" x2="810" y2="284" stroke="#cccccc" stroke-width="2" marker-end="url(#arrow)"/>
+  <g filter="url(#cardShadow)">
+  <rect x="812" y="194" width="168" height="330" rx="8" fill="#1a1a1a" stroke="#cccccc" stroke-width="2" stroke-dasharray="8 6"/>
+  <rect x="812" y="194" width="168" height="42" rx="8" fill="#7f1d1d" stroke="none"/>
+  <rect x="812" y="224" width="168" height="12" rx="0" fill="#7f1d1d" stroke="none"/>
+  <text x="824" y="222" font-size="17" fill="#ffffff" font-weight="700" letter-spacing="0.5">STEP 5</text>
+  <text x="824" y="266" font-size="21" fill="#ffffff" font-weight="600">What the</text>
+  <text x="824" y="291" font-size="21" fill="#ffffff" font-weight="600">logins open</text>
+  <text x="824" y="330" font-size="17" fill="#e5e5e5">Phone service</text>
+  <text x="824" y="357" font-size="17" fill="#e5e5e5">and the carrier</text>
+  <text x="824" y="384" font-size="17" fill="#e5e5e5">account.</text>
+  <text x="824" y="411" font-size="17" fill="#e5e5e5">Use of a taken</text>
+  <text x="824" y="438" font-size="17" fill="#e5e5e5">login elsewhere</text>
+  <text x="824" y="465" font-size="17" fill="#e5e5e5">is not shown.</text>
+  </g>
+  <line x1="401" y1="294" x2="401" y2="556" stroke="#4ade80" stroke-width="3"/>
+  <circle cx="401" cy="284" r="13" fill="#0a1f12" stroke="#4ade80" stroke-width="3"/>
+  <path d="M 396 279 L 406 289 M 406 279 L 396 289" stroke="#4ade80" stroke-width="3"/>
+  <rect x="20" y="556" width="470" height="190" rx="8" fill="#0a1f12" stroke="#4ade8040"/>
+  <text x="38" y="590" font-size="21" fill="#4ade80" font-weight="700">CUTS THE PATH: step 2 to 3</text>
+  <text x="38" y="624" font-size="20" fill="#ffffff">Upgrade to FreeSWITCH 1.11.3.</text>
+  <text x="38" y="652" font-size="17" fill="#e5e5e5">Keep enable-chat-api-proto off.</text>
+  <text x="38" y="680" font-size="20" fill="#ffffff">Or set enable-chat to false</text>
+  <text x="38" y="708" font-size="17" fill="#e5e5e5">(stopped the command on 1.11.2 in the lab).</text>
+  <rect x="510" y="556" width="470" height="190" rx="8" fill="#1f0e0e" stroke="#f8717140"/>
+  <text x="528" y="590" font-size="21" fill="#f87171" font-weight="700">DOES NOT CUT IT</text>
+  <text x="528" y="624" font-size="20" fill="#ffffff">Requiring a login.</text>
+  <text x="528" y="652" font-size="17" fill="#e5e5e5">It refuses senders who have none,</text>
+  <text x="528" y="680" font-size="17" fill="#e5e5e5">but any one working account</text>
+  <text x="528" y="708" font-size="17" fill="#e5e5e5">is enough to run the command.</text>
+  <rect x="20" y="762" width="470" height="160" rx="8" fill="#1a1a1a" stroke="#2a2a2a"/>
+  <text x="38" y="796" font-size="21" fill="#ffffff" font-weight="700">SEPARATE DOOR: close it too</text>
+  <text x="38" y="830" font-size="17" fill="#e5e5e5">Event socket and XML-RPC: take them off</text>
+  <text x="38" y="858" font-size="17" fill="#e5e5e5">the internet, change shipped passwords.</text>
+  <text x="38" y="886" font-size="17" fill="#ffffff">This does not stop the chat message.</text>
+  <rect x="510" y="762" width="470" height="160" rx="8" fill="#1a1a1a" stroke="#2a2a2a"/>
+  <text x="528" y="796" font-size="21" fill="#ffffff" font-weight="700">IF A COMMAND RAN</text>
+  <text x="528" y="830" font-size="17" fill="#e5e5e5">A fix does not take data back.</text>
+  <text x="528" y="858" font-size="17" fill="#e5e5e5">Change every password in the phone</text>
+  <text x="528" y="886" font-size="17" fill="#e5e5e5">configuration and tell the carrier.</text>
+  <line x1="60" y1="940" x2="940" y2="940" stroke="#2a2a2a" stroke-width="1"/>
+  <text x="500" y="968" font-size="17" fill="#ffffff" font-weight="600" text-anchor="middle">Detection anchors:  SIP recipient beginning api+  ·  shell started by freeswitch</text>
+  <text x="500" y="993" font-size="14" fill="#888888" text-anchor="middle">Legend: orange = way in · red = command runs · deep red = data and logins · green = cuts the path</text>
+</svg>

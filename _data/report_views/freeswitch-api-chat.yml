@@ -1,0 +1,131 @@
+# Editorial view selections for this report only. Source tables remain authoritative.
+# The ATT&CK table has no Scope column, so each join matches its technique row (scope_prefix empty). Rows that belong to no stage of the report's stage table stay unjoined.
+{
+  "hide_victim_counts": true,
+  "victim_fact": { "value": "528", "label": "phone server addresses returned content, no owner confirmed" },
+  "observation_window": "No later than November 11, 2026, to December 24, 2026",
+  "stage_joins": {
+    "1. Scan": [
+      {
+        "technique": "T1595.001",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1595.002",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1595.003",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1596.005",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1590.005",
+        "scope_prefix": ""
+      }
+    ],
+    "2. Get in": [
+      {
+        "technique": "T1190",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1078.001",
+        "scope_prefix": ""
+      }
+    ],
+    "3. Run commands": [
+      {
+        "technique": "T1059.004",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1059.006",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1033",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1082",
+        "scope_prefix": ""
+      }
+    ],
+    "4. Collect": [
+      {
+        "technique": "T1005",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1213.006",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1119",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1003.008",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1552.001",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1083",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1074.001",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1560.001",
+        "scope_prefix": ""
+      }
+    ],
+    "5. Send out": [
+      {
+        "technique": "T1048.003",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1132.001",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1030",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1095",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1571",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1071.001",
+        "scope_prefix": ""
+      }
+    ],
+    "6. Use the access": [
+      {
+        "technique": "T1496",
+        "scope_prefix": ""
+      }
+    ],
+    "7. Try to stop servers": [
+      {
+        "technique": "T1489",
+        "scope_prefix": ""
+      }
+    ]
+  }
+}

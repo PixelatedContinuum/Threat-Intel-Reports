@@ -1,0 +1,27 @@
+# file names and cited sources on the FreeSWITCH report page that are not live indicators
+amsg2.py  # file name, not a host
+amsg3.py  # file name, not a host
+amsg.py  # file name, not a host
+a.sh  # file name, not a host
+chk.py  # file name, not a host
+esa.py  # file name, not a host
+fsdial.py  # file name, not a host
+fsprobe.py  # file name, not a host
+k.sh  # file name, not a host
+recv2.py  # file name, not a host
+s2.sh  # file name, not a host
+sh.py  # file name, not a host
+sipx.py  # file name, not a host
+t1.py  # file name, not a host
+t202.py  # file name, not a host
+t2.py  # file name, not a host
+t4.py  # file name, not a host
+u7.py  # file name, not a host
+CERT.br  # name of the Brazilian national CERT
+github.com/signalwire/freeswitch  # vendor advisory and issue tracker
+github.com/DeathShotXD/SIP2Shell  # cited public write-up
+www.cisa.gov  # cited government source
+www.enablesecurity.com  # cited vendor source
+honeylabs.net  # cited vendor source
+blog.previdian.com  # cited vendor source
+unit42.paloaltonetworks.com  # cited vendor source

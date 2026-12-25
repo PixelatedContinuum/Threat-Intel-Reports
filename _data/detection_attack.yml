@@ -1163,6 +1163,151 @@
       name: "Ingress Tool Transfer"
       rules: "FleetAgentFUD FUD RAT Behavioral Pattern (YARA, Hunting); Executable File Created in Public or Windows Temp Folders by an AppData Process (SIGMA, Hunting)"
       count: 2
+"freeswitch-api-chat-detections":
+  total: 28
+  tactics: 11
+  unresolved: []
+  rows:
+    - tactic: "Reconnaissance"
+      id: "T1595.002"
+      name: "Vulnerability Scanning"
+      rules: "FreeSWITCH api chat message over UDP (sid 1000001) (SURICATA, Detection); FreeSWITCH api chat message over TCP (sid 1000008) (SURICATA, Detection); FreeSWITCH api chat message with a login over UDP (sid 1000010) (SURICATA, Detection); FreeSWITCH api chat message with a login over TCP (sid 1000011) (SURICATA, Detection)"
+      count: 4
+    - tactic: "Resource Development"
+      id: "T1588.005"
+      name: "Exploits"
+      rules: "SUSP_Issabel_Pbxapi_Token_Forge_Tool_Dec26 (YARA, Hunting)"
+      count: 1
+    - tactic: "Initial Access"
+      id: "T1190"
+      name: "Exploit Public-Facing Application"
+      rules: "HKTL_FreeSWITCH_ApiChat_SIP_Sender_Dec26 (YARA, Detection); HKTL_FreeSWITCH_ApiChat_Encoding_Sender_Dec26 (YARA, Detection); HKTL_FreeSWITCH_ApiChat_PlusJoin_Sender_Dec26 (YARA, Detection); HKTL_FreePBX_UCP_Socket_Injector_Dec26 (YARA, Detection); SUSP_SIP_HandBuilt_MESSAGE_Sender_Dec26 (YARA, Hunting); SUSP_SIP_Digest_MESSAGE_Sender_Dec26 (YARA, Hunting); FreeSWITCH Api Chat Protocol Request Processed (SIGMA, Detection); FreeSWITCH Api Chat Protocol Request Refused (SIGMA, Hunting); FreeSWITCH api chat message over UDP (sid 1000001) (SURICATA, Detection); FreeSWITCH api chat message over TCP (sid 1000008) (SURICATA, Detection); FreeSWITCH api chat message with a login over UDP (sid 1000010) (SURICATA, Detection); FreeSWITCH api chat message with a login over TCP (sid 1000011) (SURICATA, Detection); FreePBX UCP socket carries an injected manager action (sid 1000017) (SURICATA, Detection); FreePBX endpoint module SQL injection (sid 1000019) (SURICATA, Detection); Issabel pbxapi originate with the System application (sid 1000020) (SURICATA, Detection)"
+      count: 15
+    - tactic: "Execution"
+      id: "T1059.004"
+      name: "Unix Shell"
+      rules: "FreeSWITCH Process Running a Data Return or Credential File Shell Command (SIGMA, Detection); Shell or Transfer Tool Started by the FreeSWITCH Process (SIGMA, Hunting); Event socket system command from outside (sid 1000014) (SURICATA, Detection)"
+      count: 3
+    - tactic: "Stealth"
+      id: "T1078.001"
+      name: "Default Accounts"
+      rules: "HKTL_FreePBX_UCP_Template_Account_Login_Dec26 (YARA, Detection); SUSP_FreeSWITCH_XMLRPC_Configuration_Pull_Dec26 (YARA, Hunting); FreeSWITCH Event Socket Connection Refused by Access List (SIGMA, Hunting); Event socket login with the default password from outside (sid 1000012) (SURICATA, Detection); Event socket accepted a login from outside (sid 1000013) (SURICATA, Detection); XML-RPC configuration read from outside (sid 1000015) (SURICATA, Detection); FreePBX UCP login with the template account from outside (sid 1000018) (SURICATA, Detection); Event socket login attempt from an external address (sid 1000007) (SURICATA, Hunting)"
+      count: 8
+    - tactic: "Credential Access"
+      id: "T1003.008"
+      name: "/etc/passwd and /etc/shadow"
+      rules: "FreeSWITCH Process Running a Data Return or Credential File Shell Command (SIGMA, Detection)"
+      count: 1
+    - tactic: "Credential Access"
+      id: "T1110.001"
+      name: "Password Guessing"
+      rules: "HKTL_FreeSWITCH_Fsauto_Guesser_Dec26 (YARA, Detection); SUSP_FreeSWITCH_EventSocket_Password_Sprayer_Dec26 (YARA, Hunting); Many SIP REGISTER requests from one source (sid 1000003) (SURICATA, Hunting); SIP User-Agent fsauto/3 (sid 1000004) (SURICATA, Hunting); HTTP User-Agent fsauto/3 (sid 1000005) (SURICATA, Hunting); Many XML-RPC login tries from one source (sid 1000016) (SURICATA, Hunting)"
+      count: 6
+    - tactic: "Credential Access"
+      id: "T1110.002"
+      name: "Password Cracking"
+      rules: "HKTL_FreeSWITCH_Fsauto_Guesser_Dec26 (YARA, Detection)"
+      count: 1
+    - tactic: "Credential Access"
+      id: "T1110.003"
+      name: "Password Spraying"
+      rules: "Many SIP REGISTER requests from one source (sid 1000003) (SURICATA, Hunting)"
+      count: 1
+    - tactic: "Credential Access"
+      id: "T1552.001"
+      name: "Credentials In Files"
+      rules: "HKTL_FusionPBX_Credential_Dump_Script_Dec26 (YARA, Detection); Shell or Transfer Tool Started by the FreeSWITCH Process (SIGMA, Hunting); FreeSWITCH Shell Reading Database Credentials or Running a Database Client (SIGMA, Hunting); XML-RPC configuration read from outside (sid 1000015) (SURICATA, Detection)"
+      count: 4
+    - tactic: "Credential Access"
+      id: "T1606"
+      name: "Forge Web Credentials"
+      rules: "SUSP_Issabel_Pbxapi_Token_Forge_Tool_Dec26 (YARA, Hunting); Issabel pbxapi originate with the System application (sid 1000020) (SURICATA, Detection)"
+      count: 2
+    - tactic: "Discovery"
+      id: "T1033"
+      name: "System Owner/User Discovery"
+      rules: "Shell or Transfer Tool Started by the FreeSWITCH Process (SIGMA, Hunting)"
+      count: 1
+    - tactic: "Discovery"
+      id: "T1082"
+      name: "System Information Discovery"
+      rules: "Shell or Transfer Tool Started by the FreeSWITCH Process (SIGMA, Hunting)"
+      count: 1
+    - tactic: "Discovery"
+      id: "T1083"
+      name: "File and Directory Discovery"
+      rules: "HKTL_FreeSWITCH_Fsauto_Guesser_Dec26 (YARA, Detection); HKTL_FusionPBX_Credential_Dump_Script_Dec26 (YARA, Detection)"
+      count: 2
+    - tactic: "Collection"
+      id: "T1005"
+      name: "Data from Local System"
+      rules: "FreeSWITCH Process Running a Data Return or Credential File Shell Command (SIGMA, Detection); Shell or Transfer Tool Started by the FreeSWITCH Process (SIGMA, Hunting)"
+      count: 2
+    - tactic: "Collection"
+      id: "T1074.001"
+      name: "Local Data Staging"
+      rules: "SUSP_Script_Telephony_Config_Upload_TOK_Dec26 (YARA, Hunting); Files Written by FreeSWITCH Campaign Collection Scripts (SIGMA, Hunting)"
+      count: 2
+    - tactic: "Collection"
+      id: "T1119"
+      name: "Automated Collection"
+      rules: "HKTL_FreeSWITCH_ApiChat_SIP_Sender_Dec26 (YARA, Detection)"
+      count: 1
+    - tactic: "Collection"
+      id: "T1213.006"
+      name: "Databases"
+      rules: "HKTL_FusionPBX_Credential_Dump_Script_Dec26 (YARA, Detection); FreeSWITCH Shell Reading Database Credentials or Running a Database Client (SIGMA, Hunting)"
+      count: 2
+    - tactic: "Collection"
+      id: "T1560.001"
+      name: "Archive via Utility"
+      rules: "Shell or Transfer Tool Started by the FreeSWITCH Process (SIGMA, Hunting)"
+      count: 1
+    - tactic: "Command and Control"
+      id: "T1071.001"
+      name: "Web Protocols"
+      rules: "HKTL_Script_Base64_URL_Path_Return_Dec26 (YARA, Hunting); Command Output File Created in the Web Root (SIGMA, Hunting); Request for a command output file in the web root (sid 1000021) (SURICATA, Hunting); Command output sent out as a base64 URL path (sid 1000022) (SURICATA, Hunting); Command output sent out as a header-less GET (sid 1000023) (SURICATA, Hunting)"
+      count: 5
+    - tactic: "Command and Control"
+      id: "T1095"
+      name: "Non-Application Layer Protocol"
+      rules: "FreeSWITCH Process Running a Data Return or Credential File Shell Command (SIGMA, Detection)"
+      count: 1
+    - tactic: "Command and Control"
+      id: "T1105"
+      name: "Ingress Tool Transfer"
+      rules: "Shell or Transfer Tool Started by the FreeSWITCH Process (SIGMA, Hunting)"
+      count: 1
+    - tactic: "Command and Control"
+      id: "T1132.001"
+      name: "Standard Encoding"
+      rules: "HKTL_Script_Base64_URL_Path_Return_Dec26 (YARA, Hunting); Command output sent out as a base64 URL path (sid 1000022) (SURICATA, Hunting)"
+      count: 2
+    - tactic: "Exfiltration"
+      id: "T1030"
+      name: "Data Transfer Size Limits"
+      rules: "SUSP_Script_Telephony_Config_Upload_TOK_Dec26 (YARA, Hunting); Upload by curl to a /TOK/ path (sid 1000006) (SURICATA, Hunting)"
+      count: 2
+    - tactic: "Exfiltration"
+      id: "T1048.003"
+      name: "Exfiltration Over Unencrypted Non-C2 Protocol"
+      rules: "FreeSWITCH Process Running a Data Return or Credential File Shell Command (SIGMA, Detection); Upload by curl to a /TOK/ path (sid 1000006) (SURICATA, Hunting); Command output sent out as a base64 URL path (sid 1000022) (SURICATA, Hunting)"
+      count: 3
+    - tactic: "Impact"
+      id: "T1489"
+      name: "Service Stop"
+      rules: "FreeSWITCH switch-control command by SIP message over UDP (sid 1000002) (SURICATA, Hunting); FreeSWITCH switch-control command by SIP message over TCP (sid 1000009) (SURICATA, Hunting)"
+      count: 2
+    - tactic: "Impact"
+      id: "T1496"
+      name: "Resource Hijacking"
+      rules: "HKTL_FreeSWITCH_FsCli_Bulk_Dialler_Dec26 (YARA, Hunting); FreeSWITCH Event Socket Client Originate Command (SIGMA, Hunting); Many Outbound Calls Started From the FreeSWITCH Event Socket Client (SIGMA, Hunting); FreeSWITCH Originate Held Open With Endless Playback (SIGMA, Hunting); Event socket originate command from outside (sid 1000024) (SURICATA, Hunting); XML-RPC originate or hang-up-all from outside (sid 1000026) (SURICATA, Hunting)"
+      count: 6
+    - tactic: "Impact"
+      id: "T1499"
+      name: "Endpoint Denial of Service"
+      rules: "Event socket hang up all calls from outside (sid 1000025) (SURICATA, Detection); XML-RPC originate or hang-up-all from outside (sid 1000026) (SURICATA, Hunting)"
+      count: 2
 "ghost-cryptojacker-vova75rus-77.110.96.200-detections":
   total: 20
   tactics: 9

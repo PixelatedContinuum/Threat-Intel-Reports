@@ -2074,6 +2074,475 @@ fleetagentfud-exe-detections:
     robustness: 2
     confidence: "MODERATE"
     attack: [T1071.001]
+freeswitch-api-chat-detections:
+  - name: "HKTL_FreeSWITCH_ApiChat_SIP_Sender_Dec26"
+    engine: yara
+    tier: Detection
+    fence: 0
+    hash: "7ecce196"
+    head: "rule HKTL_FreeSWITCH_ApiChat_SIP_Sender_Dec26 { "
+    robustness: 3
+    confidence: "HIGH"
+    attack: [T1190, T1119]
+  - name: "HKTL_FreeSWITCH_Fsauto_Guesser_Dec26"
+    engine: yara
+    tier: Detection
+    fence: 1
+    hash: "a5960cd2"
+    head: "rule HKTL_FreeSWITCH_Fsauto_Guesser_Dec26 { meta"
+    robustness: 2
+    confidence: "HIGH"
+    attack: [T1110.001, T1110.002, T1083]
+  - name: "HKTL_FusionPBX_Credential_Dump_Script_Dec26"
+    engine: yara
+    tier: Detection
+    fence: 2
+    hash: "806dcaa2"
+    head: "rule HKTL_FusionPBX_Credential_Dump_Script_Dec26"
+    robustness: 2
+    confidence: "HIGH"
+    attack: [T1552.001, T1213.006, T1083]
+  - name: "HKTL_FreeSWITCH_ApiChat_Encoding_Sender_Dec26"
+    engine: yara
+    tier: Detection
+    fence: 3
+    hash: "007cedf3"
+    head: "rule HKTL_FreeSWITCH_ApiChat_Encoding_Sender_Dec"
+    robustness: 2
+    confidence: "HIGH"
+    attack: [T1190]
+  - name: "HKTL_FreeSWITCH_ApiChat_PlusJoin_Sender_Dec26"
+    engine: yara
+    tier: Detection
+    fence: 4
+    hash: "35524e2c"
+    head: "rule HKTL_FreeSWITCH_ApiChat_PlusJoin_Sender_Dec"
+    robustness: 2
+    confidence: "HIGH"
+    attack: [T1190]
+  - name: "HKTL_FreePBX_UCP_Socket_Injector_Dec26"
+    engine: yara
+    tier: Detection
+    fence: 5
+    hash: "abfcb65f"
+    head: "rule HKTL_FreePBX_UCP_Socket_Injector_Dec26 { me"
+    robustness: 3
+    confidence: "HIGH"
+    attack: [T1190]
+  - name: "HKTL_FreePBX_UCP_Template_Account_Login_Dec26"
+    engine: yara
+    tier: Detection
+    fence: 6
+    hash: "22e6a03d"
+    head: "rule HKTL_FreePBX_UCP_Template_Account_Login_Dec"
+    robustness: 2
+    confidence: "HIGH"
+    attack: [T1078.001]
+  - name: "SUSP_SIP_HandBuilt_MESSAGE_Sender_Dec26"
+    engine: yara
+    tier: Hunting
+    fence: 7
+    hash: "e67c02ff"
+    head: "rule SUSP_SIP_HandBuilt_MESSAGE_Sender_Dec26 { m"
+    robustness: 1
+    confidence: "MODERATE"
+    attack: [T1190]
+  - name: "SUSP_Script_Telephony_Config_Upload_TOK_Dec26"
+    engine: yara
+    tier: Hunting
+    fence: 8
+    hash: "435a1e61"
+    head: "rule SUSP_Script_Telephony_Config_Upload_TOK_Dec"
+    robustness: 1
+    confidence: "MODERATE"
+    attack: [T1074.001, T1030]
+  - name: "HKTL_Script_Base64_URL_Path_Return_Dec26"
+    engine: yara
+    tier: Hunting
+    fence: 9
+    hash: "66fe703c"
+    head: "rule HKTL_Script_Base64_URL_Path_Return_Dec26 { "
+    robustness: 2
+    confidence: "MODERATE"
+    attack: [T1071.001, T1132.001]
+  - name: "SUSP_Issabel_Pbxapi_Token_Forge_Tool_Dec26"
+    engine: yara
+    tier: Hunting
+    fence: 10
+    hash: "cae2acec"
+    head: "rule SUSP_Issabel_Pbxapi_Token_Forge_Tool_Dec26 "
+    robustness: 2
+    confidence: "MODERATE"
+    attack: [T1588.005, T1606]
+  - name: "SUSP_SIP_Digest_MESSAGE_Sender_Dec26"
+    engine: yara
+    tier: Hunting
+    fence: 11
+    hash: "abe66dda"
+    head: "rule SUSP_SIP_Digest_MESSAGE_Sender_Dec26 { meta"
+    robustness: 1
+    confidence: "MODERATE"
+    attack: [T1190]
+  - name: "HKTL_FreeSWITCH_FsCli_Bulk_Dialler_Dec26"
+    engine: yara
+    tier: Hunting
+    fence: 12
+    hash: "c1dd1f4f"
+    head: "rule HKTL_FreeSWITCH_FsCli_Bulk_Dialler_Dec26 { "
+    robustness: 2
+    confidence: "MODERATE"
+    attack: [T1496]
+  - name: "SUSP_FreeSWITCH_EventSocket_Password_Sprayer_Dec26"
+    engine: yara
+    tier: Hunting
+    fence: 13
+    hash: "2d83d7ea"
+    head: "rule SUSP_FreeSWITCH_EventSocket_Password_Spraye"
+    robustness: 2
+    confidence: "MODERATE"
+    attack: [T1110.001]
+  - name: "SUSP_FreeSWITCH_XMLRPC_Configuration_Pull_Dec26"
+    engine: yara
+    tier: Hunting
+    fence: 14
+    hash: "011efc4b"
+    head: "rule SUSP_FreeSWITCH_XMLRPC_Configuration_Pull_D"
+    robustness: 2
+    confidence: "MODERATE"
+    attack: [T1078.001]
+  - name: "FreeSWITCH Process Running a Data Return or Credential File Shell Command"
+    engine: sigma
+    tier: Detection
+    fence: 15
+    hash: "e6e5affb"
+    head: "title: FreeSWITCH Process Running a Data Return "
+    robustness: 3
+    confidence: "HIGH"
+    attack: [T1059.004, T1003.008, T1005, T1048.003, T1095]
+  - name: "FreeSWITCH Api Chat Protocol Request Processed"
+    engine: sigma
+    tier: Detection
+    fence: 16
+    hash: "b84e717b"
+    head: "title: FreeSWITCH Api Chat Protocol Request Proc"
+    robustness: 3
+    confidence: "HIGH"
+    attack: [T1190]
+  - name: "Shell or Transfer Tool Started by the FreeSWITCH Process"
+    engine: sigma
+    tier: Hunting
+    fence: 17
+    hash: "ed9c7231"
+    head: "title: Shell or Transfer Tool Started by the Fre"
+    robustness: 2
+    confidence: "MODERATE"
+    attack: [T1059.004, T1033, T1082, T1005, T1560.001, T1105, T1552.001]
+  - name: "Files Written by FreeSWITCH Campaign Collection Scripts"
+    engine: sigma
+    tier: Hunting
+    fence: 18
+    hash: "066846e9"
+    head: "title: Files Written by FreeSWITCH Campaign Coll"
+    robustness: 1
+    confidence: "MODERATE"
+    attack: [T1074.001]
+  - name: "FreeSWITCH Api Chat Protocol Request Refused"
+    engine: sigma
+    tier: Hunting
+    fence: 19
+    hash: "1ddc7768"
+    head: "title: FreeSWITCH Api Chat Protocol Request Refu"
+    robustness: 3
+    confidence: "HIGH"
+    attack: [T1190]
+  - name: "FreeSWITCH Shell Reading Database Credentials or Running a Database Client"
+    engine: sigma
+    tier: Hunting
+    fence: 20
+    hash: "183c969a"
+    head: "title: FreeSWITCH Shell Reading Database Credent"
+    robustness: 3
+    confidence: "MODERATE"
+    attack: [T1552.001, T1213.006]
+  - name: "FreeSWITCH Event Socket Client Originate Command"
+    engine: sigma
+    tier: Hunting
+    fence: 21
+    hash: "90ccb091"
+    head: "title: FreeSWITCH Event Socket Client Originate "
+    robustness: 2
+    confidence: "LOW"
+    attack: [T1496]
+  - name: "Many Outbound Calls Started From the FreeSWITCH Event Socket Client"
+    engine: sigma
+    tier: Hunting
+    fence: 22
+    hash: "5811686e"
+    head: "title: Many Outbound Calls Started From the Free"
+    robustness: 2
+    confidence: "MODERATE"
+    attack: [T1496]
+  - name: "FreeSWITCH Originate Held Open With Endless Playback"
+    engine: sigma
+    tier: Hunting
+    fence: 23
+    hash: "3a86ca84"
+    head: "title: FreeSWITCH Originate Held Open With Endle"
+    robustness: 1
+    confidence: "MODERATE"
+    attack: [T1496]
+  - name: "Command Output File Created in the Web Root"
+    engine: sigma
+    tier: Hunting
+    fence: 24
+    hash: "61c7fccd"
+    head: "title: Command Output File Created in the Web Ro"
+    robustness: 1
+    confidence: "MODERATE"
+    attack: [T1071.001]
+  - name: "FreeSWITCH Event Socket Connection Refused by Access List"
+    engine: sigma
+    tier: Hunting
+    fence: 25
+    hash: "e935094a"
+    head: "title: FreeSWITCH Event Socket Connection Refuse"
+    robustness: 2
+    confidence: "LOW"
+    attack: [T1078.001]
+  - name: "FreeSWITCH api chat message over UDP (sid 1000001)"
+    engine: suricata
+    tier: Detection
+    fence: 26
+    hash: "e4adb9a4"
+    head: "alert udp any any -> $HOME_NET any (msg:\"THL DET"
+    robustness: 3
+    confidence: "HIGH"
+    attack: [T1190, T1595.002]
+  - name: "FreeSWITCH api chat message over TCP (sid 1000008)"
+    engine: suricata
+    tier: Detection
+    fence: 27
+    hash: "9a8b3ca9"
+    head: "alert tcp any any -> $HOME_NET any (msg:\"THL DET"
+    robustness: 3
+    confidence: "HIGH"
+    attack: [T1190, T1595.002]
+  - name: "FreeSWITCH api chat message with a login over UDP (sid 1000010)"
+    engine: suricata
+    tier: Detection
+    fence: 28
+    hash: "8b734901"
+    head: "alert udp any any -> $HOME_NET any (msg:\"THL DET"
+    robustness: 3
+    confidence: "HIGH"
+    attack: [T1190, T1595.002]
+  - name: "FreeSWITCH api chat message with a login over TCP (sid 1000011)"
+    engine: suricata
+    tier: Detection
+    fence: 29
+    hash: "0f7b1a78"
+    head: "alert tcp any any -> $HOME_NET any (msg:\"THL DET"
+    robustness: 3
+    confidence: "HIGH"
+    attack: [T1190, T1595.002]
+  - name: "Event socket login with the default password from outside (sid 1000012)"
+    engine: suricata
+    tier: Detection
+    fence: 30
+    hash: "e1d3c2cc"
+    head: "alert tcp $EXTERNAL_NET any -> $HOME_NET 8021 (m"
+    robustness: 2
+    confidence: "HIGH"
+    attack: [T1078.001]
+  - name: "Event socket accepted a login from outside (sid 1000013)"
+    engine: suricata
+    tier: Detection
+    fence: 31
+    hash: "c29c1c0f"
+    head: "alert tcp $HOME_NET 8021 -> $EXTERNAL_NET any (m"
+    robustness: 3
+    confidence: "HIGH"
+    attack: [T1078.001]
+  - name: "Event socket system command from outside (sid 1000014)"
+    engine: suricata
+    tier: Detection
+    fence: 32
+    hash: "404b1067"
+    head: "alert tcp $EXTERNAL_NET any -> $HOME_NET 8021 (m"
+    robustness: 3
+    confidence: "HIGH"
+    attack: [T1059.004]
+  - name: "XML-RPC configuration read from outside (sid 1000015)"
+    engine: suricata
+    tier: Detection
+    fence: 33
+    hash: "5251cd33"
+    head: "alert http $EXTERNAL_NET any -> $HOME_NET any (m"
+    robustness: 3
+    confidence: "HIGH"
+    attack: [T1078.001, T1552.001]
+  - name: "FreePBX UCP socket carries an injected manager action (sid 1000017)"
+    engine: suricata
+    tier: Detection
+    fence: 34
+    hash: "5978c9d8"
+    head: "alert http $EXTERNAL_NET any -> $HOME_NET any (m"
+    robustness: 3
+    confidence: "MODERATE"
+    attack: [T1190]
+  - name: "FreePBX UCP login with the template account from outside (sid 1000018)"
+    engine: suricata
+    tier: Detection
+    fence: 35
+    hash: "ace41c34"
+    head: "alert http $EXTERNAL_NET any -> $HOME_NET any (m"
+    robustness: 2
+    confidence: "MODERATE"
+    attack: [T1078.001]
+  - name: "FreePBX endpoint module SQL injection (sid 1000019)"
+    engine: suricata
+    tier: Detection
+    fence: 36
+    hash: "afa6a6e6"
+    head: "alert http $EXTERNAL_NET any -> $HOME_NET any (m"
+    robustness: 2
+    confidence: "MODERATE"
+    attack: [T1190]
+  - name: "Issabel pbxapi originate with the System application (sid 1000020)"
+    engine: suricata
+    tier: Detection
+    fence: 37
+    hash: "cb3e8891"
+    head: "alert http $EXTERNAL_NET any -> $HOME_NET any (m"
+    robustness: 3
+    confidence: "MODERATE"
+    attack: [T1190, T1606]
+  - name: "Event socket hang up all calls from outside (sid 1000025)"
+    engine: suricata
+    tier: Detection
+    fence: 38
+    hash: "419a5c1d"
+    head: "alert tcp $EXTERNAL_NET any -> $HOME_NET 8021 (m"
+    robustness: 3
+    confidence: "MODERATE"
+    attack: [T1499]
+  - name: "FreeSWITCH switch-control command by SIP message over UDP (sid 1000002)"
+    engine: suricata
+    tier: Hunting
+    fence: 39
+    hash: "d7e548ab"
+    head: "alert udp any any -> $HOME_NET any (msg:\"THL HUN"
+    robustness: 3
+    confidence: "MODERATE"
+    attack: [T1489]
+  - name: "FreeSWITCH switch-control command by SIP message over TCP (sid 1000009)"
+    engine: suricata
+    tier: Hunting
+    fence: 40
+    hash: "bc3a4610"
+    head: "alert tcp any any -> $HOME_NET any (msg:\"THL HUN"
+    robustness: 3
+    confidence: "MODERATE"
+    attack: [T1489]
+  - name: "Many SIP REGISTER requests from one source (sid 1000003)"
+    engine: suricata
+    tier: Hunting
+    fence: 41
+    hash: "92d41b3c"
+    head: "alert sip any any -> $HOME_NET any (msg:\"THL HUN"
+    robustness: 2
+    confidence: "LOW"
+    attack: [T1110.001, T1110.003]
+  - name: "SIP User-Agent fsauto/3 (sid 1000004)"
+    engine: suricata
+    tier: Hunting
+    fence: 42
+    hash: "c6c21f48"
+    head: "alert sip any any -> $HOME_NET any (msg:\"THL HUN"
+    robustness: 1
+    confidence: "HIGH"
+    attack: [T1110.001]
+  - name: "HTTP User-Agent fsauto/3 (sid 1000005)"
+    engine: suricata
+    tier: Hunting
+    fence: 43
+    hash: "82fba82d"
+    head: "alert http any any -> $HOME_NET any (msg:\"THL HU"
+    robustness: 1
+    confidence: "HIGH"
+    attack: [T1110.001]
+  - name: "Upload by curl to a /TOK/ path (sid 1000006)"
+    engine: suricata
+    tier: Hunting
+    fence: 44
+    hash: "9b916e55"
+    head: "alert http $HOME_NET any -> $EXTERNAL_NET any (m"
+    robustness: 1
+    confidence: "MODERATE"
+    attack: [T1048.003, T1030]
+  - name: "Event socket login attempt from an external address (sid 1000007)"
+    engine: suricata
+    tier: Hunting
+    fence: 45
+    hash: "16f1eb63"
+    head: "alert tcp $EXTERNAL_NET any -> $HOME_NET 8021 (m"
+    robustness: 3
+    confidence: "MODERATE"
+    attack: [T1078.001]
+  - name: "Many XML-RPC login tries from one source (sid 1000016)"
+    engine: suricata
+    tier: Hunting
+    fence: 46
+    hash: "abf127f6"
+    head: "alert http $EXTERNAL_NET any -> $HOME_NET any (m"
+    robustness: 2
+    confidence: "LOW"
+    attack: [T1110.001]
+  - name: "Request for a command output file in the web root (sid 1000021)"
+    engine: suricata
+    tier: Hunting
+    fence: 47
+    hash: "1da9e58b"
+    head: "alert http $EXTERNAL_NET any -> $HOME_NET any (m"
+    robustness: 1
+    confidence: "LOW"
+    attack: [T1071.001]
+  - name: "Command output sent out as a base64 URL path (sid 1000022)"
+    engine: suricata
+    tier: Hunting
+    fence: 48
+    hash: "1e4cc663"
+    head: "alert http $HOME_NET any -> $EXTERNAL_NET any (m"
+    robustness: 2
+    confidence: "MODERATE"
+    attack: [T1071.001, T1132.001, T1048.003]
+  - name: "Command output sent out as a header-less GET (sid 1000023)"
+    engine: suricata
+    tier: Hunting
+    fence: 49
+    hash: "64e443a9"
+    head: "alert tcp $HOME_NET any -> $EXTERNAL_NET any (ms"
+    robustness: 2
+    confidence: "MODERATE"
+    attack: [T1071.001]
+  - name: "Event socket originate command from outside (sid 1000024)"
+    engine: suricata
+    tier: Hunting
+    fence: 50
+    hash: "fa9b4a2f"
+    head: "alert tcp $EXTERNAL_NET any -> $HOME_NET 8021 (m"
+    robustness: 2
+    confidence: "LOW"
+    attack: [T1496]
+  - name: "XML-RPC originate or hang-up-all from outside (sid 1000026)"
+    engine: suricata
+    tier: Hunting
+    fence: 51
+    hash: "4f0e5b77"
+    head: "alert http $EXTERNAL_NET any -> $HOME_NET any (m"
+    robustness: 2
+    confidence: "LOW"
+    attack: [T1496, T1499]
 ghost-cryptojacker-vova75rus-77.110.96.200-detections:
   - name: "MAL_Linux_GHOST_libpam_cache_Rootkit_Family"
     engine: yara
