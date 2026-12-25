@@ -229,3 +229,33 @@ test('clip controls: every text the gate controls change appears exactly once in
     assert.ok(G.mutatedTabsScript(muts, 'hl-clips.js'), name + ' applies');
   }
 });
+
+/* T-1454.8: the site scrolls smoothly, so a clip far down the page is in view only well after scrollTo() returns. The lazy run is driven here against a page whose scroll takes scrollMs. */
+function lazyPage(scrollMs, arms) {
+  const w = new JSDOM('<figure class="hl-vfig--clip" id="figure-3"><video><source src="/a/clip.mp4"></video></figure>', { runScripts: 'outside-only' }).window;
+  const v = w.document.querySelector('video'), TOP = 10000, H = 500;
+  let from = 0, to = 0, t0 = 0, ready = 0;
+  const y = () => Math.round(from + (to - from) * Math.min(1, (Date.now() - t0) / scrollMs));
+  const see = () => { if (arms && TOP - y() < 900) ready = 4; };
+  Object.defineProperty(w, 'scrollY', { get: y });
+  w.innerHeight = 900;
+  w.scrollTo = (x, dest) => { from = y(); to = dest; t0 = Date.now(); };
+  w.performance.getEntriesByType = () => [];
+  v.getBoundingClientRect = () => ({ top: TOP - y(), bottom: TOP - y() + H, width: 800, height: H });
+  Object.defineProperties(v, { paused: { value: true }, currentTime: { value: 0 }, error: { value: null }, networkState: { value: 1 }, readyState: { get: () => { see(); return ready; } } });
+  const run = async (e) => { const r = w.eval(e); return r === undefined ? r : JSON.parse(JSON.stringify(r)); };
+  return { send: async () => {}, waitFor: async () => true, evaluate: run, json: run };
+}
+test('the lazy run reads a clip after a smooth scroll has arrived, however far the clip is', async () => {
+  const r = await G.clipLazyRun(lazyPage(1500, true), 'x', 'chain');
+  assert.equal(r.notChecked, undefined);
+  assert.deepEqual(G.clipLazyVerdict(r), { bad: [], seen: 1 });
+});
+test('the lazy run still finds a clip that is never fetched once it is in view', async () => {
+  const r = await G.clipLazyRun(lazyPage(1500, false), 'x', 'chain');
+  assert.match(G.clipLazyVerdict(r).bad[0], /first pixel in view it was still not fetched/);
+});
+test('a scroll that does not arrive within the bound is NOT CHECKED, never a verdict on the clip', async () => {
+  const r = await G.clipLazyRun(lazyPage(60000, true), 'x', 'chain', 600);
+  assert.match(r.notChecked, /figure-3: the scroll did not bring its first pixel into view/);
+});

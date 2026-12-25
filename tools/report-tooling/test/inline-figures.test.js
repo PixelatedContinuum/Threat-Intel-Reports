@@ -33,12 +33,12 @@ test('no report opts back to the dashboard (site rollout, Joseph 2026-11-15); th
   for (const d of PREVIEWS) assert.match(frontMatter(read('reports/' + d + '/index.md')), /^figures: inline$/m, d);
 });
 
-test('the cache-busters moved with what changed: the script to 20261211.3 (T-1402.2.2: provisional threat level on the header card), the stylesheet still at 20261211.2', () => {
-  /* T-1402.2.2 changes the script only, so only its query moves; T-0721 P4f had moved both to 20261211.2. */
+test('the cache-busters moved with what changed: the script to 20261225.1 (T-1454.8: the view keys hide_victim_counts, victim_fact, observation_window), the stylesheet still at 20261211.2', () => {
+  /* T-1402.2.2 and T-1454.8 change the script only, so only its query moves; T-0721 P4f had moved both to 20261211.2. */
   const a = read('_layouts/post.html').match(/hl-report-tabs\.js' \| relative_url \}\}\?v=([0-9.]+)/)[1];
   const b = read('_includes/default/head.liquid').match(/hl-report-tabs\.css' \| relative_url \}\}\?v=([0-9.]+)/)[1];
   assert.equal(b, '20261211.2');
-  assert.equal(a, '20261211.3');
+  assert.equal(a, '20261225.1');
 });
 
 test('every rule the inline block adds to the stylesheet is scoped under .hl-figs-inline, so no other report can see it', () => {
@@ -823,5 +823,64 @@ test('p7 strip row: for a table with a heat map the row wants no strip and one w
     const T = f.w.eval('(' + G.attackTablesInPage.toString() + ')(' + JSON.stringify(G.ATTACK_TACTICS) + ')');
     const x = T.list.filter((y) => y.mapped); assert.equal(x.length, 1); assert.ok(x[0].heatFig && x[0].heatFig.classList.contains('hl-fig--heat')); assert.equal(x[0].strip, null); assert.equal(T.inline, true);
     assert.equal(x[0].ids, 3); assert.equal(x[0].idRows, 3);
+  } finally { f.w.close(); }
+});
+
+/* T-1454.8: the view keys for a report whose victim rows are not organisations. */
+const VIEW_KEYS = { hide_victim_counts: true, victim_fact: { value: '528', label: 'addresses returned content, no owner confirmed' }, observation_window: 'No later than 2026-11-02, to 2026-11-14' };
+const plain = (v) => JSON.parse(JSON.stringify(v));
+const factTexts = (d) => [...d.querySelectorAll('#tab-overview .hl-fact')].map((f) => f.textContent);
+
+test('view keys present: no organisations tile, grade figure or organisation wording; the two tiles read the keys\' text, and the gate agrees', () => {
+  const f = page(true, null, VIEW_KEYS);
+  try {
+    const texts = factTexts(f.d);
+    assert.equal(texts[0], '528 addresses returned content, no owner confirmed');
+    assert.ok(texts.includes('No later than 2026-11-02, to 2026-11-14 observation window'), texts.join(' | '));
+    assert.equal(texts.some((t) => /organisation/i.test(t)), false, texts.join(' | '));
+    assert.equal(f.d.querySelectorAll('figure.hl-fig--grades').length, 0);
+    assert.equal(/Who Was Hit, table/.test(f.d.querySelector('#tab-overview .hl-facts-block .hl-fig-src').textContent), false, 'the source line claims no count of the victim rows');
+    const bar = [...f.d.querySelectorAll('#tab-victims .hl-tbar-group, #tab-victims .hl-tbar-count')].map((e) => (e.getAttribute('aria-label') || '') + ' ' + e.textContent).join(' ');
+    assert.match(bar, /Filter rows by grade/); assert.equal(/organisation/i.test(bar), false, bar);
+    const shapes = plain(f.w.eval(G.SHAPES_EXPR));
+    assert.equal(shapes.overview.tiles[0], '528');
+    assert.equal(shapes.overview.tiles[shapes.overview.tiles.length - 1], VIEW_KEYS.observation_window);
+    const m = plain(f.w.eval(G.INLINE_EXPR)), v = G.inlinePlacementVerdict(m, shapes);
+    assert.equal(v.ok, true, v.detail);
+    // wrong tiles FAIL: a wrong value, a wrong label, the unkeyed window, and a grade strip drawn anyway
+    const bad = (change) => { const c = plain(m); change(c); return G.inlinePlacementVerdict(c, shapes).ok; };
+    assert.equal(bad((c) => { c.facts[0].value = '3'; }), false, 'wrong value');
+    assert.equal(bad((c) => { c.facts[0].text = '528 organisations'; }), false, 'wrong label');
+    assert.equal(bad((c) => { c.facts[c.facts.length - 1].value = '2026-10-30 to 2026-11-14'; }), false, 'wrong window');
+    assert.equal(bad((c) => { c.figs.push({ kind: 'grades', next: 0, adj: true, prevTag: 'P', prevText: '' }); }), false, 'a grade strip');
+  } finally { f.w.close(); }
+});
+
+test('view keys absent: the organisations tile, the grade strip and the chronology window are as before, and the shapes carry no new field', () => {
+  const f = page(true, null, { stage_joins: {} }), bare = page(true);
+  try {
+    assert.deepEqual(factTexts(f.d), factTexts(bare.d));
+    assert.equal(factTexts(f.d)[0], '2 organisations with inside or authenticated access');
+    assert.ok(factTexts(f.d).includes('2026-10-30 to 2026-11-14 observation window'));
+    assert.equal(f.d.querySelectorAll('figure.hl-fig--grades').length, 1);
+    const ov = plain(f.w.eval(G.SHAPES_EXPR)).overview;
+    assert.equal('hideVictimCounts' in ov, false); assert.equal('keyTexts' in ov, false);
+  } finally { f.w.close(); bare.w.close(); }
+});
+
+test('view keys on the dashboard: the tiles read the keys\' text, no grade panel, and the card and squares verdicts FAIL a wrong one', () => {
+  const f = page(false, null, VIEW_KEYS);
+  try {
+    const tiles = [...f.d.querySelectorAll('#tab-overview .hl-rv-tile')];
+    const values = tiles.map((t) => t.querySelector('strong').textContent), texts = tiles.map((t) => t.textContent);
+    const src = Object.assign(plain(f.w.eval(G.SHAPES_EXPR)).overview, { drawnTiles: values, drawnTileTexts: texts });
+    assert.deepEqual(values, src.tiles);
+    assert.equal(f.d.querySelectorAll('#tab-overview .hl-rv-pn--grades').length, 0);
+    const line = f.d.querySelector('#tab-overview .hl-rv-view-summary p').textContent;
+    const good = G.viewShapeVerdict('overview', true, line, tiles.length, null, src);
+    assert.equal(good.ok, true, good.detail);
+    assert.equal(G.viewShapeVerdict('overview', true, line, tiles.length, null, Object.assign({}, src, { drawnTileTexts: ['528 organisations'].concat(texts.slice(1)) })).ok, false, 'wrong label');
+    assert.equal(G.squaresVerdict({ panel: true, drawn: false, squares: 0, legend: 0 }, 3, true).ok, true);
+    assert.equal(G.squaresVerdict({ panel: true, drawn: true, squares: 3, legend: 3 }, 3, true).ok, false);
   } finally { f.w.close(); }
 });

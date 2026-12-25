@@ -813,7 +813,7 @@
   function fromNote(m) { return text(m.heading) + ', table ' + m.index + ', ' + m.rows.length + ' rows'; }
   function scanBand(body) {
     var band = make('div', 'hl-rv-scan', null, body), n = 0;
-    if (victims && col(victims, /Grade/i) >= 0) {
+    if (victims && !curation.hide_victim_counts && col(victims, /Grade/i) >= 0) {
       var vg = col(victims, /Grade/i), counts = {};
       victims.rows.forEach(function (r) { var k = gradeOf(r[vg]); counts[k] = (counts[k] || 0) + 1; });
       var pn = pnPanel(band, 'hl-rv-pn--grades', 'Victims by access grade', victims.rows.length + ' organisation rows', 'victims',
@@ -1177,7 +1177,7 @@
   }
   // Victims: one square per row of the victim table, coloured by grade, with the four counts (the Overview scan band's grade strip, with no organisation buttons and no linked highlighting).
   function gradeFigure() {
-    if (!victims || col(victims, /Grade/i) < 0) return null;
+    if (curation.hide_victim_counts || !victims || col(victims, /Grade/i) < 0) return null;
     var vg = col(victims, /Grade/i), counts = {};
     victims.rows.forEach(function (r) { var k = gradeOf(r[vg]); counts[k] = (counts[k] || 0) + 1; });
     var order = GRADE_ORDER.filter(function (k) { return counts[k]; });
@@ -1297,7 +1297,11 @@
       function segments(map, order) { return order.filter(function (k) { return map[k]; }).map(function (k) { return { n: map[k], hue: GRADE_HUES[k] || STATUS_HUES[k] || 'var(--acc)' }; }); }
       function tacticCounts() { var by = {}; attack.rows.forEach(function (r) { var k = tacticName(cell(r, attackC.tactic)) || 'Unlabelled'; by[k] = (by[k] || 0) + 1; }); return by; }
       function distinctIds() { var ids = new Set(); attack.rows.forEach(function (r) { (cell(r, attackC.id).match(/T\d{4}(?:\.\d{3})?/g) || []).forEach(function (id) { ids.add(id); }); }); return ids; }
-      if (victims) {
+      // T-1454.8: a report whose victim rows are not organisations sets hide_victim_counts in its view file, and may state its own figure (victim_fact) in the hidden tile's place.
+      if (victims && curation.hide_victim_counts) {
+        var vf = curation.victim_fact;
+        if (vf) { tile(tiles, vf.value, vf.label, 'Set for this report from its own text, in place of a count of the victim table\'s rows.', 'victims', vf.label, { kind: 'inside', from: text(victims.heading) }); count++; }   // from: the figure is not counted from the table, so no row count is claimed
+      } else if (victims) {
         var g = col(victims, /Grade/i); var inside = victims.rows.filter(function (r) { return /^(ACCESS SHOWN|COMPROMISED)\b/.test(r[g]); });
         var ins = {}; inside.forEach(function (r) { var k = r[g].match(/^(ACCESS SHOWN|COMPROMISED)/)[1]; ins[k] = (ins[k] || 0) + 1; });
         tile(tiles, inside.length, 'organisations with inside or authenticated access', 'Organisation rows graded ACCESS SHOWN or COMPROMISED in the victim table; qualifiers stay in that tab.', 'victims', 'organisations',
@@ -1321,8 +1325,9 @@
         if (chronology) {
           var dc = col(chronology, /^Date|^Time|^When/i), crow = chronologyRows(chronology), stamps = crow.map(function (r) { return r.when; }).filter(function (v) { return !isNaN(v); });
           var span = stamps.length === crow.length && stamps.length ? Math.round((Math.max.apply(null, crow.map(function (r) { return r.end; })) - Math.min.apply(null, stamps)) / 86400000) : null;
-          tile(tiles, inline ? windowEdge(chronology.rows[0][dc], false) + ' to ' + windowEdge(chronology.rows[chronology.rows.length - 1][dc], true) : chronology.rows[0][dc] + ' to ' + chronology.rows[chronology.rows.length - 1][dc], 'observation window', 'First and last rows in the chronology; not an activity duration.', 'timeline', 'observation window',
-            { kind: 'window', viz: { parts: [{ n: 1 }] }, sub: span !== null ? span + ' days between the first and last dated entry' : '' }); count++;
+          var set = curation.observation_window;   // T-1454.8: the view file's own window, for a chronology whose first or last row is not the operator's activity
+          tile(tiles, set || (inline ? windowEdge(chronology.rows[0][dc], false) + ' to ' + windowEdge(chronology.rows[chronology.rows.length - 1][dc], true) : chronology.rows[0][dc] + ' to ' + chronology.rows[chronology.rows.length - 1][dc]), 'observation window', set ? 'Set for this report from the dated entries of its timeline; not an activity duration.' : 'First and last rows in the chronology; not an activity duration.', 'timeline', 'observation window',
+            { kind: 'window', viz: { parts: [{ n: 1 }] }, sub: !set && span !== null ? span + ' days between the first and last dated entry' : '' }); count++;
         }
       } else {
         // Fallback set, from the data this report has: threat level, overall risk score, distinct ATT&CK techniques, detection rules, IOC entries. A tile with no source is not drawn.
@@ -1361,9 +1366,9 @@
       if (inline) {
         // T-0637: the grade strip after the tally paragraph or, without one, before the victim table; the grade chips filter that table. No cards, no grade bars.
         var gf = gradeFigure();
-        if (gf) {
-          if (tallyParagraph) tallyParagraph.after(gf); else figSite(victims.table).before(gf);
-          chipFilter(victims, 'Grade', 'organisations', function (r) { return gradeOf(r[col(victims, /Grade/i)]); }, GRADE_ORDER, GRADE_HUES);
+        if (gf) { if (tallyParagraph) tallyParagraph.after(gf); else figSite(victims.table).before(gf); }
+        if (gf || curation.hide_victim_counts && victims && col(victims, /Grade/i) >= 0) {
+          chipFilter(victims, 'Grade', curation.hide_victim_counts ? 'rows' : 'organisations', function (r) { return gradeOf(r[col(victims, /Grade/i)]); }, GRADE_ORDER, GRADE_HUES);
         }
         return '';
       }
@@ -1372,13 +1377,13 @@
       victims.rows.forEach(function (r) { var m = r[grade].match(/^(ACCESS SHOWN|COMPROMISED|REACHED|LISTED|CURRENT)/); if (m) counts[m[1]] = (counts[m[1]] || 0) + 1; });
       var denominator = victims.rows.length;
       if (tallyParagraph) { counts = {}; text(tallyParagraph).replace(/(\d+) (ACCESS SHOWN|COMPROMISED|REACHED|LISTED)/g, function (_, n, grade) { counts[grade] = +n; }); denominator = Object.keys(counts).reduce(function (n, g) { return n + counts[g]; }, 0); make('p', 'hl-rv-note', text(tallyParagraph), body); sourceLink(victims, body); }
-      else make('p', 'hl-rv-note', 'Grades below count the organisation rows in this table. Wider target tallies and every qualifier remain in the report.', body);
+      else make('p', 'hl-rv-note', 'Grades below count the ' + (curation.hide_victim_counts ? '' : 'organisation ') + 'rows in this table. Wider target tallies and every qualifier remain in the report.', body);
       var bars = make('div', 'hl-rv-grade-bars', null, body);
-      Object.keys(counts).forEach(function (g) { var row = make('div', 'hl-rv-grade-row', null, bars); make('span', '', g, row); var track = make('div', 'hl-rv-track', null, row); var fill = make('div', 'hl-rv-fill', null, track); fill.style.width = 100 * counts[g] / denominator + '%'; make('strong', '', counts[g], row); });
+      if (!curation.hide_victim_counts) Object.keys(counts).forEach(function (g) { var row = make('div', 'hl-rv-grade-row', null, bars); make('span', '', g, row); var track = make('div', 'hl-rv-track', null, row); var fill = make('div', 'hl-rv-fill', null, track); fill.style.width = 100 * counts[g] / denominator + '%'; make('strong', '', counts[g], row); });
       var cards = make('div', 'hl-rv-victim-cards', null, body);
       victims.rows.forEach(function (r) { var card = make('article', 'hl-rv-victim-card', null, cards); make('h3', '', r[0], card); r.slice(1).forEach(function (value, i) { var line = make('p', '', null, card); make('strong', '', victims.headers[i + 1] + ': ', line); if (/Grade/i.test(victims.headers[i + 1])) badge(line, value); else make('span', '', value, line); }); sourceLink(victims, card, r[0]); });
       // T-0524.2 (Joseph, 2026-11-13): no folded copy of the victim table here; the cards are the view and the report's own table sits under it in the same tab, so a third copy only repeated it.
-      return victims.rows.length + ' organisation rows · ' + (tallyParagraph ? 'target tally ' + denominator + ': ' : '') + Object.keys(counts).map(function (g) { return counts[g] + ' ' + g; }).join(' · ');
+      return victims.rows.length + (curation.hide_victim_counts ? ' rows · ' : ' organisation rows · ') + (tallyParagraph ? 'target tally ' + denominator + ': ' : '') + Object.keys(counts).map(function (g) { return counts[g] + ' ' + g; }).join(' · ');
     },
     chain: function (body) {
       // Design D, D4 (T-0500.1.7.3 c3): stage flow cards, the filter console (chip facets with counts) with a slim sticky bar under the tabs, the chain story with

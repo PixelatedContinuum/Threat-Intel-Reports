@@ -1030,7 +1030,11 @@ function shapesInPage(SPECS, ALT, ROLE) {
   var chron = (tabs[R.chron] || []).filter(function (m) { return matches(m, SPECS.timeline) && m.valid; })[0];
   var site = {}; try { site = JSON.parse((document.getElementById('hl-report-site-data') || {}).textContent || '{}') || {}; } catch (e) { site = {}; }
   var rich = !R.vuln && !!(vic && attack);
-  if (vic && !R.vuln) { var g = col(vic, /Grade/i); tiles.push(String(vic.rows.filter(function (r) { return /^(ACCESS SHOWN|COMPROMISED)\b/.test(r[g]); }).length)); }
+  /* T-1454.8: the view file's keys, as the layout prints them into the page. A key that is absent changes nothing; keyTexts holds what a tile must then read, value and label. */
+  var view = {}; try { view = JSON.parse((document.getElementById('hl-report-view-data') || {}).textContent || '{}') || {}; } catch (e) { view = {}; }
+  var hideVictims = !R.vuln && !!view.hide_victim_counts, keyTexts = [];
+  if (vic && hideVictims) { if (view.victim_fact) { tiles.push(String(view.victim_fact.value)); keyTexts.push(view.victim_fact.value + ' ' + view.victim_fact.label); } }
+  else if (vic && !R.vuln) { var g = col(vic, /Grade/i); tiles.push(String(vic.rows.filter(function (r) { return /^(ACCESS SHOWN|COMPROMISED)\b/.test(r[g]); }).length)); }
   if (R.vuln) {
     /* T-0721 P4d: the facts of a vulnerability research report, in the order its Overview draws them (hl-report-tabs.js vulnOverview), each only when its source
        holds, each read from the report's own header block and sections and never from the page's tiles: the distinct CVE IDs on the Advisory line, the severity word of
@@ -1059,7 +1063,8 @@ function shapesInPage(SPECS, ALT, ROLE) {
         var edge = function (c, end) { var parts = /\bto\b/.test(c) ? c.split(/\s+to\s+/) : []; return parts.length > 1 && parts.every(function (q) { return /\d/.test(q); }) ? parts[end ? parts.length - 1 : 0].trim() : c; };
         first = edge(first, false); last = edge(last, true);
       }
-      tiles.push(first + ' to ' + last);
+      if (view.observation_window) keyTexts.push(view.observation_window + ' observation window');
+      tiles.push(view.observation_window || first + ' to ' + last);
     }
   } else {
     var meta = [].slice.call(document.querySelectorAll('.hl-rv-source > p')).map(txt).filter(function (t) { return /^(Campaign Identifier|Advisory|Last Updated|Threat Level|Highest Severity):/.test(t); }).join(' ');
@@ -1088,6 +1093,8 @@ function shapesInPage(SPECS, ALT, ROLE) {
     .concat(out.timeline.irregular.map(function (x) { return Object.assign({ view: 'timeline' }, x); }));
   out.overview = { tab: !!document.getElementById('tab-overview'), shape: tiles.length > 0, irregular: ovIrregular,
     rows: tiles.length, tiles: tiles, ids: null, attackRows: attack ? attack.rows.length : 0 };
+  if (hideVictims) out.overview.hideVictimCounts = true;
+  if (keyTexts.length) out.overview.keyTexts = keyTexts;
   out.chain.attack = attackInfo;
   return out;
 }
@@ -1150,6 +1157,7 @@ function viewShapeVerdictBase(token, shape, line, primaryCount, notice, src) {
   if (m && Number(m[0]) !== wantFigure) why2.push('summary states ' + m[0] + ', the source has ' + wantFigure + (token === 'overview' ? ' for the first figure in the tiles' : ' rows'));
   if (primaryCount !== src.rows) why2.push('the view draws ' + primaryCount + ' ' + TAB_PRIMARY[token] + ', the source has ' + src.rows + (token === 'overview' ? ' tiles' : ' rows'));
   var idNote = '';
+  if (token === 'overview' && src.drawnTileTexts) missingKeyTexts(src.keyTexts, src.drawnTileTexts).forEach(function (k) { why2.push('no tile reads ' + JSON.stringify(k) + ', the text the view file sets'); });
   if (token === 'overview' && src.tiles && src.drawnTiles) {
     if (JSON.stringify(src.tiles) !== JSON.stringify(src.drawnTiles)) why2.push('tile values ' + JSON.stringify(src.drawnTiles) + ' differ from the source\'s ' + JSON.stringify(src.tiles));
   } else if (src.ids && src.drawnIds) {
@@ -2304,8 +2312,9 @@ var SQUARES_EXPR = '(function(){var P=document.getElementById("tab-overview");if
   'var legend=[].slice.call(P.querySelectorAll(".hl-rv-pn--grades .hl-rv-key strong")).reduce(function(n,e){return n+(+e.textContent||0);},0);' +
   'return {panel:true,drawn:!!g,squares:g?g.querySelectorAll(".hl-rv-sq").length:0,legend:legend};})()';
 /* Victim squares: one square for every row of the victim grade table, and the legend's counts add up to the same number. */
-function squaresVerdict(m, victimRows) {
+function squaresVerdict(m, victimRows, hidden) {
   if (!m || !m.panel) return { notChecked: true, ok: false, detail: 'no Overview panel was found, so nothing was measured' };
+  if (hidden) return { notChecked: false, ok: !m.squares && !m.legend, detail: 'the view file says hide_victim_counts: ' + m.squares + ' square(s) and a legend total of ' + m.legend + ' are drawn' };
   if (!victimRows) return { notChecked: true, ok: false, detail: 'this report has no victim grade table (0 source rows)' + (m.squares ? '; ' + m.squares + ' square(s) are drawn from nothing' : '') };
   var bad = [];
   if (!m.drawn) bad.push('no grade squares are drawn');
@@ -2387,6 +2396,7 @@ async function overviewScanRows(page, url) {
   var states = [[1280, 900], [390, 844]];
   var attackRows = SHAPES && SHAPES.chain && SHAPES.chain.attack && SHAPES.chain.attack.shape ? SHAPES.chain.attack.rows : null;
   var victimRows = SHAPES && SHAPES.victims && SHAPES.victims.shape ? SHAPES.victims.rows : 0;
+  var victimsHidden = !!(SHAPES && SHAPES.overview && SHAPES.overview.hideVictimCounts);
   var judgmentRows = SHAPES && SHAPES.confidence && SHAPES.confidence.shape ? SHAPES.confidence.rows : 0;
   function row(name, w, h, v) { var n = w + 'x' + h + ': ' + name; if (v.notChecked) check('NOT CHECKED: ' + n, false, v.detail); else check(n, v.ok, v.detail); }
   function ctl(name, v) { check('control: ' + name, v.ok === false && !v.notChecked, v.ok === false ? 'FAILS as designed: ' + v.detail : 'the control did NOT fire: ' + v.detail); }
@@ -2396,7 +2406,7 @@ async function overviewScanRows(page, url) {
   for (var i = 0; i < states.length; i++) {
     var w = states[i][0], h = states[i][1];
     if (!(await openOverview(page, url, w, h))) { check('NOT CHECKED: ' + w + 'x' + h + ': Overview scan rows', false, 'the tab controller never built, so nothing was measured'); continue; }
-    var vRisk = riskBarVerdict(await page.json(RISK_EXPR)), vHeat = heatVerdict(await page.json(HEAT_EXPR), attackRows), vSq = squaresVerdict(await page.json(SQUARES_EXPR), victimRows);
+    var vRisk = riskBarVerdict(await page.json(RISK_EXPR)), vHeat = heatVerdict(await page.json(HEAT_EXPR), attackRows), vSq = squaresVerdict(await page.json(SQUARES_EXPR), victimRows, victimsHidden);
     var vJd = judgmentsVerdict(await page.json(JUDG_EXPR), judgmentRows), vTile = tileSourceVerdict(await page.json(TILESRC_EXPR));
     row(N.risk, w, h, vRisk); row(N.heat, w, h, vHeat); row(N.sq, w, h, vSq); row(N.jd, w, h, vJd); row(N.tile, w, h, vTile);
     var probe = await page.json(LINKPROBE_EXPR), phone = w < 700;
@@ -2421,6 +2431,7 @@ async function overviewScanRows(page, url) {
         [vTile, 'a tile note that names no source makes the tile-source row FAIL', '(function(){var p=document.querySelector("#tab-overview .hl-rv-tilecell .hl-rv-pop small");if(p)p.textContent="How counted: a number.";})()', function () { return page.json(TILESRC_EXPR).then(tileSourceVerdict); }]
       ];
       for (var ci = 0; ci < ctls.length; ci++) {
+        if (ctls[ci][0] === vSq && victimsHidden) continue;   /* no square to remove */
         if (ctls[ci][0].notChecked) { check('NOT CHECKED: control: ' + ctls[ci][1], false, 'the row it controls measured nothing on this report (' + ctls[ci][0].detail + '), so there is nothing to break'); continue; }
         await page.evaluate(ctls[ci][2]); ctl(ctls[ci][1], await ctls[ci][3]());
       }
@@ -3358,13 +3369,14 @@ function viewFactsExpr(tokens) {
     'var s=document.querySelector("#tab-"+t+" .hl-rv-view-summary p");var sel=P[t];var c=0;try{c=document.querySelectorAll("#tab-"+t+" "+sel).length;}catch(e){}' +
     'var ids=null;if(I[t]){ids=[].slice.call(document.querySelectorAll("#tab-"+t+" "+I[t])).map(tx);}' +
     'var tiles=t==="overview"?[].slice.call(document.querySelectorAll("#tab-overview .hl-rv-tile strong")).map(tx):null;' +
+    'var tileTexts=t==="overview"?[].slice.call(document.querySelectorAll("#tab-overview .hl-rv-tile")).map(tx):null;' +
     'var attack=null;if(t==="chain"){var rows=[].slice.call(document.querySelectorAll("#tab-chain #procedures tbody tr td:first-child"));var u=document.querySelector("#hl-rv-view-chain .hl-rv-unstated");attack={count:rows.length,ids:rows.map(tx),unstated:u?tx(u):null};}' +
     'var printed=t===' + JSON.stringify(chronTab()) + '?document.querySelectorAll("#hl-rv-view-' + chronTab() + ' #chronology tbody tr").length:null;' +
-    'return {token:t,line:s?s.textContent.trim():"",count:c,notice:n?n.textContent.trim():null,ids:ids,tiles:tiles,attack:attack,printed:printed};});})(' + JSON.stringify(tokens) + ')';
+    'return {token:t,line:s?s.textContent.trim():"",count:c,notice:n?n.textContent.trim():null,ids:ids,tiles:tiles,tileTexts:tileTexts,attack:attack,printed:printed};});})(' + JSON.stringify(tokens) + ')';
 }
 /* The card verdict for one view from one page measurement: the SOURCE expectation (SHAPES[token]) plus what the view drew. */
 function cardVerdict(info, fact) {
-  var src = Object.assign({}, info || {}, { drawnIds: fact.ids, drawnTiles: fact.tiles, drawnAttack: fact.attack, drawnPrinted: fact.printed });
+  var src = Object.assign({}, info || {}, { drawnIds: fact.ids, drawnTiles: fact.tiles, drawnTileTexts: fact.tileTexts, drawnAttack: fact.attack, drawnPrinted: fact.printed });
   return viewShapeVerdict(fact.token, info ? info.shape : true, fact.line, fact.count, fact.notice, src);
 }
 async function tabControlRows(page, url, html) {
@@ -4450,6 +4462,12 @@ function inlineExprFor(role) { return '(' + inlineMeasure.toString() + ')(' + JS
 var INLINE_EXPR = inlineExprFor(KIND_TABS.threat);
 function inlineExpr() { return inlineExprFor(kindTabs()); }
 /* The placement row: the set of figures the page draws is the set the report's tables support, each directly before its source table (or after the paragraph it is named after). */
+/* T-1454.8: the view file's tile texts that no drawn tile reads. Spaces are ignored, since the value and the label are separate elements. */
+function missingKeyTexts(want, drawn) {
+  function bare(s) { return String(s).replace(/\s+/g, ''); }
+  var got = (drawn || []).map(bare);
+  return (want || []).filter(function (k) { return !got.some(function (d) { return d.indexOf(bare(k)) === 0; }); });
+}
 function inlinePlacementVerdict(m, shapes) {
   if (!m) return { notChecked: true, ok: false, detail: 'nothing was measured' };
   var bad = [], kinds = {}, listed = [];
@@ -4466,7 +4484,9 @@ function inlinePlacementVerdict(m, shapes) {
     } else if (f.next !== srcIdx) bad.push(label + ' is not directly before its source table (the next table after it is #' + f.next + ', its table is #' + srcIdx + ')');
     else if (f.adj === false) bad.push(label + ' is not directly before its source table: something that is not page chrome sits between them');
   }
-  expectOne('grades', m.found.victims, 'grade strip');
+  var hidden = !!(shapes && shapes.overview && shapes.overview.hideVictimCounts);
+  if (!hidden) expectOne('grades', m.found.victims, 'grade strip');
+  else if ((kinds.grades || []).length) bad.push((kinds.grades || []).length + ' grade strip figure(s) drawn but the view file says hide_victim_counts');
   expectOne('chain', m.found.stages, 'stage ribbon and chain story');
   expectOne('heat', m.found.attack, 'technique heat map');
   if (m.found.chron !== null && m.found.chron !== undefined && m.found.chron >= 0 && m.chronParses === false) {
@@ -4500,6 +4520,7 @@ function inlinePlacementVerdict(m, shapes) {
     listed.push('facts line');
     var got = m.facts.map(function (f) { return f.value; });
     if (got.join('\u0001') !== want.join('\u0001')) bad.push('the facts line reads [' + got.join(' | ') + '], the report\'s tables give [' + want.join(' | ') + ']');
+    missingKeyTexts(shapes.overview.keyTexts, m.facts.map(function (f) { return f.text; })).forEach(function (k) { bad.push('no fact reads "' + k + '", the text the view file sets'); });
     if (!m.factsBlock) bad.push('no facts block');
     else if (m.factsPrev !== 'hl-rv-panel-head') bad.push('the facts line does not open the Overview panel (it follows ' + m.factsPrev + ')');
     if (!m.factsSrc || !/Counted from/.test(m.factsSrc)) bad.push('the facts line has no source line');
@@ -5551,7 +5572,22 @@ async function clipPlayRun(pg, pageUrl, tab, limit) {
   }
   return { clips: out };
 }
-async function clipLazyRun(pg, pageUrl, tab) {
+/* T-1454.8: the page scrolls smoothly (html { scroll-behavior: smooth }), so scrollTo() only starts the move: a clip 9,000 px down is reached after about 1.4 s, and a fixed wait shorter than that
+   reads a clip nobody has seen yet. This waits until the clip's first pixels (at most 48 px, under half of the clip) are in view and the page has stopped moving, within a bound.
+   ok: false means the clip was never brought there, so what it did in view is unknown. */
+var CLIP_EDGE_MS = 6000;
+async function clipEdgeArrive(pg, id, ms) {
+  var t0 = Date.now(), prev = null, p = null;
+  do {
+    p = await pg.json(clipExpr('var r=' + clipQ(id) + '.getBoundingClientRect();return {y:window.scrollY,top:r.top,h:r.height,vh:window.innerHeight};'));
+    var inView = p.vh - p.top;
+    if (prev !== null && p.y === prev && inView > 0 && inView <= 48 && inView < p.h / 2) return { ok: true, ms: Date.now() - t0, at: p };
+    prev = p.y;
+    await CDP.sleep(100);
+  } while (Date.now() - t0 < ms);
+  return { ok: false, ms: Date.now() - t0, at: p };
+}
+async function clipLazyRun(pg, pageUrl, tab, edgeMs) {
   if (!(await gotoAndWait(pg, pageUrl))) return { notChecked: 'the tab controller never built' };
   await pg.evaluate('location.hash="#tab-' + tab + '"'); await CDP.sleep(1200);   // the reader's arrival: no scrolling of our own, so nothing is brought near the viewport that the reader would not see
   var below = await pg.json(clipExpr('var vh=window.innerHeight;return shown().filter(function(v){return v.getBoundingClientRect().top>vh+100;}).map(function(v){return v.closest("figure").id;});'));
@@ -5560,7 +5596,10 @@ async function clipLazyRun(pg, pageUrl, tab) {
   for (var i = 0; i < below.length; i++) before[below[i]] = await pg.json(clipExpr('return state(' + clipQ(below[i]) + ');'));
   var out = [];
   for (var j = 0; j < below.length; j++) {
-    await pg.json(clipExpr('place(' + clipQ(below[j]) + ',"edge");return 1;')); await CDP.sleep(1100);
+    await pg.json(clipExpr('place(' + clipQ(below[j]) + ',"edge");return 1;'));
+    var arr = await clipEdgeArrive(pg, below[j], edgeMs || CLIP_EDGE_MS);
+    if (!arr.ok) return { notChecked: below[j] + ': the scroll did not bring its first pixel into view and stop there within ' + arr.ms + ' ms (scrollY ' + Math.round(arr.at.y) + ', clip top ' + Math.round(arr.at.top) + ', viewport ' + arr.at.vh + ')' };
+    await CDP.sleep(1100);   // counted from the arrival: time to be fetched, and to be caught playing too early
     var after = await pg.json(clipExpr('return state(' + clipQ(below[j]) + ');'));
     out.push({ id: below[j], before: before[below[j]], after: after });
     await pg.evaluate('window.scrollTo(0,0)'); await CDP.sleep(300);
@@ -7250,7 +7289,7 @@ if (require.main === module) {
     MUT_NO_PAUSE: MUT_NO_PAUSE,
     mediaMeasure: mediaMeasure,
     mediaRows: mediaRows,
-    clipPlayVerdict: clipPlayVerdict, clipLazyVerdict: clipLazyVerdict, clipHiddenVerdict: clipHiddenVerdict, clipTabVerdict: clipTabVerdict, clipReducedVerdict: clipReducedVerdict, clipToggleVerdict: clipToggleVerdict, clipPlayerVerdict: clipPlayerVerdict,
+    clipPlayVerdict: clipPlayVerdict, clipLazyVerdict: clipLazyVerdict, clipLazyRun: clipLazyRun, clipHiddenVerdict: clipHiddenVerdict, clipTabVerdict: clipTabVerdict, clipReducedVerdict: clipReducedVerdict, clipToggleVerdict: clipToggleVerdict, clipPlayerVerdict: clipPlayerVerdict,
     MEDIA_EXPR: MEDIA_EXPR,
     mediaVideoFaults: mediaVideoFaults,
     mediaPairFaults: mediaPairFaults,
