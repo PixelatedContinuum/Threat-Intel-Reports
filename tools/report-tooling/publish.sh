@@ -644,7 +644,7 @@ if [ "$PUSH" = 1 ]; then
     # The generators of 1b and 1h.5 write the two _data files the hook checks for staleness, so they are in the set.
     DETP="$("$NODE" -e 'var f=require("fs").readFileSync(process.argv[1],"utf8");var m=/^detection_page\s*:\s*(\S+)/m.exec(f);if(m)console.log("hunting-detections/"+m[1].replace(/["\x27]/g,"").replace(/\/+$/,"").split("/").pop().replace(/\.md$/,"")+".md")' "$SITE_MD" 2>/dev/null)"
     IOCP="$("$NODE" -e 'var f=require("fs").readFileSync(process.argv[1],"utf8");var m=/^ioc_feed\s*:\s*(\S+)/m.exec(f);if(m&&/\.json["\x27]?$/.test(m[1]))console.log("ioc-feeds/"+m[1].replace(/["\x27]/g,"").split("/").pop())' "$SITE_MD" 2>/dev/null)"
-    CAND=("reports/$SLUG" "_data/catalog.yml" "_data/detection_manifests.yml" "_data/detection_attack.yml" "_data/report_views/$SLUG.yml" "assets/images/$SLUG")
+    CAND=("reports/$SLUG" "_data/catalog.yml" "_data/detection_manifests.yml" "_data/detection_attack.yml" "_data/report_views/$SLUG.yml" "assets/images/$SLUG" "tools/report-tooling/defang-allow/$SLUG.txt")
     [ -n "$DETP" ] && CAND+=("$DETP"); [ -n "$IOCP" ] && CAND+=("$IOCP")
     STAGE=(); for p in "${CAND[@]}"; do [ -e "$REPO/$p" ] && STAGE+=("$p"); done
     TITLE="$("$NODE" -e 'var f=require("fs").readFileSync(process.argv[1],"utf8");var m=/^title\s*:\s*(.*?)\s*$/m.exec(f);console.log(m?m[1].replace(/^["\x27]|["\x27]$/g,""):"")' "$SITE_MD" 2>/dev/null)"
