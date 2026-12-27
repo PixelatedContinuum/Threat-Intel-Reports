@@ -7648,6 +7648,115 @@ turkish-arpa-openclaw-state-insurer-209.38.205.158-detections:
     head: "alert dns $HOME_NET any -> any any (msg:\"THL HUN"
     robustness: 1
     confidence: "MODERATE"
+two-users-one-ai-agent-detections:
+  - name: "Ransom note whose payment wallet was replaced"
+    engine: yara
+    tier: Detection
+    fence: 0
+    hash: "e173fd2b"
+    head: "rule THL_DETECT_RansomNote_WalletReplaced { meta"
+    robustness: 2
+    confidence: "HIGH for the edit; the system edited is probably a decoy (MODERATE)"
+    attack: [T1565.001, T1657]
+  - name: "Banking-trojan kit source named SpyEye by its builders"
+    engine: yara
+    tier: Hunting
+    fence: 1
+    hash: "bb7ba4ea"
+    head: "rule THL_HUNT_KitNamedSpyEye_Source { meta: desc"
+    robustness: 2
+    confidence: "MODERATE"
+    attack: [T1056.001, T1547.001]
+  - name: "Fake Microsoft security-verification page that forwards visitors"
+    engine: yara
+    tier: Hunting
+    fence: 2
+    hash: "5ea16898"
+    head: "rule THL_HUNT_FakeSecurityVerification_Redirect "
+    robustness: 2
+    confidence: "MODERATE"
+    attack: [T1608.005]
+  - name: "Web-shell text planted in a cloud real-time database"
+    engine: yara
+    tier: Hunting
+    fence: 3
+    hash: "492707bf"
+    head: "rule THL_HUNT_DatabaseExport_PlantedShellNodes {"
+    robustness: 1
+    confidence: "MODERATE"
+    attack: [T1505.003]
+  - name: "Sign-in relay phishing kit files"
+    engine: yara
+    tier: Hunting
+    fence: 4
+    hash: "d1216687"
+    head: "rule THL_HUNT_LoginRelayKit_Paths { meta: descri"
+    robustness: 1
+    confidence: "LOW for who wrote it; MODERATE that the files do what is described"
+    attack: [T1557]
+  - name: "Probe marker of the operator's script-planting tool"
+    engine: sigma
+    tier: Hunting
+    fence: 5
+    hash: "f18eb4c4"
+    head: "title: Script-Injection Scanner Probe Marker In "
+    robustness: 1
+    confidence: "HIGH that the marker is in the held script; that it was sent is not shown"
+    attack: [T1595.002]
+  - name: "Whole file-library listing from a headless content system"
+    engine: sigma
+    tier: Hunting
+    fence: 6
+    hash: "081d17bb"
+    head: "title: Bulk File Library Listing Request With Li"
+    robustness: 2
+    confidence: "MODERATE"
+    attack: [T1213, T1119]
+  - name: "Command-line client on Dolibarr application pages"
+    engine: sigma
+    tier: Hunting
+    fence: 7
+    hash: "d93f016e"
+    head: "title: Curl Client Requesting Dolibarr Applicati"
+    robustness: 2
+    confidence: "MODERATE"
+    attack: [T1078]
+  - name: "Trojan kit copies and log folder on a Windows host"
+    engine: sigma
+    tier: Hunting
+    fence: 8
+    hash: "071f48d0"
+    head: "title: Trojan Kit File Names In User Caches Or T"
+    robustness: 2
+    confidence: "MODERATE"
+    attack: [T1036.005, T1056.001]
+  - name: "Trojan kit start-up names in the Windows registry"
+    engine: sigma
+    tier: Hunting
+    fence: 9
+    hash: "db53be00"
+    head: "title: Trojan Kit Run Value Or Service Name Wind"
+    robustness: 2
+    confidence: "MODERATE"
+    attack: [T1547.001, T1543.003]
+  - name: "Odoo database service: drop, create or master-password change from outside"
+    engine: suricata
+    tier: Hunting
+    fence: 10
+    hash: "c190b363"
+    head: "alert http $EXTERNAL_NET any -> $HOME_NET any (m"
+    robustness: 2
+    confidence: "MODERATE"
+    attack: [T1110.001]
+  - name: "Download of the lure executables by their French names"
+    engine: suricata
+    tier: Hunting
+    fence: 11
+    hash: "878df35f"
+    head: "alert http $HOME_NET any -> $EXTERNAL_NET any (m"
+    robustness: 1
+    confidence: "LOW"
+    attack: [T1566.002]
 uac-test-exe-detections:
   - name: "Generic CMSTPLUA/Fodhelper UAC Bypass Technique Combination"
     engine: yara

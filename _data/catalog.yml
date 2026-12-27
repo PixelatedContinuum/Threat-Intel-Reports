@@ -33,6 +33,16 @@
 #     it has no section of its own yet (Joseph, 2026-11-27: revisit at five or six).
 
 entries:
+  # ===== PENDING GO-LIVE — Two users, one AI agent, INV-2026-093 (uncomment at launch) =====
+  #  - title: "Two Users, One AI Agent: Going After Systems Left Without a Login"
+  #    date: 2026-12-26
+  #    severity: high
+  #    tags: [AI, Open Services, Cred Theft]
+  #    report_url: /reports/two-users-one-ai-agent/
+  #    cover_label: "AI Agent"
+  #    detection_url: /hunting-detections/two-users-one-ai-agent-detections
+  #    ioc_url: /ioc-feeds/two-users-one-ai-agent-iocs.json
+  # =====
   # ===== PENDING GO-LIVE — FreeSWITCH API chat flaw (uncomment at launch) =====
   #  - title: "Mass Exploitation of the FreeSWITCH API Chat Flaw: Data Taken From Hundreds of Phone Servers"
   #    date: 2026-12-25

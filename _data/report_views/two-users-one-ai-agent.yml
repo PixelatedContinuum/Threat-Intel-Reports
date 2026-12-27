@@ -1,0 +1,125 @@
+# Editorial view selections for this report only. Source tables remain authoritative.
+# The victim table folds several systems into one row, so its row counts would be wrong: the counts are hidden and the fact is stated.
+# The ATT&CK table has a Scope column; each join matches its technique rows for any scope. Rows outside the report's stages stay unjoined.
+{
+  "hide_victim_counts": true,
+  "victim_fact": {
+    "value": "21",
+    "label": "systems and data sets graded compromised"
+  },
+  "observation_window": "September 20 to December 8, 2026",
+  "stage_joins": {
+    "1. Set up the agent": [
+      {
+        "technique": "T1588.007",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1583.003",
+        "scope_prefix": ""
+      }
+    ],
+    "2. Look for targets": [
+      {
+        "technique": "T1595.001",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1595.002",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1595.003",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1593.003",
+        "scope_prefix": ""
+      }
+    ],
+    "3. Walk in": [
+      {
+        "technique": "T1133",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1078",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1078.004",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1190",
+        "scope_prefix": "Second"
+      }
+    ],
+    "4. Take or change data": [
+      {
+        "technique": "T1213",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1213.006",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1119",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1005",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1602.001",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1565.001",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1505.003",
+        "scope_prefix": ""
+      }
+    ],
+    "5. Prepare fraud tools": [
+      {
+        "technique": "T1587.001",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1588.002",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1683.001",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1608.001",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1608.005",
+        "scope_prefix": ""
+      }
+    ],
+    "6. Try for money": [
+      {
+        "technique": "T1566.002",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1684.001",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1657",
+        "scope_prefix": ""
+      }
+    ]
+  }
+}

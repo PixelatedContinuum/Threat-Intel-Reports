@@ -3753,6 +3753,86 @@
       name: "Exfiltration Over C2 Channel"
       rules: "HTTP POST to ARPA Instana Ingestion Endpoint (IP-Agnostic) (SURICATA, Detection)"
       count: 1
+"two-users-one-ai-agent-detections":
+  total: 15
+  tactics: 8
+  unresolved: []
+  rows:
+    - tactic: "Reconnaissance"
+      id: "T1595.002"
+      name: "Vulnerability Scanning"
+      rules: "Probe marker of the operator's script-planting tool (SIGMA, Hunting)"
+      count: 1
+    - tactic: "Resource Development"
+      id: "T1608.005"
+      name: "Link Target"
+      rules: "Fake Microsoft security-verification page that forwards visitors (YARA, Hunting)"
+      count: 1
+    - tactic: "Initial Access"
+      id: "T1566.002"
+      name: "Spearphishing Link"
+      rules: "Download of the lure executables by their French names (SURICATA, Hunting)"
+      count: 1
+    - tactic: "Persistence"
+      id: "T1505.003"
+      name: "Web Shell"
+      rules: "Web-shell text planted in a cloud real-time database (YARA, Hunting)"
+      count: 1
+    - tactic: "Persistence"
+      id: "T1543.003"
+      name: "Windows Service"
+      rules: "Trojan kit start-up names in the Windows registry (SIGMA, Hunting)"
+      count: 1
+    - tactic: "Persistence"
+      id: "T1547.001"
+      name: "Registry Run Keys / Startup Folder"
+      rules: "Banking-trojan kit source named SpyEye by its builders (YARA, Hunting); Trojan kit start-up names in the Windows registry (SIGMA, Hunting)"
+      count: 2
+    - tactic: "Stealth"
+      id: "T1036.005"
+      name: "Match Legitimate Resource Name or Location"
+      rules: "Trojan kit copies and log folder on a Windows host (SIGMA, Hunting)"
+      count: 1
+    - tactic: "Stealth"
+      id: "T1078"
+      name: "Valid Accounts"
+      rules: "Command-line client on Dolibarr application pages (SIGMA, Hunting)"
+      count: 1
+    - tactic: "Credential Access"
+      id: "T1110.001"
+      name: "Password Guessing"
+      rules: "Odoo database service: drop, create or master-password change from outside (SURICATA, Hunting)"
+      count: 1
+    - tactic: "Credential Access"
+      id: "T1557"
+      name: "Adversary-in-the-Middle"
+      rules: "Sign-in relay phishing kit files (YARA, Hunting)"
+      count: 1
+    - tactic: "Collection"
+      id: "T1056.001"
+      name: "Keylogging"
+      rules: "Banking-trojan kit source named SpyEye by its builders (YARA, Hunting); Trojan kit copies and log folder on a Windows host (SIGMA, Hunting)"
+      count: 2
+    - tactic: "Collection"
+      id: "T1119"
+      name: "Automated Collection"
+      rules: "Whole file-library listing from a headless content system (SIGMA, Hunting)"
+      count: 1
+    - tactic: "Collection"
+      id: "T1213"
+      name: "Data from Information Repositories"
+      rules: "Whole file-library listing from a headless content system (SIGMA, Hunting)"
+      count: 1
+    - tactic: "Impact"
+      id: "T1565.001"
+      name: "Stored Data Manipulation"
+      rules: "Ransom note whose payment wallet was replaced (YARA, Detection)"
+      count: 1
+    - tactic: "Impact"
+      id: "T1657"
+      name: "Financial Theft"
+      rules: "Ransom note whose payment wallet was replaced (YARA, Detection)"
+      count: 1
 "uac-test-exe-detections":
   total: 2
   tactics: 2

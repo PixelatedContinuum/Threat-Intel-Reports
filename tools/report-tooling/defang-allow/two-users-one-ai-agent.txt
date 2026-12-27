@@ -1,0 +1,3 @@
+# cited sources on the two-users-one-ai-agent report page that are not live indicators
+hunt.io  # vendor, cited publication
+socradar.io  # vendor, cited publication

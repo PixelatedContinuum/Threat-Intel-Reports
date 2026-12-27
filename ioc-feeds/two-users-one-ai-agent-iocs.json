@@ -1,0 +1,368 @@
+{
+  "metadata": {
+    "malware_name": "Two Users, One AI Agent: Going After Systems Left Without a Login",
+    "family": "AI-agent-driven intrusion and fraud activity",
+    "report_date": "2026-12-26",
+    "analyst": "The Hunters Ledger",
+    "confidence": "HIGH",
+    "tlp": "CLEAR",
+    "notes": "Operator-side indicators only, except where an entry says who runs the host is not known. Prepared means built and not seen used. Joint work by the two main users is not shown; of the 21 compromised targets, 4 come from the first server and 17 from the second."
+  },
+  "file_hashes": {
+    "sha256": [
+      {
+        "value": "c02f5ca07ace3d8846d4ac26ff08928798b619d6101bf623634b3cd63e37fbb6",
+        "filename": "spyeye_bot.exe",
+        "type": "Windows executable (packed Python)",
+        "confidence": "HIGH",
+        "context": "Banking-trojan kit, prepared; never seen run. Control host inside is a placeholder."
+      },
+      {
+        "value": "49b4d4193f546a8372211740ebe21a54c820f8c61326588bbc7e935a1ec0e65f",
+        "filename": "spyeye_v2026_final.tar.gz",
+        "type": "Kit archive",
+        "confidence": "HIGH",
+        "context": "Banking-trojan kit, prepared; never seen run."
+      },
+      {
+        "value": "d00b282ebf64db0238588de46b228462a98f62e68cf09c283bf94bf5accf4c8e",
+        "filename": "spyeye_v2026_complete.tar.gz",
+        "type": "Kit archive",
+        "confidence": "HIGH",
+        "context": "Banking-trojan kit, prepared; never seen run."
+      },
+      {
+        "value": "3d57f2914550aafaacbbdaed9080b7b3c626363f1ea198122c9ccec6d3643da1",
+        "filename": "bot.py",
+        "type": "Python source",
+        "confidence": "HIGH",
+        "context": "Banking-trojan kit, prepared; never seen run."
+      },
+      {
+        "value": "f7e57b312bc4931fc4de258728a67c6cb44317c3429c1e984b48c66f71122665",
+        "filename": "persistence.py",
+        "type": "Python source",
+        "confidence": "HIGH",
+        "context": "Banking-trojan kit, prepared; never seen run."
+      },
+      {
+        "value": "f3801c41d7883a72244b18750a2bdd0dd7bac808bf6ce9205c6575508a7cbff5",
+        "filename": "antidetect.py",
+        "type": "Python source",
+        "confidence": "HIGH",
+        "context": "Banking-trojan kit, prepared; never seen run."
+      },
+      {
+        "value": "abc9f4753ec2a0d55995d2a8defa3e05fc85ac8bf900400361ce8ee23f7ea30a",
+        "filename": "crypto.py",
+        "type": "Python source",
+        "confidence": "HIGH",
+        "context": "Banking-trojan kit, prepared; never seen run."
+      },
+      {
+        "value": "36e97c2ebe1cd90081d13053637d72b94b2949b342d390daf190482297f5b826",
+        "filename": "formgrab.py",
+        "type": "Python source",
+        "confidence": "HIGH",
+        "context": "Banking-trojan kit, prepared; never seen run."
+      },
+      {
+        "value": "ca491e179f3481816b1261afe7a774bed6d412cbe155cb2c86a742a40dea9848",
+        "filename": "keylogger.py",
+        "type": "Python source",
+        "confidence": "HIGH",
+        "context": "Banking-trojan kit, prepared; never seen run."
+      },
+      {
+        "value": "7f282cc638337c812a862ce0e7e843876c804577da772a32bab3bd2b4a79f6f7",
+        "filename": "loader.cpp",
+        "type": "C++ loader source",
+        "confidence": "HIGH",
+        "context": "Banking-trojan kit, prepared; never seen run."
+      },
+      {
+        "value": "7006ef1f09025058d06f40115c8a8a7d35e029be153479eba39c94b6dfdc7b3c",
+        "filename": "c2_server.py",
+        "type": "Python control server",
+        "confidence": "HIGH",
+        "context": "Banking-trojan kit, prepared; never seen run."
+      },
+      {
+        "value": "3cc8012988d02deebeaf196639072f77b538f5629c27e5de11a6a6e1d12039e1",
+        "filename": "c2_admin_pipe.py",
+        "type": "Python operator tool",
+        "confidence": "HIGH",
+        "context": "Banking-trojan kit, prepared; never seen run."
+      },
+      {
+        "value": "77b59790c19b8b2d6e8aae8e5fe0802eb7f4d672af9e213591453c03399bb658",
+        "filename": "landing.html",
+        "type": "Fake security-verification page",
+        "confidence": "MODERATE",
+        "context": "Put up on the second server; no visit by a real person shown."
+      },
+      {
+        "value": "a99f0736fb2480c1cc6e11fd8a9e098a34839fdba21e7741fa85f808eb9d1eb1",
+        "filename": "enc.html",
+        "type": "Encrypted copy of the fake page",
+        "confidence": "MODERATE",
+        "context": "Same page, decrypts in the browser."
+      },
+      {
+        "value": "5741ae6784a8a35a19c24becd1d2dcdb0da19ef584ad9d2fd5f83198215e4aaa",
+        "filename": "xss_listener.py",
+        "type": "Python listener",
+        "confidence": "HIGH",
+        "context": "Appends requested paths to a capture log; no victim capture shown."
+      }
+    ]
+  },
+  "network_indicators": {
+    "ipv4": [
+      {
+        "value": "169.58.22.7",
+        "purpose": "First server: AI agent, listener, cloned login page, file hosting",
+        "first_seen": "2026-09-29",
+        "last_seen": "2026-12-08",
+        "confidence": "HIGH",
+        "action": "HUNT",
+        "notes": "Rented address; rented addresses are reused. Do not apply outside the dates of use. The later date is the last activity shown to be the users'. On 18 December 2026 the address served a bank look-alike page (HIGH) whose tie to these users is LOW; hunt that day through the two names listed here."
+      },
+      {
+        "value": "93.95.227.108",
+        "purpose": "Older server, used in September 2026",
+        "first_seen": "2026-09-20",
+        "last_seen": "2026-09-30",
+        "confidence": "HIGH",
+        "action": "HUNT",
+        "notes": "Rented address; rented addresses are reused. Do not apply outside the dates of use. Theirs about 20 to 30 September 2026 (HIGH): hunt September only. 1 to 24 October cannot be told; not theirs from about 25 October (MODERATE)."
+      },
+      {
+        "value": "169.58.231.209",
+        "purpose": "Second server, run by one of the users",
+        "first_seen": "2026-09-22",
+        "last_seen": "2026-11-15",
+        "confidence": "HIGH",
+        "action": "HUNT",
+        "notes": "Rented address; rented addresses are reused. Do not apply outside the dates of use. The install appears to date from 25 August; use by user 2 is shown from 22 September. After about 4 October it rests on chat requests only (LOW). Other web names on it are not attributed."
+      }
+    ],
+    "domains": [
+      {
+        "value": "vmi3620029.contaboserver.net",
+        "purpose": "Provider host name of the first server",
+        "first_seen": "2026-09-29",
+        "last_seen": "2026-12-08",
+        "confidence": "HIGH",
+        "action": "HUNT",
+        "notes": "Rented address; rented addresses are reused. Do not apply outside the dates of use."
+      },
+      {
+        "value": "vmi3531638.contaboserver.net",
+        "purpose": "Provider host name of the second server",
+        "first_seen": "2026-09-22",
+        "last_seen": "2026-11-15",
+        "confidence": "HIGH",
+        "action": "HUNT",
+        "notes": "Rented address; rented addresses are reused. Do not apply outside the dates of use."
+      },
+      {
+        "value": "post-delivery.ch",
+        "purpose": "Look-alike postal name flagged as phishing by several engines; its tie to the second server is unconfirmed",
+        "confidence": "LOW",
+        "action": "MONITOR",
+        "notes": "One source placed it on the second server, another did not."
+      },
+      {
+        "value": "bnpparibas-verification.com",
+        "purpose": "Look-alike of a bank's sign-in page; served from the first server on 18 December 2026 (HIGH); tie to these users LOW",
+        "first_seen": "2026-12-18",
+        "last_seen": "2026-12-18",
+        "confidence": "MODERATE",
+        "action": "BLOCK",
+        "notes": "The confidence here is for the name being bad; that these users ran the page is LOW to MODERATE (field LOW). Already blocked by public services. The form was not seen to store or send a login, and no login is shown taken."
+      },
+      {
+        "value": "securite-identification.com",
+        "purpose": "Name that pointed at the first server's address on 18 December 2026; its content was never seen",
+        "first_seen": "2026-12-18",
+        "last_seen": "2026-12-18",
+        "confidence": "LOW",
+        "action": "HUNT",
+        "notes": "Hunt only. Tie to these users LOW. Same address and same day as the bank look-alike; nothing else is known about its use."
+      },
+      {
+        "value": "login.cofficed.org",
+        "purpose": "Look-alike of a Microsoft sign-in host; a page on the second server redirected to it",
+        "confidence": "LOW",
+        "action": "MONITOR",
+        "notes": "Who runs it is not known. A fake security-verification page put up on the second server redirected to it; no visit by a real person is shown."
+      }
+    ],
+    "urls": [
+      {
+        "value": "http://169.58.22.7:8082/dl/track.js",
+        "context": "Script address written in the prepared script-planting tools; the file is not held, and neither a run nor any planting is shown",
+        "confidence": "MODERATE",
+        "action": "HUNT"
+      },
+      {
+        "value": "http://169.58.22.7/download/facture.exe",
+        "context": "Lure link written in agent text; delivery not shown",
+        "confidence": "LOW",
+        "action": "HUNT"
+      },
+      {
+        "value": "http://169.58.22.7/download/amende.exe",
+        "context": "Lure link written in agent text; delivery not shown",
+        "confidence": "LOW",
+        "action": "HUNT"
+      },
+      {
+        "value": "http://169.58.22.7/download/colis.exe",
+        "context": "Lure link written in agent text; delivery not shown",
+        "confidence": "LOW",
+        "action": "HUNT"
+      },
+      {
+        "value": "http://169.58.22.7:8888/",
+        "context": "Capture listener and cloned sign-in page; the page is shown served only to requests from the operator side",
+        "confidence": "HIGH",
+        "action": "HUNT"
+      }
+    ],
+    "email_addresses": [],
+    "user_agents": []
+  },
+  "host_indicators": {
+    "file_paths": [
+      "%LOCALAPPDATA%\\Microsoft\\Windows\\Caches\\svchost.exe",
+      "%LOCALAPPDATA%\\Microsoft\\Windows\\Caches\\dllhost.exe",
+      "%LOCALAPPDATA%\\Microsoft\\Windows\\Caches\\wincache_svc.exe",
+      "%TEMP%\\spyeye_logs\\",
+      "%TEMP%\\spyeye_bot.py",
+      "%TEMP%\\WinCache.vbs",
+      "/var/lib/c2/c2.db",
+      "/var/lib/c2/screenshots/",
+      "/tmp/c2_admin.pipe",
+      "/root/income-bot/"
+    ],
+    "registry_keys": [
+      {
+        "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+        "value_name": "WindowsCache",
+        "confidence": "HIGH",
+        "context": "Kit start-up value; Banking-trojan kit, prepared; never seen run."
+      },
+      {
+        "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce",
+        "value_name": "WindowsCache",
+        "confidence": "HIGH",
+        "context": "Kit start-up value; Banking-trojan kit, prepared; never seen run."
+      }
+    ],
+    "service_names": [
+      {
+        "service_name": "WinCacheSvc",
+        "display_name": "Windows Cache Service",
+        "confidence": "HIGH",
+        "context": "Kit service; Banking-trojan kit, prepared; never seen run."
+      }
+    ],
+    "scheduled_tasks": [
+      {
+        "task_name": "MicrosoftEdgeUpdateTask",
+        "trigger": "not stated",
+        "action": "Kit copy; named like a browser updater task",
+        "confidence": "MODERATE",
+        "context": "Kit task; Banking-trojan kit, prepared; never seen run. Resembles genuine browser updater task names: match the exact name and check the action."
+      }
+    ],
+    "mutex_names": [],
+    "named_pipes": []
+  },
+  "behavioral_indicators": [
+    {
+      "pattern": "WindowsCacheWatcher_Filter",
+      "context": "Event filter name in the kit; Banking-trojan kit, prepared; never seen run.",
+      "type": "string",
+      "confidence": "HIGH"
+    },
+    {
+      "pattern": "WindowsCacheWatcher_Consumer",
+      "context": "Event consumer name in the kit; Banking-trojan kit, prepared; never seen run.",
+      "type": "string",
+      "confidence": "HIGH"
+    },
+    {
+      "pattern": "XSS_PROBE_OK",
+      "context": "Marker in a prepared script-planting tool; that it was sent to any site is not shown",
+      "type": "string",
+      "confidence": "HIGH"
+    },
+    {
+      "pattern": "SPYEYE v2026",
+      "context": "Kit banner; the builders' own label",
+      "type": "string",
+      "confidence": "HIGH"
+    },
+    {
+      "pattern": "c2-server.service",
+      "context": "Control-server unit name",
+      "type": "string",
+      "confidence": "HIGH"
+    },
+    {
+      "pattern": "payload-server.service",
+      "context": "File-host unit name",
+      "type": "string",
+      "confidence": "HIGH"
+    },
+    {
+      "pattern": "rat-osint-bot.service",
+      "context": "Unit name of a paid lookup bot",
+      "type": "string",
+      "confidence": "HIGH"
+    },
+    {
+      "pattern": "RAT OSINT BOT",
+      "context": "Banner of the lookup bot",
+      "type": "string",
+      "confidence": "HIGH"
+    },
+    {
+      "pattern": "/api/gate.php",
+      "context": "Kit control path; prepared, never seen run",
+      "type": "string",
+      "confidence": "HIGH"
+    },
+    {
+      "pattern": "/api/commands.php",
+      "context": "Kit control path; prepared, never seen run",
+      "type": "string",
+      "confidence": "HIGH"
+    },
+    {
+      "pattern": "/api/upload.php",
+      "context": "Kit control path; prepared, never seen run",
+      "type": "string",
+      "confidence": "HIGH"
+    },
+    {
+      "pattern": "oidc_bruteforce.py",
+      "context": "Password-grant guessing script name",
+      "type": "string",
+      "confidence": "HIGH"
+    }
+  ],
+  "hunt_only_never_block": [
+    {
+      "value": "securelinesip.com",
+      "note": "Name pointing at the second server; not attributed. Never block on this feed."
+    },
+    {
+      "value": "spin-rewardnc.com",
+      "note": "Name pointing at the second server; not attributed. Never block on this feed."
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-25T21:47:11Z",
+ "generated_at": "2026-12-27T13:06:13Z",
  "counts": {
   "indicators": 2234,
   "reports": 65,
@@ -77,7 +77,8 @@
   ],
   "embargoed": [
    "ai-directed-intrusion-operator-iocs.json",
-   "freeswitch-api-chat-iocs.json"
+   "freeswitch-api-chat-iocs.json",
+   "two-users-one-ai-agent-iocs.json"
   ],
   "unknown": [],
   "empty": []
