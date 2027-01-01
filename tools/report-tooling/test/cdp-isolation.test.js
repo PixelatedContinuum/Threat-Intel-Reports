@@ -120,7 +120,7 @@ test('an explicit opts.port with a listener on it is refused NOT CHECKED and not
     var dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hl-iso-decoy-'));
     var decoy = childProcess.spawn(FAKE, ['--user-data-dir=' + dir, '--remote-debugging-port=0'], { stdio: 'ignore' });
     try {
-      assert.ok(await until(function () { return fs.existsSync(path.join(dir, 'DevToolsActivePort')); }, 5000));
+      assert.ok(await until(function () { var f = path.join(dir, 'DevToolsActivePort'); return fs.existsSync(f) && !!CDP.parseDevToolsActivePort(fs.readFileSync(f, 'utf8')); }, 5000));
       var decoyPort = CDP.parseDevToolsActivePort(fs.readFileSync(path.join(dir, 'DevToolsActivePort'), 'utf8')).port;
       var before = CDP.liveBrowsers();
       await assert.rejects(CDP.open('about:blank', { port: decoyPort, settle: 50 }), function (e) {
