@@ -3,9 +3,10 @@
 
 /* CLI for the post-build link and anchor gate. Reads a BUILT site directory, never the source.
 
-     node check-links.js [--site <dir>] [--anchors fail|warn] [--all] [--json]
+     node check-links.js [--root <repo>] [--site <dir>] [--anchors fail|warn] [--all] [--json]
 
-   --site     the built site (default: <repo>/_site)
+   --root     the repo; only sets the default built site (default: the checkout this script is in)
+   --site     the built site (default: <repo>/_site); wins over --root
    --anchors  fail (default) counts a `#fragment` that matches no id on its target page as a
               failure; warn prints them and does not fail the run
    --all      list every offender (default: the first 20 of each kind, with the count)
@@ -20,7 +21,12 @@ function opt(name) {
   var i = args.indexOf(name);
   return i === -1 ? null : args[i + 1];
 }
-var site = path.resolve(opt('--site') || path.join(__dirname, '..', '..', '_site'));
+var root = opt('--root');
+if (args.indexOf('--root') !== -1 && (!root || root.startsWith('--'))) {
+  console.log('NOT CHECKED  --root takes a repo folder');
+  process.exit(2);
+}
+var site = path.resolve(opt('--site') || path.join(root || path.join(__dirname, '..', '..'), '_site'));
 var anchors = opt('--anchors') || 'fail';
 if (anchors !== 'fail' && anchors !== 'warn') {
   console.log('NOT CHECKED  --anchors takes fail or warn, got "' + anchors + '"');

@@ -117,3 +117,40 @@ test('the resolver follows the host: /x.json/ is a 404, /x.json serves, /x serve
   assert.strictEqual(CL.resolve('../r/', fsx, 'q/index.html'), 'r/index.html');
   assert.strictEqual(CL.control().bad.length, 0);
 });
+
+/* T-0899.1 P3 (T-0913 C1): --root <repo> only sets the default built site to <repo>/_site. */
+const cli = (...a) => spawnSync(process.execPath, [GATE].concat(a), { encoding: 'utf8' });
+const underSite = (files) => Object.fromEntries(Object.entries(files).map(([k, v]) => ['_site/' + k, v]));
+
+test('--root reads <root>/_site', () => {
+  const root = site(underSite(GOOD));
+  try {
+    const r = cli('--root', root);
+    assert.strictEqual(r.status, 0, r.stdout);
+    assert.ok(r.stdout.startsWith('PASS  ' + path.join(root, '_site') + '  (2 pages'), r.stdout);
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test('an explicit --site beats --root, in either order', () => {
+  const root = site(underSite({ 'index.html': page('<a href="/nope/">x</a>') }));
+  const good = site(GOOD);
+  try {
+    assert.strictEqual(cli('--root', root).status, 1, 'control: the root alone has a dead link');
+    for (const a of [['--root', root, '--site', good], ['--site', good, '--root', root]]) {
+      const r = cli(...a);
+      assert.strictEqual(r.status, 0, r.stdout);
+      assert.ok(r.stdout.startsWith('PASS  ' + good + '  '), r.stdout);
+    }
+  } finally { fs.rmSync(root, { recursive: true, force: true }); fs.rmSync(good, { recursive: true, force: true }); }
+});
+
+test('--root with no value (last argument, or followed by another flag) is NOT CHECKED, exit 2', () => {
+  const good = site(GOOD);
+  try {
+    for (const a of [['--site', good, '--root'], ['--root', '--site', good]]) {
+      const r = cli(...a);
+      assert.strictEqual(r.status, 2, r.stdout);
+      assert.match(r.stdout, /^NOT CHECKED  .*--root/);
+    }
+  } finally { fs.rmSync(good, { recursive: true, force: true }); }
+});

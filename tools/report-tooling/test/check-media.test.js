@@ -289,3 +289,44 @@ test('P4f ffprobe, when present: a 22 s clip FAILS, an 18 s clip warns, a 2 s cl
   const pl = CM.check(REPORT([VIDEO({ src: 's22.mp4', webm: null, width: '640', height: '360', seconds: null, player: 'true', player_why: WY })]), { assetDirs: [dir] });
   assert.equal(pl.status, 'PASS', 'control: the same 22 s file as a full player is inside the player limit: ' + pl.problems.join('|'));
 });
+
+/* T-0899.1 P3 (T-0913 C1): --root <repo> names the repo whose assets/ folder is always looked in; --assets keeps its strictness. A pair report needs no ffprobe. */
+const CLI = path.join(__dirname, '..', 'check-media.js');
+const pairReport = () => { const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'hl-root-md-')), 'index.md'); fs.writeFileSync(f, REPORT([PAIR()])); return f; };
+const sh = (script, ...a) => cp.spawnSync(process.execPath, [script, ...a], { encoding: 'utf8' });
+
+test('CLI --root: files under the fixture root\'s assets/ are found and read; without it they are not', () => {
+  const f = pairReport(), root = assets(GOOD_FILES());
+  const r = sh(CLI, f, '--root', root);
+  assert.equal(r.status, 0, r.stdout); assert.match(r.stdout, /^PASS .*2 file\(s\) read/);
+  assert.equal(sh(CLI, f).status, 2, 'control: the default checkout holds no such files');
+});
+test('CLI --root: a file missing under --root without --assets is NOT CHECKED (exit 2), not FAIL; with --assets it FAILS', () => {
+  const f = pairReport(), root = assets({ 'before.png': PNG }), empty = assets({});
+  const r = sh(CLI, f, '--root', root);
+  assert.equal(r.status, 2, r.stdout); assert.match(r.stdout, /^NOT CHECKED .*1 file\(s\) read/); assert.match(r.stdout, /after\.png/);
+  const s = sh(CLI, f, '--root', root, '--assets', empty);
+  assert.equal(s.status, 1, s.stdout); assert.match(s.stdout, /FAIL .*after\.png is not in/);
+});
+test('CLI --assets is unchanged: repeatable, its files are found, a file found nowhere FAILS; --root beside it is still looked in', () => {
+  const f = pairReport(), before = assets({ 'before.png': PNG }), after = assets({ 'after.png': PNG }), empty = assets({});
+  assert.equal(sh(CLI, f, '--assets', before, '--assets', after).status, 0);
+  assert.equal(sh(CLI, f, '--assets', before).status, 1);
+  assert.equal(sh(CLI, f, '--assets', empty, '--root', assets(GOOD_FILES())).status, 0);
+});
+test('CLI --root replaces the default checkout root (a copy of the CLI in a temp checkout)', () => {
+  const co = assets(GOOD_FILES()), tools = path.join(co, 'tools', 'report-tooling');
+  fs.mkdirSync(path.join(tools, 'lib'), { recursive: true });
+  for (const rel of ['check-media.js', 'lib/check-media.js']) fs.copyFileSync(path.join(__dirname, '..', rel), path.join(tools, rel));
+  const f = pairReport(), copy = path.join(tools, 'check-media.js');
+  assert.equal(sh(copy, f).status, 0, 'control: the default finds the checkout\'s own assets/');
+  const r = sh(copy, f, '--root', assets({}));
+  assert.equal(r.status, 2, r.stdout);
+});
+test('CLI --root with no value (last argument, or followed by another flag) is NOT CHECKED, exit 2', () => {
+  const f = pairReport();
+  for (const extra of [['--root'], ['--root', '--silent-if-none']]) {
+    const r = sh(CLI, f, ...extra);
+    assert.equal(r.status, 2, r.stdout); assert.match(r.stdout, /^NOT CHECKED  .*--root/);
+  }
+});
