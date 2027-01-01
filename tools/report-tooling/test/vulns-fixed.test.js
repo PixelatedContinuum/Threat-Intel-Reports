@@ -45,3 +45,19 @@ test('a preview link and an unknown id are caught (control)', function () {
   var e = Object.assign({}, entries[0], { ids: ['CVE-2026-1'] });
   assert.ok(problems(e, 'unlisted: true\n').length >= 2);
 });
+
+/* The headline row (_data/vuln_reports.yml) is generated from the private submission tracker: totals only. */
+test('the headline vulnerability totals add up and name nobody', function () {
+  var raw = read('_data/vuln_reports.yml'), v = yaml.load(raw);
+  assert.deepEqual(Object.keys(v).sort(), ['accepted', 'cves_credited', 'duplicates', 'not_vulnerability', 'open', 'submitted']);
+  Object.keys(v).forEach(function (k) { assert.ok(Number.isInteger(v[k]) && v[k] >= 0, k); });
+  assert.strictEqual(v.accepted + v.duplicates + v.not_vulnerability + v.open, v.submitted);
+  var fixed = entries.reduce(function (n, e) { return n + e.ids.length; }, 0);
+  assert.ok(v.cves_credited <= v.accepted && fixed <= v.accepted, 'fixed and credited are part of accepted');
+});
+
+test('the headline row sits after the takedown tiles and uses the generated totals', function () {
+  var page = read('impact/index.md'), at = page.indexOf('data-vuln-kpis');
+  assert.ok(at > page.indexOf('site.data.impact.actions_reported') && at < page.indexOf('data-listing-filter'));
+  ['submitted', 'accepted', 'duplicates', 'cves_credited', 'open', 'not_vulnerability'].forEach(function (k) { assert.ok(page.indexOf('{{ vr.' + k + ' }}') > 0, k); });
+});

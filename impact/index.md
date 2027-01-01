@@ -20,12 +20,25 @@ position: 2.95
   {%- if e.category == "cert-action" %}{% assign n_cert = n_cert | plus: c %}{% endif -%}
 {%- endfor -%}
 
+{% assign vr = site.data.vuln_reports %}
+{% if vr %}<p class="hl-kpi-label">Takedowns and victim actions</p>{% endif %}
 <div class="hl-d-kpis" style="--fc: 4;">
   <div class="hl-d-kpi" style="--kc:#fbbf24;"><span class="hl-d-kpi__n">{{ site.data.impact.actions_reported }}</span><span class="hl-d-kpi__cap">Actions in total</span></div>
   <div class="hl-d-kpi" style="--kc:#f87171;"><span class="hl-d-kpi__n">{{ n_infra }}</span><span class="hl-d-kpi__cap">Attacker infrastructure actions</span></div>
   <div class="hl-d-kpi" style="--kc:#4ade80;"><span class="hl-d-kpi__n">{{ n_victim }}</span><span class="hl-d-kpi__cap">Victim actions</span></div>
   <div class="hl-d-kpi" style="--kc:#58a6ff;"><span class="hl-d-kpi__n">{{ n_cert }}</span><span class="hl-d-kpi__cap">CERT actions</span></div>
 </div>
+
+{% if vr %}
+<p class="hl-kpi-label">Vulnerability research</p>
+<div class="hl-d-kpis" style="--fc: 4;" data-vuln-kpis>
+  <div class="hl-d-kpi" style="--kc:#a78bfa;"><span class="hl-d-kpi__n">{{ vr.submitted }}</span><span class="hl-d-kpi__cap">Reports submitted</span></div>
+  <div class="hl-d-kpi" style="--kc:#4ade80;"><span class="hl-d-kpi__n">{{ vr.accepted }}</span><span class="hl-d-kpi__cap">Accepted by the vendor</span></div>
+  <div class="hl-d-kpi" style="--kc:#fbbf24;"><span class="hl-d-kpi__n">{{ vr.duplicates }}</span><span class="hl-d-kpi__cap">Duplicates, already known</span></div>
+  <div class="hl-d-kpi" style="--kc:#58a6ff;"><span class="hl-d-kpi__n">{{ vr.cves_credited }}</span><span class="hl-d-kpi__cap">CVEs credited to me</span></div>
+</div>
+<p class="hl-actor__muted hl-kpi-note">Since November 2026. Another {{ vr.open }} reports are waiting for a decision and {{ vr.not_vulnerability }} were judged not to be a vulnerability.</p>
+{% endif %}
 
 <div class="hl-filter hl-d-cons" data-listing-filter data-pagefind-ignore style="--acc: #fbbf24;">
   <div class="hl-d-srch">
@@ -74,11 +87,7 @@ position: 2.95
 {%- for v in vulns -%}{%- assign n_vulns = n_vulns | plus: v.ids.size -%}{%- endfor -%}
 {% if n_vulns > 0 %}
 <h2 id="vulnerabilities-fixed">Vulnerabilities fixed</h2>
-<p class="hl-actor__muted">Flaws I found and reported privately, which the vendor has fixed in a release and made public. They are not part of the takedown and victim action counts above. Reports still being worked on with a vendor are not listed.</p>
-
-<div class="hl-d-kpis" style="--fc: 4; margin-bottom: 16px;">
-  <div class="hl-d-kpi" style="--kc:#a78bfa;"><span class="hl-d-kpi__n">{{ n_vulns }}</span><span class="hl-d-kpi__cap">Vulnerabilities fixed</span></div>
-</div>
+<p class="hl-actor__muted hl-kpi-note">Flaws I found and reported privately, which the vendor has fixed in a release and made public. They are not part of the takedown and victim action counts above. Reports still being worked on with a vendor are not listed.</p>
 
 <div class="hl-grid" data-pagefind-ignore>
 {%- for v in vulns -%}
