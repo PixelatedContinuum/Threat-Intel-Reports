@@ -33,11 +33,11 @@ test('no report opts back to the dashboard (site rollout, Joseph 2026-11-15); th
   for (const d of PREVIEWS) assert.match(frontMatter(read('reports/' + d + '/index.md')), /^figures: inline$/m, d);
 });
 
-test('the cache-busters moved with what changed: the script to 20261225.1 (T-1454.8: the view keys hide_victim_counts, victim_fact, observation_window), the stylesheet still at 20261211.2', () => {
+test('the cache-busters moved with what changed: the script to 20261225.1 (T-1454.8: the view keys hide_victim_counts, victim_fact, observation_window), the stylesheet to 20270101.1 (T-1402.2: report sub-headings in the accent colour)', () => {
   /* T-1402.2.2 and T-1454.8 change the script only, so only its query moves; T-0721 P4f had moved both to 20261211.2. */
   const a = read('_layouts/post.html').match(/hl-report-tabs\.js' \| relative_url \}\}\?v=([0-9.]+)/)[1];
   const b = read('_includes/default/head.liquid').match(/hl-report-tabs\.css' \| relative_url \}\}\?v=([0-9.]+)/)[1];
-  assert.equal(b, '20261211.2');
+  assert.equal(b, '20270101.1');
   assert.equal(a, '20261225.1');
 });
 

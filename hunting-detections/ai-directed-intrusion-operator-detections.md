@@ -1,5 +1,5 @@
 ---
-title: "Detection Rules — An intrusion campaign against internet-facing servers, with AI agents used in part of it"
+title: "Detection Rules — Taking Orders: An Operator, AI Agents and 688 Hijacked Servers"
 date: '2026-12-22'
 layout: post
 permalink: /hunting-detections/ai-directed-intrusion-operator-detections/

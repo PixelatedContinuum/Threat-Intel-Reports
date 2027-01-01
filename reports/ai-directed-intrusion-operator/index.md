@@ -1,5 +1,5 @@
 ---
-title: "An intrusion campaign against internet-facing servers, with AI agents used in part of it"
+title: "Taking Orders: An Operator, AI Agents and 688 Hijacked Servers"
 date: '2026-12-22'
 layout: post
 permalink: /reports/ai-directed-intrusion-operator/

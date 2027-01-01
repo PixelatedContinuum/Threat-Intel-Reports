@@ -66,7 +66,7 @@ entries:
   # ===== PENDING GO-LIVE: AI-directed intrusion operator, INV-2026-092 (uncomment at launch) =====
   # Withheld on purpose: the report, detection page and IOC feed are an unlisted PREVIEW (T-1402.2). Go-live waits on Joseph.
   # Go-live flip: preview-and-go-live.md. Re-read this block against the report title, date and Threat Level line.
-  #  - title: "An intrusion campaign against internet-facing servers, with AI agents used in part of it"
+  #  - title: "Taking Orders: An Operator, AI Agents and 688 Hijacked Servers"
   #    date: 2026-12-22
   #    severity: critical
   #    tags: [AI, Exploitation, C2, Cred Theft]
