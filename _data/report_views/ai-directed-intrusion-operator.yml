@@ -1,0 +1,228 @@
+# Attack chain stage joins (Step 1m, T-1402.2). Each technique is matched to the stage its evidence belongs to in the case's attack-mapping note.
+# The ATT&CK table has no Scope column, so scope_prefix is empty. Rows that fit no single stage stay unjoined and remain in the table.
+{
+  "stage_joins": {
+    "1. Targeting": [
+      {
+        "technique": "T1596.005",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1590.002",
+        "scope_prefix": ""
+      }
+    ],
+    "2. Entry": [
+      {
+        "technique": "T1588.005",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1595.002",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1190",
+        "scope_prefix": ""
+      }
+    ],
+    "3. Privilege": [
+      {
+        "technique": "T1588.002",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1068",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1134.001",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1134.002",
+        "scope_prefix": ""
+      }
+    ],
+    "4. Foothold": [
+      {
+        "technique": "T1587.001",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1583.001",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1608.001",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1105",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1027.004",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1053.005",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1505.004",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1036.004",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1036.005",
+        "scope_prefix": ""
+      }
+    ],
+    "5. Orders": [
+      {
+        "technique": "T1059.001",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1071.001",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1132.001",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1082",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1518",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1041",
+        "scope_prefix": ""
+      }
+    ],
+    "6. Harvest": [
+      {
+        "technique": "T1119",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1552.001",
+        "scope_prefix": ""
+      }
+    ],
+    "7. Hands-on work": [
+      {
+        "technique": "T1059.003",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1620",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1027.013",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1003.002",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1555",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1555.003",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1555.004",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1560.001",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1048.003",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1552.004",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1552.005",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1078.004",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1580",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1619",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1046",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1210",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1090.001",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1550.004",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1114.002",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1213.006",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1213.003",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1005",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1677",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1505.003",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1539",
+        "scope_prefix": ""
+      },
+      {
+        "technique": "T1573.001",
+        "scope_prefix": ""
+      }
+    ]
+  }
+}
