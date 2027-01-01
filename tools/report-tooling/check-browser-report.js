@@ -783,11 +783,20 @@ var TAB_LOOK_EXPR = '(function(){function fills(el){var out=[],e=el;while(e){out
   'return tabs.map(function(b){var c=getComputedStyle(b),bf=getComputedStyle(b,"::before"),ib=b.querySelector(".hl-rv-tab-icon");' +
   'return {id:b.id,selected:b.getAttribute("aria-selected")==="true",color:c.color,shadow:c.boxShadow,numContent:bf.content,numColor:bf.color,' +
   'iconShown:!!ib&&getComputedStyle(ib).display!=="none"&&ib.getBoundingClientRect().width>0,fills:fills(b)};});})()';
-function rgbaOf(c) {
-  /* Chrome serialises a color-mix() result as color(srgb r g b / a) with channels 0 to 1 */
-  var cm = /^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+%?))?\s*\)$/.exec(c || '');
-  if (cm) return { r: +cm[1] * 255, g: +cm[2] * 255, b: +cm[3] * 255, a: cm[4] === undefined ? 1 : (/%$/.test(cm[4]) ? parseFloat(cm[4]) / 100 : parseFloat(cm[4])) };
-  var m = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+%?))?\s*\)$/.exec(c || ''); if (!m) return null; var a = m[4] === undefined ? 1 : (/%$/.test(m[4]) ? parseFloat(m[4]) / 100 : parseFloat(m[4])); return { r: +m[1], g: +m[2], b: +m[3], a: a }; }
+/* The one node-side colour parser: a computed rgb()/rgba() colour, or color(srgb r g b / a) with channels 0 to 1 (what Chrome serialises a
+   color-mix() result as), as {r,g,b,a} with 0 to 255 channels, or null. The channels are read from the start of the string; `a` is null when
+   what follows them does not close the colour properly. */
+function cssRgb(c) {
+  var s = String(c), k = 1, tail = /^(?:[,\s/]+([\d.]+%?))?\s*\)$/;
+  var m = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/.exec(s);
+  if (!m) { m = /^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/.exec(s); k = 255; tail = /^(?:\s*\/\s*([\d.]+%?))?\s*\)$/; }
+  if (!m) return null;
+  var t = tail.exec(s.slice(m[0].length));
+  var a = !t ? null : t[1] === undefined ? 1 : /%$/.test(t[1]) ? parseFloat(t[1]) / 100 : parseFloat(t[1]);
+  return { r: m[1] * k, g: m[2] * k, b: m[3] * k, a: a };
+}
+/* cssRgb for a whole, well-formed colour only: null for anything else */
+function rgbaOf(c) { var x = cssRgb(c); return x && x.a !== null ? x : null; }
 /* the inset bottom shadow a tab uses as its underline: Chrome serialises it "rgb(88, 166, 255) 0px -2px 0px 0px inset" */
 function tabUnderline(shadow) {
   var m = /^(rgba?\([^)]*\)|color\([^)]*\))\s+0px\s+(-?[\d.]+)px\s+0px(?:\s+0px)?\s+inset$/.exec(String(shadow || '').trim());
@@ -2157,10 +2166,9 @@ function infoVerdict(rows, probe) {
   if (edgeGap) why.push(edgeGap);
   return { notChecked: false, ok: why.length === 0, why: why, detail: rows.length + ' "i" button(s) measured' + (probes ? ', ' + probes.length + ' probed; of those Enter opens ' + nOpen + ', a press opens ' + nTap + ', inside the viewport on all four sides ' + nFit + ' (centred) and ' + nEdge + ' (at the bottom edge' + (edgeRoom !== null ? ', least room below the button ' + Math.round(edgeRoom) + ' px' : '') + '), Escape closes ' + nEsc : '') + (why.length ? '; ' + why.slice(0, 4).join('; ') + (why.length > 4 ? '; and ' + (why.length - 4) + ' more' : '') : '') };
 }
-async function pressEnter(page) {
-  await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, text: '\r', unmodifiedText: '\r' });
-  await page.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 });
-  await CDP.sleep(120);
+async function pressEnter(pg) {
+  for (var type of ['keyDown', 'keyUp']) await pg.send('Input.dispatchKeyEvent', { type: type, key: 'Enter', code: 'Enter', text: type === 'keyDown' ? '\r' : undefined, windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 });
+  await CDP.sleep(150);
 }
 async function infoProbe(page) {
   var Q = function (i) { return 'document.querySelectorAll(".hl-rv-panel:not([hidden]) .hl-rv-info")[' + i + ']'; };
@@ -2914,9 +2922,13 @@ async function shareRows(page, url) {
    _data/misp_events.yml, matched on the page's URL): when the lookup finds an event there is a MISP button in the header's button row, linking to
    that event; when it finds none there is no button and nothing else in its place. The expectation is read from the data file for the page's own
    URL, so a page whose URL has no event is checked for the absence, and the Share button is gone in both. */
-function mispEventFor(pathname) {
+var mispData = null;   /* the last file read and parsed: { key, doc } */
+function mispEventFor(pathname, file) {
   try {
-    var doc = (yaml || require('js-yaml')).load(fs.readFileSync(path.join(ROOT, '_data', 'misp_events.yml'), 'utf8'));
+    var f = file || path.join(ROOT, '_data', 'misp_events.yml'), st = fs.statSync(f, { bigint: true });
+    var key = [f, st.dev, st.ino, st.size, st.mtimeNs, st.ctimeNs].join('|');
+    if (!mispData || mispData.key !== key) mispData = { key: key, doc: (yaml || require('js-yaml')).load(fs.readFileSync(f, 'utf8')) };
+    var doc = mispData.doc;
     var ev = (doc && doc.events || []).filter(function (e) { return e.report_url === pathname; })[0];
     return ev ? ev.event_url : null;
   } catch (e) { return undefined; }
@@ -4959,18 +4971,13 @@ function inlineThreatMeasure() {
   });
 }
 var INLINE_THREAT_EXPR = '(' + inlineThreatMeasure.toString() + ')()';
-function cssRgb(c) {
-  var m = String(c).match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/);
-  if (m) return [+m[1], +m[2], +m[3]];
-  m = String(c).match(/^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/);
-  return m ? [+m[1] * 255, +m[2] * 255, +m[3] * 255] : null;
-}
 function inlineThreatVerdict(rows) {
+  var channels = function (c) { var x = cssRgb(c); return x && [x.r, x.g, x.b]; };
   if (!rows) return { notChecked: true, ok: false, detail: 'nothing was measured' };
   if (!rows.length) return { notChecked: true, ok: false, detail: 'this page draws no threat-level fact, so nothing was measured' };
   var bad = [], parts = [];
   rows.forEach(function (r) {
-    var want = THREAT_COLOURS[r.level.toUpperCase()] || THREAT_DEFAULT, got = cssRgb(r.num), lab = cssRgb(r.lab);
+    var want = THREAT_COLOURS[r.level.toUpperCase()] || THREAT_DEFAULT, got = channels(r.num), lab = channels(r.lab);
     var named = THREAT_COLOURS[r.level.toUpperCase()] ? '' : ' (a level this row does not name: the impact red)';
     if (!got) { bad.push('threat level ' + r.level + ': its colour "' + r.num + '" could not be read'); return; }
     if (Math.max.apply(null, got.map(function (v, i) { return Math.abs(Math.round(v) - want[i]); })) > 1) bad.push('threat level ' + r.level + ' is drawn in rgb(' + got.map(Math.round).join(',') + '), the colour of that level is rgb(' + want.join(',') + ')' + named);
@@ -5629,10 +5636,6 @@ async function clipFocusFrom(pg, targetExpr) {   // focus the focusable element 
   if (prep.none || !prep.prev) return { onBtn: false, why: prep.none ? 'no target' : 'no focusable element before it', outline: 'none' };
   await pressKey(pg, 'Tab', 'Tab', 9);
   return await pg.json('(function(){var t=' + targetExpr + ',a=document.activeElement;var c=getComputedStyle(t);return {onBtn:a===t,outline:c.outlineStyle};})()');
-}
-async function pressEnter(pg) {
-  for (var type of ['keyDown', 'keyUp']) await pg.send('Input.dispatchKeyEvent', { type: type, key: 'Enter', code: 'Enter', text: type === 'keyDown' ? '\r' : undefined, windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 });
-  await CDP.sleep(150);
 }
 async function clipReducedRun(pg, pageUrl, tab) {
   await pg.send('Emulation.setEmulatedMedia', { media: '', features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
@@ -7357,6 +7360,7 @@ if (require.main === module) {
     SHARE_EXPR: SHARE_EXPR,
     mispVerdict: mispVerdict,
     mispEventFor: mispEventFor,
+    pressEnter: pressEnter, cssRgb: cssRgb, rgbaOf: rgbaOf,
     MISP_EXPR: MISP_EXPR,
     timelineVerdict: timelineVerdict,
     legendVerdict: legendVerdict,
@@ -7388,7 +7392,6 @@ if (require.main === module) {
     boxFitRows: boxFitRows,
     viewFitRows: viewFitRows,
     VIEW_CONTROLS: VIEW_CONTROLS,
-    SHAPES_EXPR: SHAPES_EXPR,
     INLINE_EXPR: INLINE_EXPR,
     INLINE_TOOLBAR_EXPR: INLINE_TOOLBAR_EXPR,
     inlinePlacementVerdict: inlinePlacementVerdict,
