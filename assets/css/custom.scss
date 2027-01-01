@@ -7513,7 +7513,7 @@ a.hl-impact-card:hover { border-color: var(--ia) !important; }
 .hl-idx .hl-heatmap__name { font-size: var(--hl-fs-meta); white-space: normal; overflow-wrap: anywhere; }
 .hl-idx .hl-heatmap__score { font-size: var(--hl-fs-meta); color: var(--hl-muted-d); }
 .hl-idx .hl-heatmap__empty { font-size: 16px; }
-.hl-idx h2#most-mapped {
+.hl-idx h2#most-mapped, .hl-idx h2#vulnerabilities-fixed {
   margin: 30px 0 12px;
   padding: 0;
   border: 0;
@@ -8374,7 +8374,7 @@ a.hl-kc:hover { border-color: var(--kc); color: #ffffff; }
 .hl-idx--list .hl-download-all { border-color: var(--hl-accent-blue); background: rgba(88, 166, 255, 0.12); font-weight: 500; }
 .hl-idx--list .hl-download-all:hover { background: rgba(88, 166, 255, 0.2); }
 /* ---------- /techniques/: most-mapped as ruled rows, neutral tactic heads ---------- */
-.hl-idx--list h2#most-mapped { margin: 34px 0 10px; font-size: 28px !important; color: #ffffff; }
+.hl-idx--list h2#most-mapped, .hl-idx--list h2#vulnerabilities-fixed { margin: 34px 0 10px; font-size: 28px !important; color: #ffffff; }
 .hl-idx--list .hl-xref__top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 36px; border-top: 1px solid var(--hl-border-card); }
 .hl-idx--list .hl-xref__top li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 0 4px; align-items: baseline; padding: 10px 0; border: 0; border-bottom: 1px solid var(--hl-border-card); border-radius: 0; background: none; }
 .hl-idx--list .hl-xref__top li::before { content: counter(mm, decimal-leading-zero); display: inline; margin: 0; color: var(--hl-muted-d); }

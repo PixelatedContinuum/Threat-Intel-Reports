@@ -1,0 +1,18 @@
+# Vulnerabilities I reported that the vendor has fixed in a release, for the "Vulnerabilities fixed" section of /impact/.
+# Hand-written and counted apart from the takedown total in _data/impact.yml: nothing here goes into actions_reported.
+# Add an entry only when the fix is released AND the vendor has made the finding public. One CVE (or advisory id) per item in `ids`;
+# the section's count is the number of ids. tools/report-tooling/test/vulns-fixed.test.js checks the fields.
+entries:
+  - vendor: pgAdmin
+    product: pgAdmin 4
+    date: "2026-12"
+    fixed_in: "9.20"
+    ids: [CVE-2026-145783, CVE-2026-145793, CVE-2026-145794, CVE-2026-145784]
+    severity: critical
+    title: Four pgAdmin 4 vulnerabilities fixed in 9.20
+    description: >-
+      I found four vulnerabilities in pgAdmin 4, a web tool for managing PostgreSQL databases, by reading its source code, and reported them privately to its security team.
+      The most serious let someone with no password sign in as an existing Kerberos account, an administrator included, on a server that uses Kerberos sign-in.
+      pgAdmin credits me for all four, and eight other reporters as well for one of them. I then ran my own tests against 9.20, and none of them worked any more.
+    verified: checked
+    report_url: /reports/pgadmin4-four-cves-2026/

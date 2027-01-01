@@ -1,14 +1,14 @@
 ---
 title: Impact
 nav_title: Impact
-description: "Takedowns and victim actions that hosts, registrars, platforms, CERTs and victims reported back after a Hunter's Ledger disclosure."
+description: "Takedowns and victim actions that hosts, registrars, platforms, CERTs and victims reported back after a Hunter's Ledger disclosure, and the vulnerabilities vendors fixed."
 layout: page
 hl_idx: list
 permalink: /impact/
 position: 2.95
 ---
 
-{% capture _desc %}When an investigation turns up live attacker infrastructure or an organisation that has been hit, I report it: to the hosting provider, registrar or platform, to the national CERT, or to the victim's own security team. These are the actions recipients reported back to me, plus any my own case records show. Not every investigation becomes a published report, and the cards below include actions from cases I only ever reported privately. Most of my reports get no reply, so this is only what made it back to me.{% endcapture %}
+{% capture _desc %}When an investigation turns up live attacker infrastructure or an organisation that has been hit, I report it: to the hosting provider, registrar or platform, to the national CERT, or to the victim's own security team. These are the actions recipients reported back to me, plus any my own case records show. Not every investigation becomes a published report, and the cards below include actions from cases I only ever reported privately. Most of my reports get no reply, so this is only what made it back to me. Vulnerabilities I reported that the vendor has since fixed are <a href="#vulnerabilities-fixed">counted separately below</a>.{% endcapture %}
 {% include index-header.html accent="#fbbf24" label="Impact" title="Takedowns &amp; Victim Actions" desc=_desc %}
 
 {%- assign entries = site.data.impact_entries.entries | sort: "date" | reverse -%}
@@ -68,6 +68,34 @@ position: 2.95
 </div>
 
 <p class="hl-actor__muted">Each card is one action, or a group of identical actions from one round of reports, and says where it comes from: the recipient's word, my own check, or my case records alone. Victim actions are described in general terms only, with no organisation, sector or country, because the victims and the national CERTs that relayed my reports shared them in confidence. Most reports get no reply at all, and some of these actions may have had causes beyond my report.</p>
+
+{%- assign vulns = site.data.vulns_fixed.entries | sort: "date" | reverse -%}
+{%- assign n_vulns = 0 -%}
+{%- for v in vulns -%}{%- assign n_vulns = n_vulns | plus: v.ids.size -%}{%- endfor -%}
+{% if n_vulns > 0 %}
+<h2 id="vulnerabilities-fixed">Vulnerabilities fixed</h2>
+<p class="hl-actor__muted">Flaws I found and reported privately, which the vendor has fixed in a release and made public. They are not part of the takedown and victim action counts above. Reports still being worked on with a vendor are not listed.</p>
+
+<div class="hl-d-kpis" style="--fc: 4; margin-bottom: 16px;">
+  <div class="hl-d-kpi" style="--kc:#a78bfa;"><span class="hl-d-kpi__n">{{ n_vulns }}</span><span class="hl-d-kpi__cap">Vulnerabilities fixed</span></div>
+</div>
+
+<div class="hl-grid" data-pagefind-ignore>
+{%- for v in vulns -%}
+  <a href="{{ v.report_url | relative_url }}" class="hl-card hl-catalog-card hl-impact-card" style="--ia: #a78bfa;">
+    <div class="hl-card__inner">
+      <div class="hl-card__bar" style="background: #a78bfa;"></div>
+      <div>
+        <div class="hl-card__meta hl-impact-card__meta">Vulnerability research &middot; {{ v.date | append: "-01" | date: "%b %Y" }} &middot; {{ v.ids.size }} {% if v.ids.size == 1 %}CVE{% else %}CVEs{% endif %} &middot; highest severity {{ v.severity }}</div>
+        <div class="hl-card__title hl-impact-card__title">{{ v.title }}</div>
+        <p class="hl-impact-card__desc">{{ v.description }}</p>
+        <div class="hl-card__meta">{{ v.ids | join: ", " }} &middot; fixed in {{ v.product }} {{ v.fixed_in }}{% if v.verified == "checked" %} &middot; confirmed by my own check{% endif %} &middot; read the report</div>
+      </div>
+    </div>
+  </a>
+{%- endfor -%}
+</div>
+{% endif %}
 
 <script defer src="{{ '/assets/js/listing-filter.js' | relative_url }}?v=19"></script>
 <script defer src="{{ '/assets/js/index-console.js' | relative_url }}?v=1"></script>
